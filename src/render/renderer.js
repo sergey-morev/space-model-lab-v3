@@ -291,6 +291,36 @@ export function createRenderer(canvas) {
     context.restore();
   }
 
+  function drawTwin(bodies, camera) {
+    const ratio = pixelRatio();
+    context.save();
+    context.lineWidth = 1.5 * ratio;
+    for (const body of bodies) {
+      const screen = projectBody(body, camera);
+      context.beginPath();
+      context.arc(screen.x, screen.y, bodyScreenRadius(body), 0, Math.PI * 2);
+      context.strokeStyle = body.color ?? "#e6edf5";
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawLine(points, color, width) {
+    context.save();
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) {
+        context.moveTo(point.x, point.y);
+      } else {
+        context.lineTo(point.x, point.y);
+      }
+    });
+    context.strokeStyle = color;
+    context.lineWidth = width * pixelRatio();
+    context.stroke();
+    context.restore();
+  }
+
   function findBodyAtPoint(state, camera, point) {
     let nearestBody = null;
     let nearestDistance = Infinity;
@@ -309,7 +339,8 @@ export function createRenderer(canvas) {
     return nearestBody;
   }
 
-  function draw(state, camera) {
+  // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
+  function draw(state, camera, overlay = null) {
     clear();
     const renderCamera = {
       ...camera,
@@ -318,6 +349,16 @@ export function createRenderer(canvas) {
     drawTrails(state, renderCamera);
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);
+    }
+    if (state.simulation.twin) {
+      drawTwin(state.simulation.twin, renderCamera);
+    }
+    if (overlay) {
+      const size = { width: canvas.width, height: canvas.height };
+      drawLine(overlay.path.map((point) => worldToScreen(point, camera, size)), "#ffffff80", 1);
+      if (overlay.arrow) {
+        drawLine(overlay.arrow, "#8edbc8", 2);
+      }
     }
     drawBarycenterMarker(state, renderCamera);
     drawLabels(state.simulation.bodies, renderCamera);

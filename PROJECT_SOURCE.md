@@ -269,19 +269,19 @@ presets.js
 reset.js
 step.js
 clock.js
+scenes.js
+edit.js
 render/
 camera.js
 renderer.js
 ui/
 controls.js
+pointer.js
 dev/
 baseline.js
+scene-check.js
 sandbox/
-README.md
 index.html
-sandbox.js
-world.js
-check.js
 
 This structure should stay small unless a later accepted decision changes it.
 

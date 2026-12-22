@@ -8,12 +8,15 @@ export function createAppState() {
       stepCount: 0,
       status: APP_CONFIG.scaffoldStatus,
       presetId: null,
+      edited: false,
+      twin: null,
       note: "Educational normalized Newtonian N-body sandbox."
     },
     diagnostics: {
       reference: null,
       current: null,
-      comparison: null
+      comparison: null,
+      twinSeparation: null
     },
     camera: {
       center: { x: 0, y: 0 },
@@ -22,6 +25,9 @@ export function createAppState() {
     ui: {
       paused: true,
       selectedBodyId: null,
+      adding: false,
+      newBodyMass: 0.0005,
+      hint: "",
       speed: APP_CONFIG.simulation.defaultSpeed
     }
   };

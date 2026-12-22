@@ -5,7 +5,7 @@ Space Model Lab v3 is both:
 * an educational browser-based 2D Newtonian N-body sandbox
 * a controlled multi-agent LLM development case study with reproducible baseline verification
 
-The cockpit offers two fixed educational scenarios: the six-body N-body baseline (default) and a mutually gravitating Star–Planet–Moon hierarchy. Both use the same softened Newtonian force and fixed-step Velocity Verlet integrator, with live invariant telemetry and a barycenter marker.
+The page opens with a six-body system and offers more scenes in tabs. You can drag, add, throw and delete bodies. All scenes use the same softened Newtonian force and fixed-step Velocity Verlet integrator, with live invariant telemetry and a barycenter marker. The first two scenes, Planets and Moon, are the reference starts behind the accepted checks.
 
 ## Why This Is Reviewable
 
@@ -15,9 +15,9 @@ The value is not only the canvas demo. The repository is structured so reviewers
 
 Changes are governed through decision logs, human-in-the-loop approval, single-writer git discipline, commit packets, approval gates, and receipts with observed validation results.
 
-The public review path is based on the live cockpit, observed baseline verification, and decision records, not trust in screenshots or claims.
+The public review path is based on the live page, observed baseline verification, and decision records, not trust in screenshots or claims.
 
-## Live Public Cockpit
+## Live Public Page
 
 GitHub Pages public preview:
 
@@ -25,13 +25,19 @@ GitHub Pages public preview:
 https://sergey-morev.github.io/space-model-lab-v3/
 ```
 
-The scenario selector switches between the baseline and Star–Planet–Moon. Select Planet or Moon to inspect distance and speed relative to its named reference body, alongside world position and velocity. Reset restores the current scenario and preserves the selected speed.
+Everything is on one page. The tabs at the top switch between ready-made scenes: Planets, Moon, Figure eight, Two suns, Intruder, Chaos and an Empty one to fill yourself.
 
-![Actual Space Model Lab cockpit with the Star–Planet–Moon scenario, selected Moon and live invariant telemetry.](assets/cockpit-preview.png)
+- Drag a body to move it. The world waits, and a thin line forecasts the path. A light body dropped near a much heavier one gets a circular orbit there; bodies of similar mass keep their velocity.
+- Turn on **Add body**, then tap to place a body in orbit or drag to throw one.
+- Click a body to inspect it, or to delete it. Drag empty space to look around.
+- The round arrow restarts from your last edit. Clicking a tab loads its original scene.
+- **Twin** runs the same start with one body moved by 0.001. **Copy link** shares a start.
 
-Actual Chromium capture at 1200×630, DPR 1, with Moon selected and the hierarchy paused at fixed step 1650 (1.650 normalized time). The screenshot is presentation evidence; the headless checks below verify the dynamics. More selected-body fields are available by scrolling the inspector. The hierarchy is validated over 50 normalized time units, not claimed permanently stable or calibrated to real astronomical bodies.
+There are no collisions: bodies pass through each other. After a very close encounter the fixed time step loses accuracy, and the page says so when the energy drift exceeds the accepted tolerance.
 
-There is also an [experimental sandbox](https://sergey-morev.github.io/space-model-lab-v3/sandbox/) for placing and throwing bodies. It uses the same physics, but it is a playground and not part of the accepted cockpit.
+![Space Model Lab with the scene tabs and the Intruder scene, where a second star crosses a planetary system.](assets/cockpit-preview.png)
+
+Actual Chromium capture at 1200×630, DPR 1. The screenshot is presentation evidence; the headless checks below verify the dynamics. The Star–Planet–Moon start is validated over 50 normalized time units, not claimed permanently stable or calibrated to real astronomical bodies. Scenes you have edited are not validated.
 
 GitHub Pages is the public presentation path. It does not replace local baseline validation.
 
@@ -74,9 +80,10 @@ node src/dev/baseline.js
 node src/dev/observable-check.js
 node src/dev/hierarchy-check.js
 node src/dev/mutation-check.js
+node src/dev/scene-check.js
 ```
 
-GitHub runs these checks, plus `node sandbox/check.js`, on every pull request and every push to `main`.
+GitHub runs these checks on every pull request and every push to `main`.
 
 Accepted baseline metrics:
 
@@ -87,7 +94,7 @@ momentum drift: 7.808913380318e-20
 relative angular momentum drift: 3.213114654476e-15
 ```
 
-The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. `hierarchy-check.js` adds a longer, perturbed three-body run. `mutation-check.js` tests the checks themselves: it injects nine physics faults into temporary copies, such as no gravity, repulsive gravity or a 1/r force, and requires both physics checks to reject each one. Together they are the main public evidence that the project is not only a visual canvas demo.
+The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. `hierarchy-check.js` adds a longer, perturbed three-body run. `mutation-check.js` tests the checks themselves: it injects nine physics faults into temporary copies, such as no gravity, repulsive gravity or a 1/r force, and requires both physics checks to reject each one. `scene-check.js` covers the scenes, dragging and shared links. Together they are the main public evidence that the project is not only a visual canvas demo.
 
 The model uses normalized educational Newtonian N-body units. It is not real ephemeris data, NASA data, date-accurate astronomy, or real solar-system scale.
 

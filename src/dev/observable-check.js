@@ -11,8 +11,10 @@ import { initControls } from "../ui/controls.js";
 import { resetSimulation } from "../simulation/reset.js";
 import { createTickClock } from "../simulation/clock.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID } from "../simulation/presets.js";
+import { SCENES } from "../simulation/scenes.js";
 
 const EPSILON = 1e-12;
+const SCENE_IDS = SCENES.map((scene) => scene.id);
 
 function assertNear(actual, expected, message) {
   assert.ok(
@@ -221,12 +223,20 @@ function assertTelemetryRendering() {
   };
 
   let resetCalls = 0;
+  const calls = [];
   const controls = initControls({
     document: fakeDocument,
     state,
     onTogglePaused() { state.ui.paused = !state.ui.paused; },
     onReset() { resetCalls += 1; },
-    onScenarioChange() {},
+    sceneIds: SCENE_IDS,
+    onSceneChange() {},
+    onFit() { calls.push("fit"); },
+    onToggleAdding() { state.ui.adding = !state.ui.adding; },
+    onMassChange(mass) { calls.push(mass); },
+    onDelete() { calls.push("delete"); },
+    onToggleTwin() { state.simulation.twin = state.simulation.twin ? null : []; },
+    onShare() { calls.push("share"); },
     onSpeedChange(speed) { state.ui.speed = Math.max(1, Math.min(4, Math.trunc(speed))); },
     onZoomIn() { state.camera.zoom += 20; },
     onZoomOut() { state.camera.zoom -= 20; }
@@ -252,6 +262,7 @@ function assertTelemetryRendering() {
   assert.equal(node("selection-empty").hidden, false);
   assert.equal(node("selection-details").hidden, true);
   assertText("simulation-selected", "none");
+  assert.equal(node("delete-body").disabled, true, "nothing to delete without a selection");
 
   state.ui.selectedBodyId = "sun";
   const beforeDisplay = structuredClone(state);
@@ -301,6 +312,27 @@ function assertTelemetryRendering() {
   dispatch("reset-sim", "click");
   assert.equal(resetCalls, 1, "Reset must call the composition callback");
 
+  assert.equal(node("delete-body").disabled, false);
+  dispatch("fit-view", "click");
+  dispatch("delete-body", "click");
+  dispatch("share-link", "click");
+  node("mass-control").value = "0.3";
+  dispatch("mass-control", "change");
+  assert.deepEqual(calls, ["fit", "delete", "share", 0.3]);
+  for (const id of ["toggle-adding", "toggle-twin"]) {
+    assert.equal(node(id).attributes.get("aria-pressed"), "false");
+    dispatch(id, "click");
+    assert.equal(node(id).attributes.get("aria-pressed"), "true");
+  }
+
+  // The warning follows the accepted drift tolerance and stays quiet near zero energy.
+  for (const [totalEnergy, relativeEnergyDrift, hidden] of [[-1, 1e-4, true], [-1, 1e-2, false], [-1, NaN, false], [0, 5, true]]) {
+    state.diagnostics.reference = { totalEnergy };
+    state.diagnostics.comparison.relativeEnergyDrift = relativeEnergyDrift;
+    controls.updateInspector();
+    assert.equal(node("accuracy-warning").hidden, hidden, `warning at energy ${totalEnergy}, drift ${relativeEnergyDrift}`);
+  }
+
   state.diagnostics.current = null;
   state.diagnostics.comparison = null;
   state.simulation.bodies = [createBody({ id: "sun", mass: Infinity, position: { x: NaN, y: 1 }, velocity: { x: 0, y: Infinity }, visualRadius: NaN })];
@@ -337,17 +369,17 @@ function assertScenarioRendering() {
   let scenarioCalls = 0;
   const controls = initControls({
     document: fakeDocument, state,
-    onScenarioChange(id) { scenarioCalls += 1; load(id); },
+    sceneIds: SCENE_IDS,
+    onSceneChange(id) { scenarioCalls += 1; load(id); },
     onReset() { load(state.simulation.presetId); },
     onTogglePaused() { state.ui.paused = !state.ui.paused; },
     onSpeedChange(speed) { state.ui.speed = speed; },
-    onZoomIn() {}, onZoomOut() {}
+    onZoomIn() {}, onZoomOut() {}, onFit() {}, onToggleAdding() {}, onMassChange() {}, onDelete() {}, onToggleTwin() {}, onShare() {}
   });
   const node = (id) => fakeDocument.getElementById(id);
   const dispatch = (id, type) => node(id).listeners.get(type)();
-  const options = [...fakeDocument.markup.matchAll(/<option value="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(options, [BASELINE_PRESET_ID, HIERARCHY_PRESET_ID]);
-  assert.equal(node("scenario-control").value, BASELINE_PRESET_ID);
+  const activeTabs = () => SCENE_IDS.filter((id) => node(`scene-${id}`).attributes.get("aria-pressed") === "true");
+  assert.deepEqual(activeTabs(), [BASELINE_PRESET_ID]);
   state.ui.selectedBodyId = "sun";
   controls.updateInspector();
   assert.equal(node("body-reference").textContent, "none / n/a");
@@ -355,9 +387,8 @@ function assertScenarioRendering() {
   node("speed-control").value = "4";
   dispatch("speed-control", "input");
   state.ui.paused = false;
-  node("scenario-control").value = HIERARCHY_PRESET_ID;
-  dispatch("scenario-control", "change");
-  assert.equal(scenarioCalls, 1, "scenario selection routes through composition callback");
+  dispatch(`scene-${HIERARCHY_PRESET_ID}`, "click");
+  assert.equal(scenarioCalls, 1, "a tab routes through composition callback");
   assert.equal(state.ui.paused, true);
   assert.equal(state.ui.selectedBodyId, null);
   assert.equal(state.ui.speed, 4);
@@ -393,10 +424,9 @@ function assertScenarioRendering() {
   assert.equal(state.ui.speed, 4);
   assert.equal(state.ui.selectedBodyId, null);
   assert.equal(node("body-reference-distance").textContent, "n/a");
-  node("scenario-control").value = BASELINE_PRESET_ID;
-  dispatch("scenario-control", "change");
+  dispatch(`scene-${BASELINE_PRESET_ID}`, "click");
   assert.equal(node("simulation-bodies").textContent, "6");
-  assert.equal(node("scenario-control").value, BASELINE_PRESET_ID);
+  assert.deepEqual(activeTabs(), [BASELINE_PRESET_ID]);
 }
 
 function assertTickClock() {

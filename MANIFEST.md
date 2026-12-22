@@ -297,22 +297,22 @@ presets.js
 reset.js
 step.js
 clock.js
+scenes.js
+edit.js
 render/
 camera.js
 renderer.js
 ui/
 controls.js
+pointer.js
 dev/
 baseline.js
 observable-check.js
 hierarchy-check.js
 mutation-check.js
+scene-check.js
 sandbox/
-README.md
 index.html
-sandbox.js
-world.js
-check.js
 
 This structure is intentionally small.
 
@@ -374,6 +374,8 @@ Simulation
 * src/simulation/step.js
 * src/simulation/clock.js - fixed 60 Hz tick clock authorized by D-v3-032.
 * src/simulation/diagnostics.js
+* src/simulation/scenes.js - scene tabs authorized by D-v3-037.
+* src/simulation/edit.js - pure body edits authorized by D-v3-037.
 
 Render
 
@@ -383,6 +385,7 @@ Render
 UI
 
 * src/ui/controls.js
+* src/ui/pointer.js - canvas gestures authorized by D-v3-037.
 
 Development verification
 
@@ -390,10 +393,7 @@ Development verification
 * src/dev/observable-check.js
 * src/dev/hierarchy-check.js - dependency-free frozen Star–Planet–Moon finite-horizon verifier authorized by D-v3-029.
 * src/dev/mutation-check.js - dependency-free fault-injection check of the physics verifiers authorized by D-v3-033.
-
-Experimental, outside the accepted cockpit
-
-* sandbox/ - experimental page and its own check, authorized by D-v3-035. Nothing outside it may depend on it.
+* src/dev/scene-check.js - dependency-free check of scenes, body edits and shared links authorized by D-v3-037.
 
 ---
 
@@ -657,7 +657,7 @@ The active v3 source set is:
 * start-space-model-lab.bat as the Windows launch helper
 * src/dev/observable-check.js as a dependency-free observable-layer verification runner
 * .claude/settings.json as the agent attribution policy authorized by D-v3-034
-* sandbox/ as the experimental page authorized by D-v3-035
+* sandbox/index.html as a redirect for old links, authorized by D-v3-037
 * .github/workflows/checks.yml as the automatic check run authorized by D-v3-036
 * implementation files under the approved repository structure
 
