@@ -1514,6 +1514,32 @@ Existing public history is not rewritten. The file does not affect the applicati
 
 ---
 
+D-v3-035 - Experimental sandbox page kept outside the accepted cockpit
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+D-v3-023 defers presets and playground controls to v4 unless a decision record makes an exception. The sandbox page was drafted on a separate branch and reached main through PR #6 together with other work, before this record existed. The owner then chose to keep it.
+
+Decision
+
+sandbox/ stays in main as an experimental page. It is an exception to D-v3-023 for that directory only. Inside it, scenes, placing and throwing bodies, twin runs and start links are allowed without a separate decision record.
+
+Boundaries
+
+* The sandbox may import from src/. Nothing in src/, index.html or styles.css may import or depend on the sandbox.
+* It uses the accepted force law, integrator, time step and softening unchanged. Collisions remain excluded by D-v3-007.
+* It is not acceptance evidence. The cockpit still has exactly two scenarios, and the accepted checks do not cover the sandbox. sandbox/check.js covers its scenes and link parsing only.
+* Moving an idea into the cockpit needs its own branch, decision record and check.
+
+Consequences
+
+The page is publicly reachable on GitHub Pages. Removing the directory does not affect the cockpit.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1552,3 +1578,4 @@ Accepted:
 * D-v3-032 - Refresh-rate-independent simulation rate accepted
 * D-v3-033 - Fault-injection check of the physics verifiers accepted
 * D-v3-034 - Agent attribution disabled in commits and pull requests
+* D-v3-035 - Experimental sandbox page kept outside the accepted cockpit
