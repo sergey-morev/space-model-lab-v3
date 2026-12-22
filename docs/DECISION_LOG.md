@@ -1638,6 +1638,25 @@ Older entries in this log and milestone sections in docs/ keep their original wo
 
 ---
 
+D-v3-040 - Phone layout puts sliders next to the map
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+On a phone the controls took almost half of the screen, and the object sliders were below it, so their effect on the map could not be seen.
+
+Decision
+
+On narrow screens tabs and tools are single rows that scroll sideways, and the object sliders sit right under the map. On a phone held sideways the header and status bar are hidden and the panel stays beside the map. Only styles change.
+
+Consequences
+
+This supersedes the part of D-v3-030 that keeps four invariant values on the first phone screen: they are now below the sliders. The accuracy warning stays on the map. On the smallest phones the last slider may need a short scroll.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1681,3 +1700,4 @@ Accepted:
 * D-v3-037 - One page with scene tabs and draggable bodies (supersedes D-v3-035)
 * D-v3-038 - Space objects, star lives and map navigation
 * D-v3-039 - Documents reconciled with the repository
+* D-v3-040 - Phone layout puts sliders next to the map
