@@ -1,0 +1,109 @@
+import { FACTS } from "../objects/facts.js";
+import { PALETTE, describe, sliders } from "../objects/catalog.js";
+import { drawGlyph } from "../render/glyphs.js";
+
+const SLIDERS = ["mass", "size", "temperature", "life"];
+const RESOLUTION = 1000;
+const GUIDE = [
+  ["Planets", ["rocky", "ice", "gas"]],
+  ["Between planets and stars", ["brown"]],
+  ["Life of a star", ["cloud", "protostar", "main", "red-giant", "red-supergiant", "blue-supergiant", "blue-dwarf", "nebula", "fading", "supernova"]],
+  ["What stars leave behind", ["white-dwarf", "neutron", "pulsar", "magnetar", "black-hole"]],
+  ["Galaxy cores", ["quasar"]]
+];
+const GUIDE_NAMES = {
+  rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
+  main: "Star in its prime", "red-giant": "Red giant", "red-supergiant": "Red supergiant", "blue-supergiant": "Blue supergiant",
+  "blue-dwarf": "Blue dwarf (predicted)", nebula: "Planetary nebula", fading: "Fading small star", supernova: "Supernova",
+  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", quasar: "Quasar"
+};
+
+function noteFor(object, rows) {
+  if (!rows.life.enabled) return rows.size.enabled ? "" : "Mass alone sets the size.";
+  return rows.size.enabled
+    ? "In its prime, a star's mass sets its size and temperature, so these three sliders move together."
+    : "At this stage mass and age decide the size and temperature.";
+}
+
+// Shows the selected body, or the object about to be added, and its sliders and facts.
+export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
+  const element = (id) => document.getElementById(id);
+  const text = (id, value) => {
+    if (element(id).textContent !== value) element(id).textContent = value;
+  };
+  let sliding = null;
+  let shown = null;
+
+  const picker = element("object-kind");
+  picker.addEventListener("change", () => onPick(PALETTE.find((item) => item.id === picker.value)));
+  for (const name of SLIDERS) {
+    const input = element(`object-${name}`);
+    input.addEventListener("input", () => {
+      sliding = name;
+      onSlide(name, Number(input.value) / RESOLUTION);
+    });
+    input.addEventListener("change", () => {
+      sliding = null;
+      shown = null;
+    });
+  }
+  element("play-life").addEventListener("click", onPlayLife);
+
+  for (const [heading, names] of GUIDE) {
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    element("field-guide").append(title);
+    for (const name of names) {
+      const entry = document.createElement("details");
+      const summary = document.createElement("summary");
+      const fact = document.createElement("p");
+      summary.textContent = GUIDE_NAMES[name];
+      fact.textContent = FACTS[name];
+      entry.append(summary, fact);
+      element("field-guide").append(entry);
+    }
+  }
+
+  function drawPreview(view, time) {
+    const canvas = element("object-preview");
+    const ratio = window.devicePixelRatio || 1;
+    const size = Math.round((canvas.clientWidth || 96) * ratio);
+    if (canvas.width !== size) canvas.width = canvas.height = size;
+    const context = canvas.getContext("2d");
+    context.clearRect(0, 0, size, size);
+    const scale = { supernova: 0.45, nebula: 0.6, protostar: 1.3 }[view.glyph] ?? 1.25;
+    drawGlyph(context, view.glyph, {
+      x: size / 2, y: size / 2, r: view.drawn * scale * ratio, ratio: scale * ratio, color: view.color, progress: view.progress, time
+    });
+  }
+
+  function update({ object, title, placed, playing, time }) {
+    const view = describe(object);
+    drawPreview(view, time);
+    text("object-title", title);
+    text("object-state", placed ? "selected" : "next to add");
+    text("play-life", playing ? "Stop" : "Play its life");
+    element("play-life").setAttribute("aria-pressed", String(playing));
+    if (shown === object) return;
+    shown = object;
+
+    const rows = sliders(object);
+    for (const name of SLIDERS) {
+      const row = rows[name];
+      const input = element(`object-${name}`);
+      input.disabled = !row.enabled;
+      input.hidden = !row.enabled && row.fraction === 0;
+      if (sliding !== name) input.value = String(Math.round(row.fraction * RESOLUTION));
+      input.setAttribute("aria-valuetext", row.text);
+      text(`object-${name}-value`, row.text);
+    }
+    element("object-life-row").hidden = element("play-life").hidden = !rows.life.enabled;
+    element("object-temperature-row").hidden = rows.temperature.text === "n/a" && !rows.life.enabled;
+    text("object-label", view.label);
+    text("object-note", noteFor(object, rows));
+    text("object-details", view.details.map(([name, value]) => `${name}: ${value}`).join(" · "));
+    text("object-fact", view.fact);
+  }
+
+  return { update };
+}

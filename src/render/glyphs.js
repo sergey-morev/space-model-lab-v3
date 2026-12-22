@@ -1,0 +1,190 @@
+// Small drawings of space objects. Presentation only: sizes and shapes are symbolic.
+// Each drawing gets a radius in canvas pixels, a color, stage progress 0..1 and a clock in seconds.
+
+const TAU = Math.PI * 2;
+
+function disc(c, x, y, r, fill, alpha = 1) {
+  c.globalAlpha = alpha;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.fillStyle = fill;
+  c.fill();
+}
+
+function glow(c, x, y, r, color, alpha) {
+  const gradient = c.createRadialGradient(x, y, 0, x, y, r);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, `${color}00`);
+  disc(c, x, y, r, gradient, alpha);
+}
+
+function ellipse(c, x, y, rx, ry, turn, color, width, alpha, from = 0, to = TAU) {
+  c.globalAlpha = alpha;
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, turn, from, to);
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.stroke();
+}
+
+// A pair of opposite cones: pulsar beams, protostar and quasar jets.
+function beams(c, x, y, length, spread, angle, color, alpha) {
+  const gradient = c.createRadialGradient(x, y, 0, x, y, length);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, `${color}00`);
+  c.globalAlpha = alpha;
+  c.fillStyle = gradient;
+  for (const turn of [angle, angle + Math.PI]) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.arc(x, y, length, turn - spread, turn + spread);
+    c.fill();
+  }
+}
+
+function shade(c, x, y, r) {
+  const gradient = c.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.2, x, y, r * 1.05);
+  gradient.addColorStop(0, "#ffffff38");
+  gradient.addColorStop(0.45, "#00000000");
+  gradient.addColorStop(1, "#000000a0");
+  disc(c, x, y, r, gradient);
+}
+
+function bands(c, x, y, r, alpha) {
+  c.save();
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.clip();
+  c.globalAlpha = alpha;
+  for (const [at, height, color] of [[-0.62, 0.2, "#000000"], [-0.2, 0.16, "#ffffff"], [0.12, 0.26, "#000000"], [0.6, 0.16, "#ffffff"]]) {
+    c.fillStyle = color;
+    c.fillRect(x - r, y + at * r, 2 * r, height * r);
+  }
+  c.restore();
+}
+
+function shine(c, x, y, r, color) {
+  const gradient = c.createRadialGradient(x, y, 0, x, y, r);
+  gradient.addColorStop(0, "#ffffff");
+  gradient.addColorStop(0.55, color);
+  gradient.addColorStop(1, color);
+  disc(c, x, y, r, gradient);
+}
+
+const DRAW = {
+  rocky(c, { x, y, r, color }) {
+    disc(c, x, y, r, color);
+    shade(c, x, y, r);
+  },
+  ice(c, { x, y, r, color }) {
+    disc(c, x, y, r, color);
+    shade(c, x, y, r);
+    ellipse(c, x, y, r * 1.7, r * 0.45, -1.1, color, Math.max(1, r * 0.09), 0.6);
+  },
+  gas(c, { x, y, r, color }) {
+    disc(c, x, y, r, color);
+    bands(c, x, y, r, 0.22);
+    shade(c, x, y, r);
+  },
+  brown(c, { x, y, r, color }) {
+    glow(c, x, y, r * 1.9, color, 0.4);
+    disc(c, x, y, r, color);
+    bands(c, x, y, r, 0.3);
+  },
+  star(c, { x, y, r, color }) {
+    glow(c, x, y, r * 2.1, color, 0.45);
+    shine(c, x, y, r, color);
+  },
+  giant(c, { x, y, r, color }) {
+    glow(c, x, y, r * 1.5, color, 0.5);
+    const gradient = c.createRadialGradient(x, y, 0, x, y, r);
+    gradient.addColorStop(0, "#fff4e0");
+    gradient.addColorStop(0.4, color);
+    gradient.addColorStop(1, `${color}90`);
+    disc(c, x, y, r, gradient);
+  },
+  cloud(c, { x, y, r, color, progress, time }) {
+    // Clumps drift around the center and close in as the cloud contracts.
+    for (let i = 0; i < 9; i += 1) {
+      const angle = i * 2.4 + time * (0.12 + 0.5 * progress);
+      const reach = r * (0.25 + 0.75 * ((i * 0.37) % 1)) * (1 - 0.75 * progress);
+      glow(c, x + reach * Math.cos(angle), y + reach * 0.75 * Math.sin(angle), r * (0.75 - 0.25 * progress), color, 0.3);
+    }
+    glow(c, x, y, r * 0.5, "#ffd9b0", 0.15 + 0.75 * progress);
+  },
+  protostar(c, { x, y, r, color, progress }) {
+    const fade = 1 - progress;
+    beams(c, x, y, r * 4, 0.12, -Math.PI / 2 + 0.35, "#9fd4ff", 0.7 * fade);
+    glow(c, x, y, r * 1.8, color, 0.5);
+    for (const size of [3, 2.4, 1.8]) ellipse(c, x, y, r * size, r * size * 0.28, 0.35, "#e0905a", r * 0.22, 0.15 + 0.5 * fade);
+    shine(c, x, y, r, color);
+  },
+  nebula(c, { x, y, r, ratio, color, progress }) {
+    const size = (14 + 34 * progress) * ratio;
+    const alpha = 0.75 * (1 - 0.7 * progress);
+    const gradient = c.createRadialGradient(x, y, size * 0.3, x, y, size);
+    gradient.addColorStop(0, "#58d6c400");
+    gradient.addColorStop(0.65, "#58d6c4");
+    gradient.addColorStop(0.85, "#e0657e");
+    gradient.addColorStop(1, "#e0657e00");
+    disc(c, x, y, size, gradient, alpha);
+    shine(c, x, y, r, color);
+  },
+  supernova(c, { x, y, r, ratio, color, progress }) {
+    const size = r + 70 * ratio * Math.sqrt(progress);
+    const fade = 1 - progress;
+    glow(c, x, y, size * 1.2, color, 0.9 * fade + 0.05);
+    const gradient = c.createRadialGradient(x, y, size * 0.55, x, y, size);
+    gradient.addColorStop(0, "#ff8a5000");
+    gradient.addColorStop(0.8, "#ff8a50");
+    gradient.addColorStop(1, "#7db8ff00");
+    disc(c, x, y, size, gradient, 0.2 + 0.7 * fade);
+    disc(c, x, y, Math.max(3 * ratio, r * fade), "#ffffff");
+  },
+  "white-dwarf"(c, { x, y, r, color }) {
+    glow(c, x, y, r * 2.4, color, 0.7);
+    disc(c, x, y, r * 0.8, "#ffffff");
+  },
+  neutron(c, { x, y, r, color }) {
+    glow(c, x, y, r * 3, color, 0.8);
+    disc(c, x, y, r * 0.8, "#ffffff");
+    ellipse(c, x, y, r * 1.3, r * 1.3, 0, color, Math.max(1, r * 0.12), 0.8);
+  },
+  pulsar(c, { x, y, r, color, time }) {
+    beams(c, x, y, r * 6, 0.16, 0.6 + time * 2.2, "#8fd0ff", 0.9);
+    DRAW.neutron(c, { x, y, r, color });
+  },
+  magnetar(c, { x, y, r, time }) {
+    const tilt = 0.4 + 0.15 * Math.sin(time);
+    for (const size of [1.5, 2.3, 3.2]) {
+      for (const side of [-1, 1]) {
+        ellipse(c, x + side * size * r * Math.cos(tilt), y + side * size * r * Math.sin(tilt), size * r, size * r * 0.62, tilt, "#d08bff", Math.max(1, r * 0.13), 0.75);
+      }
+    }
+    glow(c, x, y, r * 2.6, "#d08bff", 0.8);
+    disc(c, x, y, r * 0.8, "#ffffff");
+  },
+  "black-hole"(c, { x, y, r, color }) {
+    glow(c, x, y, r * 2.6, color, 0.35);
+    ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.9);
+    disc(c, x, y, r, "#000000");
+    ellipse(c, x, y, r * 1.08, r * 1.08, 0, "#ffe2b8", Math.max(1, r * 0.12), 0.95);
+    // The near half of the disc passes in front.
+    ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.95, 0.15, Math.PI - 0.15);
+  },
+  quasar(c, { x, y, r, color, time }) {
+    beams(c, x, y, r * 7, 0.09, -Math.PI / 2 - 0.3, "#a9c8ff", 0.85 + 0.1 * Math.sin(time * 2));
+    glow(c, x, y, r * 3.4, "#fff0d0", 0.75);
+    ellipse(c, x, y, r * 2.4, r * 0.7, -0.3, "#fff6e0", r * 0.55, 0.95);
+    disc(c, x, y, r * 0.75, "#000000");
+    ellipse(c, x, y, r * 2.4, r * 0.7, -0.3, color, r * 0.4, 0.95, 0.15, Math.PI - 0.15);
+  }
+};
+
+export const GLYPHS = Object.freeze(Object.keys(DRAW));
+
+export function drawGlyph(context, name, options) {
+  context.save();
+  (DRAW[name] ?? DRAW.rocky)(context, options);
+  context.restore();
+}

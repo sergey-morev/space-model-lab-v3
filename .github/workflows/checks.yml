@@ -34,3 +34,6 @@ jobs:
       - name: Scenes and body edits
         if: ${{ !cancelled() }}
         run: node src/dev/scene-check.js
+      - name: Objects and star lives
+        if: ${{ !cancelled() }}
+        run: node src/dev/object-check.js

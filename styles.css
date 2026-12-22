@@ -88,6 +88,24 @@ dd { margin: 0; min-width: 0; font-family: Consolas, "SFMono-Regular", monospace
 .telemetry-values dt { font-size: 11px; color: var(--muted); }
 .telemetry-values dd { text-align: right; font-size: 13px; color: var(--accent); overflow-wrap: anywhere; }
 .telemetry-values > div:first-child dd { color: #e0e0e0; }
+.object-identity { display: flex; align-items: center; gap: 14px; margin: 14px 0; }
+.object-identity > div { display: grid; justify-items: start; gap: 5px; min-width: 0; }
+.object-identity strong { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.object-identity span { color: var(--muted); font-size: 12px; }
+#object-preview { flex: 0 0 auto; width: 96px; height: 96px; background: #080808; border: 1px solid var(--border); border-radius: 6px; }
+#play-life { border-color: #414141; }
+.slider-row { display: grid; grid-template-columns: auto 1fr; gap: 7px 10px; margin-top: 12px; font-size: 12px; }
+.slider-row label { color: var(--muted); }
+.slider-value { text-align: right; color: #d1d1d1; }
+.slider-row input { grid-column: 1 / -1; width: 100%; }
+input[type="range"]:disabled { opacity: 0.35; cursor: default; }
+.object-section .section-caption { margin: 12px 0 0; }
+.object-details { margin: 10px 0 0; font-size: 12px; color: #c7c7c7; }
+.object-fact, .field-guide p { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: #b9b9b9; }
+.field-guide { margin-top: 12px; }
+.field-guide h3 { margin: 12px 0 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.field-guide details { padding-left: 8px; }
+.field-guide p { margin: 0 0 8px; }
 .empty-selection { margin: 14px 0 0; color: var(--subtle); line-height: 1.6; font-size: 11px; max-width: 240px; }
 .selection-indicator { width: 5px; height: 5px; background: #474747; border-radius: 50%; }
 .selection-indicator.selected { background: var(--accent); }
@@ -153,7 +171,8 @@ details[open] > summary::before { content: "▾"; }
   input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
   input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
   .zoom-value { display: none; }
-  .edit-group select { height: 44px; font-size: 14px; }
+  .slider-row input[type="range"] { width: 100%; }
+  .edit-group select { height: 44px; font-size: 16px; }
   .control-group button:not(.icon-button, .run-button) { padding: 0 8px; }
   .workspace { grid-template-columns: 1fr; }
   .sim-area { height: clamp(260px, 52svh, 560px); min-height: 0; }

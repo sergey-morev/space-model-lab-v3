@@ -114,14 +114,22 @@ edit.js
 render/
 camera.js
 renderer.js
+glyphs.js
 ui/
 controls.js
 pointer.js
+object-panel.js
+objects/
+catalog.js
+stellar.js
+color.js
+facts.js
 dev/
 baseline.js
 hierarchy-check.js
 mutation-check.js
 scene-check.js
+object-check.js
 sandbox/
 index.html
 
@@ -1068,3 +1076,7 @@ D-v3-037 scenes and editing data flow
 scenes.js holds one immutable entry per tab; the first two reuse the accepted presets. edit.js returns new body lists and never changes its input. pointer.js turns pointer events into start, move and end callbacks and knows nothing about bodies. main.js connects them: a finished gesture produces a new body list, which replaces the simulation bodies and resets time, trails and the diagnostics reference.
 
 While a gesture is active the simulation waits, and the renderer draws the edited copy with a forecast computed by the real integrator. The camera follows the center of mass of systems with two or more bodies; this is projection only. For the page as a whole this section replaces the two-preset and selector rules of the D-v3-029 section above.
+
+D-v3-038 space objects data flow
+
+An object is a small record of what the sliders set: kind, mass, radius, temperature and life. catalog.js derives everything else from it: current mass, color, drawing and texts. It never touches position or velocity. edit.js puts an object on a body; the physics kernel reads only the resulting mass. object-panel.js reports slider moves and main.js applies them.

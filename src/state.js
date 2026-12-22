@@ -26,7 +26,8 @@ export function createAppState() {
       paused: true,
       selectedBodyId: null,
       adding: false,
-      newBodyMass: 0.0005,
+      following: false,
+      newObject: null,
       hint: "",
       speed: APP_CONFIG.simulation.defaultSpeed
     }

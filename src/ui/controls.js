@@ -13,7 +13,7 @@ export function initControls(options) {
     onZoomOut,
     onFit,
     onToggleAdding,
-    onMassChange,
+    onToggleFollow,
     onDelete,
     onToggleTwin,
     onShare
@@ -56,7 +56,6 @@ export function initControls(options) {
 
   const toggleButton = element("toggle-run");
   const speedControl = element("speed-control");
-  const massControl = element("mass-control");
   speedControl.value = String(state.ui.speed);
 
   toggleButton.addEventListener("click", () => {
@@ -74,7 +73,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-twin", onToggleTwin]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
@@ -82,7 +81,6 @@ export function initControls(options) {
     });
   }
   element("share-link").addEventListener("click", onShare);
-  massControl.addEventListener("change", () => onMassChange(Number(massControl.value)));
   speedControl.addEventListener("input", () => {
     onSpeedChange(Number(speedControl.value));
     speedControl.value = String(state.ui.speed);
@@ -111,6 +109,8 @@ export function initControls(options) {
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     element("delete-body").disabled = !selectedBody;
+    element("toggle-follow").disabled = !selectedBody;
+    element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
     // A relative drift means nothing when the reference energy is close to zero.
     const drift = diagnostics.comparison?.relativeEnergyDrift;
     element("accuracy-warning").hidden = !(Math.abs(diagnostics.reference?.totalEnergy) > 1e-9

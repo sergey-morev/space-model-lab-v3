@@ -302,15 +302,23 @@ edit.js
 render/
 camera.js
 renderer.js
+glyphs.js
 ui/
 controls.js
 pointer.js
+object-panel.js
+objects/
+catalog.js
+stellar.js
+color.js
+facts.js
 dev/
 baseline.js
 observable-check.js
 hierarchy-check.js
 mutation-check.js
 scene-check.js
+object-check.js
 sandbox/
 index.html
 
@@ -386,6 +394,7 @@ UI
 
 * src/ui/controls.js
 * src/ui/pointer.js - canvas gestures authorized by D-v3-037.
+* src/ui/object-panel.js, src/render/glyphs.js, src/objects/ - space objects authorized by D-v3-038.
 
 Development verification
 
@@ -394,6 +403,7 @@ Development verification
 * src/dev/hierarchy-check.js - dependency-free frozen Star–Planet–Moon finite-horizon verifier authorized by D-v3-029.
 * src/dev/mutation-check.js - dependency-free fault-injection check of the physics verifiers authorized by D-v3-033.
 * src/dev/scene-check.js - dependency-free check of scenes, body edits and shared links authorized by D-v3-037.
+* src/dev/object-check.js - dependency-free check of objects and star lives authorized by D-v3-038.
 
 ---
 

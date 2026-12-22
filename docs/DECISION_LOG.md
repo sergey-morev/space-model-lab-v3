@@ -1587,6 +1587,33 @@ Scenes start running, and speed is 1-30 fixed steps per tick with a default of 1
 
 ---
 
+D-v3-038 - Space objects, star lives and map navigation
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner asked for real kinds of objects with sliders for mass, size, temperature and age, a short reference, a time-lapse of a star's life, and a map that can be moved to keep up with bodies.
+
+Decision
+
+src/objects/ describes planets, stars and stellar remnants with textbook approximations. Gravity uses only their mass, where one mass unit is one solar mass. src/render/glyphs.js draws them and src/ui/object-panel.js shows sliders and facts.
+
+Boundaries
+
+* Force law, integrator, time step, softening and both accepted presets are unchanged. Everything stays Newtonian: no horizon, lensing, magnetic force, gas dynamics or collisions.
+* Changing an object keeps positions, velocities and time. Only the drift reference restarts, because energy is not conserved while a mass is changed by hand. This refines D-v3-037, where every edit restarts the experiment.
+* A star's life runs on its own clock, unrelated to orbital time. Lost mass leaves the system at once.
+* Stages and thresholds are simplified: 8 solar masses for a supernova, 20 for a black hole. Quasar masses are scaled down. Drawn sizes are compressed and symbolic.
+* Bodies without an object are shown as the kind that fits their mass. This is a guess for display.
+
+Consequences
+
+Dragging empty space always moves the map without stopping the world, except while a new body is being placed. Added bodies are placed one at a time. src/dev/object-check.js joins the automatic run.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1628,3 +1655,4 @@ Accepted:
 * D-v3-035 - Experimental sandbox page kept outside the accepted cockpit
 * D-v3-036 - Checks run automatically on GitHub
 * D-v3-037 - One page with scene tabs and draggable bodies (supersedes D-v3-035)
+* D-v3-038 - Space objects, star lives and map navigation

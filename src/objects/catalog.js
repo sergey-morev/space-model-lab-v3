@@ -1,0 +1,220 @@
+import { glowColor, stopColor } from "./color.js";
+import { FACTS } from "./facts.js";
+import { LIFE, luminosityOf, mainSequenceYears, massForMainSequence, starAt, whiteDwarfRadius } from "./stellar.js";
+
+// An object is { kind, mass, radius, temperature, life }: what the sliders set.
+// Everything else (current mass, look, texts) is derived by describe().
+// Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
+
+const EARTH_MASS = 3.003e-6;
+const JUPITER_MASS = 9.546e-4;
+const SUN_KM = 695700;
+const EARTH_RADIUS = 6371 / SUN_KM;
+const JUPITER_RADIUS = 69911 / SUN_KM;
+const HORIZON_KM = 2.953;
+const NEUTRON_STAR_KM = 12;
+const EARTH = { mass: EARTH_MASS, massName: "Earth", radius: EARTH_RADIUS, radiusName: "Earth" };
+const JUPITER = { mass: JUPITER_MASS, massName: "Jupiter", radius: JUPITER_RADIUS, radiusName: "Jupiter" };
+const scaled = ([low, high], unit) => [low * unit, high * unit];
+
+const compact = (label, about) => ({
+  label, about, mass: [1.2, 2.2], temperature: [1e5, 1e7], sizeOf: () => NEUTRON_STAR_KM / SUN_KM, colorOf: () => "#bcd6ff"
+});
+
+export const KINDS = Object.freeze({
+  rocky: {
+    label: "Rocky planet", unit: EARTH, mass: scaled([0.01, 10], EARTH_MASS), radius: scaled([0.2, 2.5], EARTH_RADIUS), temperature: [40, 2500],
+    typicalRadius: (mass) => EARTH_RADIUS * (mass / EARTH_MASS) ** 0.27,
+    colorOf: (t) => stopColor([[90, "#cfe6f2"], [230, "#a9cfe0"], [288, "#4f97d1"], [350, "#c79a62"], [800, "#a0623f"], [1500, "#ff6a2b"], [2500, "#ffb35c"]], t)
+  },
+  ice: {
+    label: "Ice giant", unit: EARTH, mass: scaled([10, 50], EARTH_MASS), radius: scaled([3, 7], EARTH_RADIUS), temperature: [40, 1500],
+    typicalRadius: (mass) => 3.9 * EARTH_RADIUS * (mass / (17 * EARTH_MASS)) ** 0.4,
+    colorOf: (t) => stopColor([[60, "#5b86e5"], [120, "#7fc9d9"], [500, "#8fa9c4"], [1500, "#d9705a"]], t)
+  },
+  gas: {
+    label: "Gas giant", unit: JUPITER, mass: scaled([0.15, 13], JUPITER_MASS), radius: scaled([0.8, 2], JUPITER_RADIUS), temperature: [60, 2800],
+    colorOf: (t) => stopColor([[130, "#d8b384"], [250, "#e9e6dd"], [500, "#6f9bd6"], [1100, "#5b5560"], [1700, "#b5533c"], [2800, "#ff9a5c"]], t)
+  },
+  brown: {
+    label: "Brown dwarf", unit: JUPITER, mass: scaled([13, 80], JUPITER_MASS), temperature: [300, 2800],
+    sizeOf: () => 0.95 * JUPITER_RADIUS,
+    colorOf: (t) => stopColor([[300, "#5a2f52"], [1200, "#93403a"], [2800, "#df6b3c"]], t)
+  },
+  star: { label: "Star", mass: [80 * JUPITER_MASS, 60], radius: [0.05, 1500], temperature: [2000, 110000], life: true },
+  "white-dwarf": { label: "White dwarf", mass: [0.17, 1.38], temperature: [4000, 150000], sizeOf: whiteDwarfRadius, colorOf: glowColor },
+  neutron: compact("Neutron star"),
+  pulsar: compact("Pulsar"),
+  magnetar: compact("Magnetar"),
+  "black-hole": { label: "Black hole", mass: [3, 100], sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#ff9d4d" },
+  quasar: { label: "Quasar", mass: [50, 200], sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#a9c8ff" }
+});
+
+export const isKind = (kind) => Object.hasOwn(KINDS, kind);
+
+const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
+
+export function createObject(kind, { mass, radius, temperature, life } = {}) {
+  const spec = KINDS[kind];
+  const at = (value, range) => clamp(Number.isFinite(value) ? value : Math.sqrt(range[0] * range[1]), range);
+  const object = { kind, mass: at(mass, spec.mass), radius: null, temperature: null, life: null };
+  if (spec.life) return Object.freeze({ ...object, life: clamp(Number.isFinite(life) ? life : 0.4, [0, 1]) });
+  if (spec.temperature) object.temperature = at(temperature, spec.temperature);
+  if (spec.radius) object.radius = at(radius ?? spec.typicalRadius?.(object.mass) ?? JUPITER_RADIUS, spec.radius);
+  return Object.freeze(object);
+}
+
+// The palette: ready-made starting points, all adjustable afterwards.
+export const PALETTE = Object.freeze([
+  ["rocky", "Rocky planet", "rocky", { mass: EARTH_MASS, temperature: 288 }],
+  ["ice", "Ice giant", "ice", { mass: 17 * EARTH_MASS, temperature: 60 }],
+  ["gas", "Gas giant", "gas", { mass: JUPITER_MASS, temperature: 130 }],
+  ["brown", "Brown dwarf", "brown", { mass: 40 * JUPITER_MASS, temperature: 1500 }],
+  ["cloud", "Gas cloud", "star", { mass: 1, life: 0.03 }],
+  ["red-dwarf", "Red dwarf", "star", { mass: 0.25, life: 0.35 }],
+  ["sun", "Sun-like star", "star", { mass: 1, life: LIFE.protostar + 0.46 * (LIFE.main - LIFE.protostar) }],
+  ["blue-star", "Blue star", "star", { mass: 12, life: 0.3 }],
+  ["red-giant", "Red giant", "star", { mass: 1.5, life: 0.82 }],
+  ["white-dwarf", "White dwarf", "white-dwarf", { mass: 0.6, temperature: 12000 }],
+  ["neutron", "Neutron star", "neutron", { mass: 1.4, temperature: 1e6 }],
+  ["pulsar", "Pulsar", "pulsar", { mass: 1.4, temperature: 1e6 }],
+  ["magnetar", "Magnetar", "magnetar", { mass: 1.5, temperature: 5e6 }],
+  ["black-hole", "Black hole", "black-hole", { mass: 10 }],
+  ["quasar", "Quasar", "quasar", { mass: 100 }]
+].map(([id, name, kind, values]) => Object.freeze({ id, name, object: createObject(kind, values) })));
+
+// Bodies from the ready-made scenes have only a mass. This guesses what they could be.
+export function inferObject(mass) {
+  if (mass > KINDS.star.mass[1]) return createObject("black-hole", { mass });
+  if (mass >= KINDS.brown.mass[1]) return createObject("star", { mass });
+  if (mass >= KINDS.gas.mass[1]) return createObject("brown", { mass });
+  if (mass >= 50 * EARTH_MASS) return createObject("gas", { mass, temperature: 130 });
+  if (mass >= 10 * EARTH_MASS) return createObject("ice", { mass, temperature: 60 });
+  return createObject("rocky", { mass, temperature: 288 });
+}
+
+function short(value) {
+  if (value === 0) return "0";
+  const size = Math.abs(value);
+  if (size >= 1e5 || size < 1e-3) {
+    const [digits, power] = value.toExponential(1).split("e");
+    return `${Number(digits)}×10${String(Number(power)).replace(/./g, (sign) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[sign] ?? "⁻")}`;
+  }
+  return Number(value.toPrecision(3)).toLocaleString("en-US");
+}
+
+const amount = (value, one, many) => `${short(value)} ${short(value) === "1" ? one : many}`;
+const suns = (value) => amount(value, "Sun", "Suns");
+
+function yearsText(years) {
+  if (years < 1e6) return `${short(Math.round(years / 1e3))} thousand years`;
+  if (years < 1e9) return `${short(years / 1e6)} million years`;
+  return `${short(years / 1e9)} billion years`;
+}
+
+function spectralClass(temperature) {
+  const [name] = [["O", 30000], ["B", 10000], ["A", 7500], ["F", 6000], ["G", 5200], ["K", 3700], ["M", 0]].find(([, low]) => temperature >= low);
+  return name;
+}
+
+// Real sizes differ a billion times, so the drawing compresses them. Order is kept.
+const drawnRadius = (radius) => 4 + 27 * Math.max(0, Math.min(1, (Math.log10(radius) + 5) / 8)) ** 2.2;
+
+const STAGE_LABELS = {
+  cloud: "Gas cloud", protostar: "Protostar", "red-giant": "Red giant", "red-supergiant": "Red supergiant",
+  "blue-supergiant": "Blue supergiant", "blue-dwarf": "Blue dwarf (predicted)", nebula: "Planetary nebula", fading: "Fading star", supernova: "Supernova"
+};
+
+function sizeText(radius, unit) {
+  if (unit) return amount(radius / unit.radius, `${unit.radiusName} radius`, `${unit.radiusName} radii`);
+  const km = radius * SUN_KM;
+  return km < 1e5 ? `${short(km)} km radius` : amount(radius, "Sun radius", "Sun radii");
+}
+
+function describeStar(object) {
+  const star = starAt(object.mass, object.life);
+  if (star.stage === "remnant") {
+    const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, temperature: star.remnant.kind === "white-dwarf" ? 100000 : 1e7 }));
+    return { ...remnant, label: `${remnant.label} (remnant)`, mass: star.mass, ageText: `after ${yearsText(star.years)}` };
+  }
+  const { stage, progress, radius, temperature } = star;
+  const cloudy = stage === "cloud";
+  const shining = !cloudy && stage !== "supernova";
+  const kelvinClass = shining ? spectralClass(temperature) : null;
+  const luminosity = shining ? luminosityOf(radius, temperature) : null;
+  return {
+    label: (stage.startsWith("red") && temperature > 5000 ? "Swelling star" : STAGE_LABELS[stage]) ?? (temperature < 3700 ? "Red dwarf" : kelvinClass === "G" ? "Sun-like star" : `${kelvinClass}-type star`),
+    about: stage, glyph: stage === "main" || stage === "fading" || stage === "blue-dwarf" ? "star" : stage.endsWith("giant") ? "giant" : stage,
+    progress, mass: star.mass, radius, temperature,
+    color: cloudy ? stopColor([[10, "#6d6fb3"], [300, "#a4689a"], [2000, "#e08a62"]], temperature) : glowColor(temperature),
+    drawn: cloudy ? 34 - 16 * progress : stage === "supernova" ? 16 : stage === "nebula" ? Math.max(6, drawnRadius(radius)) : drawnRadius(radius),
+    sizeText: cloudy ? "thousands of AU, shrinking" : stage === "supernova" ? "expanding shell" : sizeText(radius),
+    ageText: cloudy ? "before birth" : `${yearsText(star.years)} old`,
+    details: [
+      ["Brightness", luminosity === null ? stage === "supernova" ? "rivals a galaxy" : "dark" : suns(luminosity)],
+      ["Hydrogen lasts", yearsText(mainSequenceYears(object.mass))]
+    ]
+  };
+}
+
+const cache = new WeakMap();
+
+export function describe(object) {
+  if (cache.has(object)) return cache.get(object);
+  const spec = KINDS[object.kind];
+  let view;
+  if (spec.life) {
+    view = describeStar(object);
+  } else {
+    const radius = object.radius ?? spec.sizeOf(object.mass);
+    const density = 1.408 * object.mass / radius ** 3;
+    view = {
+      label: spec.label, about: object.kind, glyph: object.kind, progress: 0, mass: object.mass, radius, temperature: object.temperature,
+      color: spec.colorOf(object.temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : object.kind === "quasar" ? 11 : object.kind === "black-hole" ? 6 + 3 * Math.log10(object.mass) : 5,
+      sizeText: spec.temperature ? sizeText(radius, spec.unit) : `${short(radius * SUN_KM)} km horizon`,
+      ageText: "",
+      details: spec.temperature ? [["Density", `${short(density)} g/cm³`]] : []
+    };
+  }
+  view = Object.freeze({ ...view, fact: FACTS[view.about] });
+  cache.set(object, view);
+  return view;
+}
+
+const toFraction = (value, [low, high]) => Math.log(clamp(value, [low, high]) / low) / Math.log(high / low);
+const fromFraction = (fraction, [low, high]) => low * (high / low) ** fraction;
+const onMainSequence = (object) => object.life >= LIFE.protostar && object.life < LIFE.main;
+
+// One row per slider: position from 0 to 1, whether it can be moved, and its text.
+export function sliders(object) {
+  const spec = KINDS[object.kind];
+  const view = describe(object);
+  const linked = Boolean(spec.life) && onMainSequence(object);
+  const changed = spec.life && Math.abs(view.mass / object.mass - 1) > 1e-9;
+  const mass = spec.unit ? amount(object.mass / spec.unit.mass, spec.unit.massName, `${spec.unit.massName}s`) : suns(object.mass);
+  return {
+    mass: { fraction: toFraction(object.mass, spec.mass), enabled: true, text: changed ? `${mass} at birth, ${short(view.mass)} now` : mass },
+    size: { fraction: spec.radius && view.radius ? toFraction(view.radius, spec.radius) : 0, enabled: linked || object.radius !== null, text: view.sizeText },
+    temperature: {
+      fraction: spec.temperature && view.temperature ? toFraction(view.temperature, spec.temperature) : 0,
+      enabled: linked || object.temperature !== null,
+      text: view.temperature ? `${short(Math.round(view.temperature))} K` : "n/a"
+    },
+    life: { fraction: object.life ?? 0, enabled: Boolean(spec.life), text: spec.life ? view.ageText : "n/a" }
+  };
+}
+
+export function setSlider(object, name, fraction) {
+  const spec = KINDS[object.kind];
+  if (!sliders(object)[name].enabled) return object;
+  if (name === "life") return createObject(object.kind, { ...object, life: fraction });
+  if (name === "mass") {
+    const mass = fromFraction(fraction, spec.mass);
+    return createObject(object.kind, { ...object, mass, radius: spec.typicalRadius ? undefined : object.radius ?? undefined });
+  }
+  const property = name === "size" ? "radius" : "temperature";
+  const value = fromFraction(fraction, spec[property]);
+  return createObject(object.kind, spec.life
+    ? { ...object, mass: massForMainSequence(property, value, object.life, spec.mass) }
+    : { ...object, [property]: value });
+}

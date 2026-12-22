@@ -274,12 +274,20 @@ edit.js
 render/
 camera.js
 renderer.js
+glyphs.js
 ui/
 controls.js
 pointer.js
+object-panel.js
+objects/
+catalog.js
+stellar.js
+color.js
+facts.js
 dev/
 baseline.js
 scene-check.js
+object-check.js
 sandbox/
 index.html
 
