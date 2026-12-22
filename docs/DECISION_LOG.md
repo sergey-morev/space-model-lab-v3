@@ -1657,6 +1657,34 @@ This supersedes the part of D-v3-030 that keeps four invariant values on the fir
 
 ---
 
+D-v3-041 - Real systems and scene groups
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner asked for ready-made scenes with the new objects and for real, published systems, without crowding the page.
+
+Decision
+
+Scenes are split into two groups, Playground and Real systems, and only one group is shown at a time. A supernova scene joins the playground. Nine real systems are built in src/simulation/real-systems.js from published masses, periods and eccentricities, each with a short text and a link to its source.
+
+Boundaries
+
+* Force law, integrator, time step, softening and both accepted presets are unchanged.
+* Orbit sizes are not entered by hand. They follow from Kepler's third law, and scene-check compares them with the published sizes where a source was found.
+* Orbits are drawn flat, and positions do not match any date. This is not an ephemeris.
+* Colors and sizes come from the object catalogue, not from measurements of these stars.
+* No relativity: the neutron stars and black holes here never spiral in. The distance between the two black holes is our choice.
+* TIC 290061484 is drawn with circular orbits because its published eccentricities were not checked.
+
+Consequences
+
+Real systems show real time instead of simulation time in the status bar. A life that is played is no longer an edit, so Restart brings the star back.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1701,3 +1729,4 @@ Accepted:
 * D-v3-038 - Space objects, star lives and map navigation
 * D-v3-039 - Documents reconciled with the repository
 * D-v3-040 - Phone layout puts sliders next to the map
+* D-v3-041 - Real systems and scene groups

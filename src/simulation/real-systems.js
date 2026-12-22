@@ -1,0 +1,117 @@
+import { KINDS, createObject } from "../objects/catalog.js";
+import { setObject } from "./edit.js";
+
+// Real systems built from published masses, periods and eccentricities.
+// Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
+// one time unit lasts daysPerUnit(au) days. Orbit sizes are not typed in: they follow
+// from Kepler's third law, and scene-check compares them with the published ones.
+// Orbits are drawn flat and start at their widest point.
+
+const YEAR = 365.2569; // days a massless body needs for one orbit at 1 AU around one solar mass
+export const daysPerUnit = (au) => YEAR * au ** 1.5 / (2 * Math.PI);
+
+const EARTH = KINDS.rocky.unit.mass;
+const JUPITER = KINDS.gas.unit.mass;
+
+function body(id, name, kind, values) {
+  const plain = { id, name, role: "real system", position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+  return setObject([plain], id, createObject(kind, values));
+}
+
+const massOf = (bodies) => bodies.reduce((sum, item) => sum + item.mass, 0);
+const shift = (bodies, part, { x, y, vx, vy }) => bodies.map((item) => ({
+  ...item,
+  position: { x: item.position.x + part * x, y: item.position.y + part * y },
+  velocity: { x: item.velocity.x + part * vx, y: item.velocity.y + part * vy }
+}));
+
+// Puts two groups on an orbit around their common center of mass.
+function orbit(au, inner, outer, { days, e = 0, angle = 0 }) {
+  const mass = massOf(inner) + massOf(outer);
+  const size = (mass * (days / daysPerUnit(au) / (2 * Math.PI)) ** 2) ** (1 / 3);
+  const distance = size * (1 + e);
+  const speed = Math.sqrt(mass / size * (1 - e) / (1 + e));
+  const step = { x: distance * Math.cos(angle), y: distance * Math.sin(angle), vx: -speed * Math.sin(angle), vy: speed * Math.cos(angle) };
+  return [...shift(inner, -massOf(outer) / mass, step), ...shift(outer, massOf(inner) / mass, step)];
+}
+
+const planets = (au, center, list) => list.reduce((bodies, [name, kind, mass, days, angle, e]) =>
+  orbit(au, bodies, body(name, name, kind, { mass, temperature: 288 }), { days, angle, e }), center);
+
+const NOTE = "Published masses, periods and shapes, drawn flat. Real orbits are tilted. Not an ephemeris: positions do not match any date.";
+const arxiv = (id) => `https://arxiv.org/abs/${id}`;
+
+export const REAL_SYSTEMS = [
+  {
+    id: "sirius", au: 15,
+    hint: "The brightest star in the night sky is two stars.",
+    about: "Sirius B was predicted in 1844 from the wobble of Sirius A and seen in 1862. It is a white dwarf: about one Sun of mass in a ball the size of Earth. One orbit takes 50 years.",
+    source: ["Bond et al. 2017, Hubble", arxiv("1703.10625")],
+    bodies: orbit(15, body("sirius-a", "Sirius A", "star", { mass: 2.063, life: 0.35 }), body("sirius-b", "Sirius B", "white-dwarf", { mass: 1.018, temperature: 25000 }), { days: 50.1284 * 365.25, e: 0.59142 })
+  },
+  {
+    id: "kepler-16", au: 1,
+    hint: "A planet with two suns, like Tatooine. Drag it closer in.",
+    about: "In 2011 the Kepler telescope confirmed a planet about the size of Saturn that circles two stars at once. If the two suns were one, its year here would be the published 229 days. The uneven pull of a pair shortens it to 220.",
+    source: ["Doyle et al. 2011, Kepler", arxiv("1109.3432")],
+    bodies: orbit(1,
+      orbit(1, body("a", "Kepler-16 A", "star", { mass: 0.6897, life: 0.4 }), body("b", "Kepler-16 B", "star", { mass: 0.2026, life: 0.4 }), { days: 41.0792, e: 0.1594 }),
+      body("planet", "Kepler-16 b", "gas", { mass: 0.333 * JUPITER, temperature: 188 }), { days: 228.776, e: 0.0069, angle: 1 })
+  },
+  {
+    id: "trappist-1", au: 0.1,
+    hint: "Seven planets packed around a tiny star.",
+    about: "All seven planets are about as big as Earth or smaller, and all orbit far closer than Mercury does around the Sun. Their years last from 1.5 to 19 days and keep near-simple ratios, like notes in a chord.",
+    source: ["Agol et al. 2021", arxiv("2010.01074")],
+    bodies: planets(0.1, body("star", "TRAPPIST-1", "star", { mass: 0.0898, life: 0.3 }), [
+      ["b", 1.374, 1.510826, 0], ["c", 1.308, 2.421937, 2.1], ["d", 0.388, 4.049219, 4.4], ["e", 0.692, 6.101013, 1.2],
+      ["f", 1.039, 9.20754, 5.4], ["g", 1.321, 12.352446, 3.2], ["h", 0.326, 18.772866, 0.6]
+    ].map(([name, mass, days, angle]) => [name, "rocky", mass * EARTH, days, angle]))
+  },
+  {
+    id: "pulsar-planets", au: 0.5,
+    hint: "Three planets around a dead star.",
+    about: "PSR B1257+12 has the first planets confirmed outside the Solar System, announced in 1992. Tiny shifts in the pulsar's ticking gave them away. They probably formed after the supernova.",
+    source: ["Konacki & Wolszczan 2003", arxiv("astro-ph/0305536")],
+    bodies: planets(0.5, body("pulsar", "PSR B1257+12", "pulsar", { mass: 1.4 }), [
+      ["b", "rocky", 0.02 * EARTH, 25.262, 0], ["c", "rocky", 4.3 * EARTH, 66.5419, 2.4], ["d", "rocky", 3.9 * EARTH, 98.2114, 4.5]
+    ])
+  },
+  {
+    id: "triple-star", au: 0.15,
+    hint: "Two stars circle each other while a third circles both.",
+    about: "TIC 290061484, reported in 2024 from NASA's TESS data, had the shortest outer orbit of any known triple star: 24.5 days. The inner pair takes 1.8 days. Drawn here with circular orbits; a distant fourth star is left out.",
+    source: ["Kostov et al. 2024, TESS", arxiv("2410.01711")],
+    bodies: orbit(0.15,
+      orbit(0.15, body("aa", "Star Aa", "star", { mass: 6.85, life: 0.35 }), body("ab", "Star Ab", "star", { mass: 6.11, life: 0.35 }), { days: 1.8 }),
+      body("b", "Star B", "star", { mass: 7.9, life: 0.35 }), { days: 24.5, angle: 2 })
+  },
+  {
+    id: "cygnus-x1", au: 0.1,
+    hint: "A blue supergiant feeding a black hole.",
+    about: "This X-ray source was found in 1964 and became the first widely accepted black hole. Gas blown off the star falls in, heats up and shines in X-rays. The two are four times closer to each other than the Earth is to the Sun.",
+    source: ["Miller-Jones et al. 2021", arxiv("2102.09091")],
+    bodies: orbit(0.1, body("star", "Blue supergiant", "star", { mass: 40.6, life: 0.7 }), body("hole", "Cygnus X-1", "black-hole", { mass: 21.2 }), { days: 5.6, e: 0.0189 })
+  },
+  {
+    id: "gaia-bh1", au: 1,
+    hint: "A Sun-like star circling something dark.",
+    about: "Reported in 2022: the Gaia telescope saw a star wobble around nothing visible. The black hole swallows almost no gas, so it does not shine in X-rays. It is about 1,600 light-years away.",
+    source: ["Nagarajan et al. 2024", arxiv("2312.05313")],
+    bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27 }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
+  },
+  {
+    id: "hulse-taylor", au: 0.01,
+    hint: "Two neutron stars, one orbit every 7.75 hours.",
+    about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. This page has Newton's gravity only, so here the orbit never shrinks.",
+    source: ["Weisberg & Huang 2016", arxiv("1606.02744")],
+    bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438 }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
+  },
+  {
+    id: "black-holes", au: 0.005,
+    hint: "The pair behind the first gravitational waves ever caught.",
+    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Without Einstein's gravity they never merge here.",
+    source: ["LIGO and Virgo 2016", arxiv("1602.03839")],
+    bodies: orbit(0.005, body("a", "36 Suns", "black-hole", { mass: 36 }), body("b", "29 Suns", "black-hole", { mass: 29 }), { days: 0.02476 })
+  }
+].map((scene) => Object.freeze({ ...scene, group: "real", note: NOTE }));

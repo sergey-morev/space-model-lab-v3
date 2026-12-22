@@ -7,6 +7,7 @@ import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotio
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "./simulation/edit.js";
+import { daysPerUnit } from "./simulation/real-systems.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
@@ -78,7 +79,7 @@ function objectOf(id) {
 
 // Changing an object keeps time and motion going. The drift reference restarts,
 // because energy is not conserved while a mass is being changed by hand.
-function changeObject(id, object) {
+function changeObject(id, object, { played = false } = {}) {
   if (object === objectOf(id)) return;
   if (!bodyById(id)) {
     state.ui.newObject = object;
@@ -87,8 +88,11 @@ function changeObject(id, object) {
   const { simulation } = state;
   simulation.bodies = setObject(simulation.bodies, id, object);
   if (simulation.twin) simulation.twin = setObject(simulation.twin, id, object);
-  start = { ...start, bodies: setObject(start.bodies, id, object) };
-  simulation.edited = true;
+  // A played life is not an edit: Restart brings the star back as it was.
+  if (!played) {
+    start = { ...start, bodies: setObject(start.bodies, id, object) };
+    simulation.edited = true;
+  }
   state.diagnostics.reference = snapshotOf(simulation.bodies);
   updateDiagnosticsCurrent();
 }
@@ -102,7 +106,7 @@ function playLife(nowMs) {
   }
   const elapsed = Math.min(100, Math.max(0, nowMs - (life.lastMs ?? nowMs)));
   life.lastMs = nowMs;
-  if (elapsed > 0) changeObject(life.id, setSlider(object, "life", Math.min(1, object.life + elapsed / 1000 / LIFE_SECONDS)));
+  if (elapsed > 0) changeObject(life.id, setSlider(object, "life", Math.min(1, object.life + elapsed / 1000 / LIFE_SECONDS)), { played: true });
 }
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
@@ -157,14 +161,31 @@ function fitCamera(view) {
   state.ui.following = false;
 }
 
+// Some scenes open with a star life already playing.
+function playSceneLife(scene) {
+  life = scene.life && !reducedMotion ? { id: scene.life, lastMs: null } : null;
+}
+
+function showAbout({ about = "", source = null } = {}) {
+  document.getElementById("scene-about").hidden = !about;
+  document.getElementById("scene-about-text").textContent = about;
+  if (source) {
+    const link = document.getElementById("scene-source");
+    link.textContent = source[0];
+    link.href = source[1];
+  }
+}
+
 function loadScene(id) {
   const scene = getScene(id);
-  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false });
+  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, daysPerUnit: scene.au ? daysPerUnit(scene.au) : null });
+  state.ui.sceneGroup = scene.group;
+  showAbout(scene);
   select(null);
-  life = null;
   state.ui.adding = Boolean(scene.adding);
   state.ui.hint = scene.hint;
   begin(scene.bodies, Boolean(scene.twin));
+  playSceneLife(scene);
   fitCamera(scene.view);
 }
 
@@ -179,7 +200,8 @@ function loadLink() {
   if (!bodies) {
     return false;
   }
-  Object.assign(state.simulation, { presetId: "shared-link", note: "Opened from a shared link.", edited: true });
+  Object.assign(state.simulation, { presetId: "shared-link", note: "Opened from a shared link.", edited: true, daysPerUnit: null });
+  showAbout();
   select(null);
   life = null;
   state.ui.adding = false;
@@ -340,22 +362,32 @@ canvas.addEventListener("wheel", (event) => {
   zoomBy(Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.001), pointer.pointOf(event));
 }, { passive: false });
 
+const groups = {};
+for (const { id, group } of SCENES) (groups[group] ??= []).push(id);
+
+function openScene(id) {
+  // Drop a shared start from the address, so a reload does not bring it back.
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  loadScene(id);
+}
+
 const controls = initControls({
   document,
   state,
   sceneIds: SCENES.map((scene) => scene.id),
+  sceneGroups: groups,
   onTogglePaused() {
     state.ui.paused = !state.ui.paused;
   },
   onReset() {
     begin(start.bodies, start.twin);
+    playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
     if (!cameraAdjusted) fitCamera(state.simulation.edited ? null : getScene(state.simulation.presetId).view);
   },
-  onSceneChange(id) {
-    // Drop a shared start from the address, so a reload does not bring it back.
-    if (location.hash) history.replaceState(null, "", location.pathname);
-    loadScene(id);
+  onGroupChange(group) {
+    if (group !== state.ui.sceneGroup || state.simulation.presetId === "shared-link") openScene(groups[group][0]);
   },
+  onSceneChange: openScene,
   onSpeedChange(speed) {
     state.ui.speed = clampStepsPerTick(speed);
   },

@@ -34,13 +34,24 @@
       </header>
 
       <nav class="scene-tabs" aria-label="Scenes">
+        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-real" type="button" aria-pressed="false">Real systems</button></span>
         <button id="scene-normalized-educational-nbody" type="button" aria-pressed="false">Planets</button>
         <button id="scene-normalized-star-planet-moon" type="button" aria-pressed="false">Moon</button>
         <button id="scene-figure-eight" type="button" aria-pressed="false">Figure eight</button>
         <button id="scene-two-suns" type="button" aria-pressed="false">Two suns</button>
         <button id="scene-intruder" type="button" aria-pressed="false">Intruder</button>
         <button id="scene-chaos" type="button" aria-pressed="false">Chaos</button>
+        <button id="scene-supernova" type="button" aria-pressed="false">Supernova</button>
         <button id="scene-empty" type="button" aria-pressed="false">Empty</button>
+        <button id="scene-sirius" type="button" aria-pressed="false" hidden>Sirius</button>
+        <button id="scene-kepler-16" type="button" aria-pressed="false" hidden>Kepler-16</button>
+        <button id="scene-trappist-1" type="button" aria-pressed="false" hidden>TRAPPIST-1</button>
+        <button id="scene-pulsar-planets" type="button" aria-pressed="false" hidden>Pulsar planets</button>
+        <button id="scene-triple-star" type="button" aria-pressed="false" hidden>Triple star</button>
+        <button id="scene-cygnus-x1" type="button" aria-pressed="false" hidden>Cygnus X-1</button>
+        <button id="scene-gaia-bh1" type="button" aria-pressed="false" hidden>Gaia BH1</button>
+        <button id="scene-hulse-taylor" type="button" aria-pressed="false" hidden>Two neutron stars</button>
+        <button id="scene-black-holes" type="button" aria-pressed="false" hidden>Two black holes</button>
       </nav>
 
       <div class="command-bar" role="group" aria-label="Simulation controls">
@@ -99,6 +110,12 @@
             <p id="object-details" class="object-details"></p>
             <p id="object-fact" class="object-fact"></p>
             <details class="field-guide"><summary>Field guide</summary><div id="field-guide"></div></details>
+          </section>
+
+          <section id="scene-about" class="inspector-section" aria-labelledby="scene-about-heading" hidden>
+            <h2 id="scene-about-heading">About this scene</h2>
+            <p id="scene-about-text" class="object-fact"></p>
+            <p class="scene-source">Source: <a id="scene-source" href="#" target="_blank" rel="noopener"></a></p>
           </section>
 
           <section class="inspector-section telemetry-section" aria-labelledby="telemetry-heading">

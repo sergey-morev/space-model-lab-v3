@@ -1,5 +1,7 @@
-import { circularOrbitVelocity } from "./edit.js";
+import { PALETTE, createObject } from "../objects/catalog.js";
+import { addBody, circularOrbitVelocity } from "./edit.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID, getPreset } from "./presets.js";
+import { REAL_SYSTEMS } from "./real-systems.js";
 
 const body = (id, name, mass, color, visualRadius, x, y, vx, vy) => ({
   id, name, role: "sandbox body", mass, color, visualRadius, position: { x, y }, velocity: { x: vx, y: vy }
@@ -24,8 +26,13 @@ function inRestFrame(bodies) {
 
 const NOTE = "Normalized educational units only. A playground scene, not covered by the accepted baseline.";
 
-// One entry per tab, in tab order. The first two are the accepted presets, unchanged.
-export const SCENES = Object.freeze([
+const pick = (id) => PALETTE.find((item) => item.id === id).object;
+const DOOMED = createObject("star", { mass: 12, life: 0.74 });
+const doomedSystem = [["rocky", 0.8, 0.4], ["gas", 1.25, 2.6], ["ice", 1.7, 4.6]].reduce(
+  (bodies, [id, radius, angle]) => addBody(bodies, pick(id), { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }),
+  addBody([], DOOMED, { x: 0, y: 0 }));
+
+const PLAYGROUND = [
   { id: BASELINE_PRESET_ID, hint: "Drag any body to a new place.", bodies: getPreset(BASELINE_PRESET_ID).bodies, note: getPreset(BASELINE_PRESET_ID).note },
   { id: HIERARCHY_PRESET_ID, hint: "Drag the Moon away from its planet and see who keeps it.", bodies: getPreset(HIERARCHY_PRESET_ID).bodies, note: getPreset(HIERARCHY_PRESET_ID).note },
   {
@@ -69,8 +76,22 @@ export const SCENES = Object.freeze([
       body("c", "C", 1, "#8fb7ff", 10, -1.43, -1.17, 0.74, 0.21)
     ]
   },
+  {
+    // "life" names the star whose life plays when the scene opens.
+    id: "supernova",
+    life: "added-1",
+    view: { x: 3, y: 3 },
+    hint: "A dying giant with three planets. Wait for it.",
+    note: NOTE,
+    about: "The star throws away most of its mass, so its gravity can no longer hold the planets. A real one was seen from Earth in the year 1054. Its wreck is the Crab Nebula, with a pulsar inside, photographed by the Webb telescope in 2023.",
+    source: ["Crab Nebula by Webb, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light"],
+    bodies: inRestFrame(doomedSystem)
+  },
   { id: "empty", adding: true, hint: "Tap to place a body, drag to throw it.", note: NOTE, bodies: [] }
-]);
+].map((scene) => Object.freeze({ ...scene, group: "play" }));
+
+// One entry per tab, in tab order. The first two are the accepted presets, unchanged.
+export const SCENES = Object.freeze([...PLAYGROUND, ...REAL_SYSTEMS]);
 
 export function getScene(id) {
   return SCENES.find((scene) => scene.id === id) ?? SCENES[0];
