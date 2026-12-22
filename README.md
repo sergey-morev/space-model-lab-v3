@@ -76,6 +76,8 @@ node src/dev/hierarchy-check.js
 node src/dev/mutation-check.js
 ```
 
+GitHub runs these checks, plus `node sandbox/check.js`, on every pull request and every push to `main`.
+
 Accepted baseline metrics:
 
 ```text

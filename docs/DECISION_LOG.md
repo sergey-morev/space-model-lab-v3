@@ -1540,6 +1540,25 @@ The page is publicly reachable on GitHub Pages. Removing the directory does not 
 
 ---
 
+D-v3-036 - Checks run automatically on GitHub
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The checks were run by hand, so a forgotten run could let a broken change reach the public page.
+
+Decision
+
+.github/workflows/checks.yml runs the four src/dev checks and sandbox/check.js on every pull request and on every push to main. It has read-only access, uses no secrets and installs no project dependencies. Third-party actions are pinned to exact commits.
+
+Consequences
+
+A failed check is visible on the pull request. It does not block merging unless the owner makes it a required check in the repository settings. The workflow does not deploy anything and does not cover browser layout or gestures.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1579,3 +1598,4 @@ Accepted:
 * D-v3-033 - Fault-injection check of the physics verifiers accepted
 * D-v3-034 - Agent attribution disabled in commits and pull requests
 * D-v3-035 - Experimental sandbox page kept outside the accepted cockpit
+* D-v3-036 - Checks run automatically on GitHub

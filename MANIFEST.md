@@ -658,6 +658,7 @@ The active v3 source set is:
 * src/dev/observable-check.js as a dependency-free observable-layer verification runner
 * .claude/settings.json as the agent attribution policy authorized by D-v3-034
 * sandbox/ as the experimental page authorized by D-v3-035
+* .github/workflows/checks.yml as the automatic check run authorized by D-v3-036
 * implementation files under the approved repository structure
 
 This manifest intentionally contains no archive list, no migration checklist, and no phase-specific completion target.

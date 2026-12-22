@@ -1,0 +1,36 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Every check runs even if an earlier one fails, so one run shows all failures.
+      - name: Baseline
+        run: node src/dev/baseline.js
+      - name: Observable layer
+        if: ${{ !cancelled() }}
+        run: node src/dev/observable-check.js
+      - name: Hierarchy
+        if: ${{ !cancelled() }}
+        run: node src/dev/hierarchy-check.js
+      - name: Fault injection
+        if: ${{ !cancelled() }}
+        run: node src/dev/mutation-check.js
+      - name: Sandbox
+        if: ${{ !cancelled() }}
+        run: node sandbox/check.js
