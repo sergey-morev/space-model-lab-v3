@@ -1453,6 +1453,67 @@ The fault-injection script is not part of the repository.
 
 ---
 
+D-v3-032 - Refresh-rate-independent simulation rate accepted
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The main loop ran a fixed number of steps per animation frame, so the same scenario ran about twice as fast on a 120 Hz display as on a 60 Hz display. Individual steps were still correct.
+
+Decision
+
+src/simulation/clock.js converts frame timestamps into whole 60 Hz ticks. Speed 1-4 now means fixed steps per tick, which preserves the previous rate on a 60 Hz display. At most 100 ms is caught up after a stall; paused and hidden time is not replayed.
+
+Consequences
+
+Browser time decides only how many ticks run and never becomes a physics dt. Force law, integrator, dt, presets and tolerances are unchanged. Displays slower than 10 frames per second run slower than real time because of the catch-up cap. observable-check.js covers refresh rates from 30 to 240 Hz, jitter, stalls and pause.
+
+Not decided
+
+No render interpolation is added, so motion updates at 60 Hz on faster displays.
+
+---
+
+D-v3-033 - Fault-injection check of the physics verifiers accepted
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+D-v3-031 found the baseline gap with a fault-injection script that was not part of the repository, so reviewers could not repeat the experiment.
+
+Decision
+
+src/dev/mutation-check.js is added. It copies src/ to temporary directories, injects nine known physics faults and requires both baseline.js and hierarchy-check.js to report a failed gate for each. An unmodified control copy must pass. Crashes, timeouts and stale source anchors fail the run instead of counting as detections.
+
+Consequences
+
+Changing the mutated lines in gravity.js or integrator.js requires updating the matching fault. The script never writes to the working tree and adds no dependency or runtime feature. This supersedes the "Not decided" note in D-v3-031.
+
+Not decided
+
+Detecting these nine faults does not prove that every possible fault is detected.
+
+---
+
+D-v3-034 - Agent attribution disabled in commits and pull requests
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Decision
+
+.claude/settings.json turns off automatic agent attribution and session links in commits and pull requests. Private session links do not belong in public repository metadata.
+
+Consequences
+
+Existing public history is not rewritten. The file does not affect the application, physics or checks. It covers agent sessions that read project settings; other tools need their own configuration.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1488,3 +1549,6 @@ Accepted:
 * D-v3-029 - Single hierarchical Star–Planet–Moon demonstrator scope accepted
 * D-v3-030 - Bounded mobile polish and public preview packaging scope accepted
 * D-v3-031 - Baseline physical-law checks scope accepted
+* D-v3-032 - Refresh-rate-independent simulation rate accepted
+* D-v3-033 - Fault-injection check of the physics verifiers accepted
+* D-v3-034 - Agent attribution disabled in commits and pull requests

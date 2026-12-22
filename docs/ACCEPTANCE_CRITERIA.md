@@ -622,7 +622,7 @@ Browser behavior:
 * deterministic starfield/background does not flicker while paused
 * play/pause works
 * reset works
-* speed works as fixed integer steps per animation frame
+* speed works as fixed integer steps per 60 Hz tick, independent of display refresh rate (D-v3-032)
 * zoom works as render-only camera projection
 * body selection works
 * selected body highlight works

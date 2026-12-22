@@ -268,6 +268,7 @@ simulation/
 presets.js
 reset.js
 step.js
+clock.js
 render/
 camera.js
 renderer.js
@@ -434,7 +435,7 @@ Accepted implementation state:
 * no GR, black holes, or lensing
 * browser sandbox visible through local HTTP
 * render/UI/camera separated from physics
-* fixed integer steps per animation frame
+* fixed integer steps per 60 Hz tick, independent of display refresh rate (D-v3-032)
 * camera zoom is render-only
 * body selection and empty-space clear work
 * inspector updates every frame
