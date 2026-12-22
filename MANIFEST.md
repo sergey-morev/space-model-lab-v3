@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-07-05 recovery capsule sync
+Revision: 2026-12-22 reconciliation (D-v3-039)
 
 ---
 
@@ -27,23 +27,9 @@ If a file is not listed here, it is not active source.
 
 2. Canonical rule
 
-Space Model Lab v3 has one active source set.
+This repository is the only active source set. Each document has one version, at the path given here.
 
-The active source set uses the SML-V3-CANONICAL marker in the current working source collection.
-
-The marker is a source-management label only.
-
-Canonical repository paths do not include the marker.
-
-Example:
-
-Current source collection name:
-
-SML-V3-CANONICAL PROJECT_SOURCE.md - Space Model Lab v3.txt
-
-Canonical repository path:
-
-PROJECT_SOURCE.md
+The line "Source marker: SML-V3-CANONICAL" in document headers is a leftover label from the original import. It carries no extra meaning.
 
 ---
 
@@ -52,10 +38,6 @@ PROJECT_SOURCE.md
 The following root documents are active source.
 
 PROJECT_SOURCE.md
-
-Current source file:
-
-SML-V3-CANONICAL PROJECT_SOURCE.md - Space Model Lab v3.txt
 
 Canonical repository path:
 
@@ -72,10 +54,6 @@ ACTIVE
 ---
 
 MANIFEST.md
-
-Current source file:
-
-SML-V3-CANONICAL MANIFEST.md - Space Model Lab v3.txt
 
 Canonical repository path:
 
@@ -97,10 +75,6 @@ The following documentation files are active source.
 
 DECISION_LOG.md
 
-Current source file:
-
-SML-V3-CANONICAL DECISION_LOG.md - Space Model Lab v3.txt
-
 Canonical repository path:
 
 docs/DECISION_LOG.md
@@ -116,10 +90,6 @@ ACTIVE
 ---
 
 LESSONS_INHERITED.md
-
-Current source file:
-
-SML-V3-CANONICAL LESSONS_INHERITED.md - Space Model Lab v3.txt
 
 Canonical repository path:
 
@@ -137,10 +107,6 @@ ACTIVE
 
 PHYSICS_CONTRACT.md
 
-Current source file:
-
-SML-V3-CANONICAL PHYSICS_CONTRACT.md - Space Model Lab v3.txt
-
 Canonical repository path:
 
 docs/PHYSICS_CONTRACT.md
@@ -156,10 +122,6 @@ ACTIVE
 ---
 
 ARCHITECTURE.md
-
-Current source file:
-
-SML-V3-CANONICAL ARCHITECTURE.md - Space Model Lab v3.txt
 
 Canonical repository path:
 
@@ -177,10 +139,6 @@ ACTIVE
 
 ACCEPTANCE_CRITERIA.md
 
-Current source file:
-
-SML-V3-CANONICAL ACCEPTANCE_CRITERIA.md - Space Model Lab v3.txt
-
 Canonical repository path:
 
 docs/ACCEPTANCE_CRITERIA.md
@@ -195,155 +153,46 @@ ACTIVE
 
 ---
 
-5. Active prompt files
+5. Prompt files
 
-The following prompt files are active source when created.
-
-codex_scaffold.md
-
-Current source file:
-
-SML-V3-CANONICAL codex_scaffold.md - Space Model Lab v3.txt
-
-Canonical repository path:
-
-prompts/codex_scaffold.md
-
-Purpose:
-
-Gives Codex the first scaffold task for the clean v3 source tree.
-
-Status:
-
-ACTIVE
-
-Constraint:
-
-This prompt must create the scaffold only. It must not implement extra product features, copy old code, or broaden scope.
+prompts/codex_scaffold.md is the completed first task, kept for history. Do not run it again.
 
 ---
 
-codex_physics_kernel.md
+6. Repository structure
 
-Current source file:
+Section 7 is the full list of files. Other documents point here instead of repeating it.
 
-Not created yet.
+No additional files should be created unless an accepted decision or prompt authorizes them.
 
-Canonical repository path:
-
-prompts/codex_physics_kernel.md
-
-Purpose:
-
-Adds the minimal physics kernel after scaffold acceptance.
-
-Status:
-
-DEFERRED
+Tool metadata directories such as .git/ and .agents/ are not source files.
 
 ---
 
-codex_render_ui.md
-
-Current source file:
-
-Not created yet.
-
-Canonical repository path:
-
-prompts/codex_render_ui.md
-
-Purpose:
-
-Connects render and UI after physics kernel and headless baseline are accepted.
-
-Status:
-
-DEFERRED
-
----
-
-6. Target repository structure
-
-The intended clean repository structure is:
-
-space-model-lab-v3/
-README.md
-PROJECT_SOURCE.md
-MANIFEST.md
-package.json
-index.html
-styles.css
-assets/
-cockpit-preview.png
-docs/
-DECISION_LOG.md
-LESSONS_INHERITED.md
-PHYSICS_CONTRACT.md
-ARCHITECTURE.md
-ACCEPTANCE_CRITERIA.md
-prompts/
-codex_scaffold.md
-src/
-main.js
-config.js
-state.js
-physics/
-vector.js
-gravity.js
-integrator.js
-simulation/
-presets.js
-reset.js
-step.js
-clock.js
-scenes.js
-edit.js
-render/
-camera.js
-renderer.js
-glyphs.js
-ui/
-controls.js
-pointer.js
-object-panel.js
-objects/
-catalog.js
-stellar.js
-color.js
-facts.js
-dev/
-baseline.js
-observable-check.js
-hierarchy-check.js
-mutation-check.js
-scene-check.js
-object-check.js
-sandbox/
-index.html
-
-This structure is intentionally small.
-
-No additional files should be created unless a later accepted decision or prompt explicitly authorizes them.
-
-Deferred future prompt paths (approved names, not yet created):
-
-* prompts/codex_physics_kernel.md
-* prompts/codex_render_ui.md
-
-These paths join the tree only when the corresponding prompt is approved and created.
-
-Tool metadata directories such as .git/ and .agents/ may exist in the repository root. They are tool metadata, not source files, and are not part of the canonical tree.
-
----
-
-7. Required implementation files
-
-The following implementation files are expected in the clean source tree.
+7. Files
 
 Runtime metadata
 
 * package.json - minimal Node runtime metadata for ES module execution. It must not introduce dependencies, devDependencies, build tooling, framework tooling, or test tooling.
+
+Documents
+
+* README.md
+* PROJECT_SOURCE.md
+* MANIFEST.md
+* LICENSE
+* docs/DECISION_LOG.md
+* docs/LESSONS_INHERITED.md
+* docs/PHYSICS_CONTRACT.md
+* docs/ARCHITECTURE.md
+* docs/ACCEPTANCE_CRITERIA.md
+* prompts/codex_scaffold.md - completed, history only.
+
+Repository settings
+
+* .gitignore
+* .claude/settings.json - agent attribution policy authorized by D-v3-034.
+* .github/workflows/checks.yml - automatic check run authorized by D-v3-036.
 
 Recovery capsule
 
@@ -359,6 +208,7 @@ Browser entry
 * index.html
 * styles.css
 * src/main.js
+* sandbox/index.html - redirect for old links, authorized by D-v3-037.
 
 Public presentation asset (owner-authorized screenshot/OG packaging):
 
@@ -389,12 +239,20 @@ Render
 
 * src/render/camera.js
 * src/render/renderer.js
+* src/render/glyphs.js - object drawings authorized by D-v3-038.
+
+Space objects, authorized by D-v3-038
+
+* src/objects/catalog.js
+* src/objects/stellar.js
+* src/objects/color.js
+* src/objects/facts.js
 
 UI
 
 * src/ui/controls.js
 * src/ui/pointer.js - canvas gestures authorized by D-v3-037.
-* src/ui/object-panel.js, src/render/glyphs.js, src/objects/ - space objects authorized by D-v3-038.
+* src/ui/object-panel.js - object sliders and facts authorized by D-v3-038.
 
 Development verification
 
@@ -412,7 +270,7 @@ Development verification
 The following files or modules must not be created unless a future accepted decision explicitly authorizes them.
 
 * src/physics/collisions.js
-* black-hole modules
+* black-hole physics modules (the black hole of D-v3-038 is only a heavy Newtonian body)
 * event-horizon modules
 * wormhole modules
 * real-ephemeris modules
@@ -487,33 +345,15 @@ Do not create placeholder modules that invite premature implementation.
 
 ---
 
-10. Current source collection rule
+10. One version rule
 
-At the source-collection level, active files use the SML-V3-CANONICAL marker.
-
-Current active source collection should contain only files that begin with SML-V3-CANONICAL.
-
-If a file does not begin with SML-V3-CANONICAL, it is not active source in the current collection.
-
-If an older marker remains beside a SML-V3-CANONICAL replacement, the older marked file must be removed.
-
-This is a source-hygiene rule.
-
-It is not a repository path rule.
+There must never be two active versions of the same document. Edit files in place; git keeps the history.
 
 ---
 
-11. File replacement rule
+11. Outside copies
 
-When replacing a source file:
-
-1. create the new SML-V3-CANONICAL file
-2. copy the full replacement content into it
-3. verify the new file exists
-4. remove the older marked version
-5. keep only one active version of that canonical file
-
-There must never be two active versions of the same canonical document.
+Copies of these documents in chats, uploads or shared drives are not active source.
 
 ---
 
@@ -589,86 +429,18 @@ Do not turn this manifest into a progress log.
 
 ---
 
-15. Current milestone state
+15. Current state
 
-Current accepted milestone:
+The newest entries in docs/DECISION_LOG.md describe what the page does now. Standing constraints:
 
-* Task 11B - GitHub Pages public preview accepted
-
-Original local Codex workspace used during v0 import:
-
-* C:\Users\infor\Documents\Codex\2026-07-01\new-chat
-
-This path is historical import context, not a universal project root.
-
-The portable canonical project root is the checked-out GitHub repository root after clone or pull.
-
-Current runtime posture:
-
-* plain JavaScript modules
-* no framework
-* no dependencies
-* no devDependencies
-* no build system
-* no TypeScript
-* no browser automation baseline
-* no new physics beyond accepted Newtonian v0
-* default runtime preset uses generic educational bodies: Sun, Inner A, Inner B, Middle, Outer A, Outer B
-* D-v3-029 authorizes exactly one additional fixed Star–Planet–Moon scenario; feature acceptance remains subject to audit/merge
-* live invariant telemetry accepted
-* barycenter / center-of-mass marker accepted
-* no-dependency Node local launcher accepted
-* repo-local recovery capsule accepted
-* GitHub Pages public preview accepted
-
-Current accepted browser preview path:
-
-* start-space-model-lab.bat is the canonical Windows launch path
-* tools/serve-local.js is the canonical Node local server
-* http://127.0.0.1:4173/ is the accepted local preview URL
-* https://sergey-morev.github.io/space-model-lab-v3/ is the accepted public preview URL
-* npm run preview is an alternate script path when npm is available
-* direct file:// index.html is not the canonical acceptance path
-* .exe packaging is not accepted in this milestone
-
-Current accepted visual presentation:
-
-* darker cockpit-style browser sandbox
-* deterministic renderer-owned starfield
-* renderer-owned bounded trails
-* reset clears renderer presentation trails
-* visual caches are not source files and are not stored in simulation state
-
-Current accepted inspector posture:
-
-* normalized-units disclaimer is visible in the inspector
-* selected-body diagnostics are read-only UI display
-* origin distance and world speed are display-only; reference-relative diagnostics live in derived state.diagnostics.current.relativeMotionByBodyId, never in bodies
-* no approximate orbital period is accepted in the current inspector
+* plain JavaScript modules; no framework, dependencies, build system or TypeScript
+* no physics beyond the accepted Newtonian model
+* the two accepted presets are the only scenes behind the accepted checks
+* local preview: tools/serve-local.js, or start-space-model-lab.bat on Windows, at http://127.0.0.1:4173/
+* public preview: https://sergey-morev.github.io/space-model-lab-v3/, served from the root of main
 
 ---
 
 16. Manifest decision
 
-The active v3 source set is:
-
-* 00_READ_FIRST.md as repo-local recovery checkpoint
-* PROJECT_SOURCE.md
-* MANIFEST.md
-* docs/DECISION_LOG.md
-* docs/LESSONS_INHERITED.md
-* docs/PHYSICS_CONTRACT.md
-* docs/ARCHITECTURE.md
-* docs/ACCEPTANCE_CRITERIA.md
-* prompts/codex_scaffold.md
-* future approved prompts when created
-* package.json as minimal Node runtime metadata
-* tools/serve-local.js as the no-dependency local HTTP server
-* start-space-model-lab.bat as the Windows launch helper
-* src/dev/observable-check.js as a dependency-free observable-layer verification runner
-* .claude/settings.json as the agent attribution policy authorized by D-v3-034
-* sandbox/index.html as a redirect for old links, authorized by D-v3-037
-* .github/workflows/checks.yml as the automatic check run authorized by D-v3-036
-* implementation files under the approved repository structure
-
-This manifest intentionally contains no archive list, no migration checklist, and no phase-specific completion target.
+The active v3 source set is the list in section 7. A file that is not listed there is not active source.

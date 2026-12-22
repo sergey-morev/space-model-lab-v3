@@ -1614,6 +1614,30 @@ Dragging empty space always moves the map without stopping the world, except whi
 
 ---
 
+D-v3-039 - Documents reconciled with the repository
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner asked for a review after finding a personal local path in the public documents. The recovery capsule still described the July milestone, the file tree was repeated in three documents and incomplete in each, and the manifest referred to import files that are not in the repository.
+
+Decision
+
+* The local workspace path is removed from all documents. This supersedes the permission in D-v3-020 to keep it as history.
+* The repository is the only source set. The SML-V3-CANONICAL marker from D-v3-002 no longer selects active files.
+* MANIFEST.md, section 7, is the only file list.
+* 00_READ_FIRST.md is short and points to details instead of repeating them. When sources disagree, a newer decision wins over an older document.
+* The scaffold prompt is completed and kept only for history. The two prompts that were planned but never written are dropped.
+* assets/cockpit-preview.png shows the current page. Its name stays, because published previews link to it.
+
+Consequences
+
+Older entries in this log and milestone sections in docs/ keep their original wording as a record of their date. Runtime is unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1656,3 +1680,4 @@ Accepted:
 * D-v3-036 - Checks run automatically on GitHub
 * D-v3-037 - One page with scene tabs and draggable bodies (supersedes D-v3-035)
 * D-v3-038 - Space objects, star lives and map navigation
+* D-v3-039 - Documents reconciled with the repository

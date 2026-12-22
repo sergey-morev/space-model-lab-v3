@@ -79,67 +79,11 @@ Physics must not know that a screen exists.
 
 4. Intended source tree
 
-Target repository structure:
-
-space-model-lab-v3/
-README.md
-PROJECT_SOURCE.md
-MANIFEST.md
-package.json
-index.html
-styles.css
-docs/
-DECISION_LOG.md
-LESSONS_INHERITED.md
-PHYSICS_CONTRACT.md
-ARCHITECTURE.md
-ACCEPTANCE_CRITERIA.md
-prompts/
-codex_scaffold.md
-src/
-main.js
-config.js
-state.js
-physics/
-vector.js
-gravity.js
-integrator.js
-simulation/
-presets.js
-reset.js
-step.js
-clock.js
-scenes.js
-edit.js
-render/
-camera.js
-renderer.js
-glyphs.js
-ui/
-controls.js
-pointer.js
-object-panel.js
-objects/
-catalog.js
-stellar.js
-color.js
-facts.js
-dev/
-baseline.js
-hierarchy-check.js
-mutation-check.js
-scene-check.js
-object-check.js
-sandbox/
-index.html
+MANIFEST.md, section 7, lists every file.
 
 No additional files should be created unless an accepted decision or approved prompt authorizes them.
 
 Do not create src/physics/collisions.js without a future accepted decision.
-
-Deferred future prompt paths (approved names, not yet created): prompts/codex_physics_kernel.md, prompts/codex_render_ui.md.
-
-Tool metadata directories such as .git/ and .agents/ may exist in the repository root. They are tool metadata, not source files.
 
 ---
 
@@ -803,7 +747,7 @@ Invariant telemetry formulas must not live in the inspector. Shared diagnostics 
 
 The inspector may display formatted read-only invariant telemetry from state.diagnostics.
 
-The inspector must not become a physics editor by default.
+The inspector may change an object only through the sliders of D-v3-038, which main.js applies.
 
 The inspector must not mutate simulation state except through approved controls.
 
@@ -826,15 +770,14 @@ Allowed initial controls:
 * body selection
 * simple inspector toggle if needed
 
+Later decisions added scene tabs, body editing and shared links (D-v3-037) and object sliders (D-v3-038).
+
 Do not add by default:
 
-* scenario editor
-* save/load
-* advanced presets
 * mission tools
 * collision settings
 * ephemeris controls
-* black-hole controls
+* relativistic black-hole controls
 
 Controls must remain minimal.
 
@@ -1026,15 +969,15 @@ Known Task 6C limitations:
 
 The accepted public preview architecture after Task 11B is:
 
-* GitHub Pages serves the browser cockpit from branch main, folder / root
+* GitHub Pages serves the page from branch main, folder / root
 * public URL is https://sergey-morev.github.io/space-model-lab-v3/
 * Pages serves the same static index.html, styles.css, and JavaScript module graph as the local preview
 * no build step, dependency, bundler, Action, or runtime server is required for Pages
 * Pages is public presentation, not invariant verification authority
 * local baseline validation remains node src/dev/baseline.js
-* live cockpit includes invariant telemetry and barycenter marker
+* live page includes invariant telemetry and barycenter marker
 * direct file:// index.html remains outside acceptance
-* screenshot assets remain deferred and optional
+* the shared preview image is assets/cockpit-preview.png
 
 This public preview architecture must remain separate from physics, simulation, renderer, UI, camera, and baseline behavior.
 

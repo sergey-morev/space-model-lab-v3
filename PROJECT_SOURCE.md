@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-07-05 recovery capsule sync
+Revision: 2026-12-22 reconciliation (D-v3-039)
 
 ---
 
@@ -90,7 +90,7 @@ v3 is not:
 * a real astronomical prediction system
 * a NASA ephemeris tool
 * a relativistic simulator
-* a black-hole simulator
+* a black-hole simulator (heavy bodies are drawn as black holes, but gravity stays Newtonian)
 * an eclipse predictor
 * a mission planner
 * a 3D engine
@@ -209,10 +209,6 @@ The active source set is defined by:
 * approved prompts under prompts/
 * implementation files under the approved source tree
 
-The current source collection uses the SML-V3-CANONICAL marker for active files.
-
-Canonical repository paths do not include the marker.
-
 Only one active version of each canonical file may exist.
 
 ---
@@ -237,63 +233,9 @@ Complexity must be earned by later decisions.
 
 ---
 
-11. Expected repository shape
+11. Repository shape
 
-Target repository structure:
-
-space-model-lab-v3/
-README.md
-PROJECT_SOURCE.md
-MANIFEST.md
-package.json
-index.html
-styles.css
-docs/
-DECISION_LOG.md
-LESSONS_INHERITED.md
-PHYSICS_CONTRACT.md
-ARCHITECTURE.md
-ACCEPTANCE_CRITERIA.md
-prompts/
-codex_scaffold.md
-src/
-main.js
-config.js
-state.js
-physics/
-vector.js
-gravity.js
-integrator.js
-simulation/
-presets.js
-reset.js
-step.js
-clock.js
-scenes.js
-edit.js
-render/
-camera.js
-renderer.js
-glyphs.js
-ui/
-controls.js
-pointer.js
-object-panel.js
-objects/
-catalog.js
-stellar.js
-color.js
-facts.js
-dev/
-baseline.js
-scene-check.js
-object-check.js
-sandbox/
-index.html
-
-This structure should stay small unless a later accepted decision changes it.
-
-Deferred future prompt paths (approved names, not yet created): prompts/codex_physics_kernel.md, prompts/codex_render_ui.md. They join the tree only when the corresponding prompt is approved and created.
+MANIFEST.md, section 7, lists every file. The structure should stay small unless an accepted decision changes it.
 
 ---
 
@@ -422,110 +364,18 @@ The project fails if it becomes a large impressive prototype with hidden couplin
 
 ---
 
-17. Current accepted milestone
+17. Current state
 
-Current accepted milestone:
+The page is public at https://sergey-morev.github.io/space-model-lab-v3/ and is served from the root of main. The newest entries in docs/DECISION_LOG.md describe what it does now; the README holds the accepted baseline metrics.
 
-* Task 11B - GitHub Pages public preview accepted
+Constraints that still hold:
 
-Original local Codex workspace used during v0 import:
-
-* C:\Users\infor\Documents\Codex\2026-07-01\new-chat
-
-This path is historical import context, not portable canon.
-
-The portable canonical project root is the checked-out GitHub repository root after clone or pull.
-
-Accepted implementation state:
-
-* normalized Newtonian N-body physics kernel
-* G=1
-* dt=0.001
-* softening=0.001
-* Velocity Verlet / Kick-Drift-Kick integration
-* six-body educational preset: Sun, Inner A, Inner B, Middle, Outer A, Outer B
-* no real ephemerides
-* no collisions
-* no GR, black holes, or lensing
-* browser sandbox visible through local HTTP
-* render/UI/camera separated from physics
-* fixed integer steps per 60 Hz tick, independent of display refresh rate (D-v3-032)
-* camera zoom is render-only
-* body selection and empty-space clear work
-* inspector updates every frame
-* inspector shows normalized educational units disclaimer
-* selected-body inspector diagnostics are UI-only and read-only
-* derived inspector values are not stored in body or state
-* live invariant telemetry visible in the browser
-* barycenter / center-of-mass marker visible in the browser
-* deterministic renderer-owned starfield
-* renderer-owned bounded trails
-* no-dependency local HTTP launcher accepted
-* Windows launcher accepted as the canonical double-click launch path
-* repo-local recovery capsule accepted
-* GitHub Pages public preview accepted at https://sergey-morev.github.io/space-model-lab-v3/
-
-Task 5C accepted baseline:
-
-* final status PASS
-* finite-state PASS
-* repeatability PASS
-* body count stable
-* timestep count stable
-* relative energy drift: 4.290851857533e-11
-* momentum drift: 7.808913380318e-20
-* relative angular momentum drift: 3.213114654476e-15
-
-Task 5C accepted limitations:
-
-* git unavailable in PATH
-* missing/non-finite inspector fallback was code-inspected, not forced in browser
-
-Task 6C accepted launch path:
-
-* start-space-model-lab.bat is the canonical Windows launch path
-* tools/serve-local.js is the canonical Node built-in local server
-* http://127.0.0.1:4173/ is the canonical browser URL
-* npm run preview is an alternate script path when npm is available
-* direct file:// index.html is not an acceptance path for the ES-module app
-
-Task 6C accepted launcher constraints:
-
-* no .exe packaging
-* no Python launcher
-* no Electron or Tauri
-* no bundler
-* no dependencies
-* no build system
-
-Task 7B accepted recovery path:
-
-* 00_READ_FIRST.md is the first file a future Codex/new-chat run should read
-* 00_READ_FIRST.md summarizes the v0 local milestone and points to canonical docs
-* 00_READ_FIRST.md does not replace PROJECT_SOURCE.md, MANIFEST.md, or docs/
-* repo working tree and canonical docs remain authoritative if a conflict appears
-* local Codex workspace paths are historical import context unless a future task explicitly declares otherwise
-
-Task 11B accepted public preview path:
-
-* GitHub Pages public preview is live at https://sergey-morev.github.io/space-model-lab-v3/
-* Pages source is branch main, folder / root
-* accepted deployed commit at verification time is 843ca0143b3fe644445f466297ea9871d1b36866
-* live cockpit includes T10B live invariant telemetry and T10C barycenter marker
-* Pages does not replace local baseline validation
-* screenshot remains deferred and optional
-
-Current constraints remain:
-
-* no framework
-* no dependencies
-* no build system
-* no new physics beyond accepted Newtonian v0
-* no collision, ephemeris, GR, black-hole, or lensing behavior
-* start-space-model-lab.bat plus Node local server is the canonical local launch path
-* local HTTP server at http://127.0.0.1:4173/ is the canonical local browser preview path
-* GitHub Pages at https://sergey-morev.github.io/space-model-lab-v3/ is the accepted public preview path
-* direct file:// index.html is not the canonical acceptance path
+* normalized Newtonian 2D gravity with G=1, dt=0.001 and softening=0.001
+* Velocity Verlet / Kick-Drift-Kick integration with fixed integer steps per 60 Hz tick (D-v3-032)
+* no collisions, real ephemerides, relativity or lensing
+* a black hole or quasar on the page is a heavy Newtonian body with a drawing (D-v3-038)
+* no framework, dependencies, build system or packaging
+* the working root is the checked-out repository root
 
 ---
 

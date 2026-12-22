@@ -31,7 +31,7 @@ Choose a scene, drag a body and see how the system responds. Hints on the page e
 
 There are no collisions: bodies pass through each other. After a very close encounter the fixed time step loses accuracy, and the page warns when energy drift exceeds the accepted tolerance. The accepted checks validate the reference scenes, not systems you have edited.
 
-GitHub Pages is the public presentation path. It does not replace local baseline validation.
+GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 
 ## Run Locally
 
@@ -120,11 +120,3 @@ Reviewer questions:
 * Is the governance useful, or is it becoming process theater?
 * Is this README sufficient to understand the project in 60 seconds?
 * Do selection, reference values and invariants stay consistent across restarts, scene changes and camera zoom?
-
-## GitHub Pages Status
-
-The T9A/T11A static readiness audits found the project structurally compatible with GitHub Pages because paths are relative and JavaScript imports are case-clean.
-
-GitHub Pages is configured from branch `main`, folder `/ root`, and is accepted as the public preview path.
-
-The README and Open Graph / large-image card metadata share one real browser capture. It adds no build step, tracking script or external asset dependency. Social platforms may cache previews after deployment.
