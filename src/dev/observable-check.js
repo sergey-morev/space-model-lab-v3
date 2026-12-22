@@ -9,6 +9,7 @@ import {
 } from "../simulation/diagnostics.js";
 import { initControls } from "../ui/controls.js";
 import { resetSimulation } from "../simulation/reset.js";
+import { createTickClock } from "../simulation/clock.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID } from "../simulation/presets.js";
 
 const EPSILON = 1e-12;
@@ -398,12 +399,39 @@ function assertScenarioRendering() {
   assert.equal(node("scenario-control").value, BASELINE_PRESET_ID);
 }
 
+function assertTickClock() {
+  const seconds = 10;
+  for (const refreshRate of [30, 59.94, 60, 75, 120, 144, 240]) {
+    const clock = createTickClock();
+    let ticks = 0;
+    for (let frame = 0; frame <= refreshRate * seconds; frame += 1) {
+      ticks += clock.advance(frame * 1000 / refreshRate);
+    }
+    assert.ok(Math.abs(ticks - 60 * seconds) <= 1, `${refreshRate} Hz display ran ${ticks} ticks in ${seconds} s`);
+  }
+
+  const jittered = createTickClock();
+  jittered.advance(0);
+  for (let frame = 1; frame <= 600; frame += 1) {
+    const jitterMs = frame % 2 === 0 ? 3 : -3;
+    assert.equal(jittered.advance(frame * 1000 / 60 + jitterMs), 1, "jitter must not skip or double ticks at 60 Hz");
+  }
+
+  const stalled = createTickClock();
+  stalled.advance(0);
+  assert.equal(stalled.advance(60_000), 6, "a long stall is capped at 100 ms");
+  assert.equal(stalled.advance(59_000), 0, "a backwards timestamp adds no ticks");
+  stalled.reset();
+  assert.equal(stalled.advance(120_000), 0, "time spent paused is not replayed");
+}
+
 try {
   runCheck("computeBarycenter", assertBarycenterBehavior);
   runCheck("createInvariantSnapshot", assertInvariantSnapshotBehavior);
   runCheck("compareInvariantSnapshot barycenter boundary", assertComparisonBoundary);
   runCheck("invariant telemetry fake-DOM rendering", assertTelemetryRendering);
   runCheck("scenario routing and reference-relative fake-DOM rendering", assertScenarioRendering);
+  runCheck("simulation rate independent of display refresh rate", assertTickClock);
   console.log("OBSERVABLE LAYER CHECK: PASS");
 } catch (error) {
   console.error("OBSERVABLE LAYER CHECK: FAIL");

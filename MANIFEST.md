@@ -296,6 +296,7 @@ simulation/
 presets.js
 reset.js
 step.js
+clock.js
 render/
 camera.js
 renderer.js
@@ -364,6 +365,7 @@ Simulation
 * src/simulation/presets.js
 * src/simulation/reset.js
 * src/simulation/step.js
+* src/simulation/clock.js - fixed 60 Hz tick clock authorized by D-v3-032.
 * src/simulation/diagnostics.js
 
 Render

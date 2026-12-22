@@ -108,6 +108,7 @@ simulation/
 presets.js
 reset.js
 step.js
+clock.js
 render/
 camera.js
 renderer.js
@@ -920,7 +921,7 @@ The accepted browser sandbox architecture after Task 4C is:
 * renderer does not mutate body mass, position, velocity, or acceleration
 * main loop uses fixed integer calls to stepSimulation(state)
 * no variable browser frame dt is passed into physics
-* speed controls the number of fixed simulation steps per animation frame
+* speed controls the number of fixed simulation steps per 60 Hz tick (D-v3-032)
 * camera projection and zoom are render-only
 * inspector is read-only diagnostic UI
 * start-space-model-lab.bat plus the Node local server is the canonical launch path

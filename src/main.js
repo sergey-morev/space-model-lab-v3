@@ -1,13 +1,14 @@
 import { resetSimulation } from "./simulation/reset.js";
 import { stepSimulation } from "./simulation/step.js";
+import { createTickClock } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID } from "./simulation/presets.js";
 import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { initControls } from "./ui/controls.js";
 
-const MIN_STEPS_PER_FRAME = 1;
-const MAX_STEPS_PER_FRAME = 4;
+const MIN_STEPS_PER_TICK = 1;
+const MAX_STEPS_PER_TICK = 4;
 const MIN_CAMERA_ZOOM = 40;
 const MAX_CAMERA_ZOOM = 320;
 const CAMERA_ZOOM_STEP = 20;
@@ -17,6 +18,7 @@ const canvas = document.getElementById("space-canvas");
 const renderer = createRenderer(canvas);
 const state = resetSimulation();
 state.camera = createCamera(state.camera);
+const tickClock = createTickClock();
 
 let controls;
 
@@ -85,12 +87,12 @@ function resetApp(presetId = state.simulation.presetId) {
   renderer.resetPresentation();
 }
 
-function clampStepsPerFrame(speed) {
+function clampStepsPerTick(speed) {
   if (!Number.isFinite(speed)) {
-    return MIN_STEPS_PER_FRAME;
+    return MIN_STEPS_PER_TICK;
   }
 
-  return Math.max(MIN_STEPS_PER_FRAME, Math.min(MAX_STEPS_PER_FRAME, Math.trunc(speed)));
+  return Math.max(MIN_STEPS_PER_TICK, Math.min(MAX_STEPS_PER_TICK, Math.trunc(speed)));
 }
 
 function canvasPointFromEvent(event) {
@@ -134,7 +136,7 @@ controls = initControls({
     }
   },
   onSpeedChange(speed) {
-    state.ui.speed = clampStepsPerFrame(speed);
+    state.ui.speed = clampStepsPerTick(speed);
   },
   onZoomIn() {
     state.camera.zoom = Math.min(MAX_CAMERA_ZOOM, state.camera.zoom + CAMERA_ZOOM_STEP);
@@ -152,18 +154,21 @@ canvas.addEventListener("pointerleave", () => {
   canvas.style.cursor = "default";
 });
 
-function frame() {
+function frame(nowMs) {
   if (resizeCanvas()) {
     fitCameraToBodies();
   }
 
-  if (!state.ui.paused) {
-    const stepsThisFrame = clampStepsPerFrame(state.ui.speed);
-    for (let step = 0; step < stepsThisFrame; step += 1) {
+  if (state.ui.paused) {
+    tickClock.reset();
+  } else {
+    const steps = tickClock.advance(nowMs) * clampStepsPerTick(state.ui.speed);
+    for (let step = 0; step < steps; step += 1) {
       stepSimulation(state);
     }
-    updateDiagnosticsCurrent();
-    controls.updateInspector();
+    if (steps > 0) {
+      updateDiagnosticsCurrent();
+    }
   }
 
   renderer.draw(state, state.camera);
@@ -171,4 +176,4 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-frame();
+requestAnimationFrame(frame);

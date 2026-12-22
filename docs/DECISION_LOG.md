@@ -1453,6 +1453,29 @@ The fault-injection script is not part of the repository.
 
 ---
 
+D-v3-032 - Refresh-rate-independent simulation rate accepted
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The main loop ran a fixed number of steps per animation frame, so the same scenario ran about twice as fast on a 120 Hz display as on a 60 Hz display. Individual steps were still correct.
+
+Decision
+
+src/simulation/clock.js converts frame timestamps into whole 60 Hz ticks. Speed 1-4 now means fixed steps per tick, which preserves the previous rate on a 60 Hz display. At most 100 ms is caught up after a stall; paused and hidden time is not replayed.
+
+Consequences
+
+Browser time decides only how many ticks run and never becomes a physics dt. Force law, integrator, dt, presets and tolerances are unchanged. Displays slower than 10 frames per second run slower than real time because of the catch-up cap. observable-check.js covers refresh rates from 30 to 240 Hz, jitter, stalls and pause.
+
+Not decided
+
+No render interpolation is added, so motion updates at 60 Hz on faster displays.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1488,3 +1511,4 @@ Accepted:
 * D-v3-029 - Single hierarchical Star–Planet–Moon demonstrator scope accepted
 * D-v3-030 - Bounded mobile polish and public preview packaging scope accepted
 * D-v3-031 - Baseline physical-law checks scope accepted
+* D-v3-032 - Refresh-rate-independent simulation rate accepted

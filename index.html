@@ -43,7 +43,7 @@
           <button id="reset-sim" class="icon-button" type="button" title="Reset simulation" aria-label="Reset simulation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7A7 7 0 1 1 3 12M3 3v5h5"/></svg></button>
         </div>
         <div class="control-group speed-group">
-          <label for="speed-control">Steps / frame</label>
+          <label for="speed-control">Steps / tick</label>
           <input id="speed-control" type="range" min="1" max="4" step="1" value="1" aria-describedby="speed-value">
           <output id="speed-value" for="speed-control">1</output>
         </div>
@@ -112,7 +112,7 @@
               <div><dt>Bodies</dt><dd id="simulation-bodies">0</dd></div>
               <div><dt>Time</dt><dd id="simulation-time">0.000</dd></div>
               <div><dt>Steps</dt><dd id="simulation-steps">0</dd></div>
-              <div><dt>Fixed steps / frame</dt><dd id="simulation-speed">1</dd></div>
+              <div><dt>Fixed steps / tick (60 Hz)</dt><dd id="simulation-speed">1</dd></div>
               <div><dt>Camera scale</dt><dd id="simulation-zoom">180</dd></div>
               <div><dt>Selected body</dt><dd id="simulation-selected">none</dd></div>
             </dl>
