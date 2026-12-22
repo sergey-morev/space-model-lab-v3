@@ -1,4 +1,5 @@
 import { KINDS, createObject } from "../objects/catalog.js";
+import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
 
 // Real systems built from published masses, periods and eccentricities.
@@ -15,7 +16,9 @@ const JUPITER = KINDS.gas.unit.mass;
 
 function body(id, name, kind, values) {
   const plain = { id, name, role: "real system", position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
-  return setObject([plain], id, createObject(kind, values));
+  // The published mass is the mass now; heavy stars were born heavier.
+  const mass = kind === "star" ? birthMassFor(values.mass, values.life, KINDS.star.mass) : values.mass;
+  return setObject([plain], id, createObject(kind, { ...values, mass }));
 }
 
 const massOf = (bodies) => bodies.reduce((sum, item) => sum + item.mass, 0);

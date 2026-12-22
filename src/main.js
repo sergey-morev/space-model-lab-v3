@@ -454,7 +454,7 @@ const objectPanel = initObjectPanel({
       life = null;
       return;
     }
-    if (objectOf(id).life >= 1) changeObject(id, setSlider(objectOf(id), "life", 0));
+    if (objectOf(id).life >= (objectOf(id).kind === "star" ? 1 : 0.8)) changeObject(id, setSlider(objectOf(id), "life", 0));
     life = { id, lastMs: null };
   }
 });

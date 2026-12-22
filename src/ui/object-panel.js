@@ -1,4 +1,5 @@
 import { FACTS } from "../objects/facts.js";
+import { AGING } from "../objects/aging.js";
 import { PALETTE, describe, sliders } from "../objects/catalog.js";
 import { drawGlyph } from "../render/glyphs.js";
 
@@ -19,10 +20,14 @@ const GUIDE_NAMES = {
 };
 
 function noteFor(object, rows) {
-  if (!rows.life.enabled) return rows.size.enabled ? "" : "Mass alone sets the size.";
+  if (object.kind === "black-hole") return "Mass alone sets the size. A black hole hardly ages: it only changes by swallowing something.";
+  if (object.kind === "quasar") return "Mass alone sets the size. It shines only while there is gas to swallow, usually for tens of millions of years.";
+  if (AGING[object.kind]?.lit) return "Born hot, it cools with age until starlight sets the temperature. Its mass hardly changes.";
+  if (AGING[object.kind]) return "It only cools, so age and temperature move together. Its mass stays the same.";
+  if (!rows.mass.enabled) return "The star has lost most of its mass. Move the age back to change it.";
   return rows.size.enabled
-    ? "In its prime, a star's mass sets its size and temperature, so these three sliders move together."
-    : "At this stage mass and age decide the size and temperature.";
+    ? "In its prime, a star's mass sets its size and temperature, so these three sliders move together. Heavy stars slowly lose mass to their own wind."
+    : "At this stage mass and age decide the size and temperature. Giants blow away much of their gas.";
 }
 
 // Shows the selected body, or the object about to be added, and its sliders and facts.
@@ -31,6 +36,13 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
   const text = (id, value) => {
     if (element(id).textContent !== value) element(id).textContent = value;
   };
+  const scales = Object.fromEntries(SLIDERS.map((name) => {
+    const scale = document.createElement("span");
+    scale.className = "slider-ends";
+    scale.append(document.createElement("span"), document.createElement("span"));
+    element(`object-${name}-row`).append(scale);
+    return [name, scale];
+  }));
   let sliding = null;
   let shown = null;
 
@@ -96,6 +108,8 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
       if (sliding !== name) input.value = String(Math.round(row.fraction * RESOLUTION));
       input.setAttribute("aria-valuetext", row.text);
       text(`object-${name}-value`, row.text);
+      scales[name].hidden = input.hidden;
+      [...scales[name].children].forEach((end, i) => { end.textContent = row.ends[i] ?? ""; });
     }
     element("object-life-row").hidden = element("play-life").hidden = !rows.life.enabled;
     element("object-temperature-row").hidden = rows.temperature.text === "n/a" && !rows.life.enabled;

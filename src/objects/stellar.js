@@ -41,6 +41,16 @@ export function remnantOf(mass) {
   return { kind: "white-dwarf", mass: Math.min(0.98 * mass, 0.394 + 0.109 * mass) };
 }
 
+// Share of the birth mass a star has lost at a point of its prime or of its giant stage.
+// Light stars lose it as giants. Heavy ones blow strong winds all their life; how strong is uncertain by about half.
+function windLoss(mass, stage, progress) {
+  if (mass < RED_GIANT_MASS) return 0;
+  if (mass < SUPERNOVA_MASS) return stage === "main" ? 0 : 0.5 * (1 - remnantOf(mass).mass / mass) * progress ** 3;
+  const heavy = Math.max(0, Math.min(1, Math.log(mass / 10) / Math.log(6)));
+  const prime = 0.02 + 0.22 * heavy;
+  return stage === "main" ? prime * progress : prime + (0.08 + 0.28 * heavy) * progress ** 2;
+}
+
 function giantEnd(mass) {
   if (mass >= BLUE_SUPERGIANT_MASS) return { radius: 80, temperature: 18000 };
   if (mass >= SUPERNOVA_MASS) return { radius: 900, temperature: 3600 };
@@ -71,7 +81,7 @@ export function starAt(mass, life) {
   }
   if (life < LIFE.main) {
     const progress = (life - LIFE.protostar) / (LIFE.main - LIFE.protostar);
-    return { stage: "main", progress, mass, ...mainSequence(mass, progress), years: forming + lifetime * progress };
+    return { stage: "main", progress, mass: mass * (1 - windLoss(mass, "main", progress)), ...mainSequence(mass, progress), years: forming + lifetime * progress };
   }
   const old = forming + lifetime;
   if (life < LIFE.giant) {
@@ -79,7 +89,7 @@ export function starAt(mass, life) {
     const stage = mass < RED_GIANT_MASS ? "blue-dwarf" : mass >= BLUE_SUPERGIANT_MASS ? "blue-supergiant"
       : mass >= SUPERNOVA_MASS ? "red-supergiant" : "red-giant";
     return {
-      stage, progress, mass, radius: mixLog(turnoff.radius, swollen.radius, progress),
+      stage, progress, mass: mass * (1 - windLoss(mass, "giant", progress)), radius: mixLog(turnoff.radius, swollen.radius, progress),
       temperature: mixLog(turnoff.temperature, swollen.temperature, progress), years: old + 0.1 * lifetime * progress
     };
   }
@@ -95,9 +105,19 @@ export function starAt(mass, life) {
     return { stage: "supernova", progress, mass: remnant.mass, remnant, radius: null, temperature: mixLog(20000, 5000, progress), years };
   }
   return {
-    stage: mass < RED_GIANT_MASS ? "fading" : "nebula", progress, mass: mix(mass, remnant.mass, progress), remnant,
-    radius: mixLog(swollen.radius, whiteDwarfRadius(remnant.mass), progress), temperature: mixLog(swollen.temperature, 100000, progress), years
+    stage: mass < RED_GIANT_MASS ? "fading" : "nebula", progress, mass: mix(mass * (1 - windLoss(mass, "giant", 1)), remnant.mass, progress), remnant,
+    radius: mixLog(swollen.radius, whiteDwarfRadius(remnant.mass), progress), temperature: mixLog(swollen.temperature, 120000, progress), years
   };
+}
+
+// The birth mass of a star that has a given mass now.
+export function birthMassFor(massNow, life, [low, high]) {
+  for (let i = 0; i < 60; i += 1) {
+    const middle = Math.sqrt(low * high);
+    if (starAt(middle, life).mass < massNow) low = middle;
+    else high = middle;
+  }
+  return Math.sqrt(low * high);
 }
 
 // On the main sequence, mass alone sets size and temperature. This inverts that relation.

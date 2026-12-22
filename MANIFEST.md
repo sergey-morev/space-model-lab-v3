@@ -245,6 +245,7 @@ Render
 Space objects, authorized by D-v3-038
 
 * src/objects/catalog.js
+* src/objects/aging.js - cooling and shrinking with age, authorized by D-v3-042.
 * src/objects/stellar.js
 * src/objects/color.js
 * src/objects/facts.js
