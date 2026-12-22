@@ -1,4 +1,5 @@
 import { APP_CONFIG } from "../config.js";
+import { createObject, describe, isKind } from "../objects/catalog.js";
 
 // Pure edits of a body list. Every function returns a new list and leaves its input unchanged.
 
@@ -31,10 +32,28 @@ export function circularOrbitVelocity(host, position, mass) {
   return { x: host.velocity.x - omega * dy, y: host.velocity.y + omega * dx };
 }
 
-function createBody(bodies, mass, position, velocity) {
+// Gives a body the mass and look of a catalogue object. Position and velocity stay as they are.
+function dress(body, object) {
+  const view = describe(object);
+  const added = /^added-(\d+)$/.exec(body.id);
+  return {
+    ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, progress: view.progress,
+    name: added ? `${view.label} +${added[1]}` : body.name
+  };
+}
+
+export function setObject(bodies, id, object) {
+  return bodies.map((item) => (item.id === id ? dress(item, object) : item));
+}
+
+const massOf = (what) => (typeof what === "number" ? what : describe(what).mass);
+
+// "what" is a plain mass or a catalogue object.
+function createBody(bodies, what, position, velocity) {
+  const mass = massOf(what);
   let number = 1;
   while (bodies.some((item) => item.id === `added-${number}`)) number += 1;
-  return {
+  const body = {
     id: `added-${number}`,
     name: `${kindOf(mass)} +${number}`,
     role: "sandbox body",
@@ -44,13 +63,14 @@ function createBody(bodies, mass, position, velocity) {
     position,
     velocity
   };
+  return typeof what === "number" ? body : dress(body, what);
 }
 
 // Without a velocity the body starts in a circular orbit around whatever pulls hardest there.
-export function addBody(bodies, mass, position, velocity = null) {
+export function addBody(bodies, what, position, velocity = null) {
   const host = strongestPull(bodies, position);
-  const start = velocity ?? (host ? circularOrbitVelocity(host, position, mass) : { x: 0, y: 0 });
-  return [...bodies, createBody(bodies, mass, position, start)];
+  const start = velocity ?? (host ? circularOrbitVelocity(host, position, massOf(what)) : { x: 0, y: 0 });
+  return [...bodies, createBody(bodies, what, position, start)];
 }
 
 // A light body dropped near a much heavier one gets a circular orbit there.
@@ -80,19 +100,33 @@ export function largestSeparation(bodies, others) {
     Math.hypot(item.position.x - others[i].position.x, item.position.y - others[i].position.y)));
 }
 
+const rounded = (value) => (value === null ? "" : Number(value.toPrecision(12)));
+
+// Five numbers per body, plus five cells describing its object if it has one.
 export function encodeBodies(bodies) {
-  return bodies.map(({ mass, position, velocity }) =>
-    [mass, position.x, position.y, velocity.x, velocity.y].map((n) => Number(n.toPrecision(12))).join(",")).join(";");
+  return bodies.map(({ mass, position, velocity, object }) => [
+    ...[mass, position.x, position.y, velocity.x, velocity.y].map(rounded),
+    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded)] : [])
+  ].join(",")).join(";");
+}
+
+const isNumber = (cell) => cell.trim() !== "" && Number.isFinite(Number(cell));
+
+function validRow(row) {
+  const motion = row.slice(0, 5);
+  if (!motion.every((cell) => isNumber(cell) && Math.abs(Number(cell)) <= 1000) || !(Number(row[0]) > 0)) return false;
+  return row.length === 5 || (row.length === 10 && isKind(row[5]) && isNumber(row[6]) && row.slice(7).every((cell) => cell === "" || isNumber(cell)));
 }
 
 // Shared links are untrusted input: anything malformed is rejected as a whole.
+// Object values outside their allowed range are clamped by the catalogue.
 export function decodeBodies(text) {
   const rows = String(text).split(";").map((row) => row.split(","));
-  if (rows.length > MAX_BODIES) return null;
-  const valid = rows.every((row) => row.length === 5
-    && row.every((cell) => cell.trim() !== "" && Number.isFinite(Number(cell)) && Math.abs(Number(cell)) <= 1000)
-    && Number(row[0]) > 0);
-  if (!valid) return null;
-  return rows.map((row) => row.map(Number)).reduce(
-    (bodies, [mass, x, y, vx, vy]) => [...bodies, createBody(bodies, mass, { x, y }, { x: vx, y: vy })], []);
+  if (rows.length > MAX_BODIES || !rows.every(validRow)) return null;
+  return rows.reduce((bodies, row) => {
+    const [mass, x, y, vx, vy] = row.slice(0, 5).map(Number);
+    const [objectMass, radius, temperature, life] = row.slice(6).map((cell) => (cell === "" ? undefined : Number(cell)));
+    const what = row.length === 5 ? mass : createObject(row[5], { mass: objectMass, radius, temperature, life });
+    return [...bodies, createBody(bodies, what, { x, y }, { x: vx, y: vy })];
+  }, []);
 }

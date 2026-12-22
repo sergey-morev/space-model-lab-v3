@@ -50,7 +50,7 @@ A project cannot remain stable if multiple files imply different source authorit
 
 v3 must always have one active source set.
 
-The active source set is defined by the manifest and the current SML-V3-CANONICAL source collection.
+The active source set is defined by the manifest.
 
 If a file is not active in the manifest, Codex must not treat it as implementation input.
 

@@ -5,17 +5,19 @@ import { stepSimulation } from "./simulation/step.js";
 import { createTickClock } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import {
-  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody
+  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "./simulation/edit.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
+import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
+import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
 
 const MIN_STEPS_PER_TICK = 1;
 const MAX_STEPS_PER_TICK = 30;
-const MIN_CAMERA_ZOOM = 10;
+const MIN_CAMERA_ZOOM = 2;
 const MAX_CAMERA_ZOOM = 4000;
 const CAMERA_ZOOM_FACTOR = 1.25;
 const CAMERA_FIT_MARGIN = 0.42;
@@ -23,15 +25,21 @@ const THROW_SPEED = 1.5; // velocity per unit of dragged world length
 const FORECAST_STEPS = 1500;
 const MAX_FORECAST_MS = 6;
 const MAX_STEPPING_MS = 12;
+const LIFE_SECONDS = 24; // a whole star life, when played
 
 const canvas = document.getElementById("space-canvas");
-const renderer = createRenderer(canvas);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glyphTime = () => (reducedMotion ? 0 : performance.now() / 1000);
+const renderer = createRenderer(canvas, { glyphTime });
 const state = resetSimulation();
 state.camera = createCamera(state.camera);
+state.ui.newObject = PALETTE[0].object;
 const tickClock = createTickClock();
 
 let start = { bodies: [], twin: false };
 let gesture = null;
+let life = null; // { id, lastMs } while a star life is played; id is null for the object not yet added
+const inferred = new Map(); // objects guessed for bodies that came with a mass only
 let cameraAdjusted = false;
 let pixelRatio = 1;
 
@@ -53,6 +61,50 @@ function updateDiagnosticsCurrent() {
     : null;
 }
 
+function select(id) {
+  if (id !== state.ui.selectedBodyId) state.ui.following = false;
+  state.ui.selectedBodyId = id;
+}
+
+const bodyById = (id) => state.simulation.bodies.find((body) => body.id === id);
+
+function objectOf(id) {
+  const body = bodyById(id);
+  if (!body) return state.ui.newObject;
+  if (body.object) return body.object;
+  if (inferred.get(id)?.mass !== body.mass) inferred.set(id, inferObject(body.mass));
+  return inferred.get(id);
+}
+
+// Changing an object keeps time and motion going. The drift reference restarts,
+// because energy is not conserved while a mass is being changed by hand.
+function changeObject(id, object) {
+  if (object === objectOf(id)) return;
+  if (!bodyById(id)) {
+    state.ui.newObject = object;
+    return;
+  }
+  const { simulation } = state;
+  simulation.bodies = setObject(simulation.bodies, id, object);
+  if (simulation.twin) simulation.twin = setObject(simulation.twin, id, object);
+  start = { ...start, bodies: setObject(start.bodies, id, object) };
+  simulation.edited = true;
+  state.diagnostics.reference = snapshotOf(simulation.bodies);
+  updateDiagnosticsCurrent();
+}
+
+function playLife(nowMs) {
+  if (!life) return;
+  const object = objectOf(life.id);
+  if ((life.id !== null && !bodyById(life.id)) || object.life === null || object.life >= 1) {
+    life = null;
+    return;
+  }
+  const elapsed = Math.min(100, Math.max(0, nowMs - (life.lastMs ?? nowMs)));
+  life.lastMs = nowMs;
+  if (elapsed > 0) changeObject(life.id, setSlider(object, "life", Math.min(1, object.life + elapsed / 1000 / LIFE_SECONDS)));
+}
+
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
 function begin(bodies, twin) {
   start = { bodies, twin };
@@ -61,7 +113,7 @@ function begin(bodies, twin) {
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
-    state.ui.selectedBodyId = null;
+    select(null);
   }
   state.diagnostics.reference = snapshotOf(bodies);
   updateDiagnosticsCurrent();
@@ -102,12 +154,14 @@ function fitCamera(view) {
   state.camera.zoom = clampZoom(CAMERA_FIT_MARGIN * Math.min(
     canvas.width / (view?.x ?? reach), canvas.height / (view?.y ?? reach)));
   cameraAdjusted = false;
+  state.ui.following = false;
 }
 
 function loadScene(id) {
   const scene = getScene(id);
   Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false });
-  state.ui.selectedBodyId = null;
+  select(null);
+  life = null;
   state.ui.adding = Boolean(scene.adding);
   state.ui.hint = scene.hint;
   begin(scene.bodies, Boolean(scene.twin));
@@ -126,7 +180,8 @@ function loadLink() {
     return false;
   }
   Object.assign(state.simulation, { presetId: "shared-link", note: "Opened from a shared link.", edited: true });
-  state.ui.selectedBodyId = null;
+  select(null);
+  life = null;
   state.ui.adding = false;
   state.ui.hint = "Opened from a link. Drag any body to a new place.";
   begin(bodies, match[1] === "twin");
@@ -140,8 +195,25 @@ function clampStepsPerTick(speed) {
     : MIN_STEPS_PER_TICK;
 }
 
-function zoomBy(factor) {
-  state.camera.zoom = clampZoom(state.camera.zoom * factor);
+// The world point under "point" stays where it is; without a point the view center does.
+function zoomBy(factor, point = null) {
+  const before = state.camera.zoom;
+  state.camera.zoom = clampZoom(before * factor);
+  if (point) {
+    const shift = 1 / before - 1 / state.camera.zoom;
+    state.camera.center = {
+      x: state.camera.center.x + (point.x - canvas.width / 2) * shift,
+      y: state.camera.center.y + (point.y - canvas.height / 2) * shift
+    };
+  }
+  cameraAdjusted = true;
+}
+
+function panBy(from, to) {
+  state.camera.center = {
+    x: state.camera.center.x - (to.x - from.x) / state.camera.zoom,
+    y: state.camera.center.y - (to.y - from.y) / state.camera.zoom
+  };
   cameraAdjusted = true;
 }
 
@@ -159,7 +231,7 @@ function gestureResult() {
         y: THROW_SPEED * (gesture.to.y - gesture.from.y) / state.camera.zoom
       }
       : null;
-    return addBody(bodies, state.ui.newBodyMass, screenToWorld(gesture.from, state.camera, viewport()), velocity);
+    return addBody(bodies, state.ui.newObject, screenToWorld(gesture.from, state.camera, viewport()), velocity);
   }
   return null;
 }
@@ -179,8 +251,17 @@ function forecast(bodies, id) {
   return path;
 }
 
+// What the camera keeps up with: the followed body, or the center of mass of a system.
+// A lone body is left to fly past.
+function cameraTarget() {
+  const followed = state.ui.following && bodyById(state.ui.selectedBodyId);
+  if (followed) return followed.position;
+  const center = state.diagnostics.current.barycenter;
+  return state.simulation.bodies.length > 1 && center.finite ? center : null;
+}
+
 function advance(steps) {
-  const before = state.diagnostics.current.barycenter;
+  const before = cameraTarget();
   const deadline = performance.now() + MAX_STEPPING_MS;
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
@@ -191,9 +272,8 @@ function advance(steps) {
     if (performance.now() > deadline) break;
   }
   updateDiagnosticsCurrent();
-  // Keep a drifting system in view. A lone body is left to fly past.
-  const after = state.diagnostics.current.barycenter;
-  if (state.simulation.bodies.length > 1 && before.finite && after.finite) {
+  const after = cameraTarget();
+  if (before && after) {
     state.camera.center = {
       x: state.camera.center.x + after.x - before.x,
       y: state.camera.center.y + after.y - before.y
@@ -213,11 +293,7 @@ const pointer = initPointer(canvas, {
   },
   onMove(point) {
     if (gesture.kind === "pan") {
-      state.camera.center = {
-        x: state.camera.center.x - (point.x - gesture.to.x) / state.camera.zoom,
-        y: state.camera.center.y - (point.y - gesture.to.y) / state.camera.zoom
-      };
-      cameraAdjusted = true;
+      panBy(gesture.to, point);
     }
     gesture.to = point;
     gesture.dragged = true;
@@ -226,33 +302,42 @@ const pointer = initPointer(canvas, {
     const { kind, dragged, bodyId } = gesture;
     const result = gestureResult();
     gesture = null;
-    tickClock.reset();
     if (result) {
-      state.ui.selectedBodyId = kind === "add" ? result[result.length - 1].id : bodyId;
       edit(result);
+      select(kind === "add" ? result[result.length - 1].id : bodyId);
+      if (kind === "add") {
+        // One at a time, so dragging empty space moves the map again right away.
+        state.ui.adding = false;
+        state.ui.hint = "Its sliders are in the panel. Press Add body for another one.";
+      }
     } else if (kind === "add") {
       state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
     } else if (!dragged) {
-      state.ui.selectedBodyId = bodyId ?? null;
+      select(bodyId ?? null);
     }
   },
   onCancel() {
     gesture = null;
-    tickClock.reset();
+  },
+  onPinch(factor, from, to) {
+    panBy(from, to);
+    zoomBy(factor, to);
   }
 });
 
 canvas.addEventListener("pointermove", (event) => {
   if (!gesture) {
     const body = renderer.findBodyAtPoint(state, state.camera, pointer.pointOf(event));
-    canvas.style.cursor = body ? "grab" : state.ui.adding ? "crosshair" : "default";
+    canvas.style.cursor = body ? "grab" : state.ui.adding ? "crosshair" : "grab";
   } else {
     canvas.style.cursor = gesture.kind === "add" ? "crosshair" : "grabbing";
   }
 });
 canvas.addEventListener("wheel", (event) => {
   event.preventDefault();
-  zoomBy(Math.exp(-event.deltaY * 0.001));
+  // Trackpad pinches arrive as small steps with ctrlKey; some browsers count in lines.
+  const delta = event.deltaY * (event.deltaMode === 1 ? 30 : 1) * (event.ctrlKey ? 8 : 1);
+  zoomBy(Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.001), pointer.pointOf(event));
 }, { passive: false });
 
 const controls = initControls({
@@ -286,11 +371,16 @@ const controls = initControls({
   onToggleAdding() {
     state.ui.adding = !state.ui.adding;
     state.ui.hint = state.ui.adding
-      ? "Tap empty space for a body in orbit, or drag to throw one."
-      : "Drag any body to a new place. Drag empty space to look around.";
+      ? "Tap to put a body in orbit, or drag to throw it."
+      : "Drag a body to move it. Drag empty space to move the map.";
   },
-  onMassChange(mass) {
-    state.ui.newBodyMass = mass;
+  onToggleFollow() {
+    const body = bodyById(state.ui.selectedBodyId);
+    state.ui.following = Boolean(body) && !state.ui.following;
+    if (state.ui.following) {
+      state.camera.center = { ...body.position };
+      cameraAdjusted = true;
+    }
   },
   onDelete() {
     if (state.ui.selectedBodyId) {
@@ -313,11 +403,37 @@ const controls = initControls({
   }
 });
 
+const objectPanel = initObjectPanel({
+  document,
+  onPick(item) {
+    select(null);
+    state.ui.newObject = item.object;
+    state.ui.adding = true;
+    state.ui.hint = `${item.name}: tap to put it in orbit, or drag to throw it.`;
+  },
+  onSlide(name, fraction) {
+    const id = state.ui.selectedBodyId;
+    if (name === "life") life = null;
+    changeObject(id, setSlider(objectOf(id), name, fraction));
+  },
+  onPlayLife() {
+    const id = state.ui.selectedBodyId;
+    if (life?.id === id) {
+      life = null;
+      return;
+    }
+    if (objectOf(id).life >= 1) changeObject(id, setSlider(objectOf(id), "life", 0));
+    life = { id, lastMs: null };
+  }
+});
+
 function frame(nowMs) {
   resizeCanvas();
 
-  // A gesture holds the world still without touching the toolbar, which could reflow under the finger.
-  if (state.ui.paused || gesture) {
+  playLife(nowMs);
+  // Moving or adding a body holds the world still, moving the map does not. This works without touching
+  // the toolbar, which could reflow under the finger.
+  if (state.ui.paused || (gesture && gesture.kind !== "pan")) {
     tickClock.reset();
   } else {
     const steps = tickClock.advance(nowMs) * clampStepsPerTick(state.ui.speed);
@@ -336,10 +452,15 @@ function frame(nowMs) {
     renderer.draw(state, state.camera);
   }
   controls.updateInspector();
+  const selected = bodyById(state.ui.selectedBodyId);
+  objectPanel.update({
+    object: objectOf(state.ui.selectedBodyId), title: selected?.name ?? "New body", placed: Boolean(selected),
+    playing: Boolean(life) && life.id === state.ui.selectedBodyId, time: glyphTime()
+  });
   requestAnimationFrame(frame);
 }
 
-state.ui.paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+state.ui.paused = reducedMotion;
 resizeCanvas();
 if (!loadLink()) {
   loadScene(SCENES[0].id);

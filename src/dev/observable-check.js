@@ -233,7 +233,7 @@ function assertTelemetryRendering() {
     onSceneChange() {},
     onFit() { calls.push("fit"); },
     onToggleAdding() { state.ui.adding = !state.ui.adding; },
-    onMassChange(mass) { calls.push(mass); },
+    onToggleFollow() { calls.push("follow"); },
     onDelete() { calls.push("delete"); },
     onToggleTwin() { state.simulation.twin = state.simulation.twin ? null : []; },
     onShare() { calls.push("share"); },
@@ -316,9 +316,8 @@ function assertTelemetryRendering() {
   dispatch("fit-view", "click");
   dispatch("delete-body", "click");
   dispatch("share-link", "click");
-  node("mass-control").value = "0.3";
-  dispatch("mass-control", "change");
-  assert.deepEqual(calls, ["fit", "delete", "share", 0.3]);
+  dispatch("toggle-follow", "click");
+  assert.deepEqual(calls, ["fit", "delete", "share", "follow"]);
   for (const id of ["toggle-adding", "toggle-twin"]) {
     assert.equal(node(id).attributes.get("aria-pressed"), "false");
     dispatch(id, "click");
@@ -374,7 +373,7 @@ function assertScenarioRendering() {
     onReset() { load(state.simulation.presetId); },
     onTogglePaused() { state.ui.paused = !state.ui.paused; },
     onSpeedChange(speed) { state.ui.speed = speed; },
-    onZoomIn() {}, onZoomOut() {}, onFit() {}, onToggleAdding() {}, onMassChange() {}, onDelete() {}, onToggleTwin() {}, onShare() {}
+    onZoomIn() {}, onZoomOut() {}, onFit() {}, onToggleAdding() {}, onToggleFollow() {}, onDelete() {}, onToggleTwin() {}, onShare() {}
   });
   const node = (id) => fakeDocument.getElementById(id);
   const dispatch = (id, type) => node(id).listeners.get(type)();

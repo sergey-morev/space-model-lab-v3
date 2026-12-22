@@ -1,10 +1,11 @@
 import { worldToScreen } from "./camera.js";
+import { drawGlyph } from "./glyphs.js";
 
 const TRAIL_LIMIT = 150;
 const STAR_BASE_COUNT = 120;
 const STAR_MAX_COUNT = 240;
 
-export function createRenderer(canvas) {
+export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
   const context = canvas.getContext("2d");
   const trails = new Map();
   let lastTrailStep = -1;
@@ -185,13 +186,10 @@ export function createRenderer(canvas) {
       context.stroke();
     }
 
-    context.globalAlpha = 1;
-    context.beginPath();
-    context.arc(screen.x, screen.y, radius, 0, Math.PI * 2);
-    context.fillStyle = color;
-    context.fill();
-
     context.restore();
+    drawGlyph(context, body.glyph ?? (central ? "star" : "rocky"), {
+      x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime()
+    });
   }
 
   function drawLabels(bodies, camera) {
@@ -291,6 +289,30 @@ export function createRenderer(canvas) {
     context.restore();
   }
 
+  // Small arrows at the edge point to bodies outside the view.
+  function drawOffscreenMarkers(bodies, camera) {
+    const ratio = pixelRatio();
+    const inset = 14 * ratio;
+    const middle = { x: canvas.width / 2, y: canvas.height / 2 };
+    context.save();
+    for (const body of bodies) {
+      const screen = projectBody(body, camera);
+      if (screen.x >= 0 && screen.x <= canvas.width && screen.y >= 0 && screen.y <= canvas.height) continue;
+      const dx = screen.x - middle.x;
+      const dy = screen.y - middle.y;
+      const scale = Math.min((middle.x - inset) / Math.abs(dx || 1e-9), (middle.y - inset) / Math.abs(dy || 1e-9));
+      context.setTransform(1, 0, 0, 1, middle.x + dx * scale, middle.y + dy * scale);
+      context.rotate(Math.atan2(dy, dx));
+      context.beginPath();
+      context.moveTo(8 * ratio, 0);
+      context.lineTo(-5 * ratio, 6 * ratio);
+      context.lineTo(-5 * ratio, -6 * ratio);
+      context.fillStyle = body.color ?? "#e6edf5";
+      context.fill();
+    }
+    context.restore();
+  }
+
   function drawTwin(bodies, camera) {
     const ratio = pixelRatio();
     context.save();
@@ -362,6 +384,7 @@ export function createRenderer(canvas) {
     }
     drawBarycenterMarker(state, renderCamera);
     drawLabels(state.simulation.bodies, renderCamera);
+    drawOffscreenMarkers(state.simulation.bodies, renderCamera);
   }
 
   function resetPresentation() {

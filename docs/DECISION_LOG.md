@@ -1587,6 +1587,57 @@ Scenes start running, and speed is 1-30 fixed steps per tick with a default of 1
 
 ---
 
+D-v3-038 - Space objects, star lives and map navigation
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner asked for real kinds of objects with sliders for mass, size, temperature and age, a short reference, a time-lapse of a star's life, and a map that can be moved to keep up with bodies.
+
+Decision
+
+src/objects/ describes planets, stars and stellar remnants with textbook approximations. Gravity uses only their mass, where one mass unit is one solar mass. src/render/glyphs.js draws them and src/ui/object-panel.js shows sliders and facts.
+
+Boundaries
+
+* Force law, integrator, time step, softening and both accepted presets are unchanged. Everything stays Newtonian: no horizon, lensing, magnetic force, gas dynamics or collisions.
+* Changing an object keeps positions, velocities and time. Only the drift reference restarts, because energy is not conserved while a mass is changed by hand. This refines D-v3-037, where every edit restarts the experiment.
+* A star's life runs on its own clock, unrelated to orbital time. Lost mass leaves the system at once.
+* Stages and thresholds are simplified: 8 solar masses for a supernova, 20 for a black hole. Quasar masses are scaled down. Drawn sizes are compressed and symbolic.
+* Bodies without an object are shown as the kind that fits their mass. This is a guess for display.
+
+Consequences
+
+Dragging empty space always moves the map without stopping the world, except while a new body is being placed. Added bodies are placed one at a time. src/dev/object-check.js joins the automatic run.
+
+---
+
+D-v3-039 - Documents reconciled with the repository
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner asked for a review after finding a personal local path in the public documents. The recovery capsule still described the July milestone, the file tree was repeated in three documents and incomplete in each, and the manifest referred to import files that are not in the repository.
+
+Decision
+
+* The local workspace path is removed from all documents. This supersedes the permission in D-v3-020 to keep it as history.
+* The repository is the only source set. The SML-V3-CANONICAL marker from D-v3-002 no longer selects active files.
+* MANIFEST.md, section 7, is the only file list.
+* 00_READ_FIRST.md is short and points to details instead of repeating them. When sources disagree, a newer decision wins over an older document.
+* The scaffold prompt is completed and kept only for history. The two prompts that were planned but never written are dropped.
+* assets/cockpit-preview.png shows the current page. Its name stays, because published previews link to it.
+
+Consequences
+
+Older entries in this log and milestone sections in docs/ keep their original wording as a record of their date. Runtime is unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1628,3 +1679,5 @@ Accepted:
 * D-v3-035 - Experimental sandbox page kept outside the accepted cockpit
 * D-v3-036 - Checks run automatically on GitHub
 * D-v3-037 - One page with scene tabs and draggable bodies (supersedes D-v3-035)
+* D-v3-038 - Space objects, star lives and map navigation
+* D-v3-039 - Documents reconciled with the repository

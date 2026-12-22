@@ -1,11 +1,11 @@
 codex_scaffold.md - Space Model Lab v3
 
-Status: ACTIVE CODEX PROMPT
+Status: COMPLETED - kept for history, do not run again
 Project line: Space Model Lab v3
 Prompt role: clean scaffold creation
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-07-01 hygiene patch (Klim audit)
+Revision: 2026-07-01 hygiene patch
 
 ---
 
@@ -31,13 +31,7 @@ Stop after the scaffold is complete.
 
 2. Required root confirmation
 
-Historical local Codex workspace used during v0 scaffold/import:
-
-C:\Users\infor\Documents\Codex\2026-07-01\new-chat
-
-This path records the original local workspace used by Codi. It is not a portable project root for future environments.
-
-For future clone/pull runs, use the checked-out GitHub repository root as the working root.
+Use the checked-out GitHub repository root as the working root.
 
 If a task requires an exact local path, confirm the current environment path before modifying any files.
 
