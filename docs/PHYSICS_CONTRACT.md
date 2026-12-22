@@ -355,6 +355,13 @@ Primary checks:
 * repeatable report for same initial state and same engine path
 * no render/camera/viewport dependency
 
+Physical-law checks (D-v3-031):
+
+* pairwise softened accelerations match hand-derived G=1 fixtures: maximum absolute error less than or equal to 1e-12
+* each baseline orbiter sweeps the prograde Kepler angle t / r^1.5 around the Sun: relative error less than or equal to 1e-3
+
+Invariants show self-consistency only. The physical-law checks are required because a frozen, force-free or repulsive world can also conserve every invariant. Fixture values must not be regenerated from engine output.
+
 Position hashes are secondary diagnostics only.
 
 Pixel hashes are not part of the physics baseline.
