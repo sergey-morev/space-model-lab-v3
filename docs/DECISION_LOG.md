@@ -1476,6 +1476,29 @@ No render interpolation is added, so motion updates at 60 Hz on faster displays.
 
 ---
 
+D-v3-033 - Fault-injection check of the physics verifiers accepted
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+D-v3-031 found the baseline gap with a fault-injection script that was not part of the repository, so reviewers could not repeat the experiment.
+
+Decision
+
+src/dev/mutation-check.js is added. It copies src/ to temporary directories, injects nine known physics faults and requires both baseline.js and hierarchy-check.js to report a failed gate for each. An unmodified control copy must pass. Crashes, timeouts and stale source anchors fail the run instead of counting as detections.
+
+Consequences
+
+Changing the mutated lines in gravity.js or integrator.js requires updating the matching fault. The script never writes to the working tree and adds no dependency or runtime feature. This supersedes the "Not decided" note in D-v3-031.
+
+Not decided
+
+Detecting these nine faults does not prove that every possible fault is detected.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1512,3 +1535,4 @@ Accepted:
 * D-v3-030 - Bounded mobile polish and public preview packaging scope accepted
 * D-v3-031 - Baseline physical-law checks scope accepted
 * D-v3-032 - Refresh-rate-independent simulation rate accepted
+* D-v3-033 - Fault-injection check of the physics verifiers accepted

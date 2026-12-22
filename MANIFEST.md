@@ -306,6 +306,7 @@ dev/
 baseline.js
 observable-check.js
 hierarchy-check.js
+mutation-check.js
 
 This structure is intentionally small.
 
@@ -382,6 +383,7 @@ Development verification
 * src/dev/baseline.js
 * src/dev/observable-check.js
 * src/dev/hierarchy-check.js - dependency-free frozen Star–Planet–Moon finite-horizon verifier authorized by D-v3-029.
+* src/dev/mutation-check.js - dependency-free fault-injection check of the physics verifiers authorized by D-v3-033.
 
 ---
 

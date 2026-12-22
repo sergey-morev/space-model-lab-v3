@@ -117,6 +117,7 @@ controls.js
 dev/
 baseline.js
 hierarchy-check.js
+mutation-check.js
 
 No additional files should be created unless an accepted decision or approved prompt authorizes them.
 

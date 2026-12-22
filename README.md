@@ -71,6 +71,7 @@ Direct `file://` launch of `index.html` is not the canonical path for this ES-mo
 node src/dev/baseline.js
 node src/dev/observable-check.js
 node src/dev/hierarchy-check.js
+node src/dev/mutation-check.js
 ```
 
 Accepted baseline metrics:
@@ -82,7 +83,7 @@ momentum drift: 7.808913380318e-20
 relative angular momentum drift: 3.213114654476e-15
 ```
 
-The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. `hierarchy-check.js` adds a longer, perturbed three-body run. Together they are the main public evidence that the project is not only a visual canvas demo.
+The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. `hierarchy-check.js` adds a longer, perturbed three-body run. `mutation-check.js` tests the checks themselves: it injects nine physics faults into temporary copies, such as no gravity, repulsive gravity or a 1/r force, and requires both physics checks to reject each one. Together they are the main public evidence that the project is not only a visual canvas demo.
 
 The model uses normalized educational Newtonian N-body units. It is not real ephemeris data, NASA data, date-accurate astronomy, or real solar-system scale.
 
@@ -100,7 +101,7 @@ Suggested route:
 
 1. Open the live public cockpit.
 2. Run the app locally if you want to inspect the no-dependency launch path.
-3. Run all three verification commands above.
+3. Run all four verification commands above.
 4. Inspect the governance and architecture docs.
 
 Read first:
