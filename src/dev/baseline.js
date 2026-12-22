@@ -1,6 +1,5 @@
 import { APP_CONFIG } from "../config.js";
-import { isGravityImplemented } from "../physics/gravity.js";
-import { isIntegratorImplemented } from "../physics/integrator.js";
+import { computeAccelerations } from "../physics/gravity.js";
 import { compareInvariantSnapshot, createInvariantSnapshot } from "../simulation/diagnostics.js";
 import { getPreset, BASELINE_PRESET_ID } from "../simulation/presets.js";
 import { resetSimulation } from "../simulation/reset.js";
@@ -9,6 +8,72 @@ import { stepSimulation } from "../simulation/step.js";
 const physicsConfig = APP_CONFIG.physics;
 const baselineConfig = APP_CONFIG.baseline;
 const tolerances = APP_CONFIG.tolerances;
+
+// Invariants only show self-consistency: a frozen, force-free or repulsive world
+// conserves them too. These two oracles pin the force law and the motion itself.
+const FORCE_LAW_TOLERANCE = 1e-12;
+const ORBITAL_ANGLE_TOLERANCE = 1e-3;
+
+// Hand-derived G=1 accelerations. Do not regenerate them from engine output.
+const FORCE_LAW_FIXTURES = [
+  {
+    // 3-4-5 triangle: every pair acts, at distances 5, 3 and 4.
+    softeningLength: 0,
+    bodies: [
+      { mass: 2, position: { x: 0, y: 0 } },
+      { mass: 3, position: { x: 3, y: 4 } },
+      { mass: 4, position: { x: 3, y: 0 } }
+    ],
+    expected: [
+      { x: 9 / 125 + 4 / 9, y: 12 / 125 },
+      { x: -6 / 125, y: -8 / 125 - 1 / 4 },
+      { x: -2 / 9, y: 3 / 16 }
+    ]
+  },
+  {
+    // Separation 5 with softening 12: softened distance is exactly 13.
+    softeningLength: 12,
+    bodies: [
+      { mass: 2, position: { x: 0, y: 0 } },
+      { mass: 3, position: { x: 3, y: 4 } }
+    ],
+    expected: [
+      { x: 9 / 2197, y: 12 / 2197 },
+      { x: -6 / 2197, y: -8 / 2197 }
+    ]
+  }
+];
+
+function maxForceLawError() {
+  return Math.max(...FORCE_LAW_FIXTURES.flatMap(({ softeningLength, bodies, expected }) => {
+    const actual = computeAccelerations(bodies, { ...physicsConfig, softeningLength });
+    return expected.map((vector, index) => (
+      Math.hypot(actual[index].x - vector.x, actual[index].y - vector.y)
+    ));
+  }));
+}
+
+function relativeToCentral(bodies) {
+  const [central, ...orbiters] = bodies;
+  return orbiters.map((body) => ({
+    x: body.position.x - central.position.x,
+    y: body.position.y - central.position.y
+  }));
+}
+
+function signedAngle(from, to) {
+  return Math.atan2(from.x * to.y - from.y * to.x, from.x * to.x + from.y * to.y);
+}
+
+// Orbiters start on circular orbits around unit mass with G=1, so Kepler gives
+// a prograde angle of t / r^1.5. Perturbations are far below the tolerance.
+function maxOrbitalAngleError(initialVectors, sweptAngles) {
+  const elapsed = baselineConfig.stepCount * physicsConfig.timeStep;
+  return Math.max(...initialVectors.map((vector, index) => {
+    const expected = elapsed / Math.hypot(vector.x, vector.y) ** 1.5;
+    return Math.abs(sweptAngles[index] - expected) / expected;
+  }));
+}
 
 function formatNumber(value) {
   if (value === 0) {
@@ -48,8 +113,17 @@ function runScenario() {
     ...createInvariantSnapshot(initialBodies, physicsConfig)
   };
 
+  const initialVectors = relativeToCentral(initialBodies);
+  const sweptAngles = initialVectors.map(() => 0);
+  let previousVectors = initialVectors;
+
   for (let step = 0; step < baselineConfig.stepCount; step += 1) {
     stepSimulation(state);
+    const vectors = relativeToCentral(state.simulation.bodies);
+    vectors.forEach((vector, index) => {
+      sweptAngles[index] += signedAngle(previousVectors[index], vector);
+    });
+    previousVectors = vectors;
   }
 
   const finalBodies = state.simulation.bodies;
@@ -66,6 +140,7 @@ function runScenario() {
     initial,
     final,
     ...comparison,
+    orbitalAngleError: maxOrbitalAngleError(initialVectors, sweptAngles),
     canonicalFinalState: canonicalFinalState(state)
   };
 }
@@ -73,6 +148,7 @@ function runScenario() {
 const preset = getPreset(BASELINE_PRESET_ID);
 const runA = runScenario();
 const runB = runScenario();
+const forceLawError = maxForceLawError();
 const repeatable = runA.canonicalFinalState === runB.canonicalFinalState;
 
 const checks = [
@@ -110,12 +186,14 @@ const checks = [
     pass: repeatable
   },
   {
-    label: "gravity implementation active",
-    pass: isGravityImplemented()
+    label: "pairwise softened Newtonian acceleration error <= 1e-12",
+    pass: forceLawError <= FORCE_LAW_TOLERANCE,
+    detail: formatNumber(forceLawError)
   },
   {
-    label: "integrator implementation active",
-    pass: isIntegratorImplemented()
+    label: "relative Kepler orbital angle error <= 1e-3",
+    pass: runA.orbitalAngleError <= ORBITAL_ANGLE_TOLERANCE,
+    detail: formatNumber(runA.orbitalAngleError)
   },
   {
     label: "no render/camera/viewport dependency by construction",

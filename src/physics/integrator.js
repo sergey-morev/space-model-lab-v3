@@ -58,7 +58,3 @@ export function integrateStep(bodies, config = {}) {
     accelerations: nextAccelerations
   };
 }
-
-export function isIntegratorImplemented() {
-  return true;
-}

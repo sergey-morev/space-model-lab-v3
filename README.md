@@ -82,7 +82,7 @@ momentum drift: 7.808913380318e-20
 relative angular momentum drift: 3.213114654476e-15
 ```
 
-This baseline checks invariant behavior for the normalized educational N-body system. It is the main public proof that the project is not only a visual canvas demo.
+The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. `hierarchy-check.js` adds a longer, perturbed three-body run. Together they are the main public evidence that the project is not only a visual canvas demo.
 
 The model uses normalized educational Newtonian N-body units. It is not real ephemeris data, NASA data, date-accurate astronomy, or real solar-system scale.
 

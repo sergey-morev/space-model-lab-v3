@@ -66,7 +66,3 @@ export function computePotentialEnergy(bodies, config = {}) {
 
   return potentialEnergy;
 }
-
-export function isGravityImplemented() {
-  return true;
-}

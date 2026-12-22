@@ -1430,6 +1430,29 @@ No new scientific scenario, force law, integrator, framework, camera mode, edito
 
 ---
 
+D-v3-031 - Baseline physical-law checks scope accepted
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+Nine deliberate physics faults were injected into a scratch copy. The invariant-only baseline still reported PASS for six: frozen bodies, no gravity, repulsive gravity, a 1/r force, doubled G and no orbiter-orbiter forces. hierarchy-check.js failed all nine. The baseline lines "gravity implementation active" and "integrator implementation active" called functions that always returned true.
+
+Decision
+
+The owner authorized closing this gap in the baseline. The two constant checks and their stub exports are removed. The baseline now also checks pairwise softened accelerations against hand-derived fixtures (error <= 1e-12) and each orbiter's swept angle against Kepler's rate (relative error <= 1e-3).
+
+Consequences
+
+With these checks the baseline fails all nine injected faults. The force law, integrator, presets, timestep, softening, existing tolerances and accepted baseline metrics are unchanged. No dependency or runtime feature is added. Scope is accepted; merge remains subject to review.
+
+Not decided
+
+The fault-injection script is not part of the repository.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1464,3 +1487,4 @@ Accepted:
 * D-v3-028 - Professional cockpit presentation scope accepted
 * D-v3-029 - Single hierarchical Star–Planet–Moon demonstrator scope accepted
 * D-v3-030 - Bounded mobile polish and public preview packaging scope accepted
+* D-v3-031 - Baseline physical-law checks scope accepted
