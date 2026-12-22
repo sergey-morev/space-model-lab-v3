@@ -233,6 +233,7 @@ Simulation
 * src/simulation/clock.js - fixed 60 Hz tick clock authorized by D-v3-032.
 * src/simulation/diagnostics.js
 * src/simulation/scenes.js - scene tabs authorized by D-v3-037.
+* src/simulation/real-systems.js - published systems authorized by D-v3-041.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
 
 Render
@@ -244,6 +245,7 @@ Render
 Space objects, authorized by D-v3-038
 
 * src/objects/catalog.js
+* src/objects/aging.js - cooling and shrinking with age, authorized by D-v3-042.
 * src/objects/stellar.js
 * src/objects/color.js
 * src/objects/facts.js

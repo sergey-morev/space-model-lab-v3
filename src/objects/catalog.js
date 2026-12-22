@@ -1,9 +1,12 @@
+import { AGING, lifeAtTemperature, settledLife, yearsAt } from "./aging.js";
 import { glowColor, stopColor } from "./color.js";
 import { FACTS } from "./facts.js";
-import { LIFE, luminosityOf, mainSequenceYears, massForMainSequence, starAt, whiteDwarfRadius } from "./stellar.js";
+import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, starAt, whiteDwarfRadius } from "./stellar.js";
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
 // Everything else (current mass, look, texts) is derived by describe().
+// life runs from 0 to 1: through the stages of a star, or over the age range of anything else that ages.
+// For planets, temperature is what starlight alone would give; their own heat comes on top.
 // Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
 
 const EARTH_MASS = 3.003e-6;
@@ -37,12 +40,12 @@ export const KINDS = Object.freeze({
     colorOf: (t) => stopColor([[130, "#d8b384"], [250, "#e9e6dd"], [500, "#6f9bd6"], [1100, "#5b5560"], [1700, "#b5533c"], [2800, "#ff9a5c"]], t)
   },
   brown: {
-    label: "Brown dwarf", unit: JUPITER, mass: scaled([13, 80], JUPITER_MASS), temperature: [300, 2800],
+    label: "Brown dwarf", unit: JUPITER, mass: scaled([13, 80], JUPITER_MASS), temperature: [200, 2900],
     sizeOf: () => 0.95 * JUPITER_RADIUS,
     colorOf: (t) => stopColor([[300, "#5a2f52"], [1200, "#93403a"], [2800, "#df6b3c"]], t)
   },
-  star: { label: "Star", mass: [80 * JUPITER_MASS, 60], radius: [0.05, 1500], temperature: [2000, 110000], life: true },
-  "white-dwarf": { label: "White dwarf", mass: [0.17, 1.38], temperature: [4000, 150000], sizeOf: whiteDwarfRadius, colorOf: glowColor },
+  star: { label: "Star", mass: [80 * JUPITER_MASS, 60], radius: [0.05, 1500], temperature: [2000, 120000], life: true },
+  "white-dwarf": { label: "White dwarf", mass: [0.17, 1.38], temperature: [3000, 150000], sizeOf: whiteDwarfRadius, colorOf: glowColor },
   neutron: compact("Neutron star"),
   pulsar: compact("Pulsar"),
   magnetar: compact("Magnetar"),
@@ -59,7 +62,15 @@ export function createObject(kind, { mass, radius, temperature, life } = {}) {
   const at = (value, range) => clamp(Number.isFinite(value) ? value : Math.sqrt(range[0] * range[1]), range);
   const object = { kind, mass: at(mass, spec.mass), radius: null, temperature: null, life: null };
   if (spec.life) return Object.freeze({ ...object, life: clamp(Number.isFinite(life) ? life : 0.4, [0, 1]) });
-  if (spec.temperature) object.temperature = at(temperature, spec.temperature);
+  const aging = AGING[kind];
+  if (aging?.lit) {
+    object.temperature = at(temperature, spec.temperature);
+    object.life = clamp(Number.isFinite(life) ? life : settledLife(aging.years), [0, 1]);
+  } else if (aging) {
+    // Its own heat is all it has, so age and temperature are two views of one value.
+    object.life = Number.isFinite(life) ? clamp(life, [0, 1]) : lifeAtTemperature(aging, object.mass, at(temperature, spec.temperature));
+    object.temperature = clamp(aging.heat(object.mass, yearsAt(aging.years, object.life)), spec.temperature);
+  }
   if (spec.radius) object.radius = at(radius ?? spec.typicalRadius?.(object.mass) ?? JUPITER_RADIUS, spec.radius);
   return Object.freeze(object);
 }
@@ -67,8 +78,8 @@ export function createObject(kind, { mass, radius, temperature, life } = {}) {
 // The palette: ready-made starting points, all adjustable afterwards.
 export const PALETTE = Object.freeze([
   ["rocky", "Rocky planet", "rocky", { mass: EARTH_MASS, temperature: 288 }],
-  ["ice", "Ice giant", "ice", { mass: 17 * EARTH_MASS, temperature: 60 }],
-  ["gas", "Gas giant", "gas", { mass: JUPITER_MASS, temperature: 130 }],
+  ["ice", "Ice giant", "ice", { mass: 17 * EARTH_MASS, temperature: 47 }],
+  ["gas", "Gas giant", "gas", { mass: JUPITER_MASS, temperature: 110 }],
   ["brown", "Brown dwarf", "brown", { mass: 40 * JUPITER_MASS, temperature: 1500 }],
   ["cloud", "Gas cloud", "star", { mass: 1, life: 0.03 }],
   ["red-dwarf", "Red dwarf", "star", { mass: 0.25, life: 0.35 }],
@@ -88,8 +99,8 @@ export function inferObject(mass) {
   if (mass > KINDS.star.mass[1]) return createObject("black-hole", { mass });
   if (mass >= KINDS.brown.mass[1]) return createObject("star", { mass });
   if (mass >= KINDS.gas.mass[1]) return createObject("brown", { mass });
-  if (mass >= 50 * EARTH_MASS) return createObject("gas", { mass, temperature: 130 });
-  if (mass >= 10 * EARTH_MASS) return createObject("ice", { mass, temperature: 60 });
+  if (mass >= 50 * EARTH_MASS) return createObject("gas", { mass, temperature: 110 });
+  if (mass >= 10 * EARTH_MASS) return createObject("ice", { mass, temperature: 47 });
   return createObject("rocky", { mass, temperature: 288 });
 }
 
@@ -104,9 +115,12 @@ function short(value) {
 }
 
 const amount = (value, one, many) => `${short(value)} ${short(value) === "1" ? one : many}`;
+const kelvinText = (value) => (value >= 1e6 ? `${short(value / 1e6)} million K` : `${Number(value.toPrecision(3)).toLocaleString("en-US")} K`);
 const suns = (value) => amount(value, "Sun", "Suns");
 
 function yearsText(years) {
+  if (years < 1e4) return amount(Number(years.toPrecision(2)), "year", "years");
+  if (years >= 1e12) return `${short(years)} years`;
   if (years < 1e6) return `${short(Math.round(years / 1e3))} thousand years`;
   if (years < 1e9) return `${short(years / 1e6)} million years`;
   return `${short(years / 1e9)} billion years`;
@@ -134,8 +148,8 @@ function sizeText(radius, unit) {
 function describeStar(object) {
   const star = starAt(object.mass, object.life);
   if (star.stage === "remnant") {
-    const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, temperature: star.remnant.kind === "white-dwarf" ? 100000 : 1e7 }));
-    return { ...remnant, label: `${remnant.label} (remnant)`, mass: star.mass, ageText: `after ${yearsText(star.years)}` };
+    const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, life: star.progress }));
+    return { ...remnant, label: `${remnant.label} (remnant)`, mass: star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
   }
   const { stage, progress, radius, temperature } = star;
   const cloudy = stage === "cloud";
@@ -157,6 +171,12 @@ function describeStar(object) {
   };
 }
 
+const puff = (object) => AGING[object.kind]?.puff?.(yearsAt(AGING[object.kind].years, object.life)) ?? 1;
+
+// Starlight and inner heat add up as energy, that is, as fourth powers of temperature.
+const warmed = (object, years) => clamp(
+  (object.temperature ** 4 + AGING[object.kind].heat(object.mass, years) ** 4) ** 0.25, KINDS[object.kind].temperature);
+
 const cache = new WeakMap();
 
 export function describe(object) {
@@ -166,14 +186,19 @@ export function describe(object) {
   if (spec.life) {
     view = describeStar(object);
   } else {
-    const radius = object.radius ?? spec.sizeOf(object.mass);
+    const aging = AGING[object.kind];
+    const years = aging ? yearsAt(aging.years, object.life) : null;
+    const temperature = aging?.lit ? warmed(object, years) : object.temperature;
+    const settled = object.radius ?? spec.sizeOf(object.mass);
+    const radius = spec.radius ? clamp(settled * puff(object), spec.radius) : settled * puff(object);
     const density = 1.408 * object.mass / radius ** 3;
     view = {
-      label: spec.label, about: object.kind, glyph: object.kind, progress: 0, mass: object.mass, radius, temperature: object.temperature,
-      color: spec.colorOf(object.temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : object.kind === "quasar" ? 11 : object.kind === "black-hole" ? 6 + 3 * Math.log10(object.mass) : 5,
+      label: spec.label, about: object.kind, glyph: object.kind, progress: 0, mass: object.mass, radius, temperature,
+      color: spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : object.kind === "quasar" ? 11 : object.kind === "black-hole" ? 6 + 3 * Math.log10(object.mass) : 5,
       sizeText: spec.temperature ? sizeText(radius, spec.unit) : `${short(radius * SUN_KM)} km horizon`,
-      ageText: "",
-      details: spec.temperature ? [["Density", `${short(density)} g/cm³`]] : []
+      ageText: years ? `${yearsText(years)} old` : "",
+      details: spec.temperature ? [["Density", `${short(density)} g/cm³`]]
+        : object.kind === "black-hole" ? [["Would evaporate in", yearsText(2.1e67 * object.mass ** 3)]] : []
     };
   }
   view = Object.freeze({ ...view, fact: FACTS[view.about] });
@@ -185,22 +210,40 @@ const toFraction = (value, [low, high]) => Math.log(clamp(value, [low, high]) / 
 const fromFraction = (fraction, [low, high]) => low * (high / low) ** fraction;
 const onMainSequence = (object) => object.life >= LIFE.protostar && object.life < LIFE.main;
 
-// One row per slider: position from 0 to 1, whether it can be moved, and its text.
+const massText = (spec, mass) => (spec.unit ? amount(mass / spec.unit.mass, spec.unit.massName, `${spec.unit.massName}s`) : suns(mass));
+
+// The two ends of each slider, so that its scale can be seen.
+function ends(spec, kind) {
+  const texts = ([low, high], text) => [text(low), text(high)];
+  return {
+    mass: texts(spec.mass, (value) => massText(spec, value)),
+    size: spec.radius ? texts(spec.radius, (value) => sizeText(value, spec.unit).replace(" km radius", " km")) : [],
+    temperature: spec.temperature ? texts(spec.temperature, kelvinText) : [],
+    life: spec.life ? ["gas cloud", "remnant"] : AGING[kind] ? texts(AGING[kind].years, yearsText) : []
+  };
+}
+const endsOf = Object.fromEntries(Object.entries(KINDS).map(([kind, spec]) => [kind, ends(spec, kind)]));
+
+// One row per slider: position from 0 to 1, whether it can be moved, its text and the ends of its scale.
 export function sliders(object) {
   const spec = KINDS[object.kind];
   const view = describe(object);
   const linked = Boolean(spec.life) && onMainSequence(object);
-  const changed = spec.life && Math.abs(view.mass / object.mass - 1) > 1e-9;
-  const mass = spec.unit ? amount(object.mass / spec.unit.mass, spec.unit.massName, `${spec.unit.massName}s`) : suns(object.mass);
+  const changed = spec.life && Math.abs(view.mass / object.mass - 1) > 0.005;
+  const scale = endsOf[object.kind];
   return {
-    mass: { fraction: toFraction(object.mass, spec.mass), enabled: true, text: changed ? `${mass} at birth, ${short(view.mass)} now` : mass },
-    size: { fraction: spec.radius && view.radius ? toFraction(view.radius, spec.radius) : 0, enabled: linked || object.radius !== null, text: view.sizeText },
+    // A star that has exploded or shed its layers no longer tells its birth mass, so the slider rests.
+    mass: {
+      fraction: toFraction(view.mass, spec.mass), enabled: !spec.life || object.life < LIFE.giant, ends: scale.mass,
+      text: changed ? `${massText(spec, view.mass)}, ${short(object.mass)} at birth` : massText(spec, view.mass)
+    },
+    size: { fraction: spec.radius && view.radius ? toFraction(view.radius, spec.radius) : 0, enabled: linked || object.radius !== null, text: view.sizeText, ends: scale.size },
     temperature: {
       fraction: spec.temperature && view.temperature ? toFraction(view.temperature, spec.temperature) : 0,
-      enabled: linked || object.temperature !== null,
-      text: view.temperature ? `${short(Math.round(view.temperature))} K` : "n/a"
+      enabled: linked || object.temperature !== null, ends: scale.temperature,
+      text: view.temperature ? kelvinText(view.temperature) : "n/a"
     },
-    life: { fraction: object.life ?? 0, enabled: Boolean(spec.life), text: spec.life ? view.ageText : "n/a" }
+    life: { fraction: object.life ?? 0, enabled: object.life !== null, text: view.ageText || "n/a", ends: scale.life }
   };
 }
 
@@ -209,12 +252,16 @@ export function setSlider(object, name, fraction) {
   if (!sliders(object)[name].enabled) return object;
   if (name === "life") return createObject(object.kind, { ...object, life: fraction });
   if (name === "mass") {
-    const mass = fromFraction(fraction, spec.mass);
+    const target = fromFraction(fraction, spec.mass);
+    const mass = spec.life ? birthMassFor(target, object.life, spec.mass) : target;
     return createObject(object.kind, { ...object, mass, radius: spec.typicalRadius ? undefined : object.radius ?? undefined });
   }
   const property = name === "size" ? "radius" : "temperature";
   const value = fromFraction(fraction, spec[property]);
-  return createObject(object.kind, spec.life
-    ? { ...object, mass: massForMainSequence(property, value, object.life, spec.mass) }
-    : { ...object, [property]: value });
+  if (spec.life) return createObject(object.kind, { ...object, mass: massForMainSequence(property, value, object.life, spec.mass) });
+  if (property === "radius") return createObject(object.kind, { ...object, radius: value / puff(object) });
+  const aging = AGING[object.kind];
+  if (!aging.lit) return createObject(object.kind, { ...object, temperature: value, life: undefined });
+  const own = aging.heat(object.mass, yearsAt(aging.years, object.life));
+  return createObject(object.kind, { ...object, temperature: Math.max(0, value ** 4 - own ** 4) ** 0.25 });
 }

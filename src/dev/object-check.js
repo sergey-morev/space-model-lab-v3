@@ -1,6 +1,7 @@
 // Headless check of the object catalogue and star lives. Run: node src/dev/object-check.js
 import { readFileSync } from "node:fs";
 import { integrateStep } from "../physics/integrator.js";
+import { AGING } from "../objects/aging.js";
 import { FACTS } from "../objects/facts.js";
 import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
 import { mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
@@ -48,6 +49,26 @@ check("sliders round trip", samples.every((object) => Object.entries(sliders(obj
   !enabled || Math.abs(sliders(setSlider(object, name, fraction))[name].fraction - fraction) < 1e-6)));
 check("on the main sequence a hotter star is a heavier one", setSlider(row, "temperature", 0.6).mass > 2 * row.mass);
 check("a guessed object keeps the mass of its body", [1e-6, 3e-5, 1.6e-4, 5e-4, 0.03, 0.078, 0.3, 1, 90].every((mass) => near(describe(inferObject(mass)).mass, mass, 1e-9)));
+
+const at = (id, years) => {
+  const { object } = PALETTE.find((item) => item.id === id);
+  const [low, high] = AGING[object.kind].years;
+  return describe(setSlider(object, "life", Math.log(years / low) / Math.log(high / low)));
+};
+for (const [id, years, kelvin, part] of [["rocky", 4.5e9, 288, 0.01], ["gas", 4.5e9, 125, 0.03], ["ice", 4.5e9, 59, 0.05],
+  ["pulsar", 1.1e4, 1e6, 0.01], ["white-dwarf", 1e9, 8000, 0.1], ["brown", 1e9, 1240, 0.03]]) {
+  const { temperature } = at(id, years);
+  check(`${id} at ${years.toExponential(1)} years is about ${kelvin} K`, near(temperature, kelvin, part), temperature.toFixed(0));
+}
+check("everything that ages cools, never grows and keeps its mass", PALETTE.filter(({ object }) => AGING[object.kind]).every(({ object }) =>
+  Array.from({ length: 101 }, (_, i) => describe(setSlider(object, "life", i / 100))).every((view, i, all) => view.mass === object.mass
+    && (i === 0 || (view.temperature <= all[i - 1].temperature * (1 + 1e-9) && view.radius <= all[i - 1].radius * (1 + 1e-9))))));
+const lossy = [1, 12, 40].map((mass) => [0.59, 0.84].map((life) => describe(star(mass, life)).mass / mass));
+check("heavy stars lose mass in their prime, light ones only as giants", lossy[0][0] === 1 && lossy[0][1] < 0.85 && lossy[1][0] < 1 && lossy[2][0] < 0.9 && lossy[2][1] < 0.6,
+  lossy.map((pair) => pair.map((part) => part.toFixed(2)).join(">")).join(" "));
+const steps = masses.flatMap((mass) => Array.from({ length: 1001 }, (_, i) => starAt(mass, i / 1000).mass / mass));
+check("a star's mass never grows with age", steps.every((part, i) => i % 1001 === 0 || part <= steps[i - 1] + 1e-9));
+check("old links without an age still open", decodeBodies("1e-6,0,0,0,0,rocky,1e-6,0.007,288,;0.6,1,0,0,0,white-dwarf,0.6,,12000,")?.every((body, i) => near(describe(body.object).temperature, [288, 12000][i], 0.01)));
 
 const pair = addBody(addBody([], star(12, 0.5), { x: 0, y: 0 }), PALETTE[0].object, { x: 1, y: 0 });
 const boom = setObject(pair, "added-1", star(12, 0.9));

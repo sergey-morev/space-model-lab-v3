@@ -8,6 +8,8 @@ export function initControls(options) {
     onReset,
     sceneIds,
     onSceneChange,
+    sceneGroups = {},
+    onGroupChange,
     onSpeedChange,
     onZoomIn,
     onZoomOut,
@@ -50,6 +52,12 @@ export function initControls(options) {
     return value === 0 ? "0" : value.toExponential(digits);
   }
 
+  // Real systems have a real clock.
+  function formatRealTime(days) {
+    const [value, unit] = days >= 730 ? [days / 365.25, "years"] : days >= 3 ? [days, "days"] : [days * 24, "hours"];
+    return `${value.toFixed(1)} ${unit}`;
+  }
+
   function formatStatus(value) {
     return typeof value === "string" ? value.replaceAll("_", " ").toLowerCase() : "unknown";
   }
@@ -69,6 +77,12 @@ export function initControls(options) {
   for (const id of sceneIds) {
     element(`scene-${id}`).addEventListener("click", () => {
       onSceneChange(id);
+      updateInspector();
+    });
+  }
+  for (const group of Object.keys(sceneGroups)) {
+    element(`group-${group}`).addEventListener("click", () => {
+      onGroupChange(group);
       updateInspector();
     });
   }
@@ -104,6 +118,11 @@ export function initControls(options) {
     const diagnostics = state.diagnostics ?? {};
     for (const id of sceneIds) {
       element(`scene-${id}`).setAttribute("aria-pressed", String(id === simulation.presetId));
+    }
+    for (const [group, ids] of Object.entries(sceneGroups)) {
+      const open = group === state.ui.sceneGroup;
+      element(`group-${group}`).setAttribute("aria-pressed", String(open));
+      for (const id of ids) element(`scene-${id}`).hidden = !open;
     }
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
@@ -182,7 +201,7 @@ export function initControls(options) {
 
     text("footer-mode", mode);
     element("run-status-dot").classList.toggle("paused", state.ui.paused);
-    text("footer-time", time);
+    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit) : time);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
     text("footer-selected", selectedLabel);

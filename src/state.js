@@ -10,6 +10,7 @@ export function createAppState() {
       presetId: null,
       edited: false,
       twin: null,
+      daysPerUnit: null,
       note: "Educational normalized Newtonian N-body sandbox."
     },
     diagnostics: {
@@ -28,6 +29,7 @@ export function createAppState() {
       adding: false,
       following: false,
       newObject: null,
+      sceneGroup: "play",
       hint: "",
       speed: APP_CONFIG.simulation.defaultSpeed
     }

@@ -34,6 +34,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .scene-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; background: #191919; border-bottom: 1px solid var(--border); }
 button[aria-pressed="true"] { color: var(--accent); background: #24332f; border-color: #405c53; }
+.scene-groups { display: flex; gap: 2px; margin-right: 8px; padding-right: 10px; border-right: 1px solid #414141; }
+.scene-groups button[aria-pressed="true"] { background: #2c2c2c; border-color: #4a4a4a; color: #ffffff; }
+.scene-source { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.scene-source a { color: var(--accent); }
 .edit-group select { height: 30px; background: #202020; color: var(--text); border: 1px solid #414141; border-radius: 4px; }
 .command-bar { display: flex; flex-wrap: wrap; align-items: center; padding: 9px 12px; row-gap: 6px; background: #141414; border-bottom: 1px solid var(--border); min-width: 0; }
 .control-group { display: flex; align-items: center; gap: 7px; padding: 0 14px; height: 26px; border-right: 1px solid var(--border); }
@@ -98,6 +102,8 @@ dd { margin: 0; min-width: 0; font-family: Consolas, "SFMono-Regular", monospace
 .slider-row label { color: var(--muted); }
 .slider-value { text-align: right; color: #d1d1d1; }
 .slider-row input { grid-column: 1 / -1; width: 100%; }
+.slider-ends { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: -3px; font-size: 10px; color: #7d7d7d; pointer-events: none; }
+.slider-ends[hidden] { display: none; }
 input[type="range"]:disabled { opacity: 0.35; cursor: default; }
 .object-section .section-caption { margin: 12px 0 0; }
 .object-details { margin: 10px 0 0; font-size: 12px; color: #c7c7c7; }
@@ -204,6 +210,7 @@ details[open] > summary::before { content: "▾"; }
   .slider-row { grid-template-columns: 78px minmax(0, 1fr) 104px; align-items: center; gap: 0 10px; min-height: 44px; margin: 0; }
   .slider-row input[type="range"] { grid-column: 2; grid-row: 1; width: 100%; }
   .slider-value { grid-column: 3; grid-row: 1; font-size: 11px; line-height: 1.25; }
+  .slider-ends { grid-column: 2; grid-row: 1; align-self: end; margin: 0; font-size: 9px; line-height: 1; white-space: nowrap; }
 
   .telemetry-section { padding: 12px 14px; }
   .telemetry-section .section-caption { margin: 6px 0 10px; }

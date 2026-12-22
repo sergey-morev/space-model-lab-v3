@@ -1657,6 +1657,60 @@ This supersedes the part of D-v3-030 that keeps four invariant values on the fir
 
 ---
 
+D-v3-041 - Real systems and scene groups
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner asked for ready-made scenes with the new objects and for real, published systems, without crowding the page.
+
+Decision
+
+Scenes are split into two groups, Playground and Real systems, and only one group is shown at a time. A supernova scene joins the playground. Nine real systems are built in src/simulation/real-systems.js from published masses, periods and eccentricities, each with a short text and a link to its source.
+
+Boundaries
+
+* Force law, integrator, time step, softening and both accepted presets are unchanged.
+* Orbit sizes are not entered by hand. They follow from Kepler's third law, and scene-check compares them with the published sizes where a source was found.
+* Orbits are drawn flat, and positions do not match any date. This is not an ephemeris.
+* Colors and sizes come from the object catalogue, not from measurements of these stars.
+* No relativity: the neutron stars and black holes here never spiral in. The distance between the two black holes is our choice.
+* TIC 290061484 is drawn with circular orbits because its published eccentricities were not checked.
+
+Consequences
+
+Real systems show real time instead of simulation time in the status bar. A life that is played is no longer an edit, so Restart brings the star back.
+
+---
+
+D-v3-042 - Age for everything that ages
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner noticed that a star's mass hardly changed with age, and asked for an age slider on every object that can have one, with scales that suit each object.
+
+Decision
+
+* Planets, brown dwarfs, white dwarfs and neutron stars get an age slider with their own range of years. They cool with age; giant planets and brown dwarfs also shrink. The relations are in src/objects/aging.js.
+* Stars lose mass: light ones as giants, heavy ones through winds all their life. The mass slider shows the mass now, and the text adds the mass at birth.
+* What a star leaves behind keeps aging until the end of the slider.
+* Every slider shows both ends of its scale.
+
+Boundaries
+
+* These are rounded textbook relations, for trends only. Mass loss of heavy stars is uncertain by about half in published models.
+* For planets, stored temperature is what starlight alone gives; it is set by hand, not computed from the nearest star in the scene.
+* Black holes and quasars have no age slider: nothing visible would change.
+* Links made before this change still open.
+* Force law, integrator, time step, softening and both accepted presets are unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1701,3 +1755,5 @@ Accepted:
 * D-v3-038 - Space objects, star lives and map navigation
 * D-v3-039 - Documents reconciled with the repository
 * D-v3-040 - Phone layout puts sliders next to the map
+* D-v3-041 - Real systems and scene groups
+* D-v3-042 - Age for everything that ages

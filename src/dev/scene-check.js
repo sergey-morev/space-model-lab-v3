@@ -1,11 +1,13 @@
 // Headless check of the scenes and body edits. Run: node src/dev/scene-check.js
 import { readFileSync } from "node:fs";
 import { APP_CONFIG } from "../config.js";
+import { createObject, describe } from "../objects/catalog.js";
 import { integrateStep } from "../physics/integrator.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import {
-  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody
+  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "../simulation/edit.js";
+import { daysPerUnit } from "../simulation/real-systems.js";
 import { SCENES } from "../simulation/scenes.js";
 
 const results = [];
@@ -47,6 +49,51 @@ for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scen
   const decoded = decodeBodies(encodeBodies(first));
   check(`${id}: link round trip`, decoded && largestSeparation(first, decoded) < 1e-9);
 }
+
+// Orbit sizes follow from published masses and periods. Compare them with published sizes in AU,
+// and the simulated time of one turn with the published period in days.
+// Kepler-16 b is the exception: the published 228.776 days hold when its two suns are merged into one (last flag).
+// Two separate suns pull harder and shorten the turn to 220.1 days; a four times smaller time step gives the same.
+const scene = (id) => SCENES.find((item) => item.id === id);
+const center = (bodies) => {
+  const mass = bodies.reduce((sum, item) => sum + item.mass, 0);
+  const mean = (key, axis) => bodies.reduce((sum, item) => sum + item.mass * item[key][axis], 0) / mass;
+  return { mass, position: { x: mean("position", "x"), y: mean("position", "y") }, velocity: { x: mean("velocity", "x"), y: mean("velocity", "y") } };
+};
+for (const [id, inner, outer, days, au, merged] of [
+  ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 220.1, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
+  ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
+  ["pulsar-planets", [0], [1], 25.262, 0.19], ["pulsar-planets", [0, 1, 2], [3], 98.2114, 0.46],
+  ["triple-star", [0], [1], 1.8, null], ["triple-star", [0, 1], [2], 24.5, null], ["cygnus-x1", [0], [1], 5.6, 0.244],
+  ["gaia-bh1", [0], [1], 185.387, null], ["hulse-taylor", [0], [1], 0.322997, null], ["black-holes", [0], [1], 0.02476, 1e6 / 149597870.7]
+]) {
+  const { au: unit, bodies: listed } = scene(id);
+  const bodies = merged ? [center(inner.map((i) => listed[i])), listed[outer[0]]] : listed;
+  const pair = (list) => merged ? list : [center(inner.map((i) => list[i])), center(outer.map((i) => list[i]))];
+  const heading = ([p, q]) => Math.atan2(q.position.y - p.position.y, q.position.x - p.position.x);
+  const [a, b] = pair(bodies);
+  const speed2 = (a.velocity.x - b.velocity.x) ** 2 + (a.velocity.y - b.velocity.y) ** 2;
+  const size = unit / (2 / distance(a, b) - speed2 / (a.mass + b.mass));
+  if (au && !merged) check(`${id}: orbit size matches the published ${Number(au.toPrecision(4))} AU`, Math.abs(size / au - 1) < 0.015, size.toPrecision(4));
+  let turned = 0;
+  let last = heading([a, b]);
+  let period = null;
+  run(bodies, Math.round(1.1 * days / daysPerUnit(unit) / dt), (now, step) => {
+    if (period) return;
+    const next = heading(pair(now));
+    const change = Math.atan2(Math.sin(next - last), Math.cos(next - last));
+    if (turned + change >= 2 * Math.PI) period = (step - 1 + (2 * Math.PI - turned) / change) * dt * daysPerUnit(unit);
+    turned += change;
+    last = next;
+  });
+  check(`${id}${merged ? " with merged suns" : ""}: one simulated turn takes ${Number(days.toPrecision(5))} days`, period && Math.abs(period / days - 1) < 0.01, period?.toPrecision(5));
+}
+check("real scenes name a source", SCENES.filter((item) => item.group === "real").every((item) => item.about && item.source[1].startsWith("https://")));
+
+const doomed = scene("supernova");
+const wrecked = run(setObject(doomed.bodies, doomed.life, createObject("star", { mass: 12, life: 0.9 })), 8000);
+check("supernova: the star starts whole and all planets leave after it", describe(doomed.bodies[0].object).mass > 10
+  && wrecked.slice(1).every((item) => distance(item, wrecked[0]) > 6), wrecked.slice(1).map((item) => distance(item, wrecked[0]).toFixed(0)).join());
 
 const star = { id: "star", mass: 1, position: { x: 0.2, y: -0.1 }, velocity: { x: 0.3, y: 0 } };
 const spread = (pair) => {
