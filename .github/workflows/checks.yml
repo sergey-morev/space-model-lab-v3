@@ -31,6 +31,6 @@ jobs:
       - name: Fault injection
         if: ${{ !cancelled() }}
         run: node src/dev/mutation-check.js
-      - name: Sandbox
+      - name: Scenes and body edits
         if: ${{ !cancelled() }}
-        run: node sandbox/check.js
+        run: node src/dev/scene-check.js

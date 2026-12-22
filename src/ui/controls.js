@@ -1,13 +1,22 @@
+import { APP_CONFIG } from "../config.js";
+
 export function initControls(options) {
   const {
     document,
     state,
     onTogglePaused,
     onReset,
-    onScenarioChange,
+    sceneIds,
+    onSceneChange,
     onSpeedChange,
     onZoomIn,
-    onZoomOut
+    onZoomOut,
+    onFit,
+    onToggleAdding,
+    onMassChange,
+    onDelete,
+    onToggleTwin,
+    onShare
   } = options;
 
   const elements = new Map();
@@ -47,7 +56,7 @@ export function initControls(options) {
 
   const toggleButton = element("toggle-run");
   const speedControl = element("speed-control");
-  const scenarioControl = element("scenario-control");
+  const massControl = element("mass-control");
   speedControl.value = String(state.ui.speed);
 
   toggleButton.addEventListener("click", () => {
@@ -58,10 +67,22 @@ export function initControls(options) {
     onReset();
     updateInspector();
   });
-  scenarioControl.addEventListener("change", () => {
-    onScenarioChange(scenarioControl.value);
-    updateInspector();
-  });
+  for (const id of sceneIds) {
+    element(`scene-${id}`).addEventListener("click", () => {
+      onSceneChange(id);
+      updateInspector();
+    });
+  }
+  for (const [id, handler] of [
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-twin", onToggleTwin]
+  ]) {
+    element(id).addEventListener("click", () => {
+      handler();
+      updateInspector();
+    });
+  }
+  element("share-link").addEventListener("click", onShare);
+  massControl.addEventListener("change", () => onMassChange(Number(massControl.value)));
   speedControl.addEventListener("input", () => {
     onSpeedChange(Number(speedControl.value));
     speedControl.value = String(state.ui.speed);
@@ -83,9 +104,17 @@ export function initControls(options) {
       : null;
     const selectedLabel = selectedBody ? selectedBody.name ?? selectedBody.id : "none";
     const diagnostics = state.diagnostics ?? {};
-    if (scenarioControl.value !== simulation.presetId) {
-      scenarioControl.value = simulation.presetId;
+    for (const id of sceneIds) {
+      element(`scene-${id}`).setAttribute("aria-pressed", String(id === simulation.presetId));
     }
+    text("scene-hint", state.ui.hint ?? "");
+    element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
+    element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
+    element("delete-body").disabled = !selectedBody;
+    // A relative drift means nothing when the reference energy is close to zero.
+    const drift = diagnostics.comparison?.relativeEnergyDrift;
+    element("accuracy-warning").hidden = !(Math.abs(diagnostics.reference?.totalEnergy) > 1e-9
+      && !(drift <= APP_CONFIG.tolerances.relativeEnergyDrift));
     const relative = diagnostics.current?.relativeMotionByBodyId?.[selectedBody?.id];
     const hasReference = relative?.valid && relative.referenceBodyId !== null;
     text("body-reference", hasReference ? `${relative.referenceName} (${relative.referenceBodyId})` : "none / n/a");
@@ -141,7 +170,8 @@ export function initControls(options) {
     text("simulation-status", formatStatus(simulation.status));
     text("simulation-mode", mode);
     element("simulation-mode").classList.toggle("running", !state.ui.paused);
-    text("simulation-preset", simulation.presetId ?? "unknown");
+    text("simulation-preset", `${simulation.presetId ?? "unknown"}${simulation.edited ? " (edited)" : ""}`);
+    text("simulation-twin", formatValue(diagnostics.twinSeparation, 4));
     text("simulation-bodies", simulation.bodies.length);
     text("simulation-time", time);
     text("simulation-steps", simulation.stepCount);

@@ -109,21 +109,21 @@ presets.js
 reset.js
 step.js
 clock.js
+scenes.js
+edit.js
 render/
 camera.js
 renderer.js
 ui/
 controls.js
+pointer.js
 dev/
 baseline.js
 hierarchy-check.js
 mutation-check.js
+scene-check.js
 sandbox/
-README.md
 index.html
-sandbox.js
-world.js
-check.js
 
 No additional files should be created unless an accepted decision or approved prompt authorizes them.
 
@@ -1063,6 +1063,8 @@ renderer.js places labels after body/marker drawing using measured text and proj
 
 main.js refits the existing camera when canvas dimensions change. This alters projection only. Mobile CSS shortens the viewport to keep four invariant values visible, enlarges primary hit targets and preserves the same inspector DOM. The static screenshot asset and social metadata add no runtime script, network dependency or build tool.
 
-D-v3-035 experimental sandbox boundary
+D-v3-037 scenes and editing data flow
 
-sandbox/ is a separate page outside the six layers above. Dependencies run one way: it imports src/ modules and styles.css, and nothing in the cockpit imports it. It keeps its own state, scenes and drawing code.
+scenes.js holds one immutable entry per tab; the first two reuse the accepted presets. edit.js returns new body lists and never changes its input. pointer.js turns pointer events into start, move and end callbacks and knows nothing about bodies. main.js connects them: a finished gesture produces a new body list, which replaces the simulation bodies and resets time, trails and the diagnostics reference.
+
+While a gesture is active the simulation waits, and the renderer draws the edited copy with a forecast computed by the real integrator. The camera follows the center of mass of systems with two or more bodies; this is projection only. For the page as a whole this section replaces the two-preset and selector rules of the D-v3-029 section above.

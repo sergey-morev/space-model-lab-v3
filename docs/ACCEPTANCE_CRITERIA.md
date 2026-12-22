@@ -626,7 +626,8 @@ Browser behavior:
 * zoom works as render-only camera projection
 * body selection works
 * selected body highlight works
-* empty-space click clears selection
+* empty-space click clears selection, unless Add body is on (D-v3-037)
+* dragging a body moves it and starts a new experiment (D-v3-037)
 * inspector updates every frame
 * selected body inspector fields appear when a body is selected
 * trails appear while running

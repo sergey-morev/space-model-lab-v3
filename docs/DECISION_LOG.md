@@ -1559,6 +1559,34 @@ A failed check is visible on the pull request. It does not block merging unless 
 
 ---
 
+D-v3-037 - One page with scene tabs and draggable bodies
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+After D-v3-035 there were two pages with different scenes and controls. The owner found it unclear where to look and asked for a single page with tabs and for bodies that can be dragged to a new place.
+
+Decision
+
+The main page is the only page. Scenes are tabs, defined in src/simulation/scenes.js. Bodies can be dragged, added, thrown and deleted through the pure functions in src/simulation/edit.js. The separate sandbox page is removed; sandbox/index.html only redirects old links, including shared starts.
+
+This supersedes D-v3-035 and the two-scenario limit of D-v3-029, and lifts the D-v3-023 deferral for scenes and body editing. The aesthetic, relativistic and speculative parts of D-v3-023 stay deferred, and collisions stay excluded by D-v3-007.
+
+Boundaries
+
+* Force law, integrator, time step, softening and both accepted presets are unchanged. The accepted checks still cover exactly those two presets.
+* An edit replaces the body list and starts a new experiment: time, trails and the drift reference restart. Renderer and controls still never change bodies.
+* A dragged or tapped light body gets a circular two-body orbit around the strongest puller. This is a convenience for play, not a stability claim.
+* Added scenes and edited systems are not accepted scientific evidence. A warning appears when relative energy drift exceeds the accepted tolerance. A small drift does not prove accurate positions.
+
+Consequences
+
+Scenes start running, and speed is 1-30 fixed steps per tick with a default of 10. src/dev/scene-check.js replaces sandbox/check.js in the automatic run.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1599,3 +1627,4 @@ Accepted:
 * D-v3-034 - Agent attribution disabled in commits and pull requests
 * D-v3-035 - Experimental sandbox page kept outside the accepted cockpit
 * D-v3-036 - Checks run automatically on GitHub
+* D-v3-037 - One page with scene tabs and draggable bodies (supersedes D-v3-035)
