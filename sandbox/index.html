@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Sandbox draft — Space Model Lab v3</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+      body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+      header, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 14px; background: #141414; border-bottom: 1px solid var(--border); }
+      header h1 { margin: 0; font-size: 14px; }
+      header a { margin-left: auto; color: var(--accent); }
+      .bar button, .bar select { border: 1px solid var(--border); border-radius: 4px; }
+      .bar select { height: 30px; padding: 0 8px; color: var(--text); background: var(--panel); }
+      .bar label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+      .bar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+      .stage { position: relative; flex: 1; min-height: 0; }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+      #hint { position: absolute; left: 14px; right: 14px; top: 10px; margin: 0; color: var(--muted); pointer-events: none; }
+      footer { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 14px; background: #141414; border-top: 1px solid var(--border); color: var(--muted); font-variant-numeric: tabular-nums; }
+      footer .warn { color: #ffb27a; }
+      #play { min-width: 58px; }
+      @media (max-width: 700px) {
+        .bar { gap: 6px; padding: 6px 10px; }
+        .bar button, .bar select { height: 40px; }
+        .bar label span { display: none; }
+        .bar input { width: 90px; flex: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header><h1>Sandbox <span class="version">draft</span></h1><a href="../">Back to the cockpit</a></header>
+    <div class="bar">
+      <button id="play" type="button">Pause</button>
+      <button id="restart" type="button" title="Return to the last edit">Restart</button>
+      <label><span>Scene</span> <select id="scene" aria-label="Scene"></select></label>
+      <label><span>New body</span> <select id="mass" aria-label="New body">
+        <option value="0.0005">Planet · 0.0005</option>
+        <option value="0.03">Giant · 0.03</option>
+        <option value="0.3">Small star · 0.3</option>
+        <option value="1">Star · 1</option>
+      </select></label>
+      <label><span>Speed</span> <input id="speed" aria-label="Speed" type="range" min="1" max="30" value="10"></label>
+      <button id="twin" type="button" aria-pressed="false">Twin</button>
+      <button id="remove" type="button" disabled>Delete body</button>
+      <button id="clear" type="button">Clear</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="fit" type="button">Fit</button>
+      <button id="share" type="button">Copy link</button>
+    </div>
+    <div class="stage"><canvas id="view" aria-label="Gravity sandbox"></canvas><p id="hint"></p></div>
+    <footer><span id="time"></span><span id="count"></span><span id="drift"></span><span id="apart"></span></footer>
+    <script type="module" src="sandbox.js"></script>
+  </body>
+</html>
