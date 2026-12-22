@@ -2,6 +2,8 @@ import { worldToScreen } from "./camera.js";
 import { drawGlyph } from "./glyphs.js";
 
 const TRAIL_LIMIT = 150;
+const RIPPLE_SPEED = 3; // world units per time unit; real waves are about seven times faster
+const RIPPLE_CHUNK = 6;
 const STAR_BASE_COUNT = 120;
 const STAR_MAX_COUNT = 240;
 
@@ -152,6 +154,47 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
       }
     }
 
+    context.restore();
+  }
+
+  // Gravitational waves leave a pair as a two-armed spiral. Older waves are farther out and fainter.
+  function drawRipples({ waves, time }, camera) {
+    const { history, merged } = waves;
+    const size = { width: canvas.width, height: canvas.height };
+    const ratio = pixelRatio();
+    const origin = worldToScreen(merged?.position ?? camera.waveCenter, camera, size);
+    const far = Math.hypot(size.width, size.height);
+    const first = history.findIndex((item) => (time - item.time) * RIPPLE_SPEED * camera.zoom < far);
+    context.save();
+    context.strokeStyle = "#8edbc8";
+    context.lineWidth = 1.5 * ratio;
+    for (let i = Math.max(0, first); first >= 0 && i < history.length - 1; i += RIPPLE_CHUNK) {
+      const chunk = history.slice(i, i + RIPPLE_CHUNK + 1);
+      if (chunk[0].strength < 0.004) continue;
+      const reach = (time - chunk[0].time) * RIPPLE_SPEED;
+      context.globalAlpha = Math.min(0.8, 1.1 * chunk[0].strength) / (1 + 0.35 * reach);
+      for (const arm of [0, Math.PI]) {
+        context.beginPath();
+        for (const { time: sent, angle } of chunk) {
+          const radius = (time - sent) * RIPPLE_SPEED * camera.zoom;
+          context.lineTo(origin.x + radius * Math.cos(angle + arm), origin.y + radius * Math.sin(angle + arm));
+        }
+        context.stroke();
+      }
+    }
+    const flash = merged ? 1 - (time - merged.time) / 0.6 : 0;
+    if (flash > 0) {
+      const radius = (1.6 - flash) * 1.1 * camera.zoom;
+      const glow = context.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius);
+      glow.addColorStop(0, "#ffffff");
+      glow.addColorStop(0.3, "#bff3e6");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      context.globalAlpha = 0.75 * flash;
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(origin.x, origin.y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
     context.restore();
   }
 
@@ -368,6 +411,10 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
       ...camera,
       selectedBodyId: state.ui.selectedBodyId
     };
+    if (state.simulation.waves) {
+      const { barycenter } = state.diagnostics.current;
+      drawRipples(state.simulation, { ...renderCamera, waveCenter: barycenter });
+    }
     drawTrails(state, renderCamera);
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);

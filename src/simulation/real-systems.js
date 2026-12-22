@@ -1,6 +1,7 @@
 import { KINDS, createObject } from "../objects/catalog.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
+import { KM_PER_UNIT } from "./waves.js";
 
 // Real systems built from published masses, periods and eccentricities.
 // Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
@@ -20,6 +21,9 @@ function body(id, name, kind, values) {
   const mass = kind === "star" ? birthMassFor(values.mass, values.life, KINDS.star.mass) : values.mass;
   return setObject([plain], id, createObject(kind, { ...values, mass }));
 }
+
+const MERGER_AU = KM_PER_UNIT / 149597870.7;
+const MERGER_START = 2; // 1,400 km apart, a little over a second before the end
 
 const massOf = (bodies) => bodies.reduce((sum, item) => sum + item.mass, 0);
 const shift = (bodies, part, { x, y, vx, vy }) => bodies.map((item) => ({
@@ -113,8 +117,19 @@ export const REAL_SYSTEMS = [
   {
     id: "black-holes", au: 0.005,
     hint: "The pair behind the first gravitational waves ever caught.",
-    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Without Einstein's gravity they never merge here.",
+    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Gravity here is Newton's, so they never meet. See the next tab for the end.",
     source: ["LIGO and Virgo 2016", arxiv("1602.03839")],
-    bodies: orbit(0.005, body("a", "36 Suns", "black-hole", { mass: 36 }), body("b", "29 Suns", "black-hole", { mass: 29 }), { days: 0.02476 })
+    bodies: orbit(0.005, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }), { days: 0.02476 })
+  },
+  {
+    // The only scene with gravitational waves; see waves.js.
+    id: "merger", au: MERGER_AU, waves: true,
+    view: { x: 2.2, y: 2.2 },
+    hint: "The last second of two black holes. Watch the waves speed up.",
+    about: "The pair LIGO heard on 14 September 2015: 36 and 29 Suns become one hole of 62, and three Suns of mass leave as gravitational waves. Slowed about 30 times. The ripples are drawn: real ones are invisible and spread at the speed of light, so here they would not fit on the map. Try other masses, then press Restart.",
+    source: ["LIGO and Virgo 2016", arxiv("1602.03837")],
+    note: "Newton's gravity plus energy loss to gravitational waves (Peters 1964). The last orbits are approximate: the real ones need Einstein's full theory. Waves from uneven orbits are also approximate.",
+    bodies: orbit(MERGER_AU, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }),
+      { days: 2 * Math.PI * Math.sqrt(MERGER_START ** 3 / 65) * daysPerUnit(MERGER_AU) })
   }
-].map((scene) => Object.freeze({ ...scene, group: "real", note: NOTE }));
+].map((scene) => Object.freeze({ note: NOTE, ...scene, group: "real" }));

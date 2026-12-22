@@ -1711,6 +1711,32 @@ Boundaries
 
 ---
 
+D-v3-043 - Black hole merger with gravitational waves
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner approved a separate mode in which two black holes approach, merge and lose mass, and asked for the field guide to grow along with the page.
+
+Decision
+
+* One scene, Black hole merger, adds energy loss to gravitational waves on top of Newton's gravity. The rate for a circular orbit is the one derived by Peters in 1964. The code is in src/simulation/waves.js, outside src/physics.
+* Two holes join at 2.5 G M / c^2. The distance was chosen so that GW150914 ends near its measured 250 Hz. Mass lost follows the exact limit for a tiny partner and 4.8% for equal holes without spin.
+* src/dev/waves-check.js joins the automatic run. It compares the scene with Peters' formula and with the published GW150914: time from 35 Hz to the merger, final tone and final mass.
+* The field guide gains entries on gravitational waves and telescopes, with links to sources.
+
+Boundaries
+
+* Every other scene stays purely Newtonian. The force law, integrator, time step, softening and both accepted presets are unchanged.
+* Only black holes send out waves and merge. Spin, recoil, and the extra loss on uneven orbits are left out. The last orbits need Einstein's full theory.
+* The ringing after the merger uses the tone and damping of a hole spinning at about 0.7 of the limit.
+* Ripples and the flash are drawings. Real waves are invisible and would not fit on the map.
+* The twin is switched off in this scene, and shared links keep the waves.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1757,3 +1783,4 @@ Accepted:
 * D-v3-040 - Phone layout puts sliders next to the map
 * D-v3-041 - Real systems and scene groups
 * D-v3-042 - Age for everything that ages
+* D-v3-043 - Black hole merger with gravitational waves

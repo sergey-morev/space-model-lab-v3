@@ -52,6 +52,7 @@
         <button id="scene-gaia-bh1" type="button" aria-pressed="false" hidden>Gaia BH1</button>
         <button id="scene-hulse-taylor" type="button" aria-pressed="false" hidden>Two neutron stars</button>
         <button id="scene-black-holes" type="button" aria-pressed="false" hidden>Two black holes</button>
+        <button id="scene-merger" type="button" aria-pressed="false" hidden>Black hole merger</button>
       </nav>
 
       <div class="command-bar" role="group" aria-label="Simulation controls">
@@ -93,7 +94,7 @@
 
       <main class="workspace">
         <section class="sim-area" aria-label="Simulation viewport">
-          <div class="canvas-wrap"><canvas id="space-canvas" width="960" height="640" aria-label="N-body simulation. Drag a body to move it, click it to inspect it."></canvas><p id="scene-hint" class="scene-hint"></p><p id="accuracy-warning" class="accuracy-warning" hidden>Too close an encounter: this run is no longer accurate.</p></div>
+          <div class="canvas-wrap"><canvas id="space-canvas" width="960" height="640" aria-label="N-body simulation. Drag a body to move it, click it to inspect it."></canvas><p id="scene-hint" class="scene-hint"></p><p id="accuracy-warning" class="accuracy-warning" hidden>Too close an encounter: this run is no longer accurate.</p><div id="wave-panel" class="wave-panel" hidden><span id="wave-readout"></span><canvas id="wave-trace" aria-label="Gravitational waves over time"></canvas></div></div>
           <div class="viewport-footer"><span><span class="barycenter-symbol" aria-hidden="true">+</span>Center of mass</span><span>Camera projection only</span></div>
         </section>
 
@@ -178,7 +179,7 @@
         <span>Steps <strong id="footer-steps">0</strong></span>
         <span><strong id="footer-bodies">6</strong> bodies</span>
         <span class="status-selection">Selection <strong id="footer-selected">none</strong></span>
-        <span class="status-engine">Newtonian &middot; Fixed step</span>
+        <span id="footer-physics" class="status-engine">Newtonian &middot; Fixed step</span>
       </footer>
     </div>
 

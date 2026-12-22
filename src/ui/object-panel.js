@@ -1,5 +1,6 @@
 import { FACTS } from "../objects/facts.js";
 import { AGING } from "../objects/aging.js";
+import { SCIENCE, SOURCES } from "../objects/science.js";
 import { PALETTE, describe, sliders } from "../objects/catalog.js";
 import { drawGlyph } from "../render/glyphs.js";
 
@@ -61,17 +62,26 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
   }
   element("play-life").addEventListener("click", onPlayLife);
 
-  for (const [heading, names] of GUIDE) {
+  const objects = GUIDE.map(([heading, names]) => [heading, names.map((name) => [GUIDE_NAMES[name], FACTS[name], SOURCES[name]])]);
+  for (const [heading, entries] of [...objects, ...SCIENCE]) {
     const title = document.createElement("h3");
     title.textContent = heading;
     element("field-guide").append(title);
-    for (const name of names) {
+    for (const [name, about, source] of entries) {
       const entry = document.createElement("details");
       const summary = document.createElement("summary");
       const fact = document.createElement("p");
-      summary.textContent = GUIDE_NAMES[name];
-      fact.textContent = FACTS[name];
+      summary.textContent = name;
+      fact.textContent = about;
       entry.append(summary, fact);
+      if (source) {
+        const more = document.createElement("p");
+        const link = document.createElement("a");
+        more.className = "scene-source";
+        [link.textContent, link.href, link.target, link.rel] = [...source, "_blank", "noopener"];
+        more.append("Source: ", link);
+        entry.append(more);
+      }
       element("field-guide").append(entry);
     }
   }

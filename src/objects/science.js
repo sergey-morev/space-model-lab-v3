@@ -1,0 +1,28 @@
+// The part of the field guide about waves and telescopes, and where to read more. Links are to sources we checked.
+const arxiv = (id) => `https://arxiv.org/abs/${id}`;
+
+export const SCIENCE = Object.freeze([
+  ["Gravitational waves", [
+    ["What they are", "Ripples of space itself, predicted by Einstein in 1916. Heavy bodies circling each other send them out, lose energy and slowly fall together. A passing wave stretches and squeezes everything by a tiny amount.", ["An introduction, 2025", arxiv("2512.22679")]],
+    ["The first one caught", "On 14 September 2015 the tone rose from 35 to 250 hertz in 0.2 seconds. At its peak it changed lengths by one part in a thousand billion billion. Two black holes had merged more than a billion light-years away.", ["LIGO and Virgo, 2016", arxiv("1602.03837")]],
+    ["Where the mass goes", "The merged hole is lighter than the two before it. The missing mass, up to about 5% for holes without spin, leaves as waves. No light is needed for that.", ["Barausse et al., 2012", arxiv("1206.3803")]],
+    ["The clearest signal", "GW250114, caught in January 2025, came through about twice as clearly as the best one before it. It let physicists test Hawking's idea that the total area of horizons never shrinks.", ["American Physical Society, 2025", "https://www.aps.org/about/news/2025/09/clearest-signal-hawkings-area-theorem"]]
+  ]],
+  ["Telescopes and detectors", [
+    ["LISA", "Three spacecraft, 2.5 million km apart, that will feel slow gravitational waves from space. Planned for launch in 2035.", ["ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"]],
+    ["Chandra", "NASA's X-ray telescope, in orbit since 1999. X-rays come from very hot places: exploded stars and gas about to fall into black holes. Air blocks them, so the telescope has to be in space.", ["Chandra X-ray Center", "https://chandra.harvard.edu/"]],
+    ["Webb", "The largest infrared telescope in space, launched in December 2021. It works 1.5 million km from Earth and sees through dust, into places where stars are born.", ["NASA", "https://science.nasa.gov/webb"]],
+    ["Gaia", "ESA's star mapper. Tiny wobbles in the positions of stars gave away quiet black holes such as Gaia BH1.", ["El-Badry et al., 2022", arxiv("2209.06833")]],
+    ["Kepler and TESS", "NASA telescopes that watch stars for small dips in brightness, made by planets or other stars passing in front. Kepler found Kepler-16 b, TESS the triple star in Real systems.", ["NASA, 2024", "https://svs.gsfc.nasa.gov/14677"]]
+  ]]
+]);
+
+// Further reading for objects, keyed like the facts.
+export const SOURCES = Object.freeze({
+  brown: ["Auddy et al., 2016", arxiv("1607.04338")],
+  "blue-supergiant": ["Renzo et al., 2017", arxiv("1703.09705")],
+  supernova: ["Crab Nebula by Webb, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light"],
+  neutron: ["Yakovlev et al., 2007", arxiv("0710.2047")],
+  magnetar: ["A review, PNAS", "https://pmc.ncbi.nlm.nih.gov/articles/PMC33576"],
+  "black-hole": ["LIGO and Virgo, 2016", arxiv("1602.03837")]
+});

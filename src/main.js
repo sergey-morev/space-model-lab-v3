@@ -11,10 +11,12 @@ import { daysPerUnit } from "./simulation/real-systems.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
+import { createWaves, radiate } from "./simulation/waves.js";
 import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
+import { initWavePanel } from "./ui/wave-panel.js";
 
 const MIN_STEPS_PER_TICK = 1;
 const MAX_STEPS_PER_TICK = 30;
@@ -56,7 +58,13 @@ function snapshotOf(bodies) {
 function updateDiagnosticsCurrent() {
   const current = snapshotOf(state.simulation.bodies);
   state.diagnostics.current = current;
-  state.diagnostics.comparison = compareInvariantSnapshot(state.diagnostics.reference, current);
+  const { reference } = state.diagnostics;
+  const comparison = compareInvariantSnapshot(reference, current);
+  // Energy carried away by waves is not an error of the simulation.
+  const radiated = state.simulation.waves?.radiated;
+  state.diagnostics.comparison = radiated
+    ? { ...comparison, relativeEnergyDrift: Math.abs((current.totalEnergy + radiated - reference.totalEnergy) / reference.totalEnergy) }
+    : comparison;
   state.diagnostics.twinSeparation = state.simulation.twin
     ? largestSeparation(state.simulation.bodies, state.simulation.twin)
     : null;
@@ -93,7 +101,12 @@ function changeObject(id, object, { played = false } = {}) {
     start = { ...start, bodies: setObject(start.bodies, id, object) };
     simulation.edited = true;
   }
-  state.diagnostics.reference = snapshotOf(simulation.bodies);
+  restartDrift();
+}
+
+function restartDrift() {
+  if (state.simulation.waves) state.simulation.waves.radiated = 0;
+  state.diagnostics.reference = snapshotOf(state.simulation.bodies);
   updateDiagnosticsCurrent();
 }
 
@@ -116,6 +129,7 @@ function begin(bodies, twin) {
   state.simulation.twin = twin ? makeTwin(bodies) : null;
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
+  if (state.simulation.waves) state.simulation.waves = createWaves();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
   }
@@ -178,7 +192,7 @@ function showAbout({ about = "", source = null } = {}) {
 
 function loadScene(id) {
   const scene = getScene(id);
-  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, daysPerUnit: scene.au ? daysPerUnit(scene.au) : null });
+  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, daysPerUnit: scene.au ? daysPerUnit(scene.au) : null, waves: scene.waves ? createWaves() : null });
   state.ui.sceneGroup = scene.group;
   showAbout(scene);
   select(null);
@@ -190,7 +204,7 @@ function loadScene(id) {
 }
 
 function loadLink() {
-  const match = /^#(start|twin)=(.+)$/.exec(location.hash);
+  const match = /^#(start|twin|waves)=(.+)$/.exec(location.hash);
   let bodies = null;
   try {
     bodies = match && decodeBodies(decodeURIComponent(match[2]));
@@ -200,7 +214,11 @@ function loadLink() {
   if (!bodies) {
     return false;
   }
-  Object.assign(state.simulation, { presetId: "shared-link", note: "Opened from a shared link.", edited: true, daysPerUnit: null });
+  Object.assign(state.simulation, { presetId: "shared-link", note: "Opened from a shared link.", edited: true, daysPerUnit: null, waves: null });
+  if (match[1] === "waves") {
+    const { au, note } = getScene("merger");
+    Object.assign(state.simulation, { daysPerUnit: daysPerUnit(au), note, waves: createWaves() });
+  }
   showAbout();
   select(null);
   life = null;
@@ -266,6 +284,7 @@ function forecast(bodies, id) {
   let future = bodies;
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
     future = integrateStep(future).bodies;
+    if (state.simulation.waves) future = radiate(future, APP_CONFIG.physics.timeStep).bodies;
     if (step % 10 === 0) {
       path.push(future[index].position);
     }
@@ -285,6 +304,7 @@ function cameraTarget() {
 function advance(steps) {
   const before = cameraTarget();
   const deadline = performance.now() + MAX_STEPPING_MS;
+  const mergedBefore = state.simulation.waves?.merged;
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
@@ -292,6 +312,12 @@ function advance(steps) {
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     if (performance.now() > deadline) break;
+  }
+  const merged = state.simulation.waves?.merged;
+  if (merged !== mergedBefore) {
+    if (state.ui.selectedBodyId && !bodyById(state.ui.selectedBodyId)) select(null);
+    state.ui.hint = `One hole of ${merged.mass.toFixed(0)} Suns. Press Restart to watch it again.`;
+    restartDrift();
   }
   updateDiagnosticsCurrent();
   const after = cameraTarget();
@@ -380,6 +406,7 @@ const controls = initControls({
     state.ui.paused = !state.ui.paused;
   },
   onReset() {
+    if (state.simulation.waves?.merged) state.ui.hint = getScene("merger").hint;
     begin(start.bodies, start.twin);
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
     if (!cameraAdjusted) fitCamera(state.simulation.edited ? null : getScene(state.simulation.presetId).view);
@@ -424,7 +451,7 @@ const controls = initControls({
   },
   async onShare() {
     const url = new URL(location.href);
-    url.hash = start.bodies.length ? `${start.twin ? "twin" : "start"}=${encodeBodies(start.bodies)}` : "";
+    url.hash = start.bodies.length ? `${state.simulation.waves ? "waves" : start.twin ? "twin" : "start"}=${encodeBodies(start.bodies)}` : "";
     history.replaceState(null, "", url);
     try {
       await navigator.clipboard.writeText(url.href);
@@ -434,6 +461,8 @@ const controls = initControls({
     }
   }
 });
+
+const updateWavePanel = initWavePanel(document);
 
 const objectPanel = initObjectPanel({
   document,
@@ -484,6 +513,7 @@ function frame(nowMs) {
     renderer.draw(state, state.camera);
   }
   controls.updateInspector();
+  updateWavePanel(state.simulation, state.simulation.daysPerUnit * 86400);
   const selected = bodyById(state.ui.selectedBodyId);
   objectPanel.update({
     object: objectOf(state.ui.selectedBodyId), title: selected?.name ?? "New body", placed: Boolean(selected),

@@ -5,6 +5,7 @@ import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequenc
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
 // Everything else (current mass, look, texts) is derived by describe().
+// heaviest: merged black holes may outgrow the slider.
 // life runs from 0 to 1: through the stages of a star, or over the age range of anything else that ages.
 // For planets, temperature is what starlight alone would give; their own heat comes on top.
 // Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
@@ -49,7 +50,7 @@ export const KINDS = Object.freeze({
   neutron: compact("Neutron star"),
   pulsar: compact("Pulsar"),
   magnetar: compact("Magnetar"),
-  "black-hole": { label: "Black hole", mass: [3, 100], sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#ff9d4d" },
+  "black-hole": { label: "Black hole", mass: [3, 250], heaviest: 1000, sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#ff9d4d" },
   quasar: { label: "Quasar", mass: [50, 200], sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#a9c8ff" }
 });
 
@@ -60,7 +61,7 @@ const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
 export function createObject(kind, { mass, radius, temperature, life } = {}) {
   const spec = KINDS[kind];
   const at = (value, range) => clamp(Number.isFinite(value) ? value : Math.sqrt(range[0] * range[1]), range);
-  const object = { kind, mass: at(mass, spec.mass), radius: null, temperature: null, life: null };
+  const object = { kind, mass: at(mass, [spec.mass[0], spec.heaviest ?? spec.mass[1]]), radius: null, temperature: null, life: null };
   if (spec.life) return Object.freeze({ ...object, life: clamp(Number.isFinite(life) ? life : 0.4, [0, 1]) });
   const aging = AGING[kind];
   if (aging?.lit) {

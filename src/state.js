@@ -11,6 +11,7 @@ export function createAppState() {
       edited: false,
       twin: null,
       daysPerUnit: null,
+      waves: null,
       note: "Educational normalized Newtonian N-body sandbox."
     },
     diagnostics: {

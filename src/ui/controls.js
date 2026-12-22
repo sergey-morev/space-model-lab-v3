@@ -53,7 +53,8 @@ export function initControls(options) {
   }
 
   // Real systems have a real clock.
-  function formatRealTime(days) {
+  function formatRealTime(days, inSeconds) {
+    if (inSeconds) return `${(days * 86400).toFixed(3)} seconds`;
     const [value, unit] = days >= 730 ? [days / 365.25, "years"] : days >= 3 ? [days, "days"] : [days * 24, "hours"];
     return `${value.toFixed(1)} ${unit}`;
   }
@@ -127,6 +128,7 @@ export function initControls(options) {
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
+    element("toggle-twin").disabled = Boolean(simulation.waves);
     element("delete-body").disabled = !selectedBody;
     element("toggle-follow").disabled = !selectedBody;
     element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
@@ -201,7 +203,7 @@ export function initControls(options) {
 
     text("footer-mode", mode);
     element("run-status-dot").classList.toggle("paused", state.ui.paused);
-    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit) : time);
+    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
     text("footer-selected", selectedLabel);

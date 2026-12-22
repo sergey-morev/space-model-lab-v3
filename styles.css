@@ -73,6 +73,9 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border: 0; bo
 .scene-hint, .accuracy-warning { position: absolute; left: 14px; right: 14px; margin: 0; color: var(--muted); font-size: 12px; pointer-events: none; }
 .scene-hint { top: 10px; }
 .accuracy-warning { bottom: 10px; color: #ffb27a; }
+.wave-panel { position: absolute; left: 14px; right: 14px; bottom: 8px; pointer-events: none; font-size: 12px; color: #c7c7c7; font-variant-numeric: tabular-nums; }
+.wave-panel[hidden] { display: none; }
+.wave-panel canvas { display: block; width: 100%; height: clamp(36px, 9vh, 72px); }
 .viewport-footer { border-top: 1px solid #191919; }
 .viewport-footer > span:first-child { display: flex; align-items: center; gap: 8px; }
 .barycenter-symbol { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; font-size: 16px; line-height: 1; color: #8fe3ff; }
