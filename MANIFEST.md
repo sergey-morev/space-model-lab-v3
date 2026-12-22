@@ -646,6 +646,7 @@ The active v3 source set is:
 * tools/serve-local.js as the no-dependency local HTTP server
 * start-space-model-lab.bat as the Windows launch helper
 * src/dev/observable-check.js as a dependency-free observable-layer verification runner
+* .claude/settings.json as the agent attribution policy authorized by D-v3-034
 * implementation files under the approved repository structure
 
 This manifest intentionally contains no archive list, no migration checklist, and no phase-specific completion target.

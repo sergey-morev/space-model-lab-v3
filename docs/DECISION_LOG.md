@@ -1499,6 +1499,21 @@ Detecting these nine faults does not prove that every possible fault is detected
 
 ---
 
+D-v3-034 - Agent attribution disabled in commits and pull requests
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Decision
+
+.claude/settings.json turns off automatic agent attribution and session links in commits and pull requests. Private session links do not belong in public repository metadata.
+
+Consequences
+
+Existing public history is not rewritten. The file does not affect the application, physics or checks. It covers agent sessions that read project settings; other tools need their own configuration.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1536,3 +1551,4 @@ Accepted:
 * D-v3-031 - Baseline physical-law checks scope accepted
 * D-v3-032 - Refresh-rate-independent simulation rate accepted
 * D-v3-033 - Fault-injection check of the physics verifiers accepted
+* D-v3-034 - Agent attribution disabled in commits and pull requests
