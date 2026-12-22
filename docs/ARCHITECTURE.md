@@ -118,6 +118,12 @@ dev/
 baseline.js
 hierarchy-check.js
 mutation-check.js
+sandbox/
+README.md
+index.html
+sandbox.js
+world.js
+check.js
 
 No additional files should be created unless an accepted decision or approved prompt authorizes them.
 
@@ -1056,3 +1062,7 @@ D-v3-030 presentation-only refinement
 renderer.js places labels after body/marker drawing using measured text and projected screen rectangles. It clamps labels to the canvas and tests bounded side/vertical candidates against body and label rectangles. Selected labels have placement priority; leader lines identify their bodies. No label coordinates enter body state, hit testing or world projection, and no label history is stored. Extremely crowded or deliberately off-screen views are not a guarantee of universal label separation.
 
 main.js refits the existing camera when canvas dimensions change. This alters projection only. Mobile CSS shortens the viewport to keep four invariant values visible, enlarges primary hit targets and preserves the same inspector DOM. The static screenshot asset and social metadata add no runtime script, network dependency or build tool.
+
+D-v3-035 experimental sandbox boundary
+
+sandbox/ is a separate page outside the six layers above. Dependencies run one way: it imports src/ modules and styles.css, and nothing in the cockpit imports it. It keeps its own state, scenes and drawing code.

@@ -307,6 +307,12 @@ baseline.js
 observable-check.js
 hierarchy-check.js
 mutation-check.js
+sandbox/
+README.md
+index.html
+sandbox.js
+world.js
+check.js
 
 This structure is intentionally small.
 
@@ -384,6 +390,10 @@ Development verification
 * src/dev/observable-check.js
 * src/dev/hierarchy-check.js - dependency-free frozen Star–Planet–Moon finite-horizon verifier authorized by D-v3-029.
 * src/dev/mutation-check.js - dependency-free fault-injection check of the physics verifiers authorized by D-v3-033.
+
+Experimental, outside the accepted cockpit
+
+* sandbox/ - experimental page and its own check, authorized by D-v3-035. Nothing outside it may depend on it.
 
 ---
 
@@ -647,6 +657,7 @@ The active v3 source set is:
 * start-space-model-lab.bat as the Windows launch helper
 * src/dev/observable-check.js as a dependency-free observable-layer verification runner
 * .claude/settings.json as the agent attribution policy authorized by D-v3-034
+* sandbox/ as the experimental page authorized by D-v3-035
 * implementation files under the approved repository structure
 
 This manifest intentionally contains no archive list, no migration checklist, and no phase-specific completion target.

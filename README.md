@@ -31,6 +31,8 @@ The scenario selector switches between the baseline and Star–Planet–Moon. Se
 
 Actual Chromium capture at 1200×630, DPR 1, with Moon selected and the hierarchy paused at fixed step 1650 (1.650 normalized time). The screenshot is presentation evidence; the headless checks below verify the dynamics. More selected-body fields are available by scrolling the inspector. The hierarchy is validated over 50 normalized time units, not claimed permanently stable or calibrated to real astronomical bodies.
 
+There is also an [experimental sandbox](https://sergey-morev.github.io/space-model-lab-v3/sandbox/) for placing and throwing bodies. It uses the same physics, but it is a playground and not part of the accepted cockpit.
+
 GitHub Pages is the public presentation path. It does not replace local baseline validation.
 
 ## Run Locally

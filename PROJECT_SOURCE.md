@@ -276,6 +276,12 @@ ui/
 controls.js
 dev/
 baseline.js
+sandbox/
+README.md
+index.html
+sandbox.js
+world.js
+check.js
 
 This structure should stay small unless a later accepted decision changes it.
 

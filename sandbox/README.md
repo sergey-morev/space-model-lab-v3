@@ -1,8 +1,8 @@
 # Sandbox
 
-A playground next to the cockpit, for trying ideas. It is a draft and lives on the
-`sandbox` branch. It imports the accepted physics, clock and diagnostics from `src/`
-and changes none of them.
+An experimental playground next to the cockpit, for trying ideas. It is not part of the
+accepted cockpit (D-v3-035). It imports the accepted physics, clock and diagnostics from
+`src/` and changes none of them.
 
 Run `node tools/serve-local.js` and open http://127.0.0.1:4173/sandbox/index.html.
 Check the scenes with `node sandbox/check.js`.
@@ -16,9 +16,8 @@ Check the scenes with `node sandbox/check.js`.
 There are no collisions: bodies pass through each other. After a very close encounter
 the fixed time step loses accuracy, and the energy drift readout turns orange.
 
-## Moving an idea to `main`
+## Moving an idea into the cockpit
 
-1. Play here. No decision record is needed for a draft.
-2. When something is worth keeping, bring only that piece over in its own branch from
-   `main`, with one decision record and one check that fails when the idea is broken.
-3. Do not merge this branch as a whole.
+1. Try it here first. Changes inside `sandbox/` need no decision record.
+2. When something belongs in the cockpit, bring only that piece over in its own branch
+   from `main`, with one decision record and one check that fails when the idea is broken.
