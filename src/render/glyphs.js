@@ -229,6 +229,11 @@ const DRAW = {
     glow(c, x, y, r * 0.8, color, 0.7);
     glow(c, x, y, r * 0.4, "#fff6e4", 1);
   },
+  // Nothing to see but a mark: the mass itself is drawn as a glow on the map.
+  halo(c, { x, y, r, ratio, color }) {
+    glow(c, x, y, r * 1.2, color, 0.45);
+    for (let i = 0; i < 8; i += 1) ellipse(c, x, y, r, r, 0, color, 1.5 * ratio, 0.9, i * TAU / 8, (i + 0.55) * TAU / 8);
+  },
   // The middle of a galaxy on a map where its stars are drawn one by one.
   core(c, { x, y, r, color }) {
     glow(c, x, y, r * 0.9, color, 0.7);

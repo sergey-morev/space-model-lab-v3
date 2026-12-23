@@ -1978,6 +1978,33 @@ Boundaries
 
 ---
 
+D-v3-053 - Clusters of galaxies and invisible mass
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner chose clusters of galaxies as the next step. A cluster cannot be held together by the galaxies one can see, so dark matter has to be part of the model.
+
+Decision
+
+* The last group of tabs holds clusters. One unit is a million light-years. Scenes: the Coma cluster, the same galaxies without dark matter, the Bullet Cluster, and an empty map.
+* Invisible mass is an object like any other: it can be added, dragged, thrown, changed with sliders, deleted and shared by link. It fits only on maps of clusters.
+* It is spread out, so its pull follows a Plummer sphere in clusters.js. Galaxies pull each other with the unchanged integrator; the softening length passed to it on these maps is the size of a galaxy, 50,000 light-years. The two forces take turns within a step. The accuracy readout counts the energy of both.
+* Hot gas is one cloud for each invisible mass. Gas is braked by gas, invisible mass and galaxies are not. Small galaxies are weightless points.
+* clusters-check.js compares the mass and the speeds of Coma with published values, and tests that the cluster holds for five billion years, that it flies apart without invisible mass, and that the gas of the Bullet Cluster falls behind.
+
+Boundaries
+
+* The physics files, the time step and the tolerances are unchanged. rules.js names the reasons why galaxies in clusters neither merge nor show their stars.
+* The mass of Coma is a published input and its core is chosen to match the published speeds, so neither is independent evidence. What the model shows by itself is that the cluster holds with this mass and flies apart without it.
+* The strength of the braking and the places of single galaxies are our choices. The small cluster of the Bullet moves faster here than the published 2,600 km/s.
+* Flat, without the growth of space, and invisible masses never merge. Dark matter does not age, so it has no age slider.
+* A shared link keeps all bodies, but gas and small galaxies start anew around the invisible mass.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2034,3 +2061,4 @@ Accepted:
 * D-v3-050 - Comets with tails that follow starlight
 * D-v3-051 - The Solar System and its bodies as objects
 * D-v3-052 - Galaxies as a world of their own
+* D-v3-053 - Clusters of galaxies and invisible mass

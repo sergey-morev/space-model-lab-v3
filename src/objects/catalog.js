@@ -25,6 +25,7 @@ const NEUTRON_STAR_KM = 12;
 const EARTH = { mass: EARTH_MASS, massName: "Earth", radius: EARTH_RADIUS, radiusName: "Earth" };
 const JUPITER = { mass: JUPITER_MASS, massName: "Jupiter", radius: JUPITER_RADIUS, radiusName: "Jupiter" };
 const LIGHT_YEAR = 1.35988e7; // in radii of the Sun
+export const HALO_UNIT = 1e6 * LIGHT_YEAR; // length unit of the maps with clusters of galaxies
 const scaled = ([low, high], unit) => [low * unit, high * unit];
 
 const TONNES = 1e12 / 1.989e30; // a billion tonnes
@@ -77,6 +78,8 @@ export const KINDS = Object.freeze({
     typicalRadius: (mass) => 50000 * LIGHT_YEAR * (mass / 1.7e11) ** 0.4,
     colorOf: (years) => stopColor([[1e9, "#6fa4ff"], [5e9, "#a9c4ff"], [8e9, "#ffe2b8"], [1.38e10, "#ffb865"]], years)
   },
+  // The dark matter of a cluster and its hot gas. The size is that of its core, where the pull is strongest.
+  halo: { label: "Invisible mass", mass: [1e13, 5e15], radius: scaled([0.3, 6], HALO_UNIT), halo: true, typicalRadius: (mass) => 2.8 * HALO_UNIT * Math.cbrt(mass / 1.4e15) },
   quasar: {
     label: "Quasar", mass: [1e6, 5e10], temperature: [1e4, 1e6], hole: true, sizeOf: (mass) => HORIZON_KM * mass / SUN_KM,
     // Exaggerated: a real disc is bluish at any of these temperatures.
@@ -135,7 +138,8 @@ export const PALETTE = Object.freeze([
   }]),
   ...Object.entries(GALAXIES).map(([id, { name, suns, lightYears, years }]) => [id, name, "galaxy", {
     named: id, mass: suns, radius: lightYears * LIGHT_YEAR, life: settledLife(AGING.galaxy.years, years)
-  }])
+  }]),
+  ["halo", "Invisible mass", "halo", { mass: 1.4e15 }]
 ].map(([id, name, kind, values]) => Object.freeze({ id, name, object: createObject(kind, values) })));
 
 // Bodies from the ready-made scenes have only a mass. This guesses what they could be.
@@ -194,6 +198,7 @@ const STAGE_LABELS = {
 
 function sizeText(radius, unit) {
   if (unit?.radius) return amount(radius / unit.radius, `${unit.radiusName} radius`, `${unit.radiusName} radii`);
+  if (radius >= 0.29 * HALO_UNIT) return `${short(radius / HALO_UNIT)} million ly core`;
   if (radius > 100 * LIGHT_YEAR) return `${short(radius / LIGHT_YEAR)} ly radius`;
   const km = radius * SUN_KM;
   return km < 1e5 ? `${short(km)} km radius` : amount(radius, "Sun radius", "Sun radii");
@@ -275,6 +280,15 @@ function describeGalaxy(object) {
   };
 }
 
+function describeHalo({ mass, radius }) {
+  const speed = 436.8 * Math.sqrt(mass / (6 * radius)); // km/s along one line, in the middle of a Plummer sphere
+  return {
+    label: KINDS.halo.label, about: "halo", glyph: "halo", progress: 0, mass, radius, temperature: null, core: radius / HALO_UNIT,
+    color: "#7f9cff", drawn: 9 + 2 * Math.log10(mass / 1e13) + 3 * Math.log10(radius / (0.3 * HALO_UNIT)), sizeText: sizeText(radius), ageText: "",
+    details: [["Speed of galaxies inside", `about ${short(speed)} km/s`]]
+  };
+}
+
 const cache = new WeakMap();
 const OWN_COLOR_UP_TO = { rocky: 500, ice: 200, gas: 200 }; // K; hotter, the color of any such planet takes over
 
@@ -286,6 +300,8 @@ export function describe(object) {
     view = describeStar(object);
   } else if (spec.galaxy) {
     view = describeGalaxy(object);
+  } else if (spec.halo) {
+    view = describeHalo(object);
   } else if (spec.hole) {
     view = describeHole(object);
   } else {

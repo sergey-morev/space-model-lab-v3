@@ -108,7 +108,7 @@ const unseen = PALETTE.flatMap(({ id, object }) => Object.entries(sliders(object
     return !looksDifferent(describe(setSlider(object, name, 0.02)), describe(setSlider(object, name, 0.98)));
   }).map((item) => item.join(" "));
 check("every slider changes the drawing", unseen.join() === "neutron mass,pulsar mass,magnetar mass", unseen.join(", "));
-check("everything in the palette has an age", PALETTE.every(({ object }) => sliders(object).life.enabled));
+check("everything in the palette has an age, except dark matter", PALETTE.every(({ object }) => object.kind === "halo" || sliders(object).life.enabled));
 const quasarAt = (years) => describe(setSlider(createObject("quasar", { mass: 1e9 }), "life", Math.log(years / 1e6) / Math.log(1.38e10 / 1e6)));
 check("a quasar grows 2.7 times in 45 million years, then fades to a quiet hole", near(quasarAt(9e7).mass / quasarAt(4.5e7).mass, Math.E, 0.01)
   && quasarAt(1.2e8).label === "Fading quasar" && quasarAt(1e9).glyph === "black-hole" && near(quasarAt(1e9).mass, 1e9, 1e-9));

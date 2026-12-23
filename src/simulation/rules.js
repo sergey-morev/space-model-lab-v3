@@ -1,3 +1,4 @@
+import { createCluster } from "./clusters.js";
 import { NEBULAE } from "./nebulae.js";
 import { calmMassOf } from "./pace.js";
 import { daysPerUnit } from "./real-systems.js";
@@ -11,11 +12,15 @@ import { createWaves } from "./waves.js";
 // A scene may be left out of a rule only with a reason here; parity-check.js tries every rule in every scene.
 export const EXCEPTIONS = Object.freeze({
   // Planets take their temperature from the stars around them.
-  light: (scene) => (scene?.galaxies ? "one planet is far too small for this map" : scene?.still ? "objects side by side have no distances" : scene?.nebula ? "one star and a cloud, no planets" : null),
+  light: (scene) => (scene?.galaxies || scene?.clusters ? "one planet is far too small for this map" : scene?.still ? "objects side by side have no distances" : scene?.nebula ? "one star and a cloud, no planets" : null),
   // Bodies are torn apart near black holes and neutron stars, and compact ones merge when they touch.
-  tearing: (scene) => (scene?.galaxies ? "galaxies have their own rule: tides on their stars, and mergers" : scene?.still ? "nothing moves" : scene?.nebula ? "nothing moves" : scene?.waves ? "a map of a few hundred kilometers has its own rule for mergers" : null),
+  tearing: (scene) => (scene?.clusters ? "a map of whole galaxies" : scene?.galaxies ? "galaxies have their own rule: tides on their stars, and mergers" : scene?.still ? "nothing moves" : scene?.nebula ? "nothing moves" : scene?.waves ? "a map of a few hundred kilometers has its own rule for mergers" : null),
   // Galaxies can be added. The other way round, everything smaller than a galaxy is left out where galaxies are.
-  galaxies: (scene) => (scene?.galaxies ? null : "a galaxy is millions of times larger than this map")
+  galaxies: (scene) => (scene?.galaxies || scene?.clusters ? null : "a galaxy is millions of times larger than this map"),
+  // Galaxies show their stars, slow each other down and merge.
+  merging: (scene) => (scene?.clusters ? "galaxies in a cluster rush past each other too fast to merge, and their stars are too small to see" : scene?.still ? "nothing moves" : scene?.galaxies ? null : "no galaxies here"),
+  // Invisible mass, hot gas and small galaxies.
+  clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map")
 });
 
 // Special rules of a scene, for the simulation state. Works without a scene, for shared links.
@@ -27,7 +32,9 @@ export function rulesOf(scene) {
     lightAu: EXCEPTIONS.light(scene) ? null : scene?.au ?? 1, // in invented scenes one unit counts as 1 AU
     nearTides: EXCEPTIONS.tearing(scene) ? null : scene?.tides ?? NEAR_TIDES,
     galaxies: !EXCEPTIONS.galaxies(scene),
-    calm: scene?.galaxies ? 1 : calmMassOf(scene?.bodies), still: Boolean(scene?.still),
+    clusters: !EXCEPTIONS.clusters(scene), merging: !EXCEPTIONS.merging(scene),
+    heavy: scene?.clusters ? 1.4e15 : 0, // so clusters run at one speed, with invisible mass and without
+    calm: scene?.galaxies || scene?.clusters ? 1 : calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }
@@ -36,9 +43,11 @@ export function rulesOf(scene) {
 export const prepare = (bodies, { lightAu }) => warmPlanets(dressAll(bodies), lightAu);
 
 // Whether an object belongs on the map of a scene.
-export const fits = (object, { galaxies }) => (object.kind === "galaxy") === Boolean(galaxies);
+export const fits = (object, { galaxies, clusters }) => (object.kind === "halo" ? Boolean(clusters) : (object.kind === "galaxy") === Boolean(galaxies));
 
-export const discsFor = ({ galaxies, still, bodies }) => (galaxies && !still ? createDiscs(bodies) : null);
+export const discsFor = ({ merging, bodies }) => (merging ? createDiscs(bodies) : null);
+
+export const clusterFor = ({ clusters, bodies }, before) => (clusters ? createCluster(bodies, before) : null);
 
 // The twin compares two runs body by body, so nothing may disappear from it.
 export const tidesFor = ({ nearTides }, twin) => (nearTides && !twin ? createTides(nearTides) : null);

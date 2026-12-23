@@ -43,6 +43,12 @@ export const SCIENCE = Object.freeze([
     ["Stars do not collide", "The Sun is ten million times smaller than the distance to the next star. Two galaxies pass through each other and their stars miss. Gas clouds do collide, and new stars are born there. Slow meetings can turn two spirals into one elliptical galaxy.", ["Galaxy mergers, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/28-2-galaxy-mergers-and-active-galactic-nuclei"]],
     ["Rings", "In the Cartwheel galaxy a smaller one went straight through the middle, some 400 million years ago. A ring of new stars still spreads like a wave in a pond. This map is flat, so it cannot show such a hit from above.", ["Webb and the Cartwheel, NASA, 2022", "https://science.nasa.gov/missions/webb/webb-captures-stellar-gymnastics-in-the-cartwheel-galaxy/"]]
   ]],
+  ["Clusters of galaxies", [
+    ["The largest things held together", "Hundreds to thousands of galaxies in one cloud of dark matter. About 85% of the mass is dark matter, 12% hot gas and only 3% stars.", ["Chandra X-ray Center", "https://chandra.si.edu/blog/node/82"]],
+    ["How dark matter was noticed", "In 1933 Fritz Zwicky measured the speeds of galaxies in the Coma cluster. They were far too fast for the mass that could be seen. Today the measured spread is 1,000 to 1,100 km/s.", ["A history of dark matter, 2016", arxiv("1605.04909")]],
+    ["The Bullet Cluster", "Two clusters went through each other. The hot gas stayed behind, the mass went on with the galaxies. The shock in the gas runs at 4,500 km/s, but the small cluster itself moves at about 2,600.", ["Springel and Farrar, 2007", arxiv("astro-ph/0703232")]],
+    ["Our neighbour in Virgo", "The Virgo cluster, about 54 million light-years away, is the nearest one. It has more than 2,000 galaxies, with M87 in the middle.", ["Suzaku and the Virgo cluster, NASA", "https://svs.gsfc.nasa.gov/12028"]]
+  ]],
   ["Telescopes and detectors", [
     ["LISA", "Three spacecraft, 2.5 million km apart, that will feel slow gravitational waves from space. Planned for launch in 2035.", ["ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"]],
     ["Chandra", "NASA's X-ray telescope, in orbit since 1999. X-rays come from very hot places: exploded stars and gas about to fall into black holes. Air blocks them, so the telescope has to be in space.", ["Chandra X-ray Center", "https://chandra.harvard.edu/"]],

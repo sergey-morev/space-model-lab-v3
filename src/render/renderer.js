@@ -25,8 +25,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     return Math.max(1, canvas.width / cssWidth);
   }
 
+  let galaxyScale = 1; // galaxies of a cluster are drawn smaller, because there are many
   function bodyScreenRadius(body) {
-    return Math.max(3 * pixelRatio(), (body.visualRadius ?? 4) * pixelRatio());
+    return Math.max(3, (body.visualRadius ?? 4) * (body.object?.kind === "galaxy" ? galaxyScale : 1)) * pixelRatio();
   }
 
   function projectBody(body, camera) {
@@ -237,6 +238,34 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.restore();
   }
 
+  // Blue: invisible mass. Pink: hot gas. The same colors as in the famous picture of the Bullet Cluster.
+  function drawCluster({ bodies, cluster }, camera) {
+    const size = { width: canvas.width, height: canvas.height };
+    const cloud = ({ x, y }, reach, color, strength) => {
+      const at = worldToScreen({ x, y }, camera, size);
+      const radius = Math.max(1, reach * camera.zoom);
+      const glow = context.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
+      glow.addColorStop(0, `${color}ff`);
+      glow.addColorStop(0.35, `${color}88`);
+      glow.addColorStop(1, `${color}00`);
+      context.globalAlpha = strength;
+      context.fillStyle = glow;
+      context.fillRect(at.x - radius, at.y - radius, 2 * radius, 2 * radius);
+    };
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    for (const { position, core } of bodies.filter((body) => body.core)) cloud(position, 2.6 * core, "#3f5fe0", 0.5);
+    for (const gas of cluster.clouds) cloud(gas, 2.2 * gas.size, "#ff5f93", 0.5);
+    const width = 1.6 * pixelRatio();
+    context.globalAlpha = 0.8;
+    context.fillStyle = "#ffdcae";
+    for (const { x, y } of cluster.small) {
+      const at = worldToScreen({ x, y }, camera, size);
+      context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+    }
+    context.restore();
+  }
+
   // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
   function drawStars({ stars }, camera) {
     const size = { width: canvas.width, height: canvas.height };
@@ -337,7 +366,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
 
     context.restore();
-    drawGlyph(context, body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
+    drawGlyph(context, camera.cores && body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
       x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
     });
   }
@@ -516,8 +545,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     clear();
     const renderCamera = {
       ...camera,
-      selectedBodyId: state.ui.selectedBodyId
+      cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
+    galaxyScale = state.simulation.clusters ? 0.45 : 1;
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera);
@@ -537,6 +567,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     drawTrails(state, renderCamera);
     if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
+    if (state.simulation.cluster) drawCluster(state.simulation, renderCamera);
     if (state.simulation.discs) drawStars(state.simulation.discs, renderCamera);
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
@@ -558,7 +589,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         drawLine(overlay.arrow, "#8edbc8", 2);
       }
     }
-    drawLabels(state.simulation.bodies, renderCamera);
+    // In a cluster only the heaviest galaxies are named, and the one that is selected.
+    drawLabels(state.simulation.bodies.filter((body) => !state.simulation.clusters || body.mass >= 1e12 || body.id === state.ui.selectedBodyId), renderCamera);
     if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);
   }

@@ -7,7 +7,8 @@ import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotio
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "./simulation/edit.js";
-import { discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
+import { clusterFor, discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
+import { clusterEnergy, moveCluster } from "./simulation/clusters.js";
 import { refreshDiscs } from "./simulation/discs.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
@@ -60,6 +61,7 @@ const clampZoom = (zoom) => Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, 
 
 function snapshotOf(bodies) {
   const snapshot = createInvariantSnapshot(bodies);
+  if (state.simulation.clusters) snapshot.totalEnergy = clusterEnergy(bodies);
   snapshot.relativeMotionByBodyId = computeRelativeMotion(bodies);
   return snapshot;
 }
@@ -157,14 +159,16 @@ function playLife(nowMs) {
 
 function setPace() {
   const { simulation } = state;
-  simulation.pace = simulation.waves ? 1 : paceOf(simulation.bodies, simulation.calm);
+  simulation.pace = simulation.waves ? 1 : paceOf(simulation.bodies, simulation.calm, simulation.heavy);
 }
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
-function begin(given, twin) {
+// The gas and small galaxies of a cluster stay where they were.
+function begin(given, twin, cluster = null) {
   const bodies = prepare(given, state.simulation);
-  start = { bodies, twin };
   state.simulation.bodies = bodies;
+  start = { bodies, twin, cluster: clusterFor(state.simulation, cluster) };
+  state.simulation.cluster = clusterFor(state.simulation, start.cluster);
   state.simulation.twin = twin ? makeTwin(bodies) : null;
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
@@ -183,7 +187,7 @@ function begin(given, twin) {
 
 function edit(bodies) {
   state.simulation.edited = true;
-  begin(bodies, Boolean(state.simulation.twin));
+  begin(bodies, Boolean(state.simulation.twin), state.simulation.cluster);
 }
 
 function resizeCanvas() {
@@ -350,9 +354,9 @@ function forecast(bodies, id) {
   const path = [bodies[index].position];
   const deadline = performance.now() + MAX_FORECAST_MS;
   let future = bodies;
-  const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm));
+  const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm, state.simulation.heavy));
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-    future = integrateStep(future, { dt }).bodies;
+    future = state.simulation.clusters ? moveCluster(future, dt) : integrateStep(future, { dt }).bodies;
     if (state.simulation.waves) future = radiate(future, dt, state.simulation.waves.config).bodies;
     if (step % 10 === 0) {
       path.push(future[index].position);
@@ -488,7 +492,7 @@ const controls = initControls({
   },
   onReset() {
     if (state.simulation.rules && !state.ui.adding) state.ui.hint = getScene(state.simulation.rules).hint;
-    begin(start.bodies, start.twin);
+    begin(start.bodies, start.twin, start.cluster);
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
     if (!cameraAdjusted || state.simulation.still) fitCamera(state.simulation.edited ? null : getScene(state.simulation.presetId).view);
   },
@@ -634,7 +638,7 @@ function frame(nowMs) {
   updateNebulaPanel(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
-  objectPanel.offer(state.simulation.galaxies);
+  objectPanel.offer(state.simulation);
   const selected = shown?.object ? shown : bodyById(state.ui.selectedBodyId);
   objectPanel.update({
     waiting: !selected && Boolean(state.simulation.lightAu),

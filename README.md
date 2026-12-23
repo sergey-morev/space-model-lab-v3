@@ -5,7 +5,7 @@ Space Model Lab v3 is both:
 * an educational browser-based 2D Newtonian N-body sandbox
 * a controlled multi-agent LLM development case study with reproducible baseline verification
 
-It runs in the browser: pick a ready-made scene, move bodies around and watch what gravity does. Every scene uses the same softened Newtonian force and fixed-step Velocity Verlet integrator; scenes may add effects on top, such as energy loss to gravitational waves, and say so. Live readouts show how well energy and momentum are conserved. [docs/SOURCES.md](docs/SOURCES.md) lists where the numbers come from and which are our own choices.
+It runs in the browser: pick a ready-made scene, move bodies around and watch what gravity does. Every scene uses the same softened Newtonian force and fixed-step Velocity Verlet integrator; scenes may add effects on top, such as energy loss to gravitational waves or the pull of dark matter, and say so. Live readouts show how well energy and momentum are conserved. [docs/SOURCES.md](docs/SOURCES.md) lists where the numbers come from and which are our own choices.
 
 ## Why This Is Reviewable
 
@@ -29,7 +29,7 @@ Choose a scene, drag a body and see how the system responds. Hints on the page e
 
 ![Space Model Lab running a scene in the browser.](assets/cockpit-preview.png)
 
-Ordinary bodies do not collide: they pass through each other. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene where bodies move, at distances chosen for the picture. Galaxies have their own tabs and rules: heavy centers pull, stars follow as weightless points, and overlapping galaxies slow down and merge. Around giants the clock also runs slower, and the page shows by how much.
+Ordinary bodies do not collide: they pass through each other. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene where bodies move, at distances chosen for the picture. Galaxies have their own tabs and rules: heavy centers pull, stars follow as weightless points, and overlapping galaxies slow down and merge. In clusters of galaxies most of the pull comes from invisible mass, which is spread out and has a force of its own. Around giants the clock also runs slower, and the page shows by how much.
 
 GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 

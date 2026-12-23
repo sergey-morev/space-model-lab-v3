@@ -1,6 +1,7 @@
 import { APP_CONFIG, STATUS } from "../config.js";
 import { createObject } from "../objects/catalog.js";
 import { integrateStep } from "../physics/integrator.js";
+import { moveCluster, stepCluster } from "./clusters.js";
 import { stepDiscs } from "./discs.js";
 import { setObject } from "./edit.js";
 import { stepTides } from "./tides.js";
@@ -25,7 +26,7 @@ export function stepSimulation(state) {
   }
 
   const dt = APP_CONFIG.physics.timeStep * (state.simulation.pace ?? 1);
-  const step = integrateStep(state.simulation.bodies, {
+  const step = state.simulation.clusters ? { bodies: moveCluster(state.simulation.bodies, dt) } : integrateStep(state.simulation.bodies, {
     dt,
     gravitationalConstant: APP_CONFIG.physics.gravitationalConstant,
     softeningLength: APP_CONFIG.physics.softeningLength
@@ -35,6 +36,7 @@ export function stepSimulation(state) {
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
   if (state.simulation.waves) stepWaves(state.simulation, dt);
+  if (state.simulation.cluster) stepCluster(state.simulation, dt);
   if (state.simulation.discs) stepDiscs(state.simulation, dt);
   if (state.simulation.tides) stepTides(state.simulation, dt);
   state.simulation.lastStepStatus = STATUS.ok;
