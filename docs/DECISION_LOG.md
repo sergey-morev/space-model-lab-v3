@@ -2494,6 +2494,29 @@ Boundaries:
 
 ---
 
+D-v3-074 - Every claim has a source, and nothing is used without a license
+
+Status: ACCEPTED
+
+Date: 2026-12-23
+
+Context:
+The owner set a rule for all projects: scientific links with current data everywhere, and no legal trouble. Three rows of the source list had no link, licenses had not been reviewed, and links could die unnoticed.
+
+Decision:
+
+* Every number, relation and claim gets a link to a scientific source. What is old, unproven or our own choice says so.
+* Pictures, data and code of others come in only after their license is checked. docs/SOURCES.md has a section on licenses.
+* The three rows now have sources. Where a published number differs from ours, the row states the difference.
+* tools/check-links.js opens every link and names the dead ones.
+
+Boundaries:
+
+* No number in the sandbox changes here. Taking the published values is a separate decision, because it changes how stars look and how long they live.
+* The link script is not part of the automatic checks: other sites may be down or refuse scripts.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2571,3 +2594,4 @@ Accepted:
 * D-v3-071 - The date of the page under the speed test
 * D-v3-072 - A ring galaxy, hit from above
 * D-v3-073 - What a new body circles
+* D-v3-074 - Every claim has a source, and nothing is used without a license
