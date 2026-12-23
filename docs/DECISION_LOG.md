@@ -2541,6 +2541,29 @@ Boundaries:
 
 ---
 
+D-v3-076 - The page itself is checked in a browser
+
+Status: ACCEPTED
+
+Date: 2026-12-23
+
+Context:
+The first code revision found that the 20 checks run almost all lines of the simulation and the physics, but few of the drawing and the panels and none of src/main.js. A dead button could reach the site unnoticed. The owner asked for an automatic check of the page.
+
+Decision:
+
+* tools/check-page.js opens the page in a real browser on every pull request and every push to main. It opens every scene and uses every control, on a computer and on a phone screen.
+* A press counts only if the picture or the words change while time stands still. A covered control, an error in the browser or a word such as NaN fails the check.
+* A control that the check does not know fails it, so a new button cannot be forgotten.
+* No package is added. The check talks to the Chrome that GitHub already has.
+
+Boundaries:
+
+* It does not judge beauty, speed, sound or real phones. Safari and Firefox are not checked.
+* The page, the physics and the tolerances of the other checks do not change.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2620,3 +2643,4 @@ Accepted:
 * D-v3-073 - What a new body circles
 * D-v3-074 - Every claim has a source, and nothing is used without a license
 * D-v3-075 - Published numbers for stars, and our own color of glowing bodies
+* D-v3-076 - The page itself is checked in a browser

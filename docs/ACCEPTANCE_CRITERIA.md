@@ -26,7 +26,7 @@ Status words: ACCEPTED, ACCEPTED WITH LIMITATIONS, REJECTED, DEFERRED, NOT CHECK
 
 2. Checks
 
-Every file src/dev/*.js runs with Node alone and ends with an error if something fails. GitHub runs all of them for each pull request. They use no browser, canvas or screenshot.
+Every file src/dev/*.js runs with Node alone and ends with an error if something fails. GitHub runs all of them for each pull request. They use no browser, canvas or screenshot. tools/check-page.js uses the page itself in a browser, also for each pull request (D-v3-076); a new control has to be added there.
 
 The physics is judged by invariants. Hashes of positions are a secondary diagnostic; pictures are never evidence about physics.
 

@@ -110,6 +110,8 @@ Every edit starts a new experiment: time, trails, twin and drift reference resta
 
 Each file in src/dev runs with Node alone and ends with an error if something fails. .github/workflows/checks.yml runs all of them. baseline.js guards the accepted core; its tolerances are not changed to make something pass. A new feature that applies to scenes adds its line to parity-check.js. layers-check.js reads the table of section 2 and compares every import with it, so the table has to stay true.
 
+tools/check-page.js opens the page in a real browser, without any package, and uses it like a visitor. Every scene has to open, move and show no error. Every button, list and slider has to change something, on a computer and on a phone screen. A new control has to be added there, or the check fails. A control that something covers counts as broken. It says nothing about how the page looks.
+
 tools/compare-versions.cjs replays the page of two versions with an artificial clock and compares pictures and texts. It needs Playwright on the machine and is not part of the automatic run. Use it when tidying up, where nothing may change, and to see what a new feature has touched.
 
 ---
