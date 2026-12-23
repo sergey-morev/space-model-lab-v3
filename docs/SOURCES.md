@@ -107,6 +107,18 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Crab expansion | Speed over 25 years of Hubble pictures | [NASA, Hubble revisits the Crab Nebula](https://science.nasa.gov/missions/hubble/nasas-hubble-revisits-crab-nebula-to-track-25-years-of-expansion/) | Search extract or abstract |
 | Crab by Webb | Pulsar inside the wreck | [ESA, Webb sees Crab Nebula in new light](https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light), 2023 | Search extract or abstract |
 | Ring Nebula | About 6,000 years, 20 to 30 km/s | [The Structure of the Molecular Envelope of the Ring Nebula (NGC 6720)](https://arxiv.org/abs/2501.12223), 2025 | Search extract or abstract |
+| Orion Nebula, its bubble | About 4 parsecs wide, 13 km/s, a shell of 2,600 Suns | [Pabst et al., Disruption of the Orion molecular core 1 by wind from the massive star Theta-1 Orionis C](https://arxiv.org/abs/1901.04221), 2019 | Search extract; the age of 90,000 years is computed here |
+| Theta-1 Orionis C | 38 and 9 Suns | [Max Planck Society, In the heart of the Orion Nebula](https://www.mpg.de/594617/pressRelease200904021), 2009 | Search extract |
+| Discs in the Orion Nebula | 178 bright and 36 dark discs | [Ricci et al., The HST/ACS Atlas of Protoplanetary Disks in the Great Orion Nebula](https://arxiv.org/abs/0808.3336), 2008 | Search extract or abstract |
+| Distance of the Orion Nebula | About 1,300 light-years | [NASA, Hubble images of discs in the Orion Nebula](https://science.nasa.gov/?p=891066) | Search extract |
+| Pillars of Creation, loss of gas | 70 of about 200 Suns in a million years, gone in 3 million years | [McLeod et al., The Pillars of Creation revisited with MUSE](https://arxiv.org/abs/1504.03323), 2015 | Search extract or abstract |
+| Pillars of Creation, slower loss | About 20 Suns in a million years | [McLeod et al., second study of pillars](https://arxiv.org/abs/1608.00005), 2016 | Search extract |
+| Pillars of Creation, height and distance | About 5 light-years, 6,500 light-years away | [NASA, Pillars in the Eagle Nebula from Hubble](https://svs.gsfc.nasa.gov/cgi-bin/details.cgi?aid=30774), 2014 | Search extract |
+| Tarantula, distance and rank | 161,000 light-years, largest birthplace of stars in the Local Group | [ESA, Webb captures a cosmic tarantula](https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula), 2022 | Search extract |
+| Tarantula, width | About 650 light-years; other sources give 600 to more than 1,000 | [NASA, Hubble Probes Interior of Tarantula Nebula](https://science.nasa.gov/missions/hubble/hubble-probes-interior-of-tarantula-nebula/) | Search extract |
+| Tarantula, speed | The halo grows at about 50 km/s | [Redman et al., High speed outflows driven by the 30 Doradus starburst](https://arxiv.org/abs/astro-ph/0308213), 2003 | Search extract, which cites older work |
+| Cluster R136 | 1.5 (+0.3, -0.7) million years old | [Crowther et al., The R136 star cluster dissected with Hubble Space Telescope/STIS](https://arxiv.org/abs/1603.04994), 2016 | Search extract or abstract |
+| Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Search extract |
 
 ## Telescopes
 
@@ -145,6 +157,16 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Masses and ages of the young stars | 8 to 14 Suns; S2 is 6.6 million years old | [Habibi et al., Twelve years of spectroscopic monitoring in the Galactic Center](https://arxiv.org/abs/1708.06353), 2017 | Search extract or abstract |
 | Faint old stars | Density falls as distance to the power of 1.43 | [Gallego-Cano et al., The distribution of stars around the Milky Way's central black hole I](https://arxiv.org/abs/1701.03816), 2018 | Search extract or abstract |
 
+## Bent light
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Lone black hole OGLE-2011-BLG-0462 | 7.15 Suns, 1,520 parsecs away, 51.1 km/s; the star behind it at 7,100 parsecs | [Sahu et al., OGLE-2011-BLG-0462: An Isolated Stellar-Mass Black Hole Confirmed](https://arxiv.org/abs/2503.07820), 2025 | Search extracts. Another team first found 1.6 to 4.4 Suns |
+| How long the star flared | About 270 days to cross the ring; ours takes 283 | [Sahu et al., An Isolated Stellar-mass Black Hole Detected through Astrometric Microlensing](https://www.research.ed.ac.uk/en/publications/an-isolated-stellar-mass-black-hole-detected-through-astrometric-/), 2022 | Search extract or abstract |
+| Light at the edge of the Sun | 1.75 arcseconds, twice the Newtonian value; the eclipse of 1919 | [Review of the 1919 light deflection measurement](https://arxiv.org/abs/1912.05587), 2019 | Search extract, and recomputed in lens-check |
+| Ring around NGC 6505 | Lens 590 million, source 4.42 billion light-years away | [ESA, Euclid discovers a stunning Einstein ring](https://www.esa.int/Science_Exploration/Space_Science/Euclid/Euclid_discovers_a_stunning_Einstein_ring), 2025 | Search extract |
+| Two masses as a lens | Planets are found by the light they bend beside their star | [Finding planets via gravitational microlensing](https://arxiv.org/abs/2407.06689), 2024 | Search extract, title only |
+
 ## Clusters
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -175,6 +197,10 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Slow speeds | From 10 down each notch is almost twice as slow | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Bent light on other maps | The ring is 3.4 times the drawn size of the hole, far larger than in nature | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Sky behind a lens | The galaxy, the star and their sizes are painted by hand; both giant pairs and how closely the lone hole passes are invented | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Faint stars in the crowd | 320 points; their number, places and directions, and where the sixteen named stars start | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Hot gas in clusters | One cloud for each invisible mass; how strongly gas brakes gas is chosen for the picture | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Invisible mass | A Plummer sphere; real halos have a different profile | None: chosen for the sandbox | Stated in the sandbox or its documents |

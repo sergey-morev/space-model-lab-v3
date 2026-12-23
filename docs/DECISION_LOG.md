@@ -2032,6 +2032,83 @@ Boundaries
 
 ---
 
+D-v3-055 - Light bent by a black hole
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner chose bent light from the list of ideas: stars behind a black hole should stretch into arcs.
+
+Decision
+
+* A new tab, Bent light, holds three scenes: a black hole before a galaxy, the lone black hole OGLE-2011-BLG-0462 before a star, and two black holes before a galaxy.
+* The picture behind is painted once. Every point of the map then asks which point of that picture it shows, by the lens equation for weak bending (lens.js, sky.js). Arcs, double pictures and rings are results of it, not drawings.
+* The size of the ring follows from the masses and two distances. For the lone black hole these and its speed are published, and its passage takes 283 days against the published 270.
+* On all other maps with moving bodies the stars of the backdrop bend around black holes. Exceptions and their reasons are in rules.js.
+* lens-check.js compares the bending at the edge of the Sun, the places of pictures and the brightness with independent sums.
+
+Boundaries
+
+* The physics files, the time step and the tolerances are unchanged. Light does not act on bodies.
+* Weak bending only: no shadow of the hole, no light circling it. Space between us and the far sky is treated as flat.
+* All bodies of a lens map are at one distance, so they are not bent themselves.
+* On the other maps the ring is tied to the drawn size of the hole and is far too large. This is a drawing, not a measurement.
+* The two pairs of a hole and a galaxy are invented. How closely the lone hole passes the star, and the size of the star, are choices.
+
+---
+
+D-v3-056 - Slow speeds and separate sliders
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner could not catch the inner planets even at speed 1, and asked for a switch in every tab that lets the sliders of an object move one by one.
+
+Decision
+
+* Speeds from 10 up are as before. Below 10 each notch is almost twice as slow as the one before, and speed 1 makes one step in 20 ticks. The time step never changes; fewer steps are made.
+* A button, Linked, stands beside every object. While it is on, sliders move together as before. When it is off, each slider moves alone, and what was set by hand wins over physics (field "own" of an object).
+* The values set by hand count everywhere: mass pulls, size and temperature set the starlight, a galaxy sets up its stars again. A planet with separate sliders is no longer warmed by its star.
+* Linking again keeps mass and age, and physics sets the rest.
+* Shared links carry separate values. parity-check.js tries all of this with every object of every scene.
+
+Boundaries
+
+* The switch belongs to one object, not to the whole map. New objects are linked.
+* Where an object has no slider for its size, as a white dwarf or a black hole, mass still decides it.
+* An object with separate sliders may not exist in nature, and the panel says so.
+
+---
+
+D-v3-057 - Three nebulae where stars are born
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The Nebulae tab held two clouds left by dying stars. The owner chose clouds where stars are born, and one of another galaxy.
+
+Decision
+
+* Orion Nebula and Tarantula are bubbles blown by a steady wind, which grow as time to the power 0.6. Their size and speed today are published; their ages are results: about 90,000 years and 1.2 million years. The second fits the published age of the cluster inside.
+* The Pillars of Creation start today and wear away by the published loss of gas, in about 3 million years.
+* The pictures are computed from noise (gas.js) and hold no parts of real photographs.
+* A living star in the middle keeps its age while the cloud changes; a dead one ages with its cloud as before.
+
+Boundaries
+
+* All threads and small stars are invented, and young stars do not move.
+* The Pillars sink evenly from their tips. A later study of the same team gives a rate three times slower; the scene says so.
+* One star of 60 Suns stands for the cluster R136, because the slider for stars ends there. Theta-1 Orionis C is a pair, drawn as one star.
+* Published widths of the Tarantula differ from 600 to more than 1,000 light-years; 650 is used.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2090,3 +2167,6 @@ Accepted:
 * D-v3-052 - Galaxies as a world of their own
 * D-v3-053 - Clusters of galaxies and invisible mass
 * D-v3-054 - A crowd of stars around the giant black hole
+* D-v3-055 - Light bent by a black hole
+* D-v3-056 - Slow speeds and separate sliders
+* D-v3-057 - Three nebulae where stars are born

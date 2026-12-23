@@ -1,4 +1,4 @@
-import { createObject } from "../objects/catalog.js";
+import { createObject, describe } from "../objects/catalog.js";
 import { knownAs } from "../objects/known.js";
 import { setObject } from "./edit.js";
 
@@ -17,7 +17,8 @@ const CORE = 0.25; // part of the radius over which the mass of a galaxy is spre
 const FRICTION = 0.3;
 const JOINED = 0.2;
 
-export const radiusOf = (body) => body.object.radius / SUN_RADII_PER_UNIT;
+const sizeOf = (body) => describe(body.object).radius;
+export const radiusOf = (body) => sizeOf(body) / SUN_RADII_PER_UNIT;
 const isGalaxy = (body) => body.object?.kind === "galaxy";
 
 function seed(body, count) {
@@ -49,7 +50,7 @@ export function createDiscs(bodies) {
 // After a slider has moved: a new mass or size starts the stars of this galaxy again, a new age only recolors them.
 export function refreshDiscs(discs, before, after) {
   if (!discs || !isGalaxy(after)) return;
-  if (before.mass === after.mass && before.object.radius === after.object.radius) {
+  if (before.mass === after.mass && sizeOf(before) === sizeOf(after)) {
     for (const star of discs.stars) if (star.host === after.id) star.color = after.color;
     return;
   }
@@ -60,7 +61,7 @@ function join(a, b) {
   const [heavy, light] = a.mass >= b.mass ? [a, b] : [b, a];
   const mass = a.mass + b.mass;
   const mean = (key, axis) => (a.mass * a[key][axis] + b.mass * b[key][axis]) / mass;
-  const object = createObject("galaxy", { mass, radius: Math.hypot(a.object.radius, b.object.radius), life: Math.max(a.object.life, b.object.life), named: "elliptical" });
+  const object = createObject("galaxy", { mass, radius: Math.hypot(sizeOf(a), sizeOf(b)), life: Math.max(a.object.life, b.object.life), named: "elliptical" });
   const [next] = setObject([heavy], heavy.id, object);
   return {
     light, next: {

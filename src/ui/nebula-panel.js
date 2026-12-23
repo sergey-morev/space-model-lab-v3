@@ -13,12 +13,12 @@ export function initNebulaPanel(document, onYears) {
     panel.hidden = !nebula;
     kind = nebula;
     if (!nebula) return;
-    const { end, radius, yearsPerUnit, dateText } = NEBULAE[nebula];
+    const { end, radius, yearsPerUnit, dateText, detail } = NEBULAE[nebula];
     const years = time * yearsPerUnit;
     slider.max = String(end);
     slider.value = String(Math.round(years));
     const across = 2 * radius(years);
-    const text = `${dateText(years)} · ${across.toFixed(across < 3 ? 2 : 1)} light-years long · edge moves at ${Number(speedKmS(nebula, Math.max(1, years)).toPrecision(2)).toLocaleString("en-US")} km/s`;
+    const text = detail ? `${dateText(years)} · ${detail(years)}` : `${dateText(years)} · ${across.toFixed(across < 3 ? 2 : across < 100 ? 1 : 0)} light-years long · edge moves at ${Number(speedKmS(nebula, Math.max(1, years)).toPrecision(2)).toLocaleString("en-US")} km/s`;
     if (readout.textContent !== text) readout.textContent = text;
     slider.setAttribute("aria-valuetext", text);
   };

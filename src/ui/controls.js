@@ -1,3 +1,4 @@
+import { stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
 
 export function initControls(options) {
@@ -152,7 +153,7 @@ export function initControls(options) {
     text("body-reference-distance", hasReference ? formatValue(relative.distance) : "n/a");
     text("body-reference-speed", hasReference ? formatValue(relative.speed) : "n/a");
     const mode = state.ui.paused ? "Paused" : "Running";
-    const slowed = simulation.pace < 1 && !simulation.galaxies ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
+    const slowed = simulation.pace < 1 && !simulation.galaxies && simulation.lens?.sky !== "galaxy" ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
     const time = simulation.pace < 1 ? String(Number(simulation.time.toPrecision(3))) : formatValue(simulation.time, 3);
     const zoom = formatValue(state.camera.zoom, 0);
 
@@ -207,7 +208,7 @@ export function initControls(options) {
     text("simulation-bodies", simulation.bodies.length);
     text("simulation-time", time);
     text("simulation-steps", simulation.stepCount);
-    text("simulation-speed", state.ui.speed);
+    text("simulation-speed", Number(stepsPerTick(state.ui.speed).toPrecision(2)));
     text("simulation-zoom", zoom);
     text("simulation-selected", selectedBody ? `${selectedLabel} (${selectedBody.id})` : "none");
     text("simulation-note", simulation.note ?? "Headless invariant baseline available through node src/dev/baseline.js.");

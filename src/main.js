@@ -2,7 +2,7 @@ import { APP_CONFIG } from "./config.js";
 import { integrateStep } from "./physics/integrator.js";
 import { resetSimulation } from "./simulation/reset.js";
 import { stepSimulation } from "./simulation/step.js";
-import { createTickClock } from "./simulation/clock.js";
+import { createTickClock, stepsPerTick } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
@@ -18,17 +18,18 @@ import { NEBULAE, ageCenter, storyAt, yearsOf } from "./simulation/nebulae.js";
 import { lampsOf, lightAt, warm, warmPlanets } from "./simulation/starlight.js";
 import { paceOf } from "./simulation/pace.js";
 import { createWaves, radiate } from "./simulation/waves.js";
-import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
+import { PALETTE, describe, inferObject, link, separate, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
+import { initLensPanel } from "./ui/lens-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 
-const MIN_STEPS_PER_TICK = 1;
-const MAX_STEPS_PER_TICK = 30;
+const MIN_SPEED = 1;
+const MAX_SPEED = 30;
 const MIN_CAMERA_ZOOM = 0.2;
 const MAX_CAMERA_ZOOM = 4000;
 const CAMERA_ZOOM_FACTOR = 1.25;
@@ -51,6 +52,7 @@ const tickClock = createTickClock();
 
 let start = { bodies: [], twin: false };
 let gesture = null;
+let owedSteps = 0; // part of a step still to come, at slow speeds
 let life = null; // { ids, lastMs, restMs } while lives are played; an id is null for the object not yet added
 const inferred = new Map(); // objects guessed for bodies that came with a mass only
 let cameraAdjusted = false;
@@ -168,6 +170,7 @@ function begin(given, twin, before = {}) {
   const bodies = prepare(given, state.simulation);
   state.simulation.bodies = bodies;
   start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd) };
+  if (state.simulation.lens) state.simulation.lens.history = [];
   state.simulation.cluster = clusterFor(state.simulation, start.cluster);
   state.simulation.crowd = crowdFor(state.simulation, start.crowd);
   state.simulation.twin = twin ? makeTwin(bodies) : null;
@@ -223,7 +226,8 @@ function fitCamera(view) {
   }
   const { bodies } = state.simulation;
   const center = state.diagnostics.current?.barycenter;
-  state.camera.center = center?.finite ? { x: center.x, y: center.y } : { x: 0, y: 0 };
+  // With a lens or a nebula the middle of the map is the thing behind it, wherever the masses are.
+  state.camera.center = center?.finite && !state.simulation.lens && !state.simulation.nebula ? { x: center.x, y: center.y } : { x: 0, y: 0 };
   const reach = Math.max(0.5, ...bodies.map((body) =>
     Math.hypot(body.position.x - state.camera.center.x, body.position.y - state.camera.center.y)));
   state.camera.zoom = clampZoom(CAMERA_FIT_MARGIN * Math.min(
@@ -301,10 +305,8 @@ function loadLink() {
   return true;
 }
 
-function clampStepsPerTick(speed) {
-  return Number.isFinite(speed)
-    ? Math.max(MIN_STEPS_PER_TICK, Math.min(MAX_STEPS_PER_TICK, Math.trunc(speed)))
-    : MIN_STEPS_PER_TICK;
+function clampSpeed(speed) {
+  return Number.isFinite(speed) ? Math.max(MIN_SPEED, Math.min(MAX_SPEED, Math.trunc(speed))) : MIN_SPEED;
 }
 
 // The world point under "point" stays where it is; without a point the view center does.
@@ -502,7 +504,7 @@ const controls = initControls({
   },
   onSceneChange: openScene,
   onSpeedChange(speed) {
-    state.ui.speed = clampStepsPerTick(speed);
+    state.ui.speed = clampSpeed(speed);
   },
   onZoomIn() {
     zoomBy(CAMERA_ZOOM_FACTOR);
@@ -563,6 +565,7 @@ const controls = initControls({
 
 const sound = createSound();
 const updateWavePanel = initWavePanel(document, sound);
+const updateLensPanel = initLensPanel(document);
 
 const updateNebulaPanel = initNebulaPanel(document, setNebulaYears);
 
@@ -578,11 +581,17 @@ const objectPanel = initObjectPanel({
   onSlide(name, fraction) {
     const id = state.ui.selectedBodyId;
     if (name === "life") life = null;
-    if (name === "life" && id && state.simulation.nebula) {
-      setNebulaYears(yearsOf(objectOf(id), fraction)); // the dead star and its cloud have one age
+    const years = name === "life" && id && state.simulation.nebula ? yearsOf(objectOf(id), fraction) : null;
+    if (years !== null) {
+      setNebulaYears(years); // a dead star and its cloud have one age
       return;
     }
     changeObject(id, setSlider(objectOf(id), name, fraction));
+  },
+  onLink() {
+    const id = state.ui.selectedBodyId;
+    const object = objectOf(id);
+    changeObject(id, object.own ? link(object) : separate(object));
   },
   onPlayLife() {
     const id = state.ui.selectedBodyId;
@@ -609,7 +618,9 @@ function frame(nowMs) {
   if (state.ui.paused || state.simulation.still || (gesture && gesture.kind !== "pan")) {
     tickClock.reset();
   } else {
-    const steps = tickClock.advance(nowMs) * clampStepsPerTick(state.ui.speed);
+    owedSteps += tickClock.advance(nowMs) * stepsPerTick(clampSpeed(state.ui.speed));
+    const steps = Math.floor(owedSteps);
+    owedSteps -= steps;
     if (steps > 0 && state.simulation.nebula) {
       if (nebulaYears() < NEBULAE[state.simulation.nebula].end) {
         advance(steps);
@@ -637,6 +648,7 @@ function frame(nowMs) {
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
+  updateLensPanel(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
   objectPanel.offer(state.simulation);

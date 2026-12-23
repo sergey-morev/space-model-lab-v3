@@ -121,11 +121,12 @@ export function largestSeparation(bodies, others) {
 
 const rounded = (value) => (value === null ? "" : Number(value.toPrecision(12)));
 
-// Five numbers per body, plus five cells describing its object if it has one, plus who it is if it is a known body.
+// Five numbers per body, plus five cells describing its object if it has one, plus who it is if it is a known body,
+// plus mass, radius and temperature if they were set by separate sliders.
 export function encodeBodies(bodies) {
   return bodies.map(({ mass, position, velocity, object }) => [
     ...[mass, position.x, position.y, velocity.x, velocity.y].map(rounded),
-    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded), ...(object.named ? [object.named] : [])] : [])
+    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded), ...(object.named || object.own ? [object.named ?? ""] : []), ...(object.own ? [object.own.mass, object.own.radius, object.own.temperature].map((value) => rounded(value ?? null)) : [])] : [])
   ].join(",")).join(";");
 }
 
@@ -135,7 +136,8 @@ const isNumber = (cell) => cell.trim() !== "" && Number.isFinite(Number(cell));
 function validRow(row) {
   const motion = row.slice(0, 5);
   if (!motion.every((cell, i) => isNumber(cell) && Math.abs(Number(cell)) <= LIMITS[i]) || !(Number(row[0]) > 0)) return false;
-  const named = row.length === 11 && knownAs(row[10], row[5]);
+  const own = row.length === 14 && row.slice(11).every((cell) => cell === "" || (isNumber(cell) && Number(cell) > 0));
+  const named = (row.length === 11 && knownAs(row[10], row[5])) || (own && (row[10] === "" || knownAs(row[10], row[5])));
   return row.length === 5 || ((row.length === 10 || named) && isKind(row[5]) && isNumber(row[6]) && row.slice(7, 10).every((cell) => cell === "" || isNumber(cell)));
 }
 
@@ -147,7 +149,8 @@ export function decodeBodies(text) {
   return rows.reduce((bodies, row) => {
     const [mass, x, y, vx, vy] = row.slice(0, 5).map(Number);
     const [objectMass, radius, temperature, life] = row.slice(6, 10).map((cell) => (cell === "" ? undefined : Number(cell)));
-    const what = row.length === 5 ? mass : createObject(row[5], { mass: objectMass, radius, temperature, life, named: row[10] });
+    const own = row.length === 14 ? Object.fromEntries(["mass", "radius", "temperature"].map((name, i) => [name, Number(row[11 + i])])) : undefined;
+    const what = row.length === 5 ? mass : createObject(row[5], { mass: objectMass, radius, temperature, life, named: row[10] || undefined, own });
     return [...bodies, createBody(bodies, what, { x, y }, { x: vx, y: vy })];
   }, []);
 }

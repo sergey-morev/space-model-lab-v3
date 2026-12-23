@@ -106,7 +106,8 @@ dd { margin: 0; min-width: 0; font-family: Consolas, "SFMono-Regular", monospace
 .object-identity strong { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .object-identity span { color: var(--muted); font-size: 12px; }
 #object-preview { flex: 0 0 auto; width: 96px; height: 96px; background: #080808; border: 1px solid var(--border); border-radius: 6px; }
-#play-life { border-color: #414141; }
+.object-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.object-buttons button { border-color: #414141; }
 .slider-row { display: grid; grid-template-columns: auto 1fr; gap: 7px 10px; margin-top: 12px; font-size: 12px; }
 .slider-row label { color: var(--muted); }
 .slider-value { text-align: right; color: #d1d1d1; }
@@ -222,7 +223,8 @@ details[open] > summary::before { content: "▾"; }
   .object-identity > div { flex: 1; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; }
   .object-identity strong { font-size: 14px; }
   #object-label { grid-row: 2; }
-  #play-life { grid-column: 2; grid-row: 1 / 3; }
+  .object-buttons { grid-column: 2; grid-row: 1 / 3; flex-wrap: nowrap; }
+  .object-buttons button { padding: 0 9px; font-size: 12px; }
   #object-preview { width: 48px; height: 48px; }
   .slider-row { grid-template-columns: 78px minmax(0, 1fr) 104px; align-items: center; gap: 0 10px; min-height: 44px; margin: 0; }
   .slider-row input[type="range"] { grid-column: 2; grid-row: 1; width: 100%; }

@@ -1,7 +1,10 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
+import { drawBirthplace } from "./gas.js";
 import { drawNebula } from "./nebula.js";
+import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
+import { bendersOf, bentPoint } from "../simulation/lens.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
@@ -12,6 +15,7 @@ const STAR_MAX_COUNT = 240;
 
 export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio = null, trails = new Map(), picture = false } = {}) {
   const context = canvas.getContext("2d");
+  const drawSky = createSky();
   let lastTrailStep = -1;
   let starCache = {
     width: 0,
@@ -25,9 +29,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     return Math.max(1, canvas.width / cssWidth);
   }
 
-  let crowded = null; // galaxies of a cluster and stars of a crowd are drawn smaller, because there are many
+  let crowded = []; // kinds drawn smaller: galaxies of a cluster and stars of a crowd, because there are many, and black holes before a far sky
   function bodyScreenRadius(body) {
-    return Math.max(3, (body.visualRadius ?? 4) * (body.object?.kind === crowded ? 0.45 : 1)) * pixelRatio();
+    return Math.max(3, (body.visualRadius ?? 4) * (crowded.includes(body.object?.kind) ? 0.45 : 1)) * pixelRatio();
   }
 
   function projectBody(body, camera) {
@@ -74,7 +78,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     };
   }
 
-  function clear() {
+  // holes: black holes on the screen, each with the radius of its ring.
+  function clear(holes) {
     const gradient = context.createRadialGradient(
       canvas.width * 0.45,
       canvas.height * 0.38,
@@ -93,9 +98,22 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     ensureStarfield();
     context.save();
     for (const star of starCache.stars) {
+      const radius = star.radius * pixelRatio();
+      const { x, y, hole, stretch } = holes.length ? bentPoint(star, holes) : star;
       context.globalAlpha = star.alpha;
       context.beginPath();
-      context.arc(star.x, star.y, star.radius * pixelRatio(), 0, Math.PI * 2);
+      if (stretch > 1.15) {
+        // Close to a hole a star is pulled into an arc around it.
+        const [angle, away] = [Math.atan2(y - hole.y, x - hole.x), Math.hypot(x - hole.x, y - hole.y)];
+        const half = Math.min(0.7, stretch * radius / away);
+        context.arc(hole.x, hole.y, away, angle - half, angle + half);
+        context.strokeStyle = "#dddddd";
+        context.lineWidth = 1.6 * radius;
+        context.lineCap = "round";
+        context.stroke();
+        continue;
+      }
+      context.arc(x, y, radius, 0, Math.PI * 2);
       context.fillStyle = "#dddddd";
       context.fill();
     }
@@ -542,12 +560,16 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
   function draw(state, camera, overlay = null) {
-    clear();
     const renderCamera = {
       ...camera,
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
-    crowded = state.simulation.clusters ? "galaxy" : state.simulation.crowded ? "star" : null;
+    crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
+    if (state.simulation.lens) {
+      drawSky(context, state.simulation, camera);
+    } else {
+      clear(state.simulation.bending ? bendersOf(state.simulation.bodies).map((body) => ({ ...projectBody(body, renderCamera), ring: 3.4 * bodyScreenRadius(body) })) : []);
+    }
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera);
@@ -556,7 +578,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const { nebula, time } = state.simulation;
     if (nebula) {
       const center = worldToScreen({ x: 0, y: 0 }, renderCamera, { width: canvas.width, height: canvas.height });
-      drawNebula(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
+      (NEBULAE[nebula].gas ? drawBirthplace : drawNebula)(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
     }
     if (state.ui.zone && state.simulation.lightAu) {
       drawZone(context, state.simulation.bodies, state.simulation.lightAu, renderCamera, { width: canvas.width, height: canvas.height }, pixelRatio());
@@ -566,7 +588,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       drawRipples(state.simulation, { ...renderCamera, waveCenter: barycenter });
     }
     drawTrails(state, renderCamera);
-    if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
+    if (!picture && !nebula && !state.simulation.lens) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(state.simulation, renderCamera);
     if (state.simulation.discs) drawStars(state.simulation.discs.stars, renderCamera);
     if (state.simulation.crowd) drawStars(state.simulation.crowd.points, renderCamera, 2);

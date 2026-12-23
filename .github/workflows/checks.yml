@@ -55,3 +55,6 @@ jobs:
       - name: Crowd of stars
         if: ${{ !cancelled() }}
         run: node src/dev/crowd-check.js
+      - name: Bent light
+        if: ${{ !cancelled() }}
+        run: node src/dev/lens-check.js
