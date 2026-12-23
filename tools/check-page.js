@@ -348,6 +348,35 @@ async function checkControls(browser, screen, name, folder) {
       return [`${during}, ${document.getElementById("speed-value").textContent}`, document.getElementById("footer-bodies").textContent];
     });
     if (speed !== "10, 4" || Number(back) !== bodies) failed.push(`after the speed test a shared start is not back: speed ${speed} instead of 10, 4; ${back} bodies`);
+    // Someone takes over during the speed test: another scene or Pause. What only the test has set must not stay.
+    const left = await shared.run(() => {
+      const byId = (id) => document.getElementById(id);
+      const set = (id, value, event) => {
+        byId(id).value = value;
+        byId(id).dispatchEvent(new Event(event, { bubbles: true }));
+      };
+      const interrupted = (touch) => {
+        set("gravity-solver", "einstein", "change");
+        set("rocks-level", "0", "change");
+        set("speed-control", 4, "input");
+        byId("speed-test-all").click();
+        window.pump(20);
+        const during = byId("gravity-solver").value;
+        touch();
+        window.pump(20);
+        const found = [during, byId("gravity-solver").value, byId("rocks-level").value, byId("speed-value").textContent, byId("speed-note").textContent.startsWith("Stopped")].join(" ");
+        byId("speed-close").click();
+        return found;
+      };
+      const results = [interrupted(() => byId("scene-feeding").click()), interrupted(() => byId("scene-mercury").click())];
+      byId("scene-chaos").click();
+      window.pump(20);
+      results.push(byId("gravity-solver").value, interrupted(() => byId("toggle-run").click()));
+      results.push(interrupted(() => set("gravity-solver", "precise", "change")));
+      return results.join("; ");
+    });
+    const right = "newton einstein 0 10 true; newton einstein 0 1 true; einstein; newton einstein 0 4 true; newton precise 0 4 true";
+    if (left !== right) failed.push(`an interrupted speed test leaves "${left}" instead of "${right}"`);
     failed.push(...shared.errors);
     await shared.close();
 

@@ -52,7 +52,7 @@ function series({ gap = 20, disturb = () => ({}) } = {}) {
   const log = [];
   const meter = createSpeedometer({ ticksPerSecond: 60 });
   let undisturbed = true;
-  const run = createSpeedSeries({ apply: (test) => { log.push(test.name); meter.clear(); }, holds: () => undisturbed, describe: () => "12 bodies", restore: () => log.push("restored") });
+  const run = createSpeedSeries({ apply: (test) => { log.push(test.name); meter.clear(); }, holds: () => undisturbed, describe: () => "12 bodies", restore: () => log.push("restored"), letGo: (test) => log.push(`let go of ${test.name}`) });
   run.start();
   let now = 0;
   let frames = 0;
@@ -73,7 +73,7 @@ function series({ gap = 20, disturb = () => ({}) } = {}) {
   const hidden = series({ disturb: (frame) => (frame === 400 ? { hidden: 60000 } : {}) });
   check("a tab hidden for a minute does not spoil a row", hidden.rows.length === CASES.length && hidden.rows.every(({ longest }) => near(longest, 20)));
   const touched = series({ disturb: (frame) => ({ touched: frame === 400 }) });
-  check("a touched page stops the test and keeps what was chosen", touched.stopped && !touched.log.includes("restored") && noteOf(touched).startsWith("Stopped"));
+  check("a touched page stops the test and keeps what was chosen, but not what the test has set", touched.stopped && touched.log.at(-1) === `let go of ${touched.log.at(-2)}` && !touched.log.includes("restored") && noteOf(touched).startsWith("Stopped"));
   const early = createSpeedSeries({ apply() {}, holds: () => true, describe: () => "", restore: () => log.push("closed") });
   early.start();
   early.close();
