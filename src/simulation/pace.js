@@ -11,7 +11,8 @@ const heaviest = (bodies) => bodies.reduce((most, body) => Math.max(most, body.m
 export const calmMassOf = (bodies = []) => Math.max(CALM_MASS, heaviest(bodies));
 
 // least: a mass the clock always counts with, for maps where things move fast although nothing heavy is left.
-export function paceOf(bodies, calm = CALM_MASS, least = 0) {
+// quick: how much faster the clock runs where even the heaviest body is light, as around a planet.
+export function paceOf(bodies, calm = CALM_MASS, least = 0, quick = 1) {
   const mass = Math.max(least, heaviest(bodies));
-  return mass <= calm ? 1 : (mass / calm) ** ((FEEL - 1) / 2);
+  return quick * (mass <= calm ? 1 : (mass / calm) ** ((FEEL - 1) / 2));
 }

@@ -5,12 +5,12 @@ import { stepSimulation } from "./simulation/step.js";
 import { createTickClock, stepsPerTick } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import {
-  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
+  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, resettles, setObject, settlePoints
 } from "./simulation/edit.js";
-import { clusterFor, crowdFor, discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
+import { clusterFor, crowdFor, discsFor, fits, prepare, rocksFor, rulesOf, tidesFor } from "./simulation/rules.js";
 import { clusterEnergy, moveCluster } from "./simulation/clusters.js";
 import { refreshDiscs } from "./simulation/discs.js";
-import { SCENES, getScene } from "./simulation/scenes.js";
+import { RETIRED, SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { arrange } from "./simulation/still.js";
@@ -53,6 +53,7 @@ const tickClock = createTickClock();
 let start = { bodies: [], twin: false };
 let gesture = null;
 let owedSteps = 0; // part of a step still to come, at slow speeds
+let showering = false; // whether Earth is inside a stream of grains
 let life = null; // { ids, lastMs, restMs } while lives are played; an id is null for the object not yet added
 const inferred = new Map(); // objects guessed for bodies that came with a mass only
 let cameraAdjusted = false;
@@ -161,7 +162,7 @@ function playLife(nowMs) {
 
 function setPace() {
   const { simulation } = state;
-  simulation.pace = simulation.waves ? 1 : paceOf(simulation.bodies, simulation.calm, simulation.heavy);
+  simulation.pace = simulation.waves ? 1 : paceOf(simulation.bodies, simulation.calm, simulation.heavy, simulation.quick);
 }
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
@@ -169,16 +170,18 @@ function setPace() {
 function begin(given, twin, before = {}) {
   const bodies = prepare(given, state.simulation);
   state.simulation.bodies = bodies;
-  start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd) };
+  start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd), rocks: rocksFor(state.simulation, before.rocks) };
   if (state.simulation.lens) state.simulation.lens.history = [];
   state.simulation.cluster = clusterFor(state.simulation, start.cluster);
   state.simulation.crowd = crowdFor(state.simulation, start.crowd);
+  state.simulation.rocks = rocksFor(state.simulation, start.rocks);
   state.simulation.twin = twin ? makeTwin(bodies) : null;
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
   if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
   state.simulation.tides = tidesFor(state.simulation, twin);
   state.simulation.discs = discsFor(state.simulation);
+  showering = false;
   setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
@@ -189,9 +192,9 @@ function begin(given, twin, before = {}) {
   tickClock.reset();
 }
 
-function edit(bodies) {
+function edit(bodies, before = state.simulation) {
   state.simulation.edited = true;
-  begin(bodies, Boolean(state.simulation.twin), state.simulation);
+  begin(bodies, Boolean(state.simulation.twin), before);
 }
 
 function resizeCanvas() {
@@ -289,7 +292,7 @@ function loadLink() {
     // A malformed escape is treated as an invalid link.
   }
   const plain = match && ["start", "twin"].includes(match[1]);
-  const rules = match && SCENES.find((scene) => scene.id === (match[1] === "waves" ? "merger" : match[1]) && rulesOf(scene).rules);
+  const rules = match && [...SCENES, ...RETIRED].find((scene) => scene.id === (match[1] === "waves" ? "merger" : match[1]) && rulesOf(scene).rules);
   if (!bodies || (!plain && !rules) || !bodies.every((body) => fits(body.object ?? {}, rulesOf(rules)))) {
     return false;
   }
@@ -357,7 +360,7 @@ function forecast(bodies, id) {
   const path = [bodies[index].position];
   const deadline = performance.now() + MAX_FORECAST_MS;
   let future = bodies;
-  const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm, state.simulation.heavy));
+  const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm, state.simulation.heavy, state.simulation.quick));
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
     future = state.simulation.clusters ? moveCluster(future, dt) : integrateStep(future, { dt }).bodies;
     if (state.simulation.waves) future = radiate(future, dt, state.simulation.waves.config).bodies;
@@ -396,7 +399,11 @@ function advance(steps) {
     state.ui.hint = `Merged into a ${merged.kind === "neutron" ? "neutron star" : "black hole"} of ${Number(merged.mass.toPrecision(2))} Suns. Press Restart to watch it again.`;
   }
   state.simulation.bodies = warmPlanets(state.simulation.bodies, state.simulation.lightAu);
-  const { tides, discs } = state.simulation;
+  const { tides, discs, rocks } = state.simulation;
+  if (rocks?.config.near && rocks.inside > 2 !== showering && (showering ? rocks.inside === 0 : true)) {
+    showering = !showering;
+    state.ui.hint = showering ? "Meteor shower: Earth is crossing the stream." : "Earth has left the stream. The next shower comes when it gets back here.";
+  }
   const joined = discs?.events !== joinedBefore;
   if (joined) state.ui.hint = `${discs.last} have become one galaxy. Press Restart to watch it again.`;
   if (tides?.events !== eatenBefore) {
@@ -437,14 +444,19 @@ const pointer = initPointer(canvas, {
   onEnd() {
     const { kind, dragged, bodyId } = gesture;
     const result = gestureResult();
+    const place = screenToWorld(gesture.from, state.camera, viewport());
+    const { bodies, crowd, rocks } = state.simulation;
+    const newOrbits = result && kind === "add" && !dragged && resettles(bodies, state.ui.newObject, place);
     gesture = null;
     if (result) {
-      edit(result);
+      const settled = (swarm) => swarm && { ...swarm, points: settlePoints(swarm.points, bodies, state.ui.newObject, place) };
+      edit(result, newOrbits ? { ...state.simulation, crowd: settled(crowd), rocks: settled(rocks) } : state.simulation);
       select(kind === "add" ? result[result.length - 1].id : bodyId);
       if (kind === "add") {
         // One at a time, so dragging empty space moves the map again right away.
         state.ui.adding = false;
-        state.ui.hint = "Its sliders are in the panel. Press Add body for another one.";
+        state.ui.hint = newOrbits ? "So heavy that everything got a new orbit. Throw it in instead, and the orbits break."
+          : "Its sliders are in the panel. Press Add body for another one.";
       }
     } else if (kind === "add") {
       state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;

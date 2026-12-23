@@ -42,6 +42,9 @@ check("young stars are blue, old ones red", stars.every((star) => (describe(star
 check("both ways around, on the way in and out", [1, -1].every((way) => stars.filter((star) => Math.sign(star.position.x * star.velocity.y - star.position.y * star.velocity.x) === way).length > 3
   && stars.filter((star) => Math.sign(star.position.x * star.velocity.x + star.position.y * star.velocity.y) === way).length > 3));
 
+const ways = [0, 1, 2, 3].map((quarter) => open().simulation.crowd.points.filter(({ x, y }) => Math.floor((Math.atan2(y - hole.position.y, x - hole.position.x) + Math.PI) / (Math.PI / 2)) % 4 === quarter).length);
+check("the swarm lies on all sides", Math.min(...ways) > 0.15 * scene.crowd.count, ways.join(", "));
+
 // 120 years: S2 goes around seven times, S14 passes the hole twice.
 const state = open();
 const { simulation } = state;

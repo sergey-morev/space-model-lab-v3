@@ -18,7 +18,7 @@ export const EXHIBITS = [
     id: "all-objects", still: true, note: NOTE,
     hint: "Tap any object to read about it and move its sliders.",
     bodies: line([
-      [pick("comet")], [pick("rocky")], [pick("ice")], [pick("gas")], [pick("brown")],
+      [pick("comet")], [pick("asteroid")], [pick("rocky")], [pick("ice")], [pick("gas")], [pick("brown")],
       [pick("cloud")], [star(1, 0.16)], [pick("red-dwarf")], [pick("sun")], [pick("blue-star")],
       [star(1.5, 0.82)], [star(15, 0.83)], [star(40, 0.8)], [star(1, 0.89)], [star(12, 0.875)],
       [pick("white-dwarf")], [pick("neutron")], [pick("pulsar")], [pick("magnetar")], [pick("black-hole")],

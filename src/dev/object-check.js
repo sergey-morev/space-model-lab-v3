@@ -10,7 +10,9 @@ import { GLYPHS } from "../render/glyphs.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { paceOf } from "../simulation/pace.js";
 import { getPreset } from "../simulation/presets.js";
+import { APP_CONFIG } from "../config.js";
 import { addBody, decodeBodies, encodeBodies, setObject } from "../simulation/edit.js";
+import { getScene } from "../simulation/scenes.js";
 
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
@@ -143,6 +145,23 @@ for (const mass of [1e5, 1e9, 5e10]) {
   }
   check(`${mass.toExponential(0)} Suns among the planets: all circle it, energy holds`, near0 > 0.3 && far0 < 6 && drift < 1e-3, `${near0.toFixed(2)} to ${far0.toFixed(2)}, drift ${drift.toExponential(1)}`);
 }
+
+// A heavy newcomer: nothing flies off with it, and planets keep going around something.
+const sunny = getScene("solar-system");
+const speedOf = (bodies) => ["x", "y"].map((axis) => bodies.reduce((sum, body) => sum + body.mass * body.velocity[axis], 0) / bodies.reduce((sum, body) => sum + body.mass, 0));
+const pickObject = (id) => PALETTE.find((item) => item.id === id).object;
+for (const [id, place] of [["black-hole", { x: 5, y: 3 }], ["blue-star", { x: 5, y: 3 }], ["supermassive", { x: 5, y: 3 }], ["black-hole", { x: 2, y: 1 }], ["blue-star", { x: 2, y: 1 }]]) { // before D-v3-058: 7 and 5 for the last two
+  let bodies = addBody(sunny.bodies, pickObject(id), place);
+  const [now, before] = [speedOf(bodies), speedOf(sunny.bodies)];
+  check(`${id} at ${place.x}, ${place.y}: the system stays where it is`, Math.hypot(now[0] - before[0], now[1] - before[1]) < 1e-9);
+  const dt = APP_CONFIG.physics.timeStep * paceOf(bodies, 50);
+  for (let i = 0; i < 12000; i += 1) bodies = integrateStep(bodies, { dt }).bodies;
+  const heavy = bodies.at(-1);
+  const kept = bodies.slice(0, -1).filter((body) => Math.hypot(body.position.x - heavy.position.x, body.position.y - heavy.position.y) < 14).length;
+  check(`${id} at ${place.x}, ${place.y}: at least nine of twelve stay with it`, kept >= 9, `${kept}`);
+}
+check("a light newcomer changes nothing for the others", addBody(sunny.bodies, pickObject("gas"), { x: 3, y: 0 }).slice(0, -1).every((body, i) => body === sunny.bodies[i]));
+check("a thrown black hole changes no speeds", addBody(sunny.bodies, pickObject("black-hole"), { x: 3, y: 0 }, { x: 1, y: 0 }).slice(0, -1).every((body, i) => body === sunny.bodies[i]));
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name} ${detail}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;

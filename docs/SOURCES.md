@@ -157,6 +157,41 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Masses and ages of the young stars | 8 to 14 Suns; S2 is 6.6 million years old | [Habibi et al., Twelve years of spectroscopic monitoring in the Galactic Center](https://arxiv.org/abs/1708.06353), 2017 | Search extract or abstract |
 | Faint old stars | Density falls as distance to the power of 1.43 | [Gallego-Cano et al., The distribution of stars around the Milky Way's central black hole I](https://arxiv.org/abs/1701.03816), 2018 | Search extract or abstract |
 
+## Asteroids
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Kirkwood gaps | 3:1 at 2.502, 5:2 at 2.825, 7:3 at 2.958 AU; 2:1 ends the belt | [NASA JPL, Main belt distribution; sizes from a paper on resonances](https://ssd.jpl.nasa.gov/diagrams/mb_hist.html) | Search extract; the 2:1 value of 3.28 AU is computed from the period of Jupiter |
+| Hildas | Three turns to two of Jupiter, a triangle | [A dynamical study of Hilda asteroids in the Circular and Elliptic RTBP](https://arxiv.org/abs/2412.07700), 2024 | Search extract or abstract |
+| Trojans | Almost 10,000 known near Jupiter, two near Earth | [ESA, Newly discovered asteroid just second of its kind](https://www.esa.int/Safety_Security/Planetary_Defence/Newly_discovered_asteroid_just_second_of_its_kind), 2022 | Search extract |
+| All asteroids together | Lighter than the Moon | [NASA, Asteroids: Facts](https://science.nasa.gov/solar-system/asteroids/facts) | Search extract |
+| Vesta, mass and shape of orbit | 2.59076e20 kg, e = 0.0988 | [NASA Planetary Data System, 4 Vesta](https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta) | Search extract |
+| Vesta, radius and period | 262.7 km; 1,325 days | [Russell et al. 2012, quoted by later papers; Wikipedia for the period](https://en.wikipedia.org/wiki/4_Vesta) | Search extract |
+| Darkening with age | Solar wind and small impacts darken and redden rock | [Jin and Ishiguro, Estimation of the space weathering timescale on (25143) Itokawa](https://arxiv.org/abs/2209.00747), 2022 | Search extract or abstract |
+
+## Meteors
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Orbit of Phaethon | 1.271 AU, e = 0.890, 22.2 degrees, 0.14 AU at the Sun | [Recurrent Perihelion Activity in (3200) Phaethon](https://arxiv.org/abs/1304.1430), 2013 | Search extract or abstract |
+| Geminids | Mid-December, about 35 km/s; Phaethon is about 5.1 km wide | [NASA, Geminids](https://science.nasa.gov/solar-system/meteors-meteorites/geminids/) | Search extract |
+
+## Moons of Jupiter
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Masses | 8.932, 4.800, 14.819 and 10.759 times 1e22 kg | [Lari, A semi-analytical model of the Galilean satellites' dynamics](https://arxiv.org/abs/1802.07878), 2018 | Search extract or abstract |
+| Periods | 1.769, 3.551, 7.155 and 16.69 days | [University of Nevada, Las Vegas, Galilean moons](https://www.physics.unlv.edu/~jeffery/astro/jupiter/moons/galilean_moons_table.html) | Search extract |
+| Radii | 1,821.6, 1,560.8, 2,631 and 2,410 km | [NASA JPL, Moons of Jupiter](https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf) | Search extract |
+
+## Playground
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Closest known visitor | Gliese 710, 0.0636 pc in 1.3 million years | [Bailer-Jones, Stars that approach within one parsec of the Sun](https://arxiv.org/abs/2207.06258), 2022 | Search extract or abstract |
+| Figure eight | Exists for three equal masses | [Chenciner and Montgomery, A remarkable periodic solution of the three-body problem in the case of equal masses](https://arxiv.org/abs/math/0011268), 2000 | Search extract or abstract |
+| Three-body problem | No general formula | [Musielak and Quarles, The three-body problem](https://arxiv.org/abs/1508.02312), 2014 | Search extract or abstract |
+
 ## Bent light
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -197,6 +232,9 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Orbits after a heavy newcomer | New circular orbits for everything; a companion stays with its star within 0.7 of the Hill radius | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Asteroids and meteors | Number and places of the dots, width of the gaps and of the stream, shares of Hildas and Trojans | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Passing star | Invented red dwarf of 0.6 Suns | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Slow speeds | From 10 down each notch is almost twice as slow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Bent light on other maps | The ring is 3.4 times the drawn size of the hole, far larger than in nature | None: chosen for the sandbox | Stated in the sandbox or its documents |

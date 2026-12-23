@@ -78,7 +78,7 @@ export const EVENTS = [
   {
     id: "merger",
     hint: "The last second of two black holes. Watch the waves speed up.",
-    about: "The pair LIGO heard on 14 September 2015: 36 and 29 Suns become one hole of 62, and three Suns of mass leave as gravitational waves. Slowed about 30 times. The ripples are drawn: real ones are invisible and spread at the speed of light, so here they would not fit on the map. Try other masses, then press Restart.",
+    about: "The pair LIGO heard on 14 September 2015: 36 and 29 Suns become one hole of 62, and three Suns of mass leave as gravitational waves. Slowed about 30 times. The ripples are drawn: real ones are invisible and spread at the speed of light, so here they would not fit on the map. Try other masses, then press Restart. Slower waves, from pairs long before their end, are what LISA is built for: three spacecraft planned for launch in 2035.",
     source: ["LIGO and Virgo 2016", arxiv("1602.03837")],
     ...merger({ km: 700, apart: 2, ripple: 3, pitch: 4 }, ["black-hole", 36, "Hole A"], ["black-hole", 29, "Hole B"])
   },

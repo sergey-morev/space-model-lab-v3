@@ -11,7 +11,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,6 +55,9 @@ jobs:
       - name: Crowd of stars
         if: ${{ !cancelled() }}
         run: node src/dev/crowd-check.js
+      - name: Asteroids and meteors
+        if: ${{ !cancelled() }}
+        run: node src/dev/rocks-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js

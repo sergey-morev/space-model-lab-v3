@@ -28,6 +28,16 @@ export const SOLAR_SYSTEM = Object.freeze({
     name: "Mars", kind: "rocky", earths: 0.1074, km: 3389.5, days: 686.98, e: 0.0934, color: "#c8643c", source: NASA,
     fact: "Rust makes it red. Rivers ran there billions of years ago; today the air is too thin for liquid water. The temperature here assumes air like Earth's; real Mars is near -65 °C."
   },
+  vesta: {
+    name: "Vesta", kind: "asteroid", tonnes: 2.59076e8, km: 262.7, days: 1325, e: 0.0988, color: "#b5aa9a",
+    source: ["Vesta, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta"],
+    fact: "The second heaviest body of the asteroid belt. The Dawn spacecraft circled it in 2011 and 2012 and showed that it has a core, like a planet that stopped growing early."
+  },
+  phaethon: {
+    name: "Phaethon", kind: "asteroid", tonnes: 170, km: 2.55, color: "#8f9aa8",
+    source: ["Geminids, NASA", "https://science.nasa.gov/solar-system/meteors-meteorites/geminids/"],
+    fact: "An asteroid about 5 km wide that dives far inside the orbit of Mercury every 1.4 years. The meteors of mid-December, the Geminids, are grains it has lost. How it lost so many is not understood. Its mass here is a guess."
+  },
   ceres: {
     name: "Ceres", kind: "rocky", earths: 1.571e-4, km: 469.7, days: 1680, e: 0.0785, color: "#8d8880",
     source: ["Ceres, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:dwarf_planet.1_ceres"],
@@ -36,6 +46,22 @@ export const SOLAR_SYSTEM = Object.freeze({
   jupiter: {
     name: "Jupiter", kind: "gas", earths: 317.88, km: 69911, days: 4332.589, e: 0.0489, color: "#d9a878", source: NASA,
     fact: "Heavier than all other planets together. Its pull shapes the asteroid belt and changes the paths of comets, 67P among them."
+  },
+  io: {
+    name: "Io", kind: "rocky", earths: 0.014957, km: 1821.6, days: 1.769, color: "#e6cf6a", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    fact: "The most volcanic world known. Jupiter and the other moons bend it back and forth on every turn, and that keeps it hot inside."
+  },
+  europa: {
+    name: "Europa", kind: "rocky", earths: 0.008037, km: 1560.8, days: 3.551, color: "#d9cdb8", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    fact: "A shell of ice over an ocean of salty water that touches the rock below. One of the best places to look for life beyond Earth."
+  },
+  ganymede: {
+    name: "Ganymede", kind: "rocky", earths: 0.024814, km: 2631, days: 7.155, color: "#a89c8c", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    fact: "The largest moon of the Solar System, bigger than Mercury. It goes around once while Europa goes around twice and Io four times."
+  },
+  callisto: {
+    name: "Callisto", kind: "rocky", earths: 0.018016, km: 2410, days: 16.69, color: "#7f7469", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    fact: "The outermost of the four large moons, covered with craters. It does not take part in the 1:2:4 rhythm of the other three."
   },
   saturn: {
     name: "Saturn", kind: "gas", earths: 95.16, km: 58232, days: 10759.22, e: 0.0565, color: "#e3cf9c", glyph: "ringed",

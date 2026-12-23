@@ -10,7 +10,7 @@ import { setObject } from "./edit.js";
 const SUN_RADIUS_AU = 0.00465;
 const BALANCE = 278.6; // K, for a black ball at 1 AU from the Sun
 const REFLECTED = 0.3; // share of the light sent back, as for Earth; Jupiter and Neptune are close to it
-const DARK = 0.04; // a comet nucleus is as dark as coal
+const DARK = 0.04; // a comet nucleus is as dark as coal, and many asteroids are not much brighter
 const AIR = 1.13; // rocky planets are given air like Earth's, which makes 255 K into 288 K
 const CHANGE = 0.003; // smaller changes of temperature are not worth a redraw
 
@@ -67,7 +67,7 @@ export function lightAt(lamps, au, { x, y }) {
 }
 
 export const balanceTemperature = (flux, reflected = REFLECTED) => BALANCE * (flux * (1 - reflected)) ** 0.25;
-export const temperatureIn = (kind, flux) => balanceTemperature(flux, kind === "comet" ? DARK : REFLECTED) * (kind === "rocky" ? AIR : 1);
+export const temperatureIn = (kind, flux) => balanceTemperature(flux, kind === "comet" || kind === "asteroid" ? DARK : REFLECTED) * (kind === "rocky" ? AIR : 1);
 
 export function placeOf({ flux, hot, warm }) {
   if (flux < 1e-6) return "dark";

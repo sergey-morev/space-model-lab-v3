@@ -6,7 +6,8 @@ import { stepCrowd } from "./crowd.js";
 import { stepDiscs } from "./discs.js";
 import { stepLens } from "./lens.js";
 import { setObject } from "./edit.js";
-import { stepTides } from "./tides.js";
+import { stepRocks } from "./rocks.js";
+import { isEater, stepTides } from "./tides.js";
 import { mergeTouching, radiate, recordWaves } from "./waves.js";
 
 const reshape = (body, kind, mass) => setObject([body], body.id, createObject(kind, { mass, temperature: 1e7, life: kind === "black-hole" ? 0 : undefined }))[0];
@@ -40,6 +41,7 @@ export function stepSimulation(state) {
   if (state.simulation.waves) stepWaves(state.simulation, dt);
   if (state.simulation.lens) stepLens(state.simulation);
   if (state.simulation.crowd) stepCrowd(state.simulation, dt);
+  if (state.simulation.rocks) stepRocks(state.simulation, dt, (body) => (isEater(body) ? state.simulation.nearTides?.radius ?? 0 : 0));
   if (state.simulation.cluster) stepCluster(state.simulation, dt);
   if (state.simulation.discs) stepDiscs(state.simulation, dt);
   if (state.simulation.tides) stepTides(state.simulation, dt);

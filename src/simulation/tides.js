@@ -23,7 +23,7 @@ export const NEAR_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012 
 // start: how far along the line between them the gas is let go, sharing the turn of the pair there.
 export const createTides = (config) => ({ config, debris: [], heat: new Map(), events: 0, last: null });
 
-const isEater = (body) => EATERS.has(body.object?.kind);
+export const isEater = (body) => EATERS.has(body.object?.kind);
 const isHole = (body) => KINDS[body.object.kind].hole === true;
 
 // Two compact bodies that touch become one, with the masses of waves.js but without the slow approach.

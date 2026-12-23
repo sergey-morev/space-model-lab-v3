@@ -1,5 +1,6 @@
 // Short reference cards, keyed by object kind or by stage of a star's life.
 export const FACTS = Object.freeze({
+  asteroid: "A piece of rock or metal that never grew into a planet. Most circle the Sun between Mars and Jupiter. All of them together weigh less than the Moon.",
   comet: "A lump of ice, dust and rock a few kilometers wide, left over from the birth of a planetary system. Near a star its ice turns straight into gas and carries dust away. The nucleus stays tiny; the tails can be millions of kilometers long.",
   rocky: "Rock and metal, like Earth or Mars. Heavier rocky planets are squeezed denser. Beyond roughly twice Earth's size, most planets turn out to carry a deep envelope of gas.",
   ice: "Not really ice: mostly a hot, dense fluid of water, ammonia and methane under hydrogen and helium. Uranus and Neptune are of this type. Methane helps make them blue.",
