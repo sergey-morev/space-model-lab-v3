@@ -2233,6 +2233,27 @@ Boundaries
 
 ---
 
+D-v3-063 - Tidying up: main.js, the renderer and the architecture document
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+main.js and renderer.js had grown to 721 and 656 lines, the architecture document described the project of July, and vector.js was used by nothing. The owner asked to tidy this up before the next stage of gravity.
+
+Decision
+
+* main.js gives view, gestures, lives, news and switches to files of their own in src/app. renderer.js gives backdrop, effects and labels to files in src/render.
+* docs/ARCHITECTURE.md is rewritten to say what is true now, and is much shorter. Its milestone records stay in the git history.
+* src/physics/vector.js is removed. The accepted core never imported it.
+
+Boundaries
+
+* Nothing changes for the user. The old and the new version were replayed with the same artificial clock in all scenes and with the same gestures: 335 pictures and texts of the page are identical.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2299,3 +2320,4 @@ Accepted:
 * D-v3-060 - Asteroids and meteors
 * D-v3-061 - Switches for moons, asteroids and sizes
 * D-v3-062 - Ways to compute gravity, first stage: precise Newton
+* D-v3-063 - Tidying up: main.js, the renderer and the architecture document

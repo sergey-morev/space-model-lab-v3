@@ -222,7 +222,6 @@ Configuration and state
 
 Physics
 
-* src/physics/vector.js
 * src/physics/gravity.js
 * src/physics/integrator.js
 
@@ -275,6 +274,17 @@ Render
 
 * src/render/camera.js
 * src/render/renderer.js
+* src/render/backdrop.js - sky behind the map, taken out of the renderer by D-v3-063.
+* src/render/effects.js - waves, gas, stars and asteroids, taken out of the renderer by D-v3-063.
+* src/render/labels.js - names and marks, taken out of the renderer by D-v3-063.
+
+Application, taken out of main.js by D-v3-063
+
+* src/app/view.js
+* src/app/gestures.js
+* src/app/lives.js
+* src/app/news.js
+* src/app/switches.js
 * src/render/glyphs.js - object drawings authorized by D-v3-038.
 
 Space objects, authorized by D-v3-038

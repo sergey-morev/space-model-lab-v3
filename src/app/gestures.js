@@ -1,0 +1,134 @@
+// Fingers and mouse on the map: moving, adding and throwing bodies, moving and zooming the map.
+// While a body is held nothing in the simulation changes; a finished gesture becomes one edit.
+import { APP_CONFIG } from "../config.js";
+import { solverOf } from "../physics/solvers/index.js";
+import { moveCluster } from "../simulation/clusters.js";
+import { MAX_BODIES, addBody, moveBody, resettles, settlePoints } from "../simulation/edit.js";
+import { paceOf } from "../simulation/pace.js";
+import { discsFor, prepare } from "../simulation/rules.js";
+import { radiate } from "../simulation/waves.js";
+import { initPointer } from "../ui/pointer.js";
+
+const THROW_SPEED = 1.5; // velocity per unit of dragged world length
+const FORECAST_STEPS = 1500;
+const MAX_FORECAST_MS = 6;
+
+export function initGestures({ canvas, state, view, findBody, edit, select }) {
+  let gesture = null;
+
+  // The bodies as they would be if the current gesture ended now.
+  function result() {
+    if (state.simulation.still || state.simulation.nebula) return null;
+    const { bodies } = state.simulation;
+    if (gesture?.kind === "move" && gesture.dragged) {
+      const at = view.worldAt(gesture.to);
+      return moveBody(bodies, gesture.bodyId, { x: at.x + gesture.grab.x, y: at.y + gesture.grab.y });
+    }
+    if (gesture?.kind === "add" && bodies.length < MAX_BODIES) {
+      const velocity = gesture.dragged
+        ? {
+          x: THROW_SPEED / state.simulation.pace * (gesture.to.x - gesture.from.x) / state.camera.zoom,
+          y: THROW_SPEED / state.simulation.pace * (gesture.to.y - gesture.from.y) / state.camera.zoom
+        }
+        : null;
+      return addBody(bodies, state.ui.newObject, view.worldAt(gesture.from), velocity);
+    }
+    return null;
+  }
+
+  // Uses the real step size, so the line matches what happens after release.
+  function forecast(bodies, id) {
+    const index = bodies.findIndex((body) => body.id === id);
+    const path = [bodies[index].position];
+    const deadline = performance.now() + MAX_FORECAST_MS;
+    const { waves, clusters, calm, heavy, quick } = state.simulation;
+    const dt = APP_CONFIG.physics.timeStep * (waves ? 1 : paceOf(bodies, calm, heavy, quick));
+    let future = bodies;
+    for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
+      future = clusters ? moveCluster(future, dt) : solverOf(state.simulation).step(future, dt);
+      if (waves) future = radiate(future, dt, waves.config).bodies;
+      if (step % 10 === 0) path.push(future[index].position);
+    }
+    return path;
+  }
+
+  // What to draw while a body is held: a copy of the state as it would become, the held body, its path and the arrow of a throw.
+  function preview() {
+    const moved = result();
+    if (!moved) return null;
+    const bodies = prepare(moved, state.simulation);
+    const id = gesture.kind === "add" ? bodies[bodies.length - 1].id : gesture.bodyId;
+    const simulation = { ...state.simulation, bodies, twin: null, discs: discsFor({ ...state.simulation, bodies }) };
+    return {
+      bodies,
+      held: bodies.find((body) => body.id === id),
+      state: { ...state, simulation, ui: { ...state.ui, selectedBodyId: id } },
+      overlay: { path: forecast(bodies, id), arrow: gesture.kind === "add" && gesture.dragged ? [gesture.from, gesture.to] : null }
+    };
+  }
+
+  const pointer = initPointer(canvas, {
+    onStart(point) {
+      const body = findBody(point);
+      gesture = { kind: body ? "move" : state.ui.adding ? "add" : "pan", from: point, to: point, dragged: false };
+      if (body) {
+        const at = view.worldAt(point);
+        gesture.bodyId = body.id;
+        gesture.grab = { x: body.position.x - at.x, y: body.position.y - at.y };
+      }
+    },
+    onMove(point) {
+      if (gesture.kind === "pan") view.panBy(gesture.to, point);
+      gesture.to = point;
+      gesture.dragged = true;
+    },
+    onEnd() {
+      const { kind, dragged, bodyId } = gesture;
+      const moved = result();
+      const place = view.worldAt(gesture.from);
+      const { bodies, crowd, rocks } = state.simulation;
+      const newOrbits = moved && kind === "add" && !dragged && resettles(bodies, state.ui.newObject, place);
+      gesture = null;
+      if (moved) {
+        const settled = (swarm) => swarm && { ...swarm, points: settlePoints(swarm.points, bodies, state.ui.newObject, place) };
+        edit(moved, newOrbits ? { ...state.simulation, crowd: settled(crowd), rocks: settled(rocks) } : state.simulation);
+        select(kind === "add" ? moved[moved.length - 1].id : bodyId);
+        if (kind === "add") {
+          // One at a time, so dragging empty space moves the map again right away.
+          state.ui.adding = false;
+          state.ui.hint = newOrbits ? "So heavy that everything got a new orbit. Throw it in instead, and the orbits break."
+            : "Its sliders are in the panel. Press Add body for another one.";
+        }
+      } else if (kind === "add") {
+        state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
+      } else if (!dragged) {
+        select(bodyId ?? null);
+      }
+    },
+    onCancel() {
+      gesture = null;
+    },
+    onPinch(factor, from, to) {
+      view.panBy(from, to);
+      view.zoomBy(factor, to);
+    }
+  });
+
+  canvas.addEventListener("pointermove", (event) => {
+    if (!gesture) {
+      const body = findBody(pointer.pointOf(event));
+      canvas.style.cursor = body ? "grab" : state.ui.adding ? "crosshair" : "grab";
+    } else {
+      canvas.style.cursor = gesture.kind === "add" ? "crosshair" : "grabbing";
+    }
+  });
+  canvas.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    // Trackpad pinches arrive as small steps with ctrlKey; some browsers count in lines.
+    const delta = event.deltaY * (event.deltaMode === 1 ? 30 : 1) * (event.ctrlKey ? 8 : 1);
+    view.zoomBy(Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.001), pointer.pointOf(event));
+  }, { passive: false });
+
+  // Moving or adding a body holds the world still, moving the map does not.
+  return { preview, holdsBody: () => Boolean(gesture) && gesture.kind !== "pan" };
+}

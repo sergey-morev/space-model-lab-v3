@@ -1,0 +1,33 @@
+// Tells in the hint line what has just happened on the map.
+const suns = (mass, digits) => Number(mass.toPrecision(digits));
+
+function torn({ name, eater, merged, whole, collapsed }) {
+  if (merged) return `${name} and ${eater} merged into one body of ${suns(merged, 3).toLocaleString("en-US")} Suns. The rest left as gravitational waves.`;
+  if (whole) return `${name} was swallowed whole.`;
+  return `${name} was torn apart. Part of the gas escapes, the rest feeds the disc.${collapsed ? " The neutron star grew too heavy and became a black hole." : ""}`;
+}
+
+export function createNews(state) {
+  let showering = false; // whether Earth is inside a stream of grains
+  const marks = ({ waves, tides, discs }) => ({ merged: waves?.merged, eaten: tides?.events, joined: discs?.events });
+
+  return {
+    marks: () => marks(state.simulation),
+    forgetShower: () => { showering = false; },
+    // Compares with earlier marks. Returns whether bodies have become one or are gone.
+    tell(before) {
+      const now = marks(state.simulation);
+      const { tides, discs, rocks } = state.simulation;
+      if (now.merged !== before.merged) {
+        state.ui.hint = `Merged into a ${now.merged.kind === "neutron" ? "neutron star" : "black hole"} of ${suns(now.merged.mass, 2)} Suns. Press Restart to watch it again.`;
+      }
+      if (rocks?.config.near && rocks.inside > 2 !== showering && (showering ? rocks.inside === 0 : true)) {
+        showering = !showering;
+        state.ui.hint = showering ? "Meteor shower: Earth is crossing the stream." : "Earth has left the stream. The next shower comes when it gets back here.";
+      }
+      if (now.joined !== before.joined) state.ui.hint = `${discs.last} have become one galaxy. Press Restart to watch it again.`;
+      if (now.eaten !== before.eaten) state.ui.hint = torn(tides.last);
+      return now.merged !== before.merged || now.joined !== before.joined || now.eaten !== before.eaten;
+    }
+  };
+}
