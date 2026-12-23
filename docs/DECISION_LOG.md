@@ -2193,7 +2193,7 @@ The owner asked for moons at all planets, for switches so that a slow computer c
 
 Decision
 
-* Moons: none, large or all. 23 with names, the other known ones as dots. They are a drawing on known circles, not bodies: the step of the Solar System is 15.6 hours, and Io goes around in 42.
+* Moons: none, large or all. 21 with names, the other known ones as dots. They are a drawing on known circles, not bodies: the step of the Solar System is 15.6 hours, and Io goes around in 42.
 * Asteroids: none, the usual number or five times as many. One asteroid now costs about eight times less to compute.
 * Sizes: a body a thousand times wider is drawn ten times wider. On in the scenes of the Solar System, a switch everywhere else.
 * If a device cannot keep up, the page says so once and names what helps.
