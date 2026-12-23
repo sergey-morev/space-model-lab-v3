@@ -2324,6 +2324,30 @@ Boundaries
 
 ---
 
+D-v3-067 - Measuring by hand, and a menu for rarer buttons
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+A lesson on Kepler's third law needs four things the page did not have: the distance of a planet from its star in AU, a stopwatch, a planet at a chosen distance and an exact mass for the star. The toolbar had no room left for them.
+
+Decision
+
+* The button Measure opens a panel. It shows the distance of the selected body from what it circles: now, smallest, largest, and halfway between those two once it has gone around. The page does not show the period or the ratio of the law: the student finds the full turn with the stopwatch and a dashed line that marks where the body stood at the start.
+* A number field adds the object chosen beside Add body at a distance in AU, with the speed of a round orbit, in the emptiest direction. The smallest distance follows from the time step and from the distance at which bodies are torn apart. A second field sets the mass of the star.
+* The panel works in every scene with a true scale where bodies circle each other, 19 now. The others have a written reason in rules.js.
+* Measuring only reads the simulation. The motion with the panel open is the same to the last digit.
+* Twin, Habitable zone, Copy link and Save picture move into the menu More.
+
+Boundaries
+
+* The speed of a round orbit is Newton's. Close to a giant black hole Einstein's correction makes that orbit visibly longer than round.
+* A new mass leaves all speeds as they are, so orbits change shape: with two Suns the Earth moves between 0.33 and 1.02 AU. The law then holds for the average distance, with the ratio 0.5.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2394,3 +2418,4 @@ Accepted:
 * D-v3-064 - Boundaries checked by a program, versions compared, shorter acceptance criteria
 * D-v3-065 - Einstein's correction as a third way to compute gravity
 * D-v3-066 - The first correction compared with print
+* D-v3-067 - Measuring by hand, and a menu for rarer buttons

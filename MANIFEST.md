@@ -254,6 +254,10 @@ Simulation
 * src/simulation/turning.js - measuring how far an orbit turns authorized by D-v3-065.
 * src/ui/turn-panel.js - the line that shows it authorized by D-v3-065.
 * src/dev/einstein-check.js - headless check of the correction and of the measuring authorized by D-v3-065.
+* src/simulation/measure.js - distance of a body and a stopwatch authorized by D-v3-067.
+* src/ui/measure-panel.js - the panel for them authorized by D-v3-067.
+* src/dev/measure-check.js - headless check of the panel against Kepler's law authorized by D-v3-067.
+* src/ui/more-menu.js - menu with the rarer buttons authorized by D-v3-067.
 * src/ui/solver-guide.js - explanation of the ways on the page authorized by D-v3-062.
 * src/dev/layers-check.js - headless check of the boundaries between layers authorized by D-v3-064.
 * src/dev/solvers-check.js - headless check of the ways to compute gravity authorized by D-v3-062.
@@ -291,6 +295,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/lives.js
 * src/app/news.js
 * src/app/switches.js
+* src/app/measuring.js - what the Measure panel does, authorized by D-v3-067.
 * src/render/glyphs.js - object drawings authorized by D-v3-038.
 
 Space objects, authorized by D-v3-038

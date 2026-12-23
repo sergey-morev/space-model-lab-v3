@@ -11,6 +11,7 @@ import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
 import { bendersOf } from "../simulation/lens.js";
+import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
 import { NEBULAE } from "../simulation/nebulae.js";
@@ -206,6 +207,19 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     return nearestBody;
   }
 
+  // Where the body stood when the stopwatch was started, seen from what it circles.
+  function drawStopwatchMark(simulation, camera, ratio) {
+    const { mark } = simulation.measure ?? {};
+    const pair = mark && pairOf(simulation);
+    if (!pair) return;
+    const from = pair.center.position;
+    const size = { width: canvas.width, height: canvas.height };
+    context.save();
+    context.setLineDash([5 * ratio, 5 * ratio]);
+    drawLine(context, [from, { x: from.x + 1.15 * mark.x, y: from.y + 1.15 * mark.y }].map((point) => worldToScreen(point, camera, size)), "#8edbc8b0", ratio);
+    context.restore();
+  }
+
   // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
   function draw(state, camera, overlay = null) {
     const ratio = pixelRatio();
@@ -238,6 +252,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
     drawTrails(state, renderCamera);
+    if (!picture) drawStopwatchMark(state.simulation, camera, ratio);
     if (!picture && !nebula && !state.simulation.lens) drawBarycenterMarker(context, state.diagnostics?.current?.barycenter, renderCamera, ratio); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(context, state.simulation, renderCamera, ratio);
     if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio);

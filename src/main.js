@@ -21,6 +21,8 @@ import { moonDays } from "./simulation/moons.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
+import { initMeasurePanel } from "./ui/measure-panel.js";
+import { initMoreMenu } from "./ui/more-menu.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
@@ -29,6 +31,7 @@ import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
+import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
 import { createSwitches } from "./app/switches.js";
 import { createView } from "./app/view.js";
@@ -126,6 +129,7 @@ function changeObject(id, object, { played = false } = {}) {
 
 function restartDrift() {
   state.simulation.turning = null;
+  state.simulation.measure = null;
   if (state.simulation.waves) state.simulation.waves.radiated = 0;
   if (state.simulation.discs) state.simulation.discs.lost = 0;
   state.diagnostics.reference = snapshotOf(state.simulation.bodies);
@@ -157,6 +161,7 @@ function begin(given, twin, before = {}) {
   state.simulation.discs = discsFor(state.simulation);
   news.forgetShower();
   state.simulation.turning = null;
+  state.simulation.measure = null;
   state.simulation.moonClock = 0;
   setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
@@ -376,6 +381,10 @@ const controls = initControls({
   }
 });
 
+const measuring = createMeasuring(state, { view, edit, select, objectOf, changeObject });
+const updateMeasurePanel = initMeasurePanel({ document, state, ...measuring });
+initMoreMenu(document);
+
 const sound = createSound();
 const updateSolverGuide = initSolverGuide(document, SOLVERS);
 const updateTurnPanel = initTurnPanel(document);
@@ -428,6 +437,7 @@ function frame(nowMs) {
   view.resize();
 
   lives.play(nowMs);
+  measuring.follow();
   // Moving or adding a body holds the world still, moving the map does not. This works without touching
   // the toolbar, which could reflow under the finger.
   if (state.ui.paused || state.simulation.still || gestures.holdsBody()) {
@@ -461,6 +471,8 @@ function frame(nowMs) {
   updateNebulaPanel(state.simulation);
   updateLensPanel(state.simulation);
   updateTurnPanel(state.simulation);
+  measuring.follow();
+  updateMeasurePanel();
   updateSolverGuide(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.

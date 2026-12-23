@@ -87,5 +87,8 @@ export function createView(canvas, state) {
     };
   }
 
-  return { size, fit, fitScene, resize, zoomBy, panBy, centerOn, follow, isAdjusted: () => adjusted, worldAt: (point) => screenToWorld(point, state.camera, size()) };
+  // Whether this place is on the visible part of the map.
+  const sees = ({ x, y }) => Math.abs(x - state.camera.center.x) * state.camera.zoom < canvas.width / 2 && Math.abs(y - state.camera.center.y) * state.camera.zoom < canvas.height / 2;
+
+  return { size, sees, fit, fitScene, resize, zoomBy, panBy, centerOn, follow, isAdjusted: () => adjusted, worldAt: (point) => screenToWorld(point, state.camera, size()) };
 }
