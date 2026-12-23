@@ -2,7 +2,7 @@
 
 Where the numbers, relations and claims in the sandbox come from. The same list, for readers, is in the field guide of the page.
 
-Papers were read as abstracts and search extracts, not in full. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link still need a citable source.
+Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
 ## Solar System
 
@@ -94,10 +94,19 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Brown dwarf cooling | 1550 K (age/Gyr)^-0.32 (M/0.05 Suns)^0.83 | [Auddy et al., Analytic Models of Brown Dwarfs and The Substellar Mass Limit; formula goes back to Burrows and Liebert 1993](https://arxiv.org/abs/1607.04338), 2016 | A 2026 paper (arXiv 2603.09068) quotes the exponents -0.324 and 0.827 |
 | Neutron star cooling | Temperatures at given ages, rounded | [Yakovlev et al., Theory of cooling neutron stars versus observations](https://arxiv.org/abs/0710.2047), 2007 | Search extract or abstract |
 | Magnetars | Strong field for about 10,000 years | [Review in PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC33576) | Search extract or abstract |
-| Brightness and lifetime of stars | 0.23 M^2.3, M^4, 1.4 M^3.5; life of 10 billion years times M/L | Textbook scaling relation | Not looked up yet |
-| Radii, giants, formation times, remnants | Borders at 8 and 20 Suns, sizes of giants, remnant masses | Rounded textbook values | Not looked up yet |
-| Heat of young planets | Rock, ice giants and gas giants cooling with age | Rounded textbook values | Not looked up yet |
-| Color of a glowing body | 1,000 to 40,000 K to screen color | [Tanner Helland, converting temperature to RGB](https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html), 2012 | Search extract or abstract |
+| Brightness of stars | 0.23 M^2.3, M^4, 1.4 M^3.5 | [Eker et al., Interrelated Main-Sequence Mass-Luminosity, Mass-Radius and Mass-Effective Temperature Relations](https://arxiv.org/abs/1807.02568), 2018 | Table 4 read and compared. The Sun fits. Ours is 1.4 to 1.9 times too bright from 0.2 to 0.7 Suns and gives 0.5 to 0.9 of the published light from 1.5 to 30 Suns |
+| Radii, giants, formation times, remnants | Below 8 Suns a white dwarf, from 8 a neutron star of 1.3 Suns or more, from 20 a black hole of 0.3 M | [Sukhbold et al., Core-Collapse Supernovae from 9 to 120 Solar Masses Based on Neutrino-powered Explosions](https://arxiv.org/abs/1510.04643), 2016 | Text read: neutron stars of 1.23 to 1.77 Suns, 1.4 on average; black holes of 9 or 14 Suns on average. There is no sharp border at 20: exploding and collapsing stars alternate |
+| Heat of young planets | A planet like Jupiter: 277 K at 100 million years, 149 K at 1 billion | [Baraffe et al., Evolutionary models for cool brown dwarfs and extrasolar giant planets](https://arxiv.org/abs/astro-ph/0302293), 2003 | Tables 1 and 3 read: 309 K and 160 K, so ours is 7 to 10% cooler |
+| Lifetime of stars | 10 billion years times M/L, plus 2.5 million | [Ekstrom et al., Grids of stellar models with rotation I](https://arxiv.org/abs/1110.5049), 2012 | Table 2 read, models without rotation. Within 20% for 0.8 to 1.25 Suns and above 12; up to 1.5 times too long in between: 130 million years for 5 Suns, published 88 |
+| Radii of main-sequence stars | M^0.8 below the Sun, M^0.57 above | [Eker et al., the same paper](https://arxiv.org/abs/1807.02568), 2018 | Table 5 read. The Sun fits. Ours is 1.2 to 1.5 times too large from 0.2 to 0.7 Suns and about 0.7 of the published size above 1.4 Suns |
+| Red giants | 200 Suns times the square root of M, 3,200 K | [Schroder and Smith, Distant future of the Sun and Earth revisited](https://arxiv.org/abs/0801.4031), 2008 | Table read: the Sun will reach 256 Suns and 2,602 K; ours gives 200 and 3,200 K |
+| Red supergiants | 900 Suns, 3,600 K | [Levesque et al., The Effective Temperature Scale of Galactic Red Supergiants](https://arxiv.org/abs/astro-ph/0504337), 2005 | Text read: 3,450 to 4,100 K, the largest about 1,500 Suns. Ours lies inside |
+| Lightest star that explodes | 8 Suns | [Smartt et al., The death of massive stars I](https://arxiv.org/abs/0809.0403), 2009 | Abstract read: 8.5 (+1, -1.5) Suns |
+| Inner heat of Jupiter today | 99 K from inside | [Li et al., Less absorbed solar energy and more internal heat for Jupiter](https://doi.org/10.1038/s41467-018-06107-2), 2018 | Search extract: 7.485 W/m2, which is 107 K. Ours fits the older 5.44 W/m2 of Voyager |
+| Inner heat of Neptune today | 50 K from inside | [Guillot and Gautier, Giant Planets](https://arxiv.org/abs/1405.3752), 2014 | Table 2 read: 0.433 W/m2, which is 53 K. Uranus gives off almost none, ours does |
+| Young rocky planets | A molten surface of 2,400 K falls to 1,700 K within 2 million years | [Nikolaou et al., What factors affect the duration and outgassing of the terrestrial magma ocean?](https://arxiv.org/abs/1903.07436), 2019 | Text read: about 2,200 to 1,650 K; 0.2 million years, up to 5 to 10 with a steam atmosphere |
+| Inner heat of Earth today | 35 K from inside | [Davies and Davies, Earth's surface heat flux](https://doi.org/10.5194/se-1-5-2010), 2010 | Search extract: 47 TW, which is 36 K |
+| Color of a glowing body | 1,000 to 40,000 K to screen color | [Tanner Helland, converting temperature to RGB](https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html), 2012 | Coefficients compared with the page: the same, rounded |
 
 ## Nebulae
 
@@ -268,6 +277,7 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Lives of stars, what has no source | Time from cloud to star, 50 million years for the Sun; size and heat of a blue supergiant, 80 Suns and 18,000 K; heat of a rocky planet between 20 million and 1 billion years | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Orbits after a heavy newcomer | New circular orbits for everything; a companion stays with its star within 0.7 of the Hill radius | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Asteroids and meteors | Number and places of the dots, width of the gaps and of the stream, shares of Hildas and Trojans | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Passing star | Invented red dwarf of 0.6 Suns | None: chosen for the sandbox | Stated in the sandbox or its documents |
@@ -287,3 +297,13 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Ages of galaxies | Typical ages of their stars, chosen for the colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Moon | Can be added, but has no orbit of its own: too close to Earth for the scales here | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Colors of the planets | Drawn by hand after photographs | None: chosen for the sandbox | Stated in the sandbox or its documents |
+
+## Licenses
+
+Checked on 23 December 2026. This is a review by hand, not legal advice.
+
+* Code: written for this project, MIT. It loads no libraries, fonts, scripts or pictures from elsewhere. The automatic checks run with the GitHub Actions checkout and setup-node, which are not part of the page.
+* Pictures and sound: all drawn or computed by the page itself. The one picture file, assets/cockpit-preview.png, is a screenshot of the sandbox. No picture of NASA, ESA or a journal is copied.
+* Data: single measured numbers and relations from papers and official pages, each with its source. The largest set is size and shape of 16 published orbits near the center of our Galaxy. No text, figure or whole table is copied.
+* OPEN: the color of a glowing body. The coefficients in src/objects/color.js are those of Tanner Helland, rounded. His page puts its text and pictures under CC BY-SA 4.0, which does not fit MIT, and says nothing about the code. The code here is our own and he is credited. The clean way is a fit of our own.
+* Links: tools/check-links.js opens every link and names the dead ones.
