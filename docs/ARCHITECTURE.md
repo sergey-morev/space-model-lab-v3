@@ -103,7 +103,9 @@ Every edit starts a new experiment: time, trails, twin and drift reference resta
 
 8. Checks
 
-Each file in src/dev runs with Node alone and ends with an error if something fails. .github/workflows/checks.yml runs all of them. baseline.js guards the accepted core; its tolerances are not changed to make something pass. A new feature that applies to scenes adds its line to parity-check.js.
+Each file in src/dev runs with Node alone and ends with an error if something fails. .github/workflows/checks.yml runs all of them. baseline.js guards the accepted core; its tolerances are not changed to make something pass. A new feature that applies to scenes adds its line to parity-check.js. layers-check.js reads the table of section 2 and compares every import with it, so the table has to stay true.
+
+tools/compare-versions.cjs replays the page of two versions with an artificial clock and compares pictures and texts. It needs Playwright on the machine and is not part of the automatic run. Use it when tidying up, where nothing may change, and to see what a new feature has touched.
 
 ---
 
@@ -115,8 +117,3 @@ Each file in src/dev runs with Node alone and ends with an error if something fa
 * GitHub Pages serves branch main as it is: https://sergey-morev.github.io/space-model-lab-v3/
 * The page is made for computers and phones.
 
----
-
-10. Known debts
-
-* The boundaries of section 2 are checked by reading, not by an automatic check.

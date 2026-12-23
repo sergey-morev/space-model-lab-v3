@@ -2254,6 +2254,27 @@ Boundaries
 
 ---
 
+D-v3-064 - Boundaries checked by a program, versions compared, shorter acceptance criteria
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The architecture document had fallen behind because nothing compared it with the code, and the acceptance criteria still described the milestones of July. The owner asked to do what the last tidy-up had only proposed.
+
+Decision
+
+* layers-check.js reads the table of layers in docs/ARCHITECTURE.md and compares every import with it. It is the seventeenth check.
+* tools/compare-versions.cjs replays two versions of the page and lists every picture and text that differ. It needs Playwright, which stays outside the project, so it is a tool and not a check.
+* docs/ACCEPTANCE_CRITERIA.md is rewritten: what is true for every change, with the frozen numbers of the two accepted presets. The records of finished milestones stay in the git history.
+
+Boundaries
+
+* No tolerance is changed. Nothing changes for the user.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2321,3 +2342,4 @@ Accepted:
 * D-v3-061 - Switches for moons, asteroids and sizes
 * D-v3-062 - Ways to compute gravity, first stage: precise Newton
 * D-v3-063 - Tidying up: main.js, the renderer and the architecture document
+* D-v3-064 - Boundaries checked by a program, versions compared, shorter acceptance criteria

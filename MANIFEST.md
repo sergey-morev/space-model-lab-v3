@@ -202,6 +202,7 @@ Recovery capsule
 Local launch helpers
 
 * tools/serve-local.js - no-dependency Node built-in local HTTP server for canonical browser preview at http://127.0.0.1:4173/.
+* tools/compare-versions.cjs - optional comparison of two versions of the page, picture by picture, authorized by D-v3-064. Not needed to run or check the project.
 * start-space-model-lab.bat - Windows launcher that starts the Node local server and opens the canonical browser URL.
 
 Browser entry
@@ -250,6 +251,7 @@ Simulation
 * src/physics/solvers/newton.js - the accepted core as one of them authorized by D-v3-062.
 * src/physics/solvers/precise.js - precise Newtonian solver authorized by D-v3-062.
 * src/ui/solver-guide.js - explanation of the ways on the page authorized by D-v3-062.
+* src/dev/layers-check.js - headless check of the boundaries between layers authorized by D-v3-064.
 * src/dev/solvers-check.js - headless check of the ways to compute gravity authorized by D-v3-062.
 * src/simulation/moons.js - drawn moons of the planets authorized by D-v3-061.
 * src/render/moons-view.js - where moons are drawn authorized by D-v3-061.
