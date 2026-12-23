@@ -25,7 +25,7 @@ export const EXCEPTIONS = Object.freeze({
   // Invisible mass, hot gas and small galaxies.
   clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map"),
   // A swarm of faint old stars.
-  crowd: (scene) => (scene?.crowd ? null : "the swarm belongs to the middle of our Galaxy, and the other scene there takes a close look at three stars"),
+  crowd: (scene) => (scene?.crowd ? null : "the swarm belongs to the middle of our Galaxy, and the older scene there takes a close look at three stars"),
   // Asteroids, or the grains of a meteor stream.
   rocks: (scene) => (scene?.rocks ? null : scene?.id === "comets" || scene?.id === "inner-planets" ? "the belt would hide what this scene is about" : "no map of our Solar System"),
   // Moons drawn around the planets of the Sun.
@@ -74,7 +74,7 @@ export const discsFor = ({ merging, bodies }) => (merging ? createDiscs(bodies) 
 
 export const clusterFor = ({ clusters, bodies }, before) => (clusters ? createCluster(bodies, before) : null);
 
-export const crowdFor = ({ crowded, bodies }, before) => (crowded ? createCrowd(bodies, crowded, before) : null);
+export const crowdFor = (simulation, before) => (simulation.crowded ? createCrowd(simulation.bodies, simulation.crowded, before, simulation) : null);
 
 // many: how many times the usual number of points, 0 for none.
 export const rocksFor = ({ rocky, bodies, many = 1 }, before) => (rocky && many ? createRocks(bodies, manyOf(rocky, many), rocky.au, before) : null);

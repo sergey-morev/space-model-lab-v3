@@ -227,7 +227,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       ...camera,
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
-    crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
+    crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded?.count ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
     relative = state.ui.sizes && state.simulation.sizable ? { largest: largestOf(state.simulation.bodies), zoom: camera.zoom / ratio } : null;
     if (state.simulation.lens) {
       drawSky(context, state.simulation, camera);

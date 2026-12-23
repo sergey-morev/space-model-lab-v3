@@ -5,6 +5,7 @@ import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { removeBody } from "../simulation/edit.js";
 import { paceOf } from "../simulation/pace.js";
 import { S_STARS, sizeInAu } from "../simulation/real-systems.js";
+import { stepCrowd } from "../simulation/crowd.js";
 import { crowdFor, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -76,6 +77,32 @@ const lost = open();
 lost.simulation.bodies = removeBody(lost.simulation.bodies, "hole");
 while (years(lost.simulation) < 120) stepSimulation(lost);
 check("without the black hole everything flies apart", median(lost.simulation.crowd.points, { x: 0, y: 0 }) > 4 * crowdBefore && lost.simulation.bodies.every((body) => gap(body, { position: { x: 0, y: 0 } }) > 200), median(lost.simulation.crowd.points, { x: 0, y: 0 }).toFixed(0));
+// By Einstein: nobody is lost, and the step is short enough to tell the turn of the orbits from its own error.
+{
+  const turnOf = ({ x, y, vx, vy }) => { // direction of the closest point and size of the ellipse, around a hole at rest
+    const [far, square, outward] = [Math.hypot(x, y), vx * vx + vy * vy, x * vx + y * vy];
+    return Math.atan2((square - hole.mass / far) * y - outward * vy, (square - hole.mass / far) * x - outward * vx);
+  };
+  const still = { ...hole, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+  const map = { ...rulesOf(scene), bodies: [still] };
+  const dt = APP_CONFIG.physics.timeStep * first.pace;
+  const points = crowdFor(map).points.map((point) => ({ point, size: 1 / (2 / Math.hypot(point.x, point.y) - (point.vx ** 2 + point.vy ** 2) / hole.mass) })).sort((a, b) => a.size - b.size).slice(0, 41);
+  const late = points.map(({ point, size }) => {
+    const e2 = 1 - (point.x * point.vy - point.y * point.vx) ** 2 / (hole.mass * size);
+    const steps = Math.round(2 * Math.PI * Math.sqrt(size ** 3 / hole.mass) / dt);
+    const run = { ...map, solver: "precise", crowd: { points: [{ ...point }] } };
+    for (let i = 0; i < steps && run.crowd.points.length; i += 1) stepCrowd(run, dt);
+    if (!run.crowd.points.length) return null; // too close: the hole takes it
+    const off = turnOf(run.crowd.points[0]) - turnOf(point);
+    return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) / (6 * Math.PI * hole.mass / (map.lightSpeed ** 2 * size * (1 - e2)));
+  }).filter((share) => share !== null).sort((a, b) => a - b);
+  check("the error of the step is far smaller than Einstein's part, for the forty innermost stars", late.length > 38 && late[20] < 0.02 && late.at(-1) < 1, `half of them below ${(100 * late[20]).toFixed(1)}% of it, the worst ${(100 * late.at(-1)).toFixed(0)}%`);
+  const other = open();
+  other.simulation.solver = "einstein";
+  const count = other.simulation.crowd.points.length;
+  while (years(other.simulation) < 15) stepSimulation(other);
+  check("by Einstein's correction the swarm holds too", other.simulation.crowd.points.length > 0.95 * count && other.simulation.crowd.points.every(({ x, y, vx, vy }) => [x, y, vx, vy].every(Number.isFinite)), `${other.simulation.crowd.points.length} of ${count}`);
+}
 const kept = crowdFor(simulation, simulation.crowd);
 check("an edit keeps the swarm where it is", kept.points.length === simulation.crowd.points.length && kept.points[0].x === simulation.crowd.points[0].x && kept.points[0] !== simulation.crowd.points[0]);
 

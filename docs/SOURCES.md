@@ -267,7 +267,7 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Passing star | Invented red dwarf of 0.6 Suns | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Moons as a drawing | Distances squeezed by a logarithm, places of small moons, at most two days per second | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Sizes in proportion | Drawn width follows the cube root of the real one | None: chosen for the sandbox | Stated in the sandbox or its documents |
-| Rosette | An invented star of 1 Sun, 15 AU from the black hole of our Galaxy on average, eccentricity 0.7 | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Rosette | An invented star of 1 Sun, 15 AU from the black hole of our Galaxy on average, eccentricity 0.7; 192 faint stars on four orbits of 8 to 18 AU, eccentricity 0.55 | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Limit of Einstein's correction | Not used where gravity or squared speed exceeds 0.1 in units of light | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Slow speeds | From 10 down each notch is almost twice as slow | None: chosen for the sandbox | Stated in the sandbox or its documents |

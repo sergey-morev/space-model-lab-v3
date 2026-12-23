@@ -5,7 +5,7 @@ import { precise } from "../physics/solvers/precise.js";
 import { PALETTE } from "../objects/catalog.js";
 import { addBody } from "../simulation/edit.js";
 import { paceOf } from "../simulation/pace.js";
-import { EXCEPTIONS, prepare, rulesOf } from "../simulation/rules.js";
+import { EXCEPTIONS, crowdFor, prepare, rulesOf } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
 import { createTurning } from "../simulation/turning.js";
@@ -145,6 +145,70 @@ for (let i = 0; i < 1000; i += 1) [slow, plain] = [einstein.step(slow, 0.001, { 
 check("with an endless speed of light it is Newton again", same(slow, plain, 1e-12));
 for (const way of [1, -1]) for (let i = 0; i < 500; i += 1) there = einstein.step(there, way * 0.001, { lightSpeed: 40 });
 check("run backwards, it returns to its start", same(there, three, 1e-9));
+
+// Weightless points: the same law, written down a second time for speed.
+const pointApart = Math.max(...crowds.map((bodies) => {
+  const [body, ...heavy] = bodies.map((item, i) => (i ? item : { ...item, mass: 0 }));
+  const map = { lightSpeed: 40 };
+  if (isTooStrong([body, ...heavy], map)) return 0;
+  const point = { x: body.position.x, y: body.position.y, vx: body.velocity.x, vy: body.velocity.y };
+  const time = 0.01; // long enough for the difference not to drown in rounding
+  einstein.dots(heavy, map)(point, time);
+  const middle = { ...body, velocity: { x: (body.velocity.x + point.vx) / 2, y: (body.velocity.y + point.vy) / 2 } };
+  const [extra] = extraPull([middle, ...heavy], map);
+  const pull = adding(others([body, ...heavy], body).map((b) => [b.mass / gap(body, b) ** 2, unit(b, body)]));
+  return Math.hypot((point.vx - body.velocity.x) / time - pull.x - extra.x, (point.vy - body.velocity.y) / time - pull.y - extra.y) / Math.hypot(extra.x, extra.y);
+}));
+check("a weightless point is pulled by the same law as a body", pointApart < 1e-6, `${pointApart.toExponential(1)} of the correction`);
+{
+  const point = () => ({ x: 0.01, y: 0, vx: 0, vy: 1 });
+  const [here, newtons] = [point(), point()];
+  const heavy = [{ mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }];
+  einstein.dots(heavy, { lightSpeed: 10 })(here, 1e-6);
+  einstein.dots(heavy, { lightSpeed: 1e12 })(newtons, 1e-6);
+  check("too close to a giant a point follows Newton, as bodies do", Math.abs(here.vx - newtons.vx) < 1e-12 && here.vx < 0);
+}
+
+// The strings of stars in Rosette.
+function strings(solver, steps) {
+  const scene = getScene("rosette");
+  const state = open(scene, solver);
+  const { simulation } = state;
+  simulation.crowd = crowdFor(simulation);
+  const { points } = simulation.crowd;
+  const [center] = simulation.bodies;
+  const seen = points.map(() => ({ last: null, turns: [], nearest: Infinity }));
+  const twin = { id: "twin", mass: 0, position: { x: points[0].x, y: points[0].y }, velocity: { x: points[0].vx, y: points[0].vy } };
+  let pair = [center, twin];
+  for (let i = 0; i < steps; i += 1) {
+    stepSimulation(state);
+    if (i < 1000) pair = solverOf(simulation).step(pair, 0.001 * simulation.pace, simulation);
+    if (i === 999) simulation.apart = Math.hypot(pair[1].position.x - points[0].x, pair[1].position.y - points[0].y) / Math.hypot(points[0].x, points[0].y);
+    const hole = simulation.bodies[0];
+    points.forEach((point, k) => {
+      const [x, y, u, w] = [point.x - hole.position.x, point.y - hole.position.y, point.vx - hole.velocity.x, point.vy - hole.velocity.y];
+      const [far, outward] = [Math.hypot(x, y), x * u + y * w];
+      const track = seen[k];
+      track.nearest = Math.min(track.nearest, far);
+      // Farthest point: the direction of the closest one, seen from Newton's ellipse.
+      if (track.last > 0 && outward <= 0) track.turns.push(Math.atan2(((u * u + w * w) - hole.mass / far) * y - outward * w, ((u * u + w * w) - hole.mass / far) * x - outward * u));
+      track.last = outward;
+    });
+  }
+  let from = 0;
+  return { left: simulation.crowd.points.length, all: points.length, apart: simulation.apart, rings: scene.crowd.rings.map(({ count, size, e }) => {
+    const ring = seen.slice(from, from += count);
+    const { turns } = ring[0];
+    const turned = turns.slice(1).reduce((sum, angle, i) => sum + Math.atan2(Math.sin(angle - turns[i]), Math.cos(angle - turns[i])), 0) / (turns.length - 1);
+    const nearest = ring.map((track) => track.nearest);
+    return { turned: turned * 180 / Math.PI, expected: 1080 * center.mass / (simulation.lightSpeed ** 2 * size * (1 - e * e)), spread: Math.max(...nearest) / Math.min(...nearest) - 1 };
+  }) };
+}
+const [bent, straight] = [strings("einstein", 11000), strings("precise", 11000)];
+check("four strings of stars turn by the formula of 1915, the inner ones faster", bent.rings.every(({ turned, expected }, i, list) => Math.abs(turned / expected - 1) < 0.03 && (!i || turned < list[i - 1].turned)), bent.rings.map(({ turned, expected }) => `${turned.toFixed(2)} (${expected.toFixed(2)})`).join(", "));
+check("by Newton they stay where they are", straight.rings.every(({ turned }) => Math.abs(turned) < 0.03), straight.rings.map(({ turned }) => turned.toFixed(3)).join(", "));
+check("all stars of a string keep to one orbit, and none is lost", [bent, straight].every(({ rings, left, all }) => left === all && rings.every(({ spread }) => spread < 0.01)), `closest points differ by ${(100 * Math.max(...bent.rings.map(({ spread }) => spread))).toFixed(2)}% at most`);
+check("a star of the swarm arrives where a weightless body does", bent.apart < 1e-3, bent.apart.toExponential(1));
 
 // What the line on the page follows.
 const follow = (id) => {

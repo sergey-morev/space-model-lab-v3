@@ -77,6 +77,55 @@ function push(masses, q, v, light, time, field) {
   }
 }
 
+// The same for a weightless point among heavy bodies: Newton's pull and the correction, over a time. Returns a function that changes the speed of the point.
+function dots(bodies, { lightSpeed }) {
+  const { masses, q, v } = asNumbers(bodies);
+  const { depth, pull } = fieldOf(masses, q);
+  const small = 1 / lightSpeed ** 2;
+  return (point, time) => {
+    let [deep, newtonX, newtonY] = [0, 0, 0];
+    for (let b = 0; b < masses.length; b += 1) {
+      const x = q[2 * b] - point.x;
+      const y = q[2 * b + 1] - point.y;
+      const near = 1 / Math.sqrt(x * x + y * y);
+      const share = masses[b] * near * near * near;
+      deep += masses[b] * near;
+      newtonX += share * x;
+      newtonY += share * y;
+    }
+    const [startX, startY] = [point.vx, point.vy];
+    point.vx += time * newtonX;
+    point.vy += time * newtonY;
+    if (!(small * Math.max(deep, startX * startX + startY * startY) < TOO_STRONG)) return;
+    for (let i = 0; i < TRIES; i += 1) {
+      const ax = (startX + point.vx) / 2;
+      const ay = (startY + point.vy) / 2;
+      let [sumX, sumY] = [0, 0];
+      for (let b = 0; b < masses.length; b += 1) {
+        const x = q[2 * b] - point.x;
+        const y = q[2 * b + 1] - point.y;
+        const bx = v[2 * b];
+        const by = v[2 * b + 1];
+        const near = 1 / Math.sqrt(x * x + y * y);
+        const share = masses[b] * near * near * near;
+        const toward = (x * bx + y * by) * near;
+        const along = share * (ax * ax + ay * ay + 2 * (bx * bx + by * by) - 4 * (ax * bx + ay * by) - 1.5 * toward * toward
+          - 4 * deep - depth[b] + 0.5 * (x * pull[2 * b] + y * pull[2 * b + 1]));
+        const drag = -share * (x * (4 * ax - 3 * bx) + y * (4 * ay - 3 * by));
+        const carried = 3.5 * masses[b] * near;
+        sumX += along * x + drag * (ax - bx) + carried * pull[2 * b];
+        sumY += along * y + drag * (ay - by) + carried * pull[2 * b + 1];
+      }
+      const nextX = startX + time * (newtonX + small * sumX);
+      const nextY = startY + time * (newtonY + small * sumY);
+      const change = Math.max(Math.abs(nextX - point.vx), Math.abs(nextY - point.vy));
+      point.vx = nextX;
+      point.vy = nextY;
+      if (change <= SETTLED * Math.max(Math.abs(nextX), Math.abs(nextY))) return;
+    }
+  };
+}
+
 function strengthOf({ masses, v }, { depth }, light) {
   let most = 0;
   for (let a = 0; a < masses.length; a += 1) most = Math.max(most, depth[a], v[2 * a] ** 2 + v[2 * a + 1] ** 2);
@@ -134,7 +183,7 @@ export const einstein = Object.freeze({
   name: "Einstein's correction",
   what: "Newton, precise, with the first and largest correction of general relativity: fast bodies and strong gravity pull a little differently, and gravity itself has weight. Every body acts on every other one this way.",
   why: "Orbits turn. Mercury's does so by 43 arcseconds per century more than Newton allows, which in 1915 was the first success of the theory. The star S2 turns by 12 arcminutes each time around the black hole of our Galaxy.",
-  limits: "It is the first correction, not the whole theory. Close to a black hole it is off by some percent, and still closer it is switched off, with a warning: at about five radii of the hole on a round orbit, at about ten in a fall. No orbit shrinks by gravitational waves, no time slows down, holes do not rotate. Asteroids and other dots follow Newton.",
+  limits: "It is the first correction, not the whole theory. Close to a black hole it is off by some percent, and still closer it is switched off, with a warning: at about five radii of the hole on a round orbit, at about ten in a fall. No orbit shrinks by gravitational waves, no time slows down, holes do not rotate. The faint stars around a giant black hole feel it too; asteroids and other dots follow Newton.",
   price: "A little more work than Newton, precise: two to six times that of the simple way. No problem for a computer or a recent phone in most scenes; with dozens of bodies at a high speed time may run slower.",
   notice: "For planets the effect is far too small to see: select one and read the line at the bottom of the map. To see it, open Rosette in Galaxy center.",
   needsLight: true, // only where the map has a scale, and so a speed of light
@@ -142,6 +191,7 @@ export const einstein = Object.freeze({
   // A warning while the correction is switched off, or nothing.
   trouble: (bodies, map) => (isTooStrong(bodies, map) ? "Something is too close to a heavy body, or too fast, for Einstein's first correction. Until it moves away, Newton alone counts." : ""),
   invariants,
+  dots,
   step(bodies, dt, { lightSpeed }) {
     const numbers = asNumbers(bodies);
     const { masses, q, v } = numbers;

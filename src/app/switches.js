@@ -2,8 +2,8 @@
 import { SOLVERS } from "../physics/solvers/index.js";
 import { lampsOf } from "../simulation/starlight.js";
 
-// refillRocks gives the map its asteroids anew; loadChanged tells that the work per step is different now.
-export function createSwitches(state, { restartDrift, refillRocks, loadChanged }) {
+// refillRocks gives the map its asteroids anew, restring the strings of stars that follow the orbits of one law; loadChanged tells that the work per step is different now.
+export function createSwitches(state, { restartDrift, refillRocks, restring, loadChanged }) {
   return {
     onToggleZone() {
       state.ui.zone = !state.ui.zone;
@@ -36,6 +36,7 @@ export function createSwitches(state, { restartDrift, refillRocks, loadChanged }
       state.simulation.solver = id;
       state.ui.solver = id;
       loadChanged();
+      restring();
       restartDrift();
       const { name, price, notice } = SOLVERS.find((solver) => solver.id === id);
       state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. ${notice ?? "More in the panel: How gravity is computed."}`;

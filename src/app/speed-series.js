@@ -5,7 +5,8 @@ export const CASES = Object.freeze([
   { name: "Solar System, precise Newton", scene: "solar-system", solver: "precise", many: 1 },
   { name: "Solar System, Einstein", scene: "solar-system", solver: "einstein", many: 1 },
   { name: "Einstein, many asteroids", scene: "solar-system", solver: "einstein", many: 5 },
-  { name: "Crowd of stars, Newton", scene: "star-crowd", solver: "newton", many: 1 }
+  { name: "Crowd of stars, Newton", scene: "star-crowd", solver: "newton", many: 1 },
+  { name: "Crowd of stars, Einstein", scene: "star-crowd", solver: "einstein", many: 1 }
 ].map(Object.freeze));
 const EACH = 5000; // milliseconds: two to get going, three to measure
 const STALL = 1000;

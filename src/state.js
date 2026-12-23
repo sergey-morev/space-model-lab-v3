@@ -24,7 +24,7 @@ export function createAppState() {
       cluster: null, // its gas and small galaxies, see clusters.js
       bending: true, // whether stars of the backdrop bend around black holes
       lens: null, // a far sky seen through the masses on the map, see lens.js
-      crowded: null, // number and reach of faint stars around the giant black hole
+      crowded: null, // faint stars around the giant black hole: number and reach, or strings of them
       crowd: null, // these stars, see crowd.js
       names: null, // ids of the bodies with a name on the map; null means all
       solver: "newton", // how gravity is computed, see physics/solvers

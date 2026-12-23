@@ -2,6 +2,7 @@
 // id, name, what, why, limits and price (shown on the page), softeningLength (for the energy) and
 // step(bodies, dt, map), which returns the bodies after one step; map.lightSpeed is the speed of light in units of the map.
 // Optional: notice (a line shown when it is chosen), trouble(bodies, map) (a warning while it cannot be used),
+// dots(bodies, map) (how weightless points are pulled, where that is not by Newton's law),
 // needsLight (works only where the map has a speed of light) and invariants(bodies, map), where a law keeps another energy
 // than Newton's. Taking a line out of the list takes the way out of the sandbox.
 import { einstein } from "./einstein.js";
