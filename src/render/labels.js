@@ -13,7 +13,7 @@ export function withHeight(body, bodies) {
   return lightYears ? { ...body, name: `${body.name}, ${lightYears.toLocaleString("en-US")} light-years ${over > 0 ? "above" : "below"}` } : body;
 }
 
-export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiusOf }) {
+export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiusOf, plain = () => true }) {
   const { canvas } = context;
   const padding = 3 * ratio;
   const margin = 6 * ratio;
@@ -67,7 +67,7 @@ export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiu
     context.beginPath();
     context.moveTo(screen.x, screen.y);
     context.lineTo(anchor.x, anchor.y);
-    context.stroke();
+    if (plain(body)) context.stroke(); // no line across a drawn disc
     context.globalAlpha = selected ? 1 : 0.85;
     context.lineWidth = 3 * ratio;
     context.strokeStyle = "#090909";

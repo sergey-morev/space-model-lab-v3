@@ -82,6 +82,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Quasar lifetime and growth | 10 to 100 million years; 2.7 times every 45 million years | [Hopkins and Hernquist, Quasars Are Not Light-Bulbs](https://arxiv.org/abs/0809.3789), 2008 | Search extract or abstract |
 | Star torn apart | Part of the gas escapes, the rest forms a disc | [NASA Scientific Visualization Studio 13237](https://svs.gsfc.nasa.gov/13237/), 2019 | Search extract or abstract |
 | Disc of falling gas | Friction heats it until it shines in X-rays | [NASA, unusually close glimpse of a black hole snacking on a star](https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/) | Search extract or abstract |
+| Size of the shadow | Light is caught within the square root of 27 gravitational radii, 2.6 horizon radii; first picture of a shadow, M87 | [Event Horizon Telescope Collaboration, First M87 Event Horizon Telescope Results. I](https://arxiv.org/abs/1906.11238), 2019 | Introduction read in the paper |
+| Look of the disc with Beauty on | Direction of bent light: 1 - cos(alpha) = (1 - cos(psi)) (1 - r_g / r), good from 2 r_g outward | [Beloborodov, Gravitational Bending of Light Near Compact Objects](https://arxiv.org/abs/astro-ph/0201117), 2002 | Sections 1 to 3 read in the paper |
 
 ## Life of stars
 

@@ -27,6 +27,7 @@ import { createNews } from "./app/news.js";
 import { createOpening } from "./app/opening.js";
 import { readVersion, versionText } from "./app/page-version.js";
 import { clampSpeed, createPassing } from "./app/passing.js";
+import { createSmoothness } from "./app/smoothness.js";
 import { SPEED, createSpeedSeries } from "./app/speed-series.js";
 import { createSpeedometer } from "./app/speedometer.js";
 import { createSwitches } from "./app/switches.js";
@@ -220,8 +221,11 @@ const objectPanel = initObjectPanel({
   }
 });
 
+const watchSmoothness = createSmoothness(state);
+
 function frame(nowMs) {
   view.resize();
+  watchSmoothness(nowMs);
 
   let kept = null; // ticks carried out, for the speed test
   const begun = performance.now();

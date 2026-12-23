@@ -42,6 +42,8 @@ export const EXCEPTIONS = Object.freeze({
   measuring: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "two bodies in their last second, with a line of their own for the distance" : scene?.lens ? "bodies pass in front of a far picture and circle nothing" : !scene?.au ? "an invented scene without a true scale" : null),
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
+  // Discs of glowing grains, drawn by the graphics card.
+  beauty: (scene) => (scene?.id === "feeding" ? null : "a trial in one scene, until the owner has seen it (D-v3-077)"),
   // A far picture seen through a lens.
   lens: (scene) => (scene?.lens ? null : "a ring of true size needs something far behind the map")
 });
@@ -59,7 +61,7 @@ export function rulesOf(scene) {
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
-    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
     measurable: !EXCEPTIONS.measuring(scene), au: scene?.au ?? null,
     watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null

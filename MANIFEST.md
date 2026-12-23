@@ -297,6 +297,8 @@ Render
 
 Application, taken out of main.js by D-v3-063
 
+* src/render/beauty.js - glowing disc and gas drawn by the graphics card, a trial authorized by D-v3-077.
+* src/app/smoothness.js - goes back to the plain drawing on a slow device, authorized by D-v3-077.
 * src/app/world.js - the current experiment and its start.
 * src/app/opening.js - scenes and shared links.
 * src/app/passing.js - time, steps and the camera.

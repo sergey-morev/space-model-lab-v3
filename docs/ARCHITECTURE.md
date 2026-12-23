@@ -88,6 +88,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 * src/app/lives.js: playing the life of an object.
 * src/app/news.js: the line that says what has just happened.
 * src/app/switches.js: switches of the toolbar for zone, sizes, moons, asteroids and gravity.
+* src/app/smoothness.js: watches the frames while Beauty is on, and turns it off on a device that is too slow.
 * src/app/measuring.js: the Measure panel: stopwatch, a body at a chosen distance, an exact mass.
 * src/app/speedometer.js: how many frames the device manages, and how much work each one is.
 * src/app/speed-series.js: the speed test of six cases in a row.
