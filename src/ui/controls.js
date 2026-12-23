@@ -22,6 +22,7 @@ export function initControls(options) {
     onToggleTwin,
     onToggleZone,
     onToggleSizes,
+    onToggleSpeedTest,
     onMoons,
     onMany,
     onSolver,
@@ -97,7 +98,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-speed-test", onToggleSpeedTest]
   ]) {
     element(id).addEventListener("click", () => {
       handler();

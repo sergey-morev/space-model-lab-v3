@@ -2348,6 +2348,29 @@ Boundaries
 
 ---
 
+D-v3-068 - Speed test on the map
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+What the ways to compute gravity cost has been measured on a computer only. The owner wants numbers from a real phone, taken as screenshots.
+
+Decision
+
+* The button Speed test in the menu More shows over the map: frames per second and the longest wait between two frames, the time for physics and for drawing in each frame, how fast time on the map runs compared with what it should, and the number of bodies and dots, the solver, the speed and the scene. It works in every scene. The hint line is hidden meanwhile, because on a phone there is no room for both.
+* The same opens with ?speed at the end of the address. Copy link leaves that part out.
+* The numbers cover the last three seconds and change once a second. Nothing is stored or sent.
+
+Boundaries
+
+* Frames alone hide a slow device, because the page leaves out steps to stay smooth. The share of time shows it.
+* The time for drawing is what the program spends on it. Work of the graphics chip afterwards shows only in the frames.
+* A browser may limit frames by itself, for example when the phone saves power.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2419,3 +2442,4 @@ Accepted:
 * D-v3-065 - Einstein's correction as a third way to compute gravity
 * D-v3-066 - The first correction compared with print
 * D-v3-067 - Measuring by hand, and a menu for rarer buttons
+* D-v3-068 - Speed test on the map

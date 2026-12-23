@@ -73,6 +73,9 @@ jobs:
       - name: Measuring by hand and Kepler's law
         if: ${{ !cancelled() }}
         run: node src/dev/measure-check.js
+      - name: Speed test
+        if: ${{ !cancelled() }}
+        run: node src/dev/speed-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js
