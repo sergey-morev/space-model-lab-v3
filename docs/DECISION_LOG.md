@@ -1818,6 +1818,33 @@ Boundaries
 
 ---
 
+D-v3-047 - Nebulae that grow with the years
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner approved nebulae as a background with a short story, starting with the Crab and the Ring.
+
+Decision
+
+* A new group, Nebulae. One unit is one light-year. The cloud grows while the clock runs, with a timeline, a Today button and a line of history for each period.
+* Crab: 11 light-years long in 2026. Its size grows as years^1.097, because threads traced back at today's speed meet in about 1140 and not in 1054. The resulting speed of the edge, about 1,900 km/s, is compared with published speeds in scene-check.
+* Ring: 30 km/s along the long axis for 6,000 years, which gives 1.2 light-years.
+* The dead star in the middle has the age of its cloud. One slider moves both. White dwarfs can now be as young as 100 years.
+* The pictures are painted by code. No photographs are used.
+* The field guide gains entries on nebulae with sources.
+
+Boundaries
+
+* Gravity plays no part in these scenes, so bodies cannot be added or moved there, and no link can be copied.
+* The threads are invented; only size, speed, shape and dates follow published values. Published sizes and distances differ by tens of percent, and ages of the Ring from about 5,000 to 8,000 years.
+* The future after 2026 continues today's growth. How fast the clouds dim is made up.
+* The mass of the Ring's core is a typical one. The temperature of such a young core is held at the end of the slider, 150,000 K.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1868,3 +1895,4 @@ Accepted:
 * D-v3-044 - Objects side by side, pictures and self-repair
 * D-v3-045 - Events: torn bodies, discs, neutron star mergers, sound; center of the Galaxy
 * D-v3-046 - Real masses for giants, a slower clock around them, age for every object
+* D-v3-047 - Nebulae that grow with the years

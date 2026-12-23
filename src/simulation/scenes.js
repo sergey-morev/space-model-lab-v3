@@ -2,6 +2,7 @@ import { circularOrbitVelocity } from "./edit.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID, getPreset } from "./presets.js";
 import { EVENTS } from "./events.js";
 import { EXHIBITS } from "./exhibits.js";
+import { NEBULA_SCENES } from "./nebulae.js";
 import { REAL_SYSTEMS, inRestFrame } from "./real-systems.js";
 
 const body = (id, name, mass, color, visualRadius, x, y, vx, vy) => ({
@@ -67,7 +68,7 @@ const PLAYGROUND = [
 ].map((scene) => Object.freeze({ ...scene, group: "play" }));
 
 // One entry per tab, in tab order. The first two are the accepted presets, unchanged.
-export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS]);
+export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS, ...NEBULA_SCENES]);
 
 export function getScene(id) {
   return SCENES.find((scene) => scene.id === id) ?? SCENES[0];

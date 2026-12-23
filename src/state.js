@@ -17,6 +17,7 @@ export function createAppState() {
       waves: null,
       tides: null,
       still: false,
+      nebula: null, // name of the nebula drawn behind, see nebulae.js
       rules: null, // id of the scene whose special rules apply, kept in shared links
       note: "Educational normalized Newtonian N-body sandbox."
     },

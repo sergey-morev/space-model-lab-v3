@@ -61,7 +61,7 @@ export const AGING = Object.freeze({
     heat: (mass, years) => 99 * (SOLAR_SYSTEM_AGE / years) ** 0.27 * (mass / JUPITER_MASS) ** 0.56
   },
   brown: { years: [1e6, UNIVERSE_AGE], heat: brownDwarf, puff: (years) => curve(PUFFY_BROWN, years) },
-  "white-dwarf": { years: [1e5, UNIVERSE_AGE], heat: whiteDwarf },
+  "white-dwarf": { years: [100, UNIVERSE_AGE], heat: whiteDwarf },
   neutron: { years: [1, 1e10], heat: (mass, years) => curve(NEUTRON, years) },
   pulsar: { years: [1, 1e8], heat: (mass, years) => curve(NEUTRON, years) },
   magnetar: { years: [1, 1e5], heat: (mass, years) => curve(MAGNETAR, years) },

@@ -238,6 +238,9 @@ Simulation
 * src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
 * src/simulation/events.js - scenes where something ends authorized by D-v3-045.
+* src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
+* src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
+* src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.

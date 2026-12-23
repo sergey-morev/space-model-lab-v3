@@ -9,6 +9,11 @@ export const SCIENCE = Object.freeze([
     ["The clearest signal", "GW250114, caught in January 2025, came through about twice as clearly as the best one before it. It let physicists test Hawking's idea that the total area of horizons never shrinks.", ["American Physical Society, 2025", "https://www.aps.org/about/news/2025/09/clearest-signal-hawkings-area-theorem"]],
     ["Gold from neutron stars", "In August 2017 two neutron stars merged. Light and gravitational waves from one event were seen for the first time. The cloud they threw out, a few hundredths of a Sun, held heavy elements; gold alone may have weighed as much as 100 to 200 Earths.", ["Metzger, 2017", arxiv("1710.05931")]]
   ]],
+  ["Nebulae", [
+    ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1140 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
+    ["Ring Nebula", "Gas that a dying star like the Sun let go of about 6,000 years ago. It moves at 20 to 30 km/s and glows in the ultraviolet light of the hot core.", ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")]],
+    ["Two ways to go", "A supernova throws gas out at thousands of kilometers per second. A star like the Sun lets it go at tens. Both return new elements to space, for the next stars and planets.", ["Hubble revisits the Crab, NASA", "https://science.nasa.gov/missions/hubble/nasas-hubble-revisits-crab-nebula-to-track-25-years-of-expansion/"]]
+  ]],
   ["Giants", [
     ["The heaviest", "The black hole of the quasar TON 618 was first put at 66 billion Suns; a newer estimate gives about 40 billion. Theory suggests that growing by swallowing gas gets very hard near 50 billion, so the slider ends there.", ["List of most massive black holes, Wikipedia", "https://en.wikipedia.org/wiki/List_of_most_massive_black_holes"]],
     ["The missing middle", "Holes between a hundred and a hundred thousand Suns are hard to find. In 2024 fast stars in the cluster Omega Centauri pointed to one of at least 8,200 Suns.", ["Häberle et al., 2024", arxiv("2405.06015")]],

@@ -75,6 +75,7 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border: 0; bo
 .accuracy-warning { bottom: 10px; color: #ffb27a; }
 .wave-panel { position: absolute; left: 14px; right: 14px; bottom: 8px; pointer-events: none; font-size: 12px; color: #c7c7c7; font-variant-numeric: tabular-nums; }
 .wave-panel[hidden] { display: none; }
+#nebula-panel input { display: block; margin-top: 8px; pointer-events: auto; width: 100%; max-width: none; }
 .wave-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .wave-head button { pointer-events: auto; background: #1a1a1acc; border-color: #414141; font-size: 12px; }
 .start-problem { position: fixed; inset: auto 16px 16px; margin: 0; padding: 14px; background: #3a1f1a; color: #ffd9cc; border-radius: 6px; z-index: 10; }

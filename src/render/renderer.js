@@ -1,5 +1,7 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph } from "./glyphs.js";
+import { drawNebula } from "./nebula.js";
+import { NEBULAE } from "../simulation/nebulae.js";
 
 const TRAIL_LIMIT = 150;
 const RIPPLE_CHUNK = 6;
@@ -499,6 +501,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       drawExhibits(state.simulation.bodies, renderCamera);
       return;
     }
+    const { nebula, time } = state.simulation;
+    if (nebula) {
+      const center = worldToScreen({ x: 0, y: 0 }, renderCamera, { width: canvas.width, height: canvas.height });
+      drawNebula(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
+    }
     if (state.simulation.waves) {
       const { barycenter } = state.diagnostics.current;
       drawRipples(state.simulation, { ...renderCamera, waveCenter: barycenter });
@@ -524,7 +531,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         drawLine(overlay.arrow, "#8edbc8", 2);
       }
     }
-    if (!picture) drawBarycenterMarker(state, renderCamera);
+    if (!picture && !nebula) drawBarycenterMarker(state, renderCamera);
     drawLabels(state.simulation.bodies, renderCamera);
     if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);

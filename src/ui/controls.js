@@ -130,11 +130,13 @@ export function initControls(options) {
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
-    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || simulation.still);
+    const fixed = Boolean(simulation.still || simulation.nebula);
+    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || fixed);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
-    for (const id of ["toggle-adding", "object-kind", "share-link", "toggle-run"]) element(id).disabled = Boolean(simulation.still);
-    element("delete-body").disabled = !selectedBody || Boolean(simulation.still);
-    element("toggle-follow").disabled = !selectedBody || Boolean(simulation.still);
+    for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
+    element("toggle-run").disabled = Boolean(simulation.still);
+    element("delete-body").disabled = !selectedBody || fixed;
+    element("toggle-follow").disabled = !selectedBody || fixed;
     element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
     // A relative drift means nothing when the reference energy is close to zero.
     const drift = diagnostics.comparison?.relativeEnergyDrift;
