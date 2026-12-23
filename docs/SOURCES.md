@@ -220,6 +220,7 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Turn of the orbit of the pulsar of Hulse and Taylor | 4.226598 degrees per year | [Kramer, Probing gravitation with pulsars, quoting Weisberg et al. 2010](https://arxiv.org/abs/1211.2457), 2012 | Search extract, and recomputed in einstein-check |
 | Equations of motion for many bodies | Equation 3.1, energy 3.2a and momentum 3.2b | [Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043](https://arxiv.org/abs/1312.1289), 2014 | Equations read in the arXiv version 3 and compared term by term in einstein-check |
 | The same equations written with accelerations | The form with 7/2 times the acceleration of the other body | [Wikipedia, Einstein-Infeld-Hoffmann equations](https://en.wikipedia.org/wiki/Einstein%E2%80%93Infeld%E2%80%93Hoffmann_equations) | Read and compared term by term in einstein-check |
+| The same equations in a paper that cites Will together with the erratum | Acceleration of the first correction for many bodies, ten coefficients | [Huang, Yang, Ni, The 2PN Point-Mass N-Body Equations of Motion in Harmonic Gauge: A Computable Formulation](https://arxiv.org/abs/2608.20193), 2026 | Equation read in the arXiv source; agrees with the solver to 2e-15 for 60 random groups of 2 to 5 bodies, compared once by hand, not in the automatic checks |
 
 ## Bent light
 
