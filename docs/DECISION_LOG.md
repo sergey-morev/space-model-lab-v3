@@ -2133,6 +2133,55 @@ Boundaries
 
 ---
 
+D-v3-059 - Every scene has its own reason
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner found invented systems of nameless planets in the Playground, some of them doubles of real scenes, and asked to clear them, keep the best and add better ones.
+
+Decision
+
+* Playground: Passing star, Three-body problem, Figure eight, Your own. The first three now have a text and a source.
+* Gone: Five planets (the Solar System does it with real ones), Moon (Moons of Jupiter), Two suns (Kepler-16), Intruder (Passing star), and Two black holes among stars (Black hole merger shows the same pair). Shared links to the last one still open.
+* New: Moons of Jupiter, with real masses and periods and a clock 32 times faster. Inner planets is now called Habitable zone, after what it is for.
+* The page opens with Passing star.
+
+Boundaries
+
+* The two accepted presets, normalized-educational-nbody and normalized-star-planet-moon, stay in presets.js unchanged, with their checks and tolerances. They have no tab any more. This replaces the wording of D-v3-029, PHYSICS_CONTRACT.md and ACCEPTANCE_CRITERIA.md that they are offered on the page.
+* The passing star is invented; nothing like it is expected.
+
+---
+
+D-v3-060 - Asteroids and meteors
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner chose meteors and asteroids.
+
+Decision
+
+* A new kind of object, Asteroid, with Vesta and Phaethon as known ones, and the four large moons of Jupiter. They can be added to every map where bodies move.
+* rocks.js: weightless points that feel the Sun, Jupiter and anything heavier. The belt with the Kirkwood gaps, Hildas and Trojans is in Asteroids, Solar System and Passing star. A chart shows the sizes of the orbits.
+* Meteor shower: grains along the orbit of Phaethon; those near Earth are drawn as streaks.
+* On the two widest maps of the Solar System bodies are torn apart at half the usual distance.
+* rocks-check.js is the fourteenth check.
+
+Boundaries
+
+* The gaps are there from the start, because Jupiter needs far longer than a session to clear them. Their width, the number and places of all points and the shares of Hildas and Trojans are invented.
+* On the flat map Earth meets the stream twice a year, in space once.
+* The mass of Phaethon is a guess. Moons start on circles.
+* The faint stars of D-v3-054 lay mostly on one side because two steps of their spread added up to one. They now lie on all sides.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2195,3 +2244,5 @@ Accepted:
 * D-v3-056 - Slow speeds and separate sliders
 * D-v3-057 - Three nebulae where stars are born
 * D-v3-058 - Orbits after a heavy newcomer
+* D-v3-059 - Every scene has its own reason
+* D-v3-060 - Asteroids and meteors

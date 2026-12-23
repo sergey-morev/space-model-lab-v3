@@ -101,6 +101,22 @@ const DRAW = {
     disc(c, x, y, r * 0.75, color);
     shade(c, x, y, r * 0.75);
   },
+  // A lump, always the same one.
+  asteroid(c, { x, y, r, color }) {
+    c.globalAlpha = 1;
+    c.beginPath();
+    for (let i = 0; i < 24; i += 1) {
+      const angle = i / 24 * TAU;
+      const reach = r * (0.95 + 0.12 * Math.sin(2 * angle + 0.6) + 0.07 * Math.sin(3 * angle + 2) + 0.05 * Math.sin(5 * angle));
+      c.lineTo(x + reach * Math.cos(angle), y + reach * Math.sin(angle));
+    }
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+    disc(c, x - 0.3 * r, y + 0.2 * r, 0.2 * r, "#000000", 0.28);
+    disc(c, x + 0.35 * r, y - 0.25 * r, 0.14 * r, "#000000", 0.28);
+    shade(c, x, y, r * 0.95);
+  },
   rocky(c, { x, y, r, color }) {
     disc(c, x, y, r, color);
     shade(c, x, y, r);

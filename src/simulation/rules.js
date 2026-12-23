@@ -1,3 +1,4 @@
+import { createRocks } from "./rocks.js";
 import { createCrowd } from "./crowd.js";
 import { createCluster } from "./clusters.js";
 import { createLens } from "./lens.js";
@@ -14,7 +15,7 @@ import { createWaves } from "./waves.js";
 // A scene may be left out of a rule only with a reason here; parity-check.js tries every rule in every scene.
 export const EXCEPTIONS = Object.freeze({
   // Planets take their temperature from the stars around them.
-  light: (scene) => (scene?.galaxies || scene?.clusters ? "one planet is far too small for this map" : scene?.still ? "objects side by side have no distances" : scene?.nebula ? "one star and a cloud, no planets" : null),
+  light: (scene) => (scene?.galaxies || scene?.clusters ? "one planet is far too small for this map" : scene?.still ? "objects side by side have no distances" : scene?.nebula ? "one star and a cloud, no planets" : scene?.sunlit ? "the Sun that lights it is far outside the map" : null),
   // Bodies are torn apart near black holes and neutron stars, and compact ones merge when they touch.
   tearing: (scene) => (scene?.lens?.sky === "galaxy" ? "a map thousands of light-years wide" : scene?.clusters ? "a map of whole galaxies" : scene?.galaxies ? "galaxies have their own rule: tides on their stars, and mergers" : scene?.still ? "nothing moves" : scene?.nebula ? "nothing moves" : scene?.waves ? "a map of a few hundred kilometers has its own rule for mergers" : null),
   // Galaxies can be added. The other way round, everything smaller than a galaxy is left out where galaxies are.
@@ -25,6 +26,8 @@ export const EXCEPTIONS = Object.freeze({
   clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map"),
   // A swarm of faint old stars.
   crowd: (scene) => (scene?.crowd ? null : "the swarm belongs to the middle of our Galaxy, and the other scene there takes a close look at three stars"),
+  // Asteroids, or the grains of a meteor stream.
+  rocks: (scene) => (scene?.rocks ? null : scene?.id === "comets" || scene?.id === "inner-planets" ? "the belt would hide what this scene is about" : "no map of our Solar System"),
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // A far picture seen through a lens.
@@ -44,7 +47,7 @@ export function rulesOf(scene) {
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
-    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, names: scene?.names ?? null,
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }
@@ -60,6 +63,8 @@ export const discsFor = ({ merging, bodies }) => (merging ? createDiscs(bodies) 
 export const clusterFor = ({ clusters, bodies }, before) => (clusters ? createCluster(bodies, before) : null);
 
 export const crowdFor = ({ crowded, bodies }, before) => (crowded ? createCrowd(bodies, crowded, before) : null);
+
+export const rocksFor = ({ rocky, bodies }, before) => (rocky ? createRocks(bodies, rocky, rocky.au, before) : null);
 
 // The twin compares two runs body by body, so nothing may disappear from it.
 export const tidesFor = ({ nearTides }, twin) => (nearTides && !twin ? createTides(nearTides) : null);

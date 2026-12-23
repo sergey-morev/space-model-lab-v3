@@ -1,11 +1,13 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
+import { drawBeltChart } from "./belt-chart.js";
 import { drawBirthplace } from "./gas.js";
 import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
 import { bendersOf, bentPoint } from "../simulation/lens.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
+import { sizesOf } from "../simulation/rocks.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
 const TRAIL_LIMIT = 150;
@@ -297,6 +299,18 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
     }
     context.restore();
+  }
+
+  // Asteroids are dots. Grains close to Earth burn up in its air: drawn as streaks along their path.
+  function drawRocks({ points }, camera) {
+    drawStars(points, camera, camera.zoom > 55 * pixelRatio() ? 1.6 : 1); // finer dots on wide maps
+    const size = { width: canvas.width, height: canvas.height };
+    for (const { x, y, vx, vy, lit } of points) {
+      if (!lit) continue;
+      const at = worldToScreen({ x, y }, camera, size);
+      const long = 13 * pixelRatio() / (Math.hypot(vx, vy) || 1);
+      drawLine([{ x: at.x - long * vx, y: at.y - long * vy }, at], "#fff3d0", 1.6);
+    }
   }
 
   // The inner disc flares up when gas falls in.
@@ -592,6 +606,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.cluster) drawCluster(state.simulation, renderCamera);
     if (state.simulation.discs) drawStars(state.simulation.discs.stars, renderCamera);
     if (state.simulation.crowd) drawStars(state.simulation.crowd.points, renderCamera, 2);
+    if (state.simulation.rocks) drawRocks(state.simulation.rocks, renderCamera);
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
       for (const body of state.simulation.bodies) {
@@ -619,6 +634,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     drawLabels(state.simulation.bodies.filter(named), renderCamera);
     if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);
+    if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, pixelRatio());
   }
 
   function resetPresentation() {

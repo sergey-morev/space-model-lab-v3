@@ -8,6 +8,7 @@ import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../sim
 import { stepsPerTick } from "../simulation/clock.js";
 import { paceOf } from "../simulation/pace.js";
 import { EXCEPTIONS, discsFor, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
+import { PRESETS } from "../simulation/presets.js";
 import { GROUPS, SCENES } from "../simulation/scenes.js";
 import { placeOf, lampsOf, lightAt } from "../simulation/starlight.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -25,7 +26,7 @@ const open = (scene, extra = []) => {
   state.simulation.bodies = prepare([...scene.bodies, ...extra], state.simulation);
   state.simulation.tides = tidesFor(state.simulation, false);
   state.simulation.discs = discsFor(state.simulation);
-  state.simulation.pace = state.simulation.waves ? 1 : paceOf(state.simulation.bodies, state.simulation.calm);
+  state.simulation.pace = state.simulation.waves ? 1 : paceOf(state.simulation.bodies, state.simulation.calm, state.simulation.heavy, state.simulation.quick);
   return state;
 };
 // A test pair far away from the scene: something at rest and a neighbour, "apart" units from it.
@@ -49,7 +50,7 @@ check("every body in every scene is a known object", SCENES.flatMap((scene) => o
 check("dressing a body changes neither its mass nor its motion", SCENES.flatMap((scene) => dressAll(scene.bodies).filter((body, i) =>
   ["mass", "position", "velocity"].some((key) => body[key] !== scene.bodies[i][key])).map((body) => `${scene.id}/${body.id}`)));
 
-check("the two accepted presets move exactly as before", SCENES.slice(0, 2).map((scene) => {
+check("the two accepted presets move exactly as before", Object.values(PRESETS).map((scene) => {
   let plain = scene.bodies;
   const { bodies } = run(open(scene), 2000);
   for (let i = 0; i < 2000; i += 1) plain = integrateStep(plain, { dt: APP_CONFIG.physics.timeStep }).bodies;

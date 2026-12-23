@@ -31,6 +31,7 @@ export const HALO_UNIT = 1e6 * LIGHT_YEAR; // length unit of the maps with clust
 const scaled = ([low, high], unit) => [low * unit, high * unit];
 
 const TONNES = 1e12 / 1.989e30; // a billion tonnes
+const ASTEROID_DENSITY = 2.5; // g/cm³, a round number between those of loose and solid ones
 const COMET_DENSITY = 0.533; // g/cm³, measured for 67P by Rosetta
 // Ice starts to turn into gas near 150 K, about three times farther than Earth, and other ices a little earlier.
 const cometActivity = (kelvin) => clamp((kelvin - 120) / 160, [0, 1]);
@@ -47,6 +48,11 @@ export const KINDS = Object.freeze({
     label: "Comet", unit: { mass: TONNES, massName: "billion tonne" }, mass: scaled([0.1, 1e4], TONNES),
     radius: [0.1 / SUN_KM, 30 / SUN_KM], temperature: [30, 1000],
     typicalRadius: (mass) => Math.cbrt(1.408 * mass / COMET_DENSITY)
+  },
+  asteroid: {
+    label: "Asteroid", unit: { mass: TONNES, massName: "billion tonne" }, mass: scaled([1e-3, 1e9], TONNES),
+    radius: [0.03 / SUN_KM, 500 / SUN_KM], temperature: [30, 1500],
+    typicalRadius: (mass) => Math.cbrt(1.408 * mass / ASTEROID_DENSITY), colorOf: (t) => stopColor([[300, "#9a8f84"], [1000, "#a0623f"], [1500, "#ff6a2b"]], t)
   },
   rocky: {
     label: "Rocky planet", unit: EARTH, mass: scaled([1e-4, 10], EARTH_MASS), radius: scaled([0.05, 2.5], EARTH_RADIUS), temperature: [40, 2500],
@@ -128,6 +134,7 @@ function createLinked(kind, { mass, radius, temperature, life, named }) {
 // The palette: ready-made starting points, all adjustable afterwards.
 export const PALETTE = Object.freeze([
   ["comet", "Comet", "comet", { mass: 10 * TONNES, temperature: 270 }],
+  ["asteroid", "Asteroid", "asteroid", { mass: 1000 * TONNES, temperature: 170 }],
   ["rocky", "Rocky planet", "rocky", { mass: EARTH_MASS, temperature: 288 }],
   ["ice", "Ice giant", "ice", { mass: 17 * EARTH_MASS, temperature: 47 }],
   ["gas", "Gas giant", "gas", { mass: JUPITER_MASS, temperature: 110 }],
@@ -147,7 +154,7 @@ export const PALETTE = Object.freeze([
   ["quasar", "Quasar", "quasar", { mass: 1e9 }],
   ...Object.entries(SOLAR_SYSTEM).map(([id, { name, kind, suns, earths, tonnes, km, life }]) => [id, name, kind, {
     named: id, mass: suns ?? (earths ? earths * EARTH_MASS : tonnes * TONNES), radius: km && km / SUN_KM, life,
-    temperature: { comet: 200, rocky: 288, gas: 110, ice: 47 }[kind]
+    temperature: { comet: 200, asteroid: 170, rocky: 288, gas: 110, ice: 47 }[kind]
   }]),
   ...Object.entries(GALAXIES).map(([id, { name, suns, lightYears, years }]) => [id, name, "galaxy", {
     named: id, mass: suns, radius: lightYears * LIGHT_YEAR, life: settledLife(AGING.galaxy.years, years)
@@ -332,8 +339,8 @@ export function describe(object) {
     const density = 1.408 * mass / radius ** 3;
     view = {
       label: spec.label, about: object.kind, glyph: object.kind, progress: comet ? cometActivity(temperature) : 0, mass, radius, temperature,
-      // Radiation slowly bakes the surface of a comet darker.
-      color: comet ? stopColor([[1e5, "#cfe3ea"], [1e8, "#a9a59d"], [1.38e10, "#7d695a"]], years) : spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
+      // Radiation slowly bakes the surface of a comet darker, and that of an asteroid too.
+      color: object.kind === "asteroid" ? stopColor([[500, stopColor([[1e5, "#e3ddd4"], [4.5e9, knownAs(object.named, "asteroid")?.color ?? "#9a8f84"], [1.38e10, "#5c5148"]], years)], [800, spec.colorOf(temperature)]], temperature) : comet ? stopColor([[1e5, "#cfe3ea"], [1e8, "#a9a59d"], [1.38e10, "#7d695a"]], years) : spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
       sizeText: sizeText(radius, spec.unit),
       ageText: years ? `${yearsText(years)} old` : "",
       details: [["Density", `${short(density)} g/cm³`]]
@@ -341,7 +348,7 @@ export function describe(object) {
   }
   const known = knownAs(object.named, object.kind);
   // Known bodies keep their own color and look until they glow with heat, and their story while they are themselves.
-  if (known?.color) {
+  if (known?.color && object.kind !== "asteroid") {
     const limit = OWN_COLOR_UP_TO[object.kind];
     view.color = stopColor([[limit, known.color], [1.6 * limit, view.color]], view.temperature);
   }

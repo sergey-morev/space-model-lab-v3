@@ -11,7 +11,7 @@ import { daysPerUnit } from "../simulation/real-systems.js";
 import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
 import { lampsOf, lightAt, tailOf, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
 import { paceOf } from "../simulation/pace.js";
-import { SCENES } from "../simulation/scenes.js";
+import { RETIRED, SCENES } from "../simulation/scenes.js";
 
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
@@ -46,10 +46,6 @@ for (const { id, bodies: first, twin: hasTwin, galaxies, calm } of SCENES.filter
   }, galaxies || calm ? { dt: dt * paceOf(first, calm ?? 1) } : undefined); // galaxies and the crowd of stars run on the slow clock of the app; their mergers are in galaxies-check.js
   check(`${id}: energy drift to t=12`, peak <= APP_CONFIG.tolerances.relativeEnergyDrift, peak.toExponential(2));
   if (hasTwin) check(`${id}: twins separate`, largestSeparation(last, twin) > 0.4, largestSeparation(last, twin).toFixed(3));
-  if (id === "two-suns") {
-    const radius = Math.hypot(last[2].position.x, last[2].position.y);
-    check("two-suns: planet stays in orbit", radius > 1.2 && radius < 2.2, radius.toFixed(3));
-  }
   const decoded = decodeBodies(encodeBodies(first));
   check(`${id}: link round trip`, decoded && largestSeparation(first, decoded) < 1e-9);
 }
@@ -65,7 +61,7 @@ function aroundCenter({ bodies, au }, id) {
   const size = au / (2 / distance(sun, item) - speed2 / sun.mass);
   return { size, years: size ** 1.5 };
 }
-const scene = (id) => SCENES.find((item) => item.id === id);
+const scene = (id) => [...SCENES, ...RETIRED].find((item) => item.id === id);
 const center = (bodies) => {
   const mass = bodies.reduce((sum, item) => sum + item.mass, 0);
   const mean = (key, axis) => bodies.reduce((sum, item) => sum + item.mass * item[key][axis], 0) / mass;
@@ -75,6 +71,8 @@ for (const [id, inner, outer, days, au, merged] of [
   ["inner-planets", [0], [1], 87.969, 0.3871], ["inner-planets", [0, 1, 2], [3], 365.256, 1], ["inner-planets", [0, 1, 2, 3], [4], 686.98, 1.5237],
   ["solar-system", [0], [1], 87.969, 0.3871], ["solar-system", [0, 1, 2, 3, 4, 5], [6], 4332.589, 5.203], ["solar-system", [0, 1, 2, 3, 4, 5, 6], [7], 10759.22, 9.58],
   ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7], [8], 30685, 19.2], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8], [9], 60189, 30.18], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10], 90560, 39.48],
+  ["jupiter-moons", [0], [1], 1.769, 0.00282], ["jupiter-moons", [0, 1], [2], 3.551, 0.00449], ["jupiter-moons", [0, 1, 2], [3], 7.155, 0.00716], ["jupiter-moons", [0, 1, 2, 3], [4], 16.69, 0.01259],
+  ["asteroids", [0, 1, 2], [3], 1325, 2.362],
   ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 220.1, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
   ["pulsar-planets", [0], [1], 25.262, 0.19], ["pulsar-planets", [0, 1, 2], [3], 98.2114, 0.46],

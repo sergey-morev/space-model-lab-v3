@@ -108,11 +108,26 @@ function crowdOfStars() {
   })]);
 }
 
+const PHAETHON_TURN = 0.8; // which way the orbit of Phaethon points, any would do
+const SMALL_TIDES = { radius: 0.16, inner: 0.06, sink: 0.012 }; // on a map this wide the usual ones would swallow the inner planets
+const finished = (scene) => Object.freeze({ note: NOTE, group: "stars", ...scene });
+
+// The Playground opens with it: our own system and a visitor that has not come.
+export const PASSING_STAR = {
+  id: "passing-star", au: 5, view: { x: 10, y: 7.5 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
+  hint: "What if a star flew through the Solar System? Drag it, or give it more mass.",
+  about: "An invented visit by a red dwarf of 0.6 Suns, which passes between the orbits of Uranus and Saturn. Try it heavier, closer or slower and see which planets the Sun keeps. Nothing like this is expected: the closest visitor known, Gliese 710, will pass in about 1.3 million years some 13,000 times farther away than the Earth is from the Sun. Planets and asteroids are the real ones, at places of our choice.",
+  source: ["Bailer-Jones 2022, close encounters from Gaia", arxiv("2207.06258")],
+  note: "Published masses and orbits of the planets, drawn flat. The visiting star is invented.",
+  bodies: inRestFrame(incoming(5, aroundSun(5, { earth: 4.6, mars: 5.8, jupiter: 3.6, saturn: 0.2, uranus: 2.2, neptune: 5.2 }),
+    body("visitor", "Visitor", "star", { mass: 0.6, life: 0.3 }), { q: 14, e: 2.2, from: 52, angle: 1.1 }))
+};
+
 export const REAL_SYSTEMS = [
   {
-    id: "solar-system", group: "planets", au: 5, view: { x: 9.6, y: 8 },
+    id: "solar-system", group: "planets", au: 5, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
     hint: "From Mercury to Pluto. Zoom in for the inner planets. Halley's comet is on its way in.",
-    about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. Bodies are drawn far too big, or none would be seen. The Moon is left out, because it would hide inside the dot of Earth.",
+    about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. Bodies are drawn far too big, or none would be seen. The dots are asteroids, most of them between Mars and Jupiter. The Moon is left out, because it would hide inside the dot of Earth.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
       mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8, ceres: 1.7, jupiter: 3.6, saturn: 0.2, uranus: 2.2, neptune: 5.2, pluto: 3.3
@@ -124,6 +139,29 @@ export const REAL_SYSTEMS = [
     about: "Mercury, Venus, Earth and Mars. The green belt is where a planet with the right air could keep liquid water: from 0.95 to 1.68 times the distance of Earth. Temperatures assume air like Earth's. Real Venus is about 465 °C hot because of its thick carbon dioxide, and Mars has almost no air. As the Sun brightens, the belt moves outwards.",
     source: ["Kopparapu et al. 2013", arxiv("1301.6674")],
     bodies: aroundSun(1, { mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8 })
+  },
+  {
+    id: "jupiter-moons", group: "planets", au: 0.00282, sunlit: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
+    hint: "Io goes around four times while Europa does it twice and Ganymede once.",
+    about: "The four moons Galileo saw in January 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. Real masses and periods; the orbits are drawn as circles, which they almost are. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
+    source: ["Lari 2018, motion of the Galilean moons", arxiv("1802.07878")],
+    bodies: orbit(0.00282, orbit(0.00282, orbit(0.00282, orbit(0.00282, known("jupiter"),
+      known("io"), { days: 1.769, angle: 2.14 }), known("europa"), { days: 3.551, angle: 1 }), known("ganymede"), { days: 7.155, angle: 2 }), known("callisto"), { days: 16.69, angle: 5 })
+  },
+  {
+    id: "asteroids", group: "planets", au: 2, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },
+    hint: "Jupiter herds them. Follow the blue groups ahead of it and behind it, and read the gaps in the chart.",
+    about: "Most asteroids circle between Mars and Jupiter. Where an orbit would keep time with Jupiter, three turns to its one for example, its pull adds up and few are left: the Kirkwood gaps. Trojans, blue here, share the orbit of Jupiter 60 degrees ahead and behind. Hildas, orange, make three turns while it makes two and form a triangle. Real gaps took many millions of years to clear, so here they are there from the start, drawn a little too wide. Number and places of the dots are invented, and there are too many Hildas and Trojans.",
+    source: ["Kirkwood gaps, NASA JPL", "https://ssd.jpl.nasa.gov/diagrams/mb_hist.html"],
+    bodies: aroundSun(2, { earth: 4.6, mars: 5.8, vesta: 0.9, ceres: 2.7, jupiter: 3.6 })
+  },
+  {
+    id: "meteors", group: "planets", au: 1, view: { x: 2.7, y: 2.5 },
+    rocks: { stream: { count: 700, size: 1.271, e: 0.89, turn: PHAETHON_TURN }, near: { id: "Earth", reach: 0.07 } },
+    hint: "Grains lost by the asteroid Phaethon circle with it. Watch Earth run into them.",
+    about: "Every year in mid-December the Earth crosses a stream of grains, and they burn up in the air at about 35 km/s: the Geminids, one of the richest meteor showers. Most showers come from comets, this one from an asteroid. Each dot stands for a swarm of grains. The orbit is really tilted by 22 degrees and meets ours in December only; drawn flat, it is crossed twice a year. The stream is drawn wider than it is.",
+    source: ["Geminids, NASA", "https://science.nasa.gov/solar-system/meteors-meteorites/geminids/"],
+    bodies: incoming(1, aroundSun(1, { venus: 2.6, earth: 4.6 }), known("phaethon"), { q: 0.14, e: 0.89, from: 2.2, angle: PHAETHON_TURN })
   },
   {
     id: "comets", group: "planets", au: 1, view: { x: 6.2, y: 5.6 },
@@ -201,13 +239,6 @@ export const REAL_SYSTEMS = [
     bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438 }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
   },
   {
-    id: "black-holes", au: 0.005,
-    hint: "The pair behind the first gravitational waves ever caught.",
-    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Gravity here is Newton's, so they never meet. See Black hole merger in Events for the end.",
-    source: ["LIGO and Virgo 2016", arxiv("1602.03839")],
-    bodies: orbit(0.005, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }), { days: 0.02476 })
-  },
-  {
     id: "galactic-center", group: "core", au: 5,
     // Wider than usual: closer in, one step of the clock would jump over the edge.
     tides: { radius: 12, inner: 4.4, sink: 0.012 },
@@ -229,4 +260,16 @@ export const REAL_SYSTEMS = [
     source: ["Gillessen et al., 2017", arxiv("1611.09144")],
     bodies: crowdOfStars()
   }
-].map((scene) => Object.freeze({ note: NOTE, group: "stars", ...scene }));
+].map(finished);
+
+// No longer a tab, but links to it still open.
+export const RETIRED = [
+  {
+    id: "black-holes", au: 0.005,
+    hint: "The pair behind the first gravitational waves ever caught.",
+    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Gravity here is Newton's, so they never meet. See Black hole merger in Events for the end.",
+    source: ["LIGO and Virgo 2016", arxiv("1602.03839")],
+    bodies: orbit(0.005, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }), { days: 0.02476 })
+  }
+].map(finished);
+

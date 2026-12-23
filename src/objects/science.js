@@ -14,6 +14,13 @@ export const SCIENCE = Object.freeze([
     ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
     ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]]
   ]],
+  ["Asteroids and meteors", [
+    ["Gaps in the belt", "Asteroids that would circle the Sun three times while Jupiter does it once are tugged at the same places again and again. Their orbits stretch until they leave. Daniel Kirkwood noticed such gaps in the 19th century.", ["Main belt, NASA JPL", "https://ssd.jpl.nasa.gov/diagrams/mb_hist.html"]],
+    ["Trojans", "Two places on the orbit of a planet, 60 degrees ahead of it and behind it, hold small bodies for ages. Almost 10,000 are known near Jupiter, and two near Earth.", ["Second Earth Trojan, ESA", "https://www.esa.int/Safety_Security/Planetary_Defence/Newly_discovered_asteroid_just_second_of_its_kind"]],
+    ["Hildas", "They go around three times while Jupiter does it twice. Each time they are far from the Sun, Jupiter is somewhere else, so together they draw a triangle that turns with Jupiter.", ["A study of the Hildas, 2024", arxiv("2412.07700")]],
+    ["Why meteors come on the same dates", "A comet or an asteroid leaves grains along its whole orbit. The Earth crosses that orbit at the same place, so on the same days every year. The Geminids come in mid-December.", ["Geminids, NASA", "https://science.nasa.gov/solar-system/meteors-meteorites/geminids/"]],
+    ["Asteroids get a tan", "Solar wind and tiny impacts darken and redden bare rock. Grains brought from Itokawa by Hayabusa show it. Estimates of the pace run from a thousand to a hundred million years.", ["Jin and Ishiguro, 2022", arxiv("2209.00747")]]
+  ]],
   ["Comets", [
     ["Two tails", "Gas is swept straight away from the Sun by the solar wind. Dust is pushed more gently by sunlight, lags behind and curves. So a comet that flies away from the Sun travels tail first.", ["Comets, an overview, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Comets_an_overview"]],
     ["When a comet wakes up", "Water ice turns into gas well inside about 2.5 to 3 times the distance of Earth. Frozen carbon dioxide and carbon monoxide start much farther out, so some comets shine early.", ["Harrington Pinto et al., 2022", arxiv("2209.09985")]],

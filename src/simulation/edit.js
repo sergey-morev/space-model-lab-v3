@@ -8,7 +8,7 @@ export const MAX_BODIES = 30;
 export const TWIN_OFFSET = 1e-3;
 const ORBIT_MASS_RATIO = 10;
 const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass changes the orbits of everything else
-const HELD = 0.45; // share of the Hill radius within which a companion is safe
+const HELD = 0.7; // share of the Hill radius within which a companion is safe
 const WIDE = 2.5; // so many times wider than a pair, an orbit goes around both
 const COLORS = ["#8edbc8", "#8fb7ff", "#ff9d8a", "#d3a6ff", "#b7e07a", "#f5a3cf", "#9ce3f5", "#ffd27a"];
 

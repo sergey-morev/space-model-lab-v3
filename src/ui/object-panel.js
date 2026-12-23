@@ -10,7 +10,7 @@ import { drawGlyph } from "../render/glyphs.js";
 const SLIDERS = ["mass", "size", "temperature", "life"];
 const RESOLUTION = 1000;
 const GUIDE = [
-  ["Small bodies", ["comet"]],
+  ["Small bodies", ["asteroid", "comet"]],
   ["Planets", ["rocky", "ice", "gas"]],
   ["Between planets and stars", ["brown"]],
   ["Life of a star", ["cloud", "protostar", "main", "red-giant", "red-supergiant", "blue-supergiant", "blue-dwarf", "nebula", "fading", "supernova"]],
@@ -18,7 +18,7 @@ const GUIDE = [
   ["Galaxy cores", ["supermassive", "quasar", "galaxy", "halo"]]
 ];
 const GUIDE_NAMES = {
-  comet: "Comet", rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
+  asteroid: "Asteroid", comet: "Comet", rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
   main: "Star in its prime", "red-giant": "Red giant", "red-supergiant": "Red supergiant", "blue-supergiant": "Blue supergiant",
   "blue-dwarf": "Blue dwarf (predicted)", nebula: "Planetary nebula", fading: "Fading small star", supernova: "Supernova",
   "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar", galaxy: "Galaxy", halo: "Invisible mass of a cluster"
@@ -39,6 +39,7 @@ function cometNote(object, light) {
 
 function lightNote(object, light) {
   if (object.kind === "comet") return cometNote(object, light);
+  if (object.kind === "asteroid") return `Starlight: ${Number(light.flux.toPrecision(2)).toLocaleString("en-US")} times what Earth gets. It has no air and no ice to lose, so light alone sets its temperature. Age only darkens the surface.`;
   const place = placeOf(light);
   const verdict = VERDICTS[place] ?? (object.kind !== "rocky" ? "In the habitable zone: a large moon here could have liquid water."
     : describe(object).temperature > 400 ? "In the habitable zone, but the young planet is still hot from its birth."

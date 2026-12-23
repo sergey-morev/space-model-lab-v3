@@ -365,10 +365,13 @@ function assertScenarioRendering() {
     state.diagnostics.comparison = compareInvariantSnapshot(snapshot, snapshot);
   };
   load(BASELINE_PRESET_ID);
+  // The accepted presets have no tabs on the page any more, so they get two of their own here.
+  const presetIds = [BASELINE_PRESET_ID, HIERARCHY_PRESET_ID];
+  for (const id of presetIds) fakeDocument.elements.set(`scene-${id}`, new FakeElement());
   let scenarioCalls = 0;
   const controls = initControls({
     document: fakeDocument, state,
-    sceneIds: SCENE_IDS,
+    sceneIds: presetIds,
     onSceneChange(id) { scenarioCalls += 1; load(id); },
     onReset() { load(state.simulation.presetId); },
     onTogglePaused() { state.ui.paused = !state.ui.paused; },
@@ -377,7 +380,7 @@ function assertScenarioRendering() {
   });
   const node = (id) => fakeDocument.getElementById(id);
   const dispatch = (id, type) => node(id).listeners.get(type)();
-  const activeTabs = () => SCENE_IDS.filter((id) => node(`scene-${id}`).attributes.get("aria-pressed") === "true");
+  const activeTabs = () => presetIds.filter((id) => node(`scene-${id}`).attributes.get("aria-pressed") === "true");
   assert.deepEqual(activeTabs(), [BASELINE_PRESET_ID]);
   state.ui.selectedBodyId = "sun";
   controls.updateInspector();

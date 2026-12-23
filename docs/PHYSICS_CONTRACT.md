@@ -612,3 +612,9 @@ The force law, integrator, G=1, dt=0.001, softening=0.001 and baseline tolerance
 node src/dev/hierarchy-check.js verifies 50000 steps (50 normalized time), twice, including every step. Initial |P| and barycenter distance must each be <=1e-12. Peak relative energy drift <=1e-3, momentum drift <=1e-9, relative angular momentum drift <=1e-6 and barycenter propagation error from R(0)+P(0)*(n*dt)/M <=1e-9. Planet–Moon separation stays in [0.03,0.12]; Star–inner COM separation stays in [0.8,1.2]. Moon prograde windings >=50 and inner COM prograde windings >=6. The same-engine canonical final states must match exactly.
 
 The isolated softened Planet–Moon analytic relative-position error, normalized by initial separation, must be <=1e-3 at the actual integer-step time near one inner period. Recoil, translation and uniform-velocity boost covariance are directly asserted. These checks establish finite-horizon feasibility, not permanent stability, real astronomy or universal trajectory accuracy. The feature remains subject to independent exact-SHA audit and merge acceptance.
+
+---
+
+D-v3-059 change
+
+The two accepted presets are run by the headless checks only and have no tab on the page any more. Their data, checks and tolerances are unchanged.

@@ -959,3 +959,9 @@ Run the baseline, observable and hierarchy checks without changing their thresho
 Real-browser checks cover both scenarios at desktop and narrow widths, including 390x844 and DPR 1/2: labels stay within canvas bounds and avoid mutual intersections at initial, selected, running, reset and resized sample states; global telemetry remains finite; all four invariant values appear in the initial mobile screen; primary mobile controls have 44px hit heights; no horizontal overflow or core request/console errors occur. Paused zoom and resize must preserve physical values, diagnostic values and fixed step counts. Existing Play/Pause, speeds 1–4, selection/deselection, current-scenario Reset and switch semantics remain intact.
 
 The README screenshot must be an actual browser capture. The shared 1200x630 asset must resolve locally, and Open Graph / large-image card metadata must use the canonical Pages URL, matching dimensions and accurate image description. Preview metadata becomes public after reviewed changes reach main; social cache refresh is external to the application.
+
+---
+
+D-v3-059 change
+
+The two accepted presets are run by the headless checks only and have no tab on the page any more. Their data, checks and tolerances are unchanged.
