@@ -202,6 +202,7 @@ Recovery capsule
 Local launch helpers
 
 * tools/serve-local.js - no-dependency Node built-in local HTTP server for canonical browser preview at http://127.0.0.1:4173/.
+* tools/check-page.js - opens the page in a real browser and uses every scene and every control, on a computer and on a phone screen, authorized by D-v3-076. Needs Chrome or Chromium; runs on GitHub.
 * tools/check-links.js - opens every link of the source list and names the dead ones, authorized by D-v3-074. Run by hand; needs the internet.
 * tools/compare-versions.cjs - optional comparison of two versions of the page, picture by picture, authorized by D-v3-064. Not needed to run or check the project.
 * start-space-model-lab.bat - Windows launcher that starts the Node local server and opens the canonical browser URL.

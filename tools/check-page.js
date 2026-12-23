@@ -1,0 +1,385 @@
+// Opens the page in a real browser and uses it like a visitor: every scene, every button, computer and phone.
+// Fails on any error, on a control that does nothing, and on a control this file does not know.
+//   node tools/check-page.js     needs Chrome or Chromium; another place of it goes into CHROME_PATH
+// Talks to the browser directly, so nothing has to be installed.
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const ADDRESS = "http://127.0.0.1:4173/";
+const COMPUTER = { width: 1100, height: 700 };
+const PHONE = { width: 390, height: 800, mobile: true };
+const PATIENCE = 20000; // ms for one answer of the browser
+
+const results = [];
+const check = (name, passed, note = "") => {
+  results.push(passed);
+  console.log(`${passed ? "PASS" : "FAIL"} ${name}${note ? `: ${note}` : ""}`);
+};
+
+// Runs in the page before anything else: time moves only when told to, and chance repeats.
+const boot = () => {
+  let [now, waiting, seed] = [1000, [], 7];
+  performance.now = () => now;
+  Date.now = () => 1.7e12 + now;
+  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  window.requestAnimationFrame = (call) => waiting.push(call);
+  window.pump = (frames, ms = 1000 / 60) => {
+    for (let i = 0; i < frames; i += 1) {
+      now += ms;
+      const calls = waiting;
+      waiting = [];
+      calls.forEach((call) => call(now));
+    }
+  };
+  // Buttons without an id are found by their form.
+  window.nameOf = (item) => item.id || `${item.form?.id} button`;
+  window.control = (name) => document.getElementById(name) ?? document.querySelector(`#${name}`);
+  // What a visitor sees. Frames without time show the effect of a press and nothing else.
+  window.look = () => {
+    window.pump(2, 0);
+    const controls = [...document.querySelectorAll("button, select, input")];
+    return {
+      picture: document.getElementById("space-canvas").toDataURL(),
+      text: document.body.innerText + controls.map((item) => [item.id, item.value, item.disabled, item.hidden, item.getAttribute("aria-pressed")].join()).join("\n")
+    };
+  };
+};
+
+function findBrowser() {
+  const known = [process.env.CHROME_PATH, "/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"].find((path) => path && existsSync(path));
+  return known ?? ["google-chrome", "chromium", "chromium-browser"].find((name) => spawnSync(name, ["--version"]).status === 0);
+}
+
+async function startBrowser(folder) {
+  const path = findBrowser();
+  if (!path) throw new Error("No Chrome or Chromium found. Set CHROME_PATH.");
+  const child = spawn(path, ["--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--mute-audio", "--remote-debugging-port=0", `--user-data-dir=${join(folder, "profile")}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const url = await new Promise((resolve, reject) => {
+    let said = "";
+    child.stderr.on("data", (part) => {
+      said += part;
+      const match = /DevTools listening on (ws:\S+)/.exec(said);
+      if (match) resolve(match[1]);
+    });
+    child.on("error", reject);
+    child.on("exit", () => reject(new Error(`The browser did not start. ${said.slice(-400)}`)));
+  });
+  const socket = new WebSocket(url);
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+  const [asked, listeners] = [new Map(), new Set()];
+  let last = 0;
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (!message.id) return listeners.forEach((listener) => listener(message));
+    const { resolve, reject, timer } = asked.get(message.id);
+    asked.delete(message.id);
+    clearTimeout(timer);
+    return message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+  };
+  const send = (method, params = {}, sessionId = undefined) => new Promise((resolve, reject) => {
+    last += 1;
+    const timer = setTimeout(() => reject(new Error(`no answer to ${method}`)), PATIENCE);
+    asked.set(last, { resolve, reject, timer });
+    socket.send(JSON.stringify({ id: last, method, params, sessionId }));
+  });
+  return { child, send, listeners, folder };
+}
+
+async function openPage(browser, { width, height, mobile = false }, address = "") {
+  const { browserContextId } = await browser.send("Target.createBrowserContext");
+  await browser.send("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: browser.folder, eventsEnabled: true, browserContextId });
+  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
+  const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
+  const send = (method, params) => browser.send(method, params, sessionId);
+  const errors = [];
+  let loaded;
+  const ready = new Promise((resolve) => { loaded = resolve; });
+  browser.listeners.add(({ method, params, sessionId: from }) => {
+    if (from !== sessionId) return;
+    if (method === "Page.loadEventFired") loaded();
+    if (method === "Runtime.exceptionThrown") errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
+    if (method === "Runtime.consoleAPICalled" && params.type === "error") errors.push(params.args.map((item) => item.value ?? item.description).join(" "));
+    if (method === "Log.entryAdded" && params.entry.level === "error") errors.push(`${params.entry.text} ${params.entry.url ?? ""}`);
+  });
+  await Promise.all(["Page.enable", "Runtime.enable", "Log.enable"].map((method) => send(method)));
+  await send("Emulation.setDeviceMetricsOverride", { width, height, mobile, deviceScaleFactor: 1 });
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `(${boot})()` });
+
+  const run = async (code, ...values) => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: `(${code})(...${JSON.stringify(values)})`, awaitPromise: true, returnByValue: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  };
+  const mouse = (type, [x, y], buttons = 0) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", buttons, clickCount: 1 });
+  const page = {
+    errors, run,
+    pump: (frames) => run((count) => window.pump(count), frames),
+    look: () => run(() => window.look()),
+    async click(point) {
+      await mouse("mouseMoved", point);
+      await mouse("mousePressed", point, 1);
+      await mouse("mouseReleased", point);
+    },
+    async drag(from, to) {
+      await mouse("mouseMoved", from);
+      await mouse("mousePressed", from, 1);
+      await mouse("mouseMoved", [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 1);
+      await mouse("mouseMoved", to, 1);
+      await run(() => window.pump(1, 0));
+      await mouse("mouseReleased", to);
+    },
+    // The middle of a control, if a finger can really reach it there.
+    place: (id) => run((key) => {
+      const item = window.control(key);
+      item.scrollIntoView({ block: "nearest", inline: "nearest" });
+      const { left, top, width: wide, height: tall } = item.getBoundingClientRect();
+      const point = [left + wide / 2, top + tall / 2];
+      return !item.disabled && wide > 0 && item.contains(document.elementFromPoint(...point)) ? point : null;
+    }, id),
+    at: (x, y) => run((across, down) => {
+      const box = document.getElementById("space-canvas").getBoundingClientRect();
+      return [box.left + box.width * across, box.top + box.height * down];
+    }, x, y),
+    type: (text) => send("Input.insertText", { text }),
+    async enter() {
+      for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: type === "keyDown" ? "\r" : "" });
+    },
+    close: () => browser.send("Target.disposeBrowserContext", { browserContextId })
+  };
+  await send("Page.navigate", { url: ADDRESS + address });
+  await ready;
+  await page.pump(2);
+  return page;
+}
+
+// Scenes where nothing moves by itself: exhibits in rows, and maps that wait for the first body.
+const STILL = ["empty", "solar-objects", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
+// Words that show up when a number is missing or broken.
+const BROKEN = /\b(NaN|undefined|Infinity|null)\b|\[object/;
+
+async function checkScenes(browser, from, step) {
+  const page = await openPage(browser, COMPUTER);
+  const scenes = await page.run(() => [...document.querySelectorAll("button[id^=scene-]")].map((item) => item.id));
+  const failed = [];
+  for (let i = from; i < scenes.length; i += step) {
+    const id = scenes[i];
+    const known = page.errors.length;
+    const problems = [];
+    try {
+      await page.run((key) => document.getElementById(key).click(), id);
+      const first = await page.look();
+      await page.pump(60);
+      const later = await page.look();
+      const { pressed, painted } = await page.run((key) => {
+        const canvas = document.getElementById("space-canvas");
+        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        const colors = new Set();
+        for (let at = 0; at < data.length; at += 4) colors.add(data[at] << 16 | data[at + 1] << 8 | data[at + 2]);
+        return { pressed: document.getElementById(key).getAttribute("aria-pressed") === "true", painted: colors.size };
+      }, id);
+      if (!pressed) problems.push("its tab is not marked");
+      if (painted < 20) problems.push("the map is empty");
+      if (!STILL.includes(id) && first.picture === later.picture) problems.push("nothing moves");
+      const broken = BROKEN.exec(first.text + later.text);
+      if (broken) problems.push(`the page shows "${broken[0]}"`);
+    } catch (error) {
+      problems.push(error.message);
+    }
+    problems.push(...page.errors.slice(known));
+    if (problems.length) failed.push(`${id}: ${problems.join(", ")}`);
+  }
+  await page.close();
+  return { count: scenes.length, failed };
+}
+
+async function checkControls(browser, screen, name, folder) {
+  const page = await openPage(browser, screen);
+  const [used, failed] = [new Set(), []];
+  const text = (id) => page.run((key) => document.getElementById(key).textContent, id);
+  const count = async () => Number(await text("footer-bodies"));
+
+  // Does something and says whether the picture or the words became different.
+  async function expect(what, sees, act) {
+    const before = await page.look();
+    const reached = await act();
+    const after = await page.look();
+    if (reached === false) failed.push(`${what} cannot be pressed`);
+    else if (before[sees] === after[sees]) failed.push(`${what} does not change the ${sees}`);
+  }
+  const click = async (id) => {
+    used.add(id);
+    const place = await page.place(id);
+    if (!place) return false;
+    await page.click(place);
+    await page.run(() => new Promise((resolve) => { setTimeout(resolve, 30); })); // an opened menu takes its place a moment later
+    return true;
+  };
+  const press = (id, sees = "text") => expect(id, sees, () => click(id));
+  const set = (id, value, sees = "text") => expect(id, sees, () => {
+    used.add(id);
+    return page.run((key, wanted) => {
+      const item = document.getElementById(key);
+      if (item.disabled || !item.offsetParent) return false;
+      item.value = item.type === "range" ? Number(item.min) + wanted * (Number(item.max) - Number(item.min)) : wanted;
+      item.dispatchEvent(new Event("input", { bubbles: true }));
+      item.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }, id, value);
+  });
+  // Types a number into a field and sends it, with the button of the form or with Enter.
+  const write = (id, number, button) => expect(`${id} with ${button ?? "Enter"}`, "text", async () => {
+    if (!await click(id)) return false;
+    await page.run((key) => document.getElementById(key).select(), id);
+    await page.type(number);
+    return button ? click(button) : page.enter();
+  });
+  const fromMenu = async (id, sees) => {
+    await press("more-button");
+    await press(id, sees);
+  };
+  const open = async (scene) => {
+    await page.run((id) => document.getElementById(`scene-${id}`).click(), scene);
+    await page.pump(5);
+  };
+
+  try {
+    const still = [await page.look(), await page.look()];
+    if (still[0].picture !== still[1].picture || still[0].text !== still[1].text) failed.push("the page changes by itself, so presses cannot be judged");
+    if (await page.run(() => document.documentElement.scrollWidth > window.innerWidth + 1)) failed.push("the page is wider than the screen");
+    for (const id of await page.run(() => [...document.querySelectorAll("button[id^=group-]")].map((item) => item.id)).then((list) => [...list.slice(1), list[0]])) await press(id, "picture");
+
+    await open("solar-system");
+    await press("toggle-run");
+    await press("toggle-run");
+    await set("speed-control", 0.8);
+    await page.pump(60);
+    await press("reset-sim");
+    await press("zoom-in", "picture");
+    await press("zoom-in", "picture");
+    await press("zoom-out", "picture");
+    await press("fit-view", "picture");
+    await set("moons-level", "off");
+    await set("rocks-level", "0", "picture");
+    await set("gravity-solver", "precise");
+    await press("toggle-sizes", "picture");
+    await fromMenu("toggle-twin");
+    await fromMenu("toggle-speed-test");
+
+    await expect("a tap on the Sun", "text", async () => page.click(await page.at(0.5, 0.5)));
+    await press("toggle-follow");
+    await set("object-mass", 0.6);
+    await set("object-life", 0.3);
+    await press("link-sliders");
+    await set("object-size", 0.7);
+    await set("object-temperature", 0.7);
+    await press("play-life");
+    await press("play-life");
+
+    await open("solar-system");
+    await press("toggle-measure");
+    await set("measure-body", await page.run(() => [...document.getElementById("measure-body").options].at(-2).value));
+    await press("stopwatch");
+    await page.pump(30);
+    await press("stopwatch-clear");
+    await write("add-at-distance", "3");
+    await write("add-at-distance", "4", "add-at button");
+    await write("star-mass-value", "2");
+    await write("star-mass-value", "3", "star-mass button");
+
+    await open("inner-planets");
+    await fromMenu("toggle-zone", "picture");
+
+    await open("figure-eight");
+    const bodies = await count();
+    await press("toggle-adding");
+    await set("object-kind", "black-hole");
+    await expect("a tap that adds a body", "picture", async () => page.click(await page.at(0.75, 0.3)));
+    if (await count() !== bodies + 1) failed.push("a tap does not add a body");
+    await press("delete-body", "picture");
+    if (await count() !== bodies) failed.push("Delete does not take a body away");
+    await expect("dragging the map", "picture", async () => page.drag(await page.at(0.1, 0.85), await page.at(0.3, 0.7)));
+    if (await count() !== bodies) failed.push("dragging the map changes the bodies");
+
+    await fromMenu("share-link");
+    const address = await page.run(() => location.hash);
+    const shared = await openPage(browser, screen, address);
+    const [there, id] = await shared.run(() => [document.getElementById("footer-bodies").textContent, document.querySelector("button[id^=scene-][aria-pressed=true]")?.id]);
+    if (!address.startsWith("#start=") || Number(there) !== bodies || id) failed.push(`a copied link does not open the same start: ${address.slice(0, 20)}, ${there} bodies instead of ${bodies}, tab ${id}`);
+    failed.push(...shared.errors);
+    await shared.close();
+
+    const saved = new Promise((resolve, reject) => {
+      setTimeout(() => reject(new Error("save-picture gives no file")), PATIENCE).unref();
+      browser.listeners.add(({ method, params }) => {
+        if (method === "Browser.downloadProgress" && params.state === "completed") resolve(params.guid);
+      });
+    });
+    await fromMenu("save-picture").then(async () => {
+      const file = readFileSync(join(folder, await saved));
+      if (file.toString("latin1", 1, 4) !== "PNG" || file.readUInt32BE(16) !== 1080 || file.readUInt32BE(20) !== 1920) failed.push("the saved picture is not a picture of 1080 by 1920");
+    });
+
+    await open("crab");
+    await set("nebula-years", 0.3, "picture");
+    await press("nebula-today", "picture");
+    await open("merger");
+    await press("wave-sound");
+
+    await fromMenu("speed-test-all");
+    const rows = () => page.run(() => document.querySelectorAll("#speed-rows tr").length);
+    for (let i = 0; i < 40 && await page.run(() => document.getElementById("speed-again").hidden); i += 1) await page.pump(100);
+    if (await rows() !== 6) failed.push(`the speed test shows ${await rows()} rows instead of 6`);
+    await press("speed-again");
+    await press("speed-close");
+  } catch (error) {
+    failed.push(`stopped: ${error.message}`);
+  }
+  failed.push(...page.errors);
+  const forgotten = await page.run(() => [...document.querySelectorAll("button, select, input")].map((item) => window.nameOf(item)))
+    .then((list) => list.filter((id) => !id.startsWith("scene-") && !used.has(id)));
+  await page.close();
+  check(`${name}: every control does something`, failed.length === 0, failed.join("; ") || `${used.size} controls`);
+  check(`${name}: no control is missing in this check`, forgotten.length === 0, forgotten.join(", "));
+}
+
+async function checkBadLinks(browser) {
+  const failed = [];
+  for (const address of ["#start=%E0%A4%A", "#start=nothing", "#unknown=1", "?speed"]) {
+    const page = await openPage(browser, COMPUTER, address);
+    await page.pump(10);
+    const [bodies, problem] = await page.run(() => [Number(document.getElementById("footer-bodies").textContent), !document.getElementById("start-problem").hidden]);
+    if (!bodies || problem || page.errors.length) failed.push([address, ...page.errors].join(" "));
+    await page.close();
+  }
+  check("A broken link still opens the page", failed.length === 0, failed.join("; "));
+}
+
+const folder = mkdtempSync(join(tmpdir(), "check-page-"));
+let browser;
+try {
+  await import("./serve-local.js");
+  browser = await startBrowser(folder);
+  const LANES = 3;
+  const [scenes] = await Promise.all([
+    Promise.all(Array.from({ length: LANES }, (_, lane) => checkScenes(browser, lane, LANES))),
+    checkControls(browser, COMPUTER, "Computer", folder),
+    checkControls(browser, PHONE, "Phone", folder),
+    checkBadLinks(browser)
+  ]);
+  const failed = scenes.flatMap((lane) => lane.failed);
+  check("Every scene opens, moves and shows no error", failed.length === 0 && scenes[0].count > 0, failed.join("; ") || `${scenes[0].count} scenes`);
+} catch (error) {
+  check("The page can be opened", false, error.message);
+} finally {
+  if (browser) {
+    const gone = new Promise((resolve) => { browser.child.once("exit", resolve); });
+    browser.child.kill();
+    await gone;
+  }
+  rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+}
+// The local server keeps running otherwise. A busy port has already set the exit code.
+process.exit(results.length && results.every(Boolean) ? process.exitCode ?? 0 : 1);
