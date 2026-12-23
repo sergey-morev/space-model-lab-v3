@@ -1,7 +1,8 @@
-import { PALETTE, createObject } from "../objects/catalog.js";
-import { addBody, circularOrbitVelocity } from "./edit.js";
+import { circularOrbitVelocity } from "./edit.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID, getPreset } from "./presets.js";
-import { REAL_SYSTEMS } from "./real-systems.js";
+import { EVENTS } from "./events.js";
+import { EXHIBITS } from "./exhibits.js";
+import { REAL_SYSTEMS, inRestFrame } from "./real-systems.js";
 
 const body = (id, name, mass, color, visualRadius, x, y, vx, vy) => ({
   id, name, role: "sandbox body", mass, color, visualRadius, position: { x, y }, velocity: { x: vx, y: vy }
@@ -16,21 +17,7 @@ function starWithPlanets(orbits) {
   })];
 }
 
-// The same motion seen from the center of mass, so the scene does not drift off the screen.
-function inRestFrame(bodies) {
-  const mass = bodies.reduce((sum, item) => sum + item.mass, 0);
-  const vx = bodies.reduce((sum, item) => sum + item.mass * item.velocity.x, 0) / mass;
-  const vy = bodies.reduce((sum, item) => sum + item.mass * item.velocity.y, 0) / mass;
-  return bodies.map((item) => ({ ...item, velocity: { x: item.velocity.x - vx, y: item.velocity.y - vy } }));
-}
-
 const NOTE = "Normalized educational units only. A playground scene, not covered by the accepted baseline.";
-
-const pick = (id) => PALETTE.find((item) => item.id === id).object;
-const DOOMED = createObject("star", { mass: 12, life: 0.74 });
-const doomedSystem = [["rocky", 0.8, 0.4], ["gas", 1.25, 2.6], ["ice", 1.7, 4.6]].reduce(
-  (bodies, [id, radius, angle]) => addBody(bodies, pick(id), { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }),
-  addBody([], DOOMED, { x: 0, y: 0 }));
 
 const PLAYGROUND = [
   { id: BASELINE_PRESET_ID, hint: "Drag any body to a new place.", bodies: getPreset(BASELINE_PRESET_ID).bodies, note: getPreset(BASELINE_PRESET_ID).note },
@@ -76,22 +63,11 @@ const PLAYGROUND = [
       body("c", "C", 1, "#8fb7ff", 10, -1.43, -1.17, 0.74, 0.21)
     ]
   },
-  {
-    // "life" names the star whose life plays when the scene opens.
-    id: "supernova",
-    life: "added-1",
-    view: { x: 3, y: 3 },
-    hint: "A dying giant with three planets. Wait for it.",
-    note: NOTE,
-    about: "The star throws away most of its mass, so its gravity can no longer hold the planets. A real one was seen from Earth in the year 1054. Its wreck is the Crab Nebula, with a pulsar inside, photographed by the Webb telescope in 2023.",
-    source: ["Crab Nebula by Webb, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light"],
-    bodies: inRestFrame(doomedSystem)
-  },
   { id: "empty", adding: true, hint: "Tap to place a body, drag to throw it.", note: NOTE, bodies: [] }
 ].map((scene) => Object.freeze({ ...scene, group: "play" }));
 
 // One entry per tab, in tab order. The first two are the accepted presets, unchanged.
-export const SCENES = Object.freeze([...PLAYGROUND, ...REAL_SYSTEMS]);
+export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS]);
 
 export function getScene(id) {
   return SCENES.find((scene) => scene.id === id) ?? SCENES[0];

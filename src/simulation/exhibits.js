@@ -1,0 +1,33 @@
+import { PALETTE, createObject } from "../objects/catalog.js";
+import { setObject } from "./edit.js";
+import { arrange } from "./still.js";
+
+// Objects side by side. Names follow the object, so a star that ages is renamed as it changes.
+const pick = (id) => PALETTE.find((item) => item.id === id).object;
+const star = (mass, life) => createObject("star", { mass, life });
+
+const line = (objects) => arrange(objects.map(([object, caption], i) => setObject([{
+  id: `show-${i + 1}`, name: "", caption, role: "exhibit", position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }
+}], `show-${i + 1}`, object)[0]), { width: 1.6, height: 1 }).bodies;
+
+const NOTE = "Objects side by side. Nothing moves or pulls here. Sizes are compressed: real ones differ a billion times.";
+
+export const EXHIBITS = [
+  {
+    id: "all-objects", still: true, note: NOTE,
+    hint: "Tap any object to read about it and move its sliders.",
+    bodies: line([
+      [pick("rocky")], [pick("ice")], [pick("gas")], [pick("brown")],
+      [pick("cloud")], [star(1, 0.16)], [pick("red-dwarf")], [pick("sun")], [pick("blue-star")],
+      [star(1.5, 0.82)], [star(15, 0.83)], [star(40, 0.8)], [star(1, 0.89)], [star(12, 0.875)],
+      [pick("white-dwarf")], [pick("neutron")], [pick("pulsar")], [pick("magnetar")], [pick("black-hole")],
+      [createObject("supermassive", { mass: 4.3e6 })], [pick("quasar")]
+    ])
+  },
+  {
+    id: "endings", still: true, note: NOTE, life: ["show-1", "show-2", "show-3"],
+    hint: "Three stars, three endings. The mass at birth decides.",
+    about: "A star like the Sun swells, sheds its outer layers and leaves a white dwarf. From about 8 Suns a star explodes and leaves a neutron star. The heaviest, here from 20 Suns, leave a black hole. The real borders are blurred: they also depend on what the star is made of and how much gas it blows away. Lives are shown at equal length; the heavy star really lives thousands of times shorter.",
+    bodies: line([[star(1, 0), "born with 1 Sun"], [star(12, 0), "born with 12 Suns"], [star(40, 0), "born with 40 Suns"]])
+  }
+].map((scene) => Object.freeze({ ...scene, group: "show" }));

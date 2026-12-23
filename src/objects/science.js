@@ -6,7 +6,13 @@ export const SCIENCE = Object.freeze([
     ["What they are", "Ripples of space itself, predicted by Einstein in 1916. Heavy bodies circling each other send them out, lose energy and slowly fall together. A passing wave stretches and squeezes everything by a tiny amount.", ["An introduction, 2025", arxiv("2512.22679")]],
     ["The first one caught", "On 14 September 2015 the tone rose from 35 to 250 hertz in 0.2 seconds. At its peak it changed lengths by one part in a thousand billion billion. Two black holes had merged more than a billion light-years away.", ["LIGO and Virgo, 2016", arxiv("1602.03837")]],
     ["Where the mass goes", "The merged hole is lighter than the two before it. The missing mass, up to about 5% for holes without spin, leaves as waves. No light is needed for that.", ["Barausse et al., 2012", arxiv("1206.3803")]],
-    ["The clearest signal", "GW250114, caught in January 2025, came through about twice as clearly as the best one before it. It let physicists test Hawking's idea that the total area of horizons never shrinks.", ["American Physical Society, 2025", "https://www.aps.org/about/news/2025/09/clearest-signal-hawkings-area-theorem"]]
+    ["The clearest signal", "GW250114, caught in January 2025, came through about twice as clearly as the best one before it. It let physicists test Hawking's idea that the total area of horizons never shrinks.", ["American Physical Society, 2025", "https://www.aps.org/about/news/2025/09/clearest-signal-hawkings-area-theorem"]],
+    ["Gold from neutron stars", "In August 2017 two neutron stars merged. Light and gravitational waves from one event were seen for the first time. The cloud they threw out, a few hundredths of a Sun, held heavy elements; gold alone may have weighed as much as 100 to 200 Earths.", ["Metzger, 2017", arxiv("1710.05931")]]
+  ]],
+  ["Close to a black hole", [
+    ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
+    ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],
+    ["The center of our Galaxy", "The star S2 circles something dark of 4.3 million Suns in 16 years. In 2018 it came within 120 Earth-Sun distances, at almost 3% of the speed of light.", ["ESO", "https://eso.org/public/blog/centre-of-the-milky-way-3/"]]
   ]],
   ["Telescopes and detectors", [
     ["LISA", "Three spacecraft, 2.5 million km apart, that will feel slow gravitational waves from space. Planned for launch in 2035.", ["ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"]],

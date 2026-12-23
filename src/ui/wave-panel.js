@@ -1,9 +1,13 @@
-import { KM_PER_UNIT } from "../simulation/waves.js";
-
 const WINDOW = 8; // time units shown
 
 // The strip at the bottom of the map: how the waves stretch space, as a detector would record it.
-export function initWavePanel(document) {
+export function initWavePanel(document, sound) {
+  const button = document.getElementById("wave-sound");
+  button.addEventListener("click", () => {
+    sound.toggle();
+    button.textContent = sound.isOn() ? "Sound on" : "Sound off";
+    button.setAttribute("aria-pressed", String(sound.isOn()));
+  });
   const panel = document.getElementById("wave-panel");
   const readout = document.getElementById("wave-readout");
   const physics = document.getElementById("footer-physics");
@@ -17,9 +21,9 @@ export function initWavePanel(document) {
     if (!waves) return;
     const parts = [];
     if (waves.frequency > 0) parts.push(`Waves: ${Math.round(waves.frequency / secondsPerUnit)} Hz`);
-    if (waves.separation !== null) parts.push(`${Math.round(waves.separation * KM_PER_UNIT).toLocaleString("en-US")} km apart`);
-    else if (waves.merged) parts.push(`Merged. ${waves.merged.lost.toFixed(1)} Suns of mass left as waves`);
-    const text = parts.join(" · ") || "No pair of black holes";
+    if (waves.separation !== null) parts.push(`${Math.round(waves.separation * waves.config.km).toLocaleString("en-US")} km apart`);
+    else if (waves.merged) parts.push(`Merged. ${Number(waves.merged.lost.toPrecision(2))} Suns of mass left as waves${waves.merged.thrown ? `, ${waves.merged.thrown} as glowing gas` : ""}`);
+    const text = parts.join(" · ") || "No pair of black holes or neutron stars";
     if (readout.textContent !== text) readout.textContent = text;
 
     const ratio = window.devicePixelRatio || 1;

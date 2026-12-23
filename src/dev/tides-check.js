@@ -1,0 +1,55 @@
+// Headless check of bodies torn apart by black holes and neutron stars. Run: node src/dev/tides-check.js
+import { APP_CONFIG } from "../config.js";
+import { createObject } from "../objects/catalog.js";
+import { computeTotalEnergy } from "../simulation/diagnostics.js";
+import { setObject } from "../simulation/edit.js";
+import { getScene } from "../simulation/scenes.js";
+import { stepSimulation } from "../simulation/step.js";
+import { createTides } from "../simulation/tides.js";
+import { createAppState } from "../state.js";
+
+const results = [];
+const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
+const start = (id, bodies = getScene(id).bodies) => {
+  const state = createAppState();
+  Object.assign(state.simulation, { bodies, tides: createTides(getScene(id).tides) });
+  return state;
+};
+const has = (state, id) => state.simulation.bodies.some((body) => body.id === id);
+
+const state = start("feeding");
+const { simulation } = state;
+const { tides } = simulation;
+const first = simulation.bodies;
+const eaten = first.filter((body) => !["hole", "safe"].includes(body.id));
+let energy = computeTotalEnergy(first);
+let drift = 0;
+let [hottest, most, finite] = [0, 0, true];
+while (simulation.time < 12) {
+  const events = tides.events;
+  stepSimulation(state);
+  if (tides.events !== events) energy = computeTotalEnergy(simulation.bodies);
+  drift = Math.max(drift, Math.abs(computeTotalEnergy(simulation.bodies) / energy - 1));
+  hottest = Math.max(hottest, tides.heat.get("hole") ?? 0);
+  most = Math.max(most, tides.debris.length);
+  if (simulation.stepCount % 50 === 0) finite &&= tides.debris.every((piece) => [piece.x, piece.y, piece.vx, piece.vy, piece.heat].every(Number.isFinite));
+}
+check("the star, the dwarf and the gas giant are torn apart", tides.events === 3 && eaten.every((body) => !has(state, body.id)), tides.events);
+check("the planet on the round orbit survives", has(state, "safe"));
+check("the hole gains half of what it tore apart", Math.abs(simulation.bodies.find((body) => body.id === "hole").mass - 10 - eaten.reduce((sum, body) => sum + body.mass, 0) / 2) < 1e-6);
+check("energy holds between the events", drift <= APP_CONFIG.tolerances.relativeEnergyDrift, drift.toExponential(2));
+check("the gas stays finite and limited, and heats the disc", finite && most <= 900 && hottest > 0.1, `${most} pieces, heat ${hottest.toFixed(2)}`);
+
+const disc = start("neutron-disc");
+const masses = disc.simulation.bodies.map((body) => body.mass).join();
+for (let i = 0; i < 12000; i += 1) stepSimulation(disc);
+const circling = disc.simulation.tides.debris.filter((piece) => piece.heat > 0.1).length;
+check("a neutron star grows a lasting disc and both stars stay", disc.simulation.bodies.map((body) => body.mass).join() === masses && circling > 50, `${circling} pieces in the disc`);
+
+const heavy = start("neutron-disc", setObject(getScene("neutron-disc").bodies, "neutron", createObject("neutron", { mass: 2.1 }))
+  .map((body) => (body.id === "donor" ? { ...body, position: { x: body.position.x * 0.2, y: body.position.y * 0.2 } } : body)));
+for (let i = 0; i < 3000 && !heavy.simulation.tides.events; i += 1) stepSimulation(heavy);
+check("a neutron star that eats too much becomes a black hole", heavy.simulation.tides.last?.collapsed && heavy.simulation.bodies[0].object.kind === "black-hole", heavy.simulation.bodies[0].mass.toFixed(2));
+
+for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name} ${detail}`);
+if (results.some(({ pass }) => !pass)) process.exitCode = 1;

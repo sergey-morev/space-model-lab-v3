@@ -1,7 +1,6 @@
 import { KINDS, createObject } from "../objects/catalog.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
-import { KM_PER_UNIT } from "./waves.js";
 
 // Real systems built from published masses, periods and eccentricities.
 // Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
@@ -15,15 +14,23 @@ export const daysPerUnit = (au) => YEAR * au ** 1.5 / (2 * Math.PI);
 const EARTH = KINDS.rocky.unit.mass;
 const JUPITER = KINDS.gas.unit.mass;
 
-function body(id, name, kind, values) {
+export function body(id, name, kind, values) {
   const plain = { id, name, role: "real system", position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
   // The published mass is the mass now; heavy stars were born heavier.
   const mass = kind === "star" ? birthMassFor(values.mass, values.life, KINDS.star.mass) : values.mass;
   return setObject([plain], id, createObject(kind, { ...values, mass }));
 }
 
-const MERGER_AU = KM_PER_UNIT / 149597870.7;
-const MERGER_START = 2; // 1,400 km apart, a little over a second before the end
+// Period of an orbit of a given size in scene units, for a unit of "au" astronomical units.
+export const periodDays = (au, size, mass) => 2 * Math.PI * Math.sqrt(size ** 3 / mass) * daysPerUnit(au);
+
+// The same motion seen from the center of mass, so the scene does not drift off the screen.
+export function inRestFrame(bodies) {
+  const mass = bodies.reduce((sum, item) => sum + item.mass, 0);
+  const vx = bodies.reduce((sum, item) => sum + item.mass * item.velocity.x, 0) / mass;
+  const vy = bodies.reduce((sum, item) => sum + item.mass * item.velocity.y, 0) / mass;
+  return bodies.map((item) => ({ ...item, velocity: { x: item.velocity.x - vx, y: item.velocity.y - vy } }));
+}
 
 const massOf = (bodies) => bodies.reduce((sum, item) => sum + item.mass, 0);
 const shift = (bodies, part, { x, y, vx, vy }) => bodies.map((item) => ({
@@ -33,7 +40,7 @@ const shift = (bodies, part, { x, y, vx, vy }) => bodies.map((item) => ({
 }));
 
 // Puts two groups on an orbit around their common center of mass.
-function orbit(au, inner, outer, { days, e = 0, angle = 0 }) {
+export function orbit(au, inner, outer, { days, e = 0, angle = 0 }) {
   const mass = massOf(inner) + massOf(outer);
   const size = (mass * (days / daysPerUnit(au) / (2 * Math.PI)) ** 2) ** (1 / 3);
   const distance = size * (1 + e);
@@ -117,19 +124,18 @@ export const REAL_SYSTEMS = [
   {
     id: "black-holes", au: 0.005,
     hint: "The pair behind the first gravitational waves ever caught.",
-    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Gravity here is Newton's, so they never meet. See the next tab for the end.",
+    about: "On 14 September 2015 LIGO heard holes of 36 and 29 Suns merge into one of 62. Three Suns of mass left as gravitational waves. Shown roughly 9,000 years earlier, a million kilometres apart: that distance is our choice. Waves this slow are what LISA is built for, three spacecraft planned for launch in 2035. Gravity here is Newton's, so they never meet. See Black hole merger in Events for the end.",
     source: ["LIGO and Virgo 2016", arxiv("1602.03839")],
     bodies: orbit(0.005, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }), { days: 0.02476 })
   },
   {
-    // The only scene with gravitational waves; see waves.js.
-    id: "merger", au: MERGER_AU, waves: true,
-    view: { x: 2.2, y: 2.2 },
-    hint: "The last second of two black holes. Watch the waves speed up.",
-    about: "The pair LIGO heard on 14 September 2015: 36 and 29 Suns become one hole of 62, and three Suns of mass leave as gravitational waves. Slowed about 30 times. The ripples are drawn: real ones are invisible and spread at the speed of light, so here they would not fit on the map. Try other masses, then press Restart.",
-    source: ["LIGO and Virgo 2016", arxiv("1602.03837")],
-    note: "Newton's gravity plus energy loss to gravitational waves (Peters 1964). The last orbits are approximate: the real ones need Einstein's full theory. Waves from uneven orbits are also approximate.",
-    bodies: orbit(MERGER_AU, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }),
-      { days: 2 * Math.PI * Math.sqrt(MERGER_START ** 3 / 65) * daysPerUnit(MERGER_AU) })
+    id: "galactic-center", au: 5,
+    hint: "Stars racing around the giant black hole in the middle of our Galaxy.",
+    about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough, and Einstein's small corrections are left out.",
+    source: ["GRAVITY Collaboration 2022", arxiv("2112.07478")],
+    // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
+    bodies: [["S2", 14, 1034.2, 0.884, 0.5], ["S38", 10, 1179.8, 0.818, 2.7], ["S55", 10, 864.1, 0.722, 4.6]].reduce(
+      (bodies, [name, mass, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", { mass, life: 0.3 }), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
+      body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }))
   }
 ].map((scene) => Object.freeze({ note: NOTE, ...scene, group: "real" }));

@@ -11,17 +11,17 @@ const GUIDE = [
   ["Between planets and stars", ["brown"]],
   ["Life of a star", ["cloud", "protostar", "main", "red-giant", "red-supergiant", "blue-supergiant", "blue-dwarf", "nebula", "fading", "supernova"]],
   ["What stars leave behind", ["white-dwarf", "neutron", "pulsar", "magnetar", "black-hole"]],
-  ["Galaxy cores", ["quasar"]]
+  ["Galaxy cores", ["supermassive", "quasar"]]
 ];
 const GUIDE_NAMES = {
   rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
   main: "Star in its prime", "red-giant": "Red giant", "red-supergiant": "Red supergiant", "blue-supergiant": "Blue supergiant",
   "blue-dwarf": "Blue dwarf (predicted)", nebula: "Planetary nebula", fading: "Fading small star", supernova: "Supernova",
-  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", quasar: "Quasar"
+  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar"
 };
 
 function noteFor(object, rows) {
-  if (object.kind === "black-hole") return "Mass alone sets the size. A black hole hardly ages: it only changes by swallowing something.";
+  if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. A black hole hardly ages: it only changes by swallowing something.";
   if (object.kind === "quasar") return "Mass alone sets the size. It shines only while there is gas to swallow, usually for tens of millions of years.";
   if (AGING[object.kind]?.lit) return "Born hot, it cools with age until starlight sets the temperature. Its mass hardly changes.";
   if (AGING[object.kind]) return "It only cools, so age and temperature move together. Its mass stays the same.";

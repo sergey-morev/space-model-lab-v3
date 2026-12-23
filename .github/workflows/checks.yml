@@ -37,6 +37,9 @@ jobs:
       - name: Objects and star lives
         if: ${{ !cancelled() }}
         run: node src/dev/object-check.js
-      - name: Black hole merger
+      - name: Mergers and gravitational waves
         if: ${{ !cancelled() }}
         run: node src/dev/waves-check.js
+      - name: Torn bodies and gas discs
+        if: ${{ !cancelled() }}
+        run: node src/dev/tides-check.js

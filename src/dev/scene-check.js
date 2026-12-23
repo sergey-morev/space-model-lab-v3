@@ -27,7 +27,8 @@ const markup = readFileSync(new URL("../../index.html", import.meta.url), "utf8"
 const tabs = [...markup.matchAll(/id="scene-([^"]+)" type="button"/g)].map((match) => match[1]);
 check("the page has one tab per scene, in order", tabs.join() === SCENES.map((scene) => scene.id).join(), tabs.length);
 
-for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scene.bodies.length)) {
+// The feeding scene loses bodies on purpose: tides-check.js runs it with its own rules.
+for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scene.bodies.length && !scene.still && scene.id !== "feeding")) {
   const energy = computeTotalEnergy(first);
   let peak = 0;
   let twin = makeTwin(first);
@@ -65,7 +66,7 @@ for (const [id, inner, outer, days, au, merged] of [
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
   ["pulsar-planets", [0], [1], 25.262, 0.19], ["pulsar-planets", [0, 1, 2], [3], 98.2114, 0.46],
   ["triple-star", [0], [1], 1.8, null], ["triple-star", [0, 1], [2], 24.5, null], ["cygnus-x1", [0], [1], 5.6, 0.244],
-  ["gaia-bh1", [0], [1], 185.387, null], ["hulse-taylor", [0], [1], 0.322997, null], ["black-holes", [0], [1], 0.02476, 1e6 / 149597870.7]
+  ["gaia-bh1", [0], [1], 185.387, null], ["galactic-center", [0], [1], 16.0518 * 365.25, 1034.2], ["hulse-taylor", [0], [1], 0.322997, null], ["black-holes", [0], [1], 0.02476, 1e6 / 149597870.7]
 ]) {
   const { au: unit, bodies: listed } = scene(id);
   const bodies = merged ? [center(inner.map((i) => listed[i])), listed[outer[0]]] : listed;
@@ -91,7 +92,7 @@ for (const [id, inner, outer, days, au, merged] of [
 check("real scenes name a source", SCENES.filter((item) => item.group === "real").every((item) => item.about && item.source[1].startsWith("https://")));
 
 const doomed = scene("supernova");
-const wrecked = run(setObject(doomed.bodies, doomed.life, createObject("star", { mass: 12, life: 0.9 })), 8000);
+const wrecked = run(setObject(doomed.bodies, doomed.life[0], createObject("star", { mass: 12, life: 0.9 })), 8000);
 check("supernova: the star starts whole and all planets leave after it", describe(doomed.bodies[0].object).mass > 10
   && wrecked.slice(1).every((item) => distance(item, wrecked[0]) > 6), wrecked.slice(1).map((item) => distance(item, wrecked[0]).toFixed(0)).join());
 

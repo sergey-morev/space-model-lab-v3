@@ -2,16 +2,17 @@ import { APP_CONFIG, STATUS } from "../config.js";
 import { createObject } from "../objects/catalog.js";
 import { integrateStep } from "../physics/integrator.js";
 import { setObject } from "./edit.js";
+import { stepTides } from "./tides.js";
 import { mergeTouching, radiate, recordWaves } from "./waves.js";
 
-const resizeHole = (body, mass) => setObject([body], body.id, createObject("black-hole", { mass }))[0];
+const reshape = (body, kind, mass) => setObject([body], body.id, createObject(kind, { mass, temperature: 1e7 }))[0];
 
 // Only scenes with waves come here; everywhere else gravity stays Newtonian.
 function stepWaves(simulation, dt) {
   const { waves } = simulation;
-  const { bodies, radiated } = radiate(simulation.bodies, dt);
+  const { bodies, radiated } = radiate(simulation.bodies, dt, waves.config);
   waves.radiated += radiated;
-  const joined = mergeTouching(bodies, resizeHole);
+  const joined = mergeTouching(bodies, waves.config, reshape);
   simulation.bodies = joined ? joined.bodies : bodies;
   if (joined) waves.merged = { ...joined.merged, time: simulation.time };
   recordWaves(waves, simulation.bodies, simulation);
@@ -33,6 +34,7 @@ export function stepSimulation(state) {
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
   if (state.simulation.waves) stepWaves(state.simulation, dt);
+  if (state.simulation.tides) stepTides(state.simulation, dt);
   state.simulation.lastStepStatus = STATUS.ok;
 
   return {

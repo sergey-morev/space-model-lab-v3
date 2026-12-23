@@ -1,4 +1,4 @@
-// Headless check of the black hole merger. Run: node src/dev/waves-check.js
+// Headless check of the mergers. Run: node src/dev/waves-check.js
 import { APP_CONFIG } from "../config.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { computeTotalEnergy, computeTotalMomentum } from "../simulation/diagnostics.js";
@@ -17,11 +17,11 @@ const scene = getScene("merger");
 const seconds = daysPerUnit(scene.au) * 86400;
 const start = (waves) => {
   const state = createAppState();
-  Object.assign(state.simulation, { bodies: scene.bodies, waves });
+  Object.assign(state.simulation, { bodies: scene.bodies, waves: waves && createWaves(scene.waves) });
   return state;
 };
 
-const state = start(createWaves());
+const state = start(true);
 const { simulation } = state;
 const [a, b] = scene.bodies;
 const gap = (bodies) => Math.hypot(bodies[1].position.x - bodies[0].position.x, bodies[1].position.y - bodies[0].position.y);
@@ -53,12 +53,31 @@ for (let i = 0; i < 2000; i += 1) stepSimulation(state);
 check("the ringing dies out", simulation.waves.history.at(-1).strength < 1e-6 && simulation.waves.history.every((item) => Number.isFinite(item.angle) && item.strength <= 1.001));
 
 const heavy = createAppState();
-heavy.simulation.waves = createWaves();
+heavy.simulation.waves = createWaves(scene.waves);
 heavy.simulation.bodies = scene.bodies.map((item) => setObject([item], item.id, createObject("black-hole", { mass: 250 }))[0]);
 stepSimulation(heavy);
 check("a merged hole heavier than the slider keeps its mass", near(heavy.simulation.bodies[0].mass, 2 * 250 * 0.9516, 0.001), heavy.simulation.bodies[0].mass.toFixed(0));
 
-const newton = start(null);
+// The two scenes with neutron stars, against the same formula. GW170817: 2.73 Suns, light debris; GW200115: no light.
+for (const [id, kind, thrown] of [["neutron-merger", "black-hole", 0.04], ["hole-and-star", "black-hole", 0]]) {
+  const { au, bodies, waves } = getScene(id);
+  const app = createAppState();
+  Object.assign(app.simulation, { bodies, waves: createWaves(waves) });
+  const total = bodies[0].mass + bodies[1].mass;
+  let before = gap(bodies);
+  while (!app.simulation.waves.merged && app.simulation.stepCount < 60000) {
+    before = gap(app.simulation.bodies);
+    stepSimulation(app);
+  }
+  const { merged } = app.simulation.waves;
+  const time = 5 / 256 * (gap(bodies) ** 4 - before ** 4) / ((1.47663 / waves.km) ** 2.5 * bodies[0].mass * bodies[1].mass * total);
+  const ms = daysPerUnit(au) * 86400 * 1000;
+  check(`${id}: merges when Peters' formula says`, merged && near(app.simulation.time, time, 0.05), `${(app.simulation.time * ms).toFixed(1)} ms, formula ${(time * ms).toFixed(1)} ms, ${(before * waves.km).toFixed(0)} km apart`);
+  check(`${id}: mass is accounted for`, merged?.kind === kind && merged.thrown === thrown && merged.lost > 0 && merged.lost < 0.05 * total
+    && Math.abs(merged.mass + merged.lost + merged.thrown - total) < 1e-9 && Math.abs(app.simulation.bodies[0].mass - merged.mass) < 1e-6, `${merged?.mass.toFixed(3)} left, ${merged?.lost.toFixed(3)} in waves`);
+}
+
+const newton = start(false);
 for (let i = 0; i < 20000; i += 1) stepSimulation(newton);
 check("without waves the same pair never approaches", near(gap(newton.simulation.bodies), first, 0.001), gap(newton.simulation.bodies).toFixed(4));
 

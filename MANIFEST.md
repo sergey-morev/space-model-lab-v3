@@ -234,7 +234,11 @@ Simulation
 * src/simulation/diagnostics.js
 * src/simulation/scenes.js - scene tabs authorized by D-v3-037.
 * src/simulation/real-systems.js - published systems authorized by D-v3-041.
-* src/simulation/waves.js - gravitational waves and mergers of black holes authorized by D-v3-043.
+* src/simulation/waves.js - gravitational waves and mergers of black holes and neutron stars authorized by D-v3-043 and D-v3-045.
+* src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
+* src/simulation/events.js - scenes where something ends authorized by D-v3-045.
+* src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
+* src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
 
 Render
@@ -257,6 +261,8 @@ UI
 * src/ui/controls.js
 * src/ui/pointer.js - canvas gestures authorized by D-v3-037.
 * src/ui/wave-panel.js - wave record at the bottom of the map.
+* src/ui/sound.js - merger tone authorized by D-v3-045.
+* src/ui/picture.js - tall picture for phone stories authorized by D-v3-044.
 * src/ui/object-panel.js - object sliders and facts authorized by D-v3-038.
 
 Development verification
@@ -267,7 +273,8 @@ Development verification
 * src/dev/mutation-check.js - dependency-free fault-injection check of the physics verifiers authorized by D-v3-033.
 * src/dev/scene-check.js - dependency-free check of scenes, body edits and shared links authorized by D-v3-037.
 * src/dev/object-check.js - dependency-free check of objects and star lives authorized by D-v3-038.
-* src/dev/waves-check.js - dependency-free check of the black hole merger authorized by D-v3-043.
+* src/dev/waves-check.js - dependency-free check of the mergers authorized by D-v3-043 and D-v3-045.
+* src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
 
 ---
 
@@ -276,7 +283,7 @@ Development verification
 The following files or modules must not be created unless a future accepted decision explicitly authorizes them.
 
 * src/physics/collisions.js
-* black-hole physics modules beyond the merger of D-v3-043 (elsewhere a black hole is only a heavy Newtonian body)
+* black-hole physics modules beyond the event scenes of D-v3-043 and D-v3-045 (elsewhere a black hole is only a heavy Newtonian body)
 * event-horizon modules
 * wormhole modules
 * real-ephemeris modules
@@ -440,7 +447,7 @@ Do not turn this manifest into a progress log.
 The newest entries in docs/DECISION_LOG.md describe what the page does now. Standing constraints:
 
 * plain JavaScript modules; no framework, dependencies, build system or TypeScript
-* no physics beyond the accepted Newtonian model, except the wave energy loss of D-v3-043
+* no physics beyond the accepted Newtonian model, except the event scenes of D-v3-043 and D-v3-045
 * the two accepted presets are the only scenes behind the accepted checks
 * local preview: tools/serve-local.js, or start-space-model-lab.bat on Windows, at http://127.0.0.1:4173/
 * public preview: https://sergey-morev.github.io/space-model-lab-v3/, served from the root of main
