@@ -5,6 +5,9 @@ import { APP_CONFIG } from "../config.js";
 // Time that has passed since the last step. simulation.owed is the part of a step still to come.
 export const aheadOf = ({ owed = 0, pace = 1 }) => owed * APP_CONFIG.physics.timeStep * pace;
 
+// The same for one point without weight.
+export const pointAhead = ({ x, y, vx, vy }, time) => ({ x: x + time * vx, y: y + time * vy });
+
 const along = (body, time) => ({ ...body, position: { x: body.position.x + time * body.velocity.x, y: body.position.y + time * body.velocity.y } });
 
 // The simulation as it is drawn. Points without weight, such as gas and asteroids, are moved where they are drawn.

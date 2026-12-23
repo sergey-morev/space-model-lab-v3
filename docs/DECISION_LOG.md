@@ -2632,6 +2632,26 @@ Boundaries:
 
 ---
 
+D-v3-080 - Tidying up after the second revision
+
+Status: accepted by the owner
+Date: 2026-12-23
+
+Context:
+The revision of the code at commit 13771c1 found an unused import, one limit written in several files, small repeats, and two behaviors without a check.
+
+Decision:
+* The heaviest neutron star, 2.2 Suns, stands only in src/objects/stellar.js. The mass slider, tearing and mergers read it there. The number itself has no source in docs/SOURCES.md yet.
+* The two panels with a chart share src/ui/chart.js. Points between two steps share pointAhead in src/simulation/ahead.js.
+* Trails moved from the renderer to src/render/trails.js, so that they can be checked without a browser.
+* New checks: trails go out after an edit in every scene where bodies move, and after the speed test a shared start and the chosen speed come back.
+* The inner loop of Einstein's correction stays written twice. One shared function gave the same bits, but a step of Rosette took almost half as long again.
+
+Boundaries:
+* Nothing on the page is meant to change. Forces, solvers, time step and tolerances are the same.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2715,3 +2735,4 @@ Accepted:
 * D-v3-077 - Beauty: a glowing disc, tried on one black hole
 * D-v3-078 - Smooth motion, traces that stay, and slower time
 * D-v3-079 - Events open faster
+* D-v3-080 - Tidying up after the second revision

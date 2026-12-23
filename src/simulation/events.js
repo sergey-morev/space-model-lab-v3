@@ -1,6 +1,6 @@
 import { PALETTE, createObject } from "../objects/catalog.js";
 import { addBody } from "./edit.js";
-import { body, daysPerUnit, inRestFrame, orbit, periodDays } from "./real-systems.js";
+import { body, inRestFrame, orbit, periodDays } from "./real-systems.js";
 
 // Scenes where something ends: explosions, mergers and meals.
 const NOTE = "Normalized educational units only. An invented scene, not covered by the accepted baseline.";

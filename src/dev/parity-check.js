@@ -6,6 +6,7 @@ import { integrateStep } from "../physics/integrator.js";
 import { REACH_NAMES, GLYPHS } from "../render/glyphs.js";
 import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../simulation/edit.js";
 import { shown } from "../simulation/ahead.js";
+import { recordTrails } from "../render/trails.js";
 import { SLOWEST, speedText, stepsPerTick } from "../simulation/clock.js";
 import { paceOf } from "../simulation/pace.js";
 import { EXCEPTIONS, discsFor, prepare, rulesOf, speedOf, tidesFor, wavesFor } from "../simulation/rules.js";
@@ -149,6 +150,28 @@ check("stars of a deleted galaxy go out by themselves", SCENES.filter((scene) =>
   const left = () => state.simulation.discs.stars.filter(({ host }) => host === lost.id).length;
   const counts = [left(), run(state, 100) && left(), run(state, 910) && left()];
   return !(counts[0] && counts[1] && !counts[2]) && `${scene.id} ${counts}`;
+}));
+check("trails outlive an edit: a deleted body's goes out, a body put elsewhere starts a new one", moving.filter((scene) => scene.bodies.length > 1).map((scene) => {
+  const state = open(scene);
+  const trails = new Map();
+  const record = recordTrails(trails);
+  const go = (steps) => { for (let i = 0; i < steps; i += 1) record.update(run(state, 1)); };
+  record.update(state.simulation);
+  go(20);
+  const [lost, moved, ...rest] = state.simulation.bodies;
+  if (!moved || trails.size < 2) return `${scene.id} leaves no trails`;
+  const places = trails.get(lost.id).points.length;
+  const elsewhere = { ...moved, position: { x: moved.position.x + 1, y: moved.position.y } };
+  state.simulation.bodies = [elsewhere, ...rest];
+  record.reset(state.simulation.bodies);
+  const kept = trails.has(lost.id) && trails.has(moved.id);
+  go(1);
+  const past = () => [...trails].filter(([id]) => id.startsWith("past "));
+  const parted = past().length >= 2 && !trails.has(lost.id) && trails.get(moved.id).points.length === 1 && past()[0][1].points.length === places - 1;
+  go(places);
+  const out = past().every(([, trail]) => trail.points.length < places) && past().length < 2 + rest.length;
+  record.reset();
+  return !(kept && parted && out && trails.size === 0) && `${scene.id} ${[kept, parted, out, trails.size]}`;
 }));
 check("waves on their way and thrown-out gas outlive an edit", SCENES.filter((scene) => scene.waves).map((scene) => {
   const simulation = run(open(scene), 2000);

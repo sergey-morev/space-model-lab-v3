@@ -69,7 +69,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 
 5. Render
 
-* renderer.js draws one frame in order and draws the bodies. It owns the trails, which are never part of the simulation.
+* renderer.js draws one frame in order and draws the bodies. trails.js keeps the lines behind bodies, which are never part of the simulation.
 * backdrop.js: the sky behind the map. effects.js: waves, gas, stars and asteroids. labels.js: names, arrows at the edge, center of mass.
 * The other files draw one thing each: glyphs, nebulae, gas, sky behind a lens, zone, moons, belt chart. proportions.js decides how large bodies look.
 * camera.js projects between world and screen.

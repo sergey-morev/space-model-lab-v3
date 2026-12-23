@@ -77,6 +77,7 @@ function push(masses, q, v, light, time, field) {
   }
 }
 
+// The inner loop repeats the one of "correction" on purpose: as one shared function it gave the same bits, but a step with many points took up to half as long again.
 // The same for a weightless point among heavy bodies: Newton's pull and the correction, over a time. Returns a function that changes the speed of the point.
 function dots(bodies, { lightSpeed }) {
   const { masses, q, v } = asNumbers(bodies);

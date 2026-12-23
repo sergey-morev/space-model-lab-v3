@@ -1,4 +1,5 @@
 import { solverOf } from "../physics/solvers/index.js";
+import { drawChart } from "./chart.js";
 
 const WINDOW = 8; // time units shown
 
@@ -29,20 +30,11 @@ export function initWavePanel(document, sound) {
     const text = parts.join(" · ") || "No pair of black holes or neutron stars";
     if (readout.textContent !== text) readout.textContent = text;
 
-    const ratio = window.devicePixelRatio || 1;
-    const [width, height] = [canvas.clientWidth, canvas.clientHeight].map((size) => Math.max(1, Math.round(size * ratio)));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-    const context = canvas.getContext("2d");
-    context.clearRect(0, 0, width, height);
-    context.beginPath();
     const from = Math.max(0, time - WINDOW);
-    for (const { time: at, angle, strength } of waves.history) {
-      if (at >= from) context.lineTo((at - from) / WINDOW * width, height / 2 * (1 - 0.92 * strength * Math.cos(2 * angle)));
-    }
-    context.strokeStyle = "#8edbc8";
-    context.lineWidth = 1.25 * ratio;
-    context.lineJoin = "round";
-    context.stroke();
+    drawChart(canvas, { color: "#8edbc8", line: 1.25 }, (context, width, height) => {
+      for (const { time: at, angle, strength } of waves.history) {
+        if (at >= from) context.lineTo((at - from) / WINDOW * width, height / 2 * (1 - 0.92 * strength * Math.cos(2 * angle)));
+      }
+    });
   };
 }

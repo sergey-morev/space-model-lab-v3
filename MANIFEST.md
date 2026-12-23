@@ -278,6 +278,7 @@ Simulation
 * src/simulation/lens.js - light bent by masses authorized by D-v3-055.
 * src/simulation/lens-scenes.js - scenes with bent light authorized by D-v3-055.
 * src/render/sky.js - the far sky seen through a lens authorized by D-v3-055.
+* src/ui/chart.js - one line on a small canvas, shared by the panels of waves and light, authorized by D-v3-080.
 * src/ui/lens-panel.js - size of the ring and brightness of the star authorized by D-v3-055.
 * src/simulation/crowd.js - faint stars around the giant black hole authorized by D-v3-054.
 * src/simulation/clusters.js - invisible mass, hot gas and small galaxies of clusters authorized by D-v3-053.
@@ -294,6 +295,7 @@ Render
 * src/render/renderer.js
 * src/render/backdrop.js - sky behind the map, taken out of the renderer by D-v3-063.
 * src/render/effects.js - waves, gas, stars and asteroids, taken out of the renderer by D-v3-063.
+* src/render/trails.js - lines behind bodies, taken out of the renderer by D-v3-080.
 * src/render/labels.js - names and marks, taken out of the renderer by D-v3-063.
 
 Application, taken out of main.js by D-v3-063
