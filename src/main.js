@@ -155,6 +155,7 @@ const speedSeries = createSpeedSeries({
     state.simulation.many = many;
     Object.assign(state.ui, ui);
     if (scene !== "shared-link" || !loadLink()) loadScene(scene);
+    state.ui.speed = ui.speed; // a link opens at a speed of its own
     if (edited && scene !== "shared-link") {
       state.simulation.edited = true;
       begin(own.bodies, own.twin, own);

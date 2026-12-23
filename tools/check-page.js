@@ -164,19 +164,23 @@ const BROKEN = /\b(NaN|undefined|Infinity|null)\b|\[object/;
 async function checkScenes(browser, from, step) {
   const page = await openPage(browser, COMPUTER);
   const scenes = await page.run(() => [...document.querySelectorAll("button[id^=scene-]")].map((item) => item.id));
-  // The page opens slowly, and a nebula does not visibly grow within a second then.
-  await page.run(() => {
-    const slider = document.getElementById("speed-control");
-    slider.value = 10;
-    slider.dispatchEvent(new Event("input", { bubbles: true }));
-  });
   const failed = [];
   for (let i = from; i < scenes.length; i += step) {
     const id = scenes[i];
     const known = page.errors.length;
     const problems = [];
     try {
-      await page.run((key) => document.getElementById(key).click(), id);
+      // Events open at speed 10, the others at 1. At 1 a nebula does not visibly grow within a second, so all are watched at 10.
+      const speeds = await page.run((key) => {
+        document.getElementById(key).click();
+        const event = document.getElementById("group-events").getAttribute("aria-pressed") === "true";
+        const slider = document.getElementById("speed-control");
+        const opened = [document.getElementById("speed-value").textContent, event ? "10" : "1"];
+        slider.value = 10;
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+        return opened;
+      }, id);
+      if (speeds[0] !== speeds[1]) problems.push(`it opens at speed ${speeds[0]} instead of ${speeds[1]}`);
       const first = await page.look();
       await page.pump(60);
       const later = await page.look();
