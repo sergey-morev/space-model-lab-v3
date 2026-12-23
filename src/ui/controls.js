@@ -1,3 +1,4 @@
+import { stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
 
 export function initControls(options) {
@@ -207,7 +208,7 @@ export function initControls(options) {
     text("simulation-bodies", simulation.bodies.length);
     text("simulation-time", time);
     text("simulation-steps", simulation.stepCount);
-    text("simulation-speed", state.ui.speed);
+    text("simulation-speed", Number(stepsPerTick(state.ui.speed).toPrecision(2)));
     text("simulation-zoom", zoom);
     text("simulation-selected", selectedBody ? `${selectedLabel} (${selectedBody.id})` : "none");
     text("simulation-note", simulation.note ?? "Headless invariant baseline available through node src/dev/baseline.js.");

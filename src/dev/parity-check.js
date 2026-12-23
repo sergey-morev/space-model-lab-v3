@@ -1,10 +1,11 @@
 // Headless check that every scene follows the same rules. Run: node src/dev/parity-check.js
 // A new feature of the sandbox belongs here: it is tried in every scene, or the scene has a reason in rules.js.
 import { APP_CONFIG } from "../config.js";
-import { PALETTE, createObject, describe, setSlider, sliders } from "../objects/catalog.js";
+import { PALETTE, createObject, describe, link, separate, setSlider, sliders } from "../objects/catalog.js";
 import { integrateStep } from "../physics/integrator.js";
 import { REACH_NAMES, GLYPHS } from "../render/glyphs.js";
 import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../simulation/edit.js";
+import { stepsPerTick } from "../simulation/clock.js";
 import { paceOf } from "../simulation/pace.js";
 import { EXCEPTIONS, discsFor, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { GROUPS, SCENES } from "../simulation/scenes.js";
@@ -91,6 +92,27 @@ check("links keep every object", moving.filter((scene) => scene.bodies.length).f
   const opened = prepare(decodeBodies(encodeBodies(bodies)), rulesOf(scene));
   return bodies.map((body, i) => (opened[i].object.kind !== body.object.kind || opened[i].glyph !== body.glyph) && `${scene.id}/${body.id}`);
 }));
+
+// Linked or separate sliders, for everything that can be added and every body of every scene.
+const everything = [...PALETTE, ...SCENES.flatMap((scene) => open(scene).simulation.bodies.map((body) => ({ id: `${scene.id}/${body.id}`, object: body.object })))];
+const values = (object) => { const { mass, radius, temperature } = describe(object); return [mass, radius, temperature, object.life]; };
+const same = (a, b) => a.every((value, i) => value === b[i] || Math.abs(value / b[i] - 1) < 1e-6);
+check("separating and linking the sliders changes nothing by itself", everything.map(({ id, object }) =>
+  (!same(values(separate(object)), values(object)) || !same(values(link(separate(object))), values(object)) || describe(separate(object)).glyph !== describe(object).glyph) && id), `${everything.length} objects`);
+check("a separate slider moves nothing but itself", everything.flatMap(({ id, object }) => ["mass", "size", "temperature", "life"].map((name, i) => {
+  const free = separate(object);
+  if (!sliders(free)[name].enabled) return false;
+  const [before, after] = [values(free), values(setSlider(free, name, 0.4))];
+  // Where there is no slider for the size, as for a white dwarf, mass and age still decide it. With age a star may turn into something without a size or a temperature of its own.
+  const stage = describe(setSlider(free, name, 0.4)).about !== describe(free).about;
+  return before.some((value, k) => (k === i || (k === 1 && !sliders(free).size.enabled) ? false : !(value === after[k] || Math.abs(value / after[k] - 1) < 1e-6) && !(name === "life" && stage))) && `${id}: ${name}`;
+})));
+check("links keep separate sliders", moving.filter((scene) => scene.bodies.length).flatMap((scene) => {
+  const bodies = open(scene).simulation.bodies.map((body) => setObject([body], body.id, setSlider(separate(body.object), "mass", 0.6))[0]);
+  const opened = prepare(decodeBodies(encodeBodies(bodies)) ?? [], rulesOf(scene));
+  return bodies.map((body, i) => !(opened[i]?.object.own && same(values(opened[i].object).slice(0, 3), values(body.object).slice(0, 3))) && `${scene.id}/${body.id}`);
+}));
+check("speed 1 is 20 times slower than one step per tick, and 10 to 30 are as before", [Math.abs(stepsPerTick(1) - 0.05) > 1e-12 && "1", ...Array.from({ length: 29 }, (_, i) => !(stepsPerTick(i + 2) > stepsPerTick(i + 1)) && `${i + 2}`), ...[10, 17, 30].map((speed) => stepsPerTick(speed) !== speed && `${speed}`)]);
 
 // Neutron stars, brown dwarfs and gas giants keep about the same size at any mass; white dwarfs shrink.
 check("the size on the map follows the mass slider", PALETTE.filter(({ object }) => sliders(object).mass.enabled && !["neutron", "pulsar", "magnetar", "white-dwarf", "brown", "gas"].includes(object.kind)).map(({ id, object }) =>

@@ -94,7 +94,7 @@
           <button id="reset-sim" class="icon-button" type="button" title="Restart from the last edit. Click a tab to load its original scene." aria-label="Restart from the last edit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7A7 7 0 1 1 3 12M3 3v5h5"/></svg></button>
         </div>
         <div class="control-group speed-group">
-          <label for="speed-control">Speed</label>
+          <label for="speed-control" title="From 10 down, each notch is almost twice as slow">Speed</label>
           <input id="speed-control" type="range" min="1" max="30" step="1" value="10" aria-describedby="speed-value">
           <output id="speed-value" for="speed-control">1</output>
         </div>
@@ -137,7 +137,7 @@
           <div class="panel-heading"><span>Inspector</span><span class="panel-heading-detail">Live values</span></div>
           <section class="inspector-section object-section" aria-labelledby="object-heading">
             <div class="section-heading"><h2 id="object-heading">Object</h2><span id="object-state" class="section-tag"></span></div>
-            <div class="object-identity"><canvas id="object-preview" width="96" height="96" aria-hidden="true"></canvas><div><strong id="object-title"></strong><span id="object-label"></span><button id="play-life" type="button" aria-pressed="false">Play its life</button></div></div>
+            <div class="object-identity"><canvas id="object-preview" width="96" height="96" aria-hidden="true"></canvas><div><strong id="object-title"></strong><span id="object-label"></span><span class="object-buttons"><button id="play-life" type="button" aria-pressed="false">Play its life</button><button id="link-sliders" type="button" aria-pressed="true">Linked</button></span></div></div>
             <div id="object-life-row" class="slider-row"><label for="object-life">Age</label><span id="object-life-value" class="slider-value"></span><input id="object-life" type="range" min="0" max="1000" step="1" value="0"></div>
             <div id="object-mass-row" class="slider-row"><label for="object-mass">Mass</label><span id="object-mass-value" class="slider-value"></span><input id="object-mass" type="range" min="0" max="1000" step="1" value="0"></div>
             <div id="object-size-row" class="slider-row"><label for="object-size">Size</label><span id="object-size-value" class="slider-value"></span><input id="object-size" type="range" min="0" max="1000" step="1" value="0"></div>

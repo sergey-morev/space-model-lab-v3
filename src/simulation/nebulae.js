@@ -54,8 +54,8 @@ export const storyAt = (kind, years) => NEBULAE[kind].story.filter(([from]) => y
 // The dead star in the middle is as old as its cloud: one slider moves both.
 export function ageCenter(bodies, years) {
   const [center] = bodies;
-  const { kind, mass } = center.object;
-  return setObject(bodies, center.id, createObject(kind, { mass, life: Math.max(0, settledLife(AGING[kind].years, Math.max(1, years))) }));
+  const { kind } = center.object;
+  return setObject(bodies, center.id, createObject(kind, { ...center.object, temperature: undefined, life: Math.max(0, settledLife(AGING[kind].years, Math.max(1, years))) }));
 }
 export const yearsOf = (object, life) => yearsAt(AGING[object.kind].years, life);
 

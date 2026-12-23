@@ -24,8 +24,8 @@ function start(scene, given = scene.bodies) {
 }
 const lab = getScene("galaxy-lab");
 const farFrom = ({ discs, bodies }, id) => {
-  const { position, object: { radius } } = bodies.find((body) => body.id === id);
-  const size = radiusOf({ object: { radius } });
+  const body = bodies.find((item) => item.id === id);
+  const [{ position }, size] = [body, radiusOf(body)];
   const own = discs.stars.filter((star) => star.host === id);
   return own.map((star) => Math.hypot(star.x - position.x, star.y - position.y) / size).sort((a, b) => a - b);
 };

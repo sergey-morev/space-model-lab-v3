@@ -2,7 +2,7 @@ import { APP_CONFIG } from "./config.js";
 import { integrateStep } from "./physics/integrator.js";
 import { resetSimulation } from "./simulation/reset.js";
 import { stepSimulation } from "./simulation/step.js";
-import { createTickClock } from "./simulation/clock.js";
+import { createTickClock, stepsPerTick } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
@@ -18,7 +18,7 @@ import { NEBULAE, ageCenter, storyAt, yearsOf } from "./simulation/nebulae.js";
 import { lampsOf, lightAt, warm, warmPlanets } from "./simulation/starlight.js";
 import { paceOf } from "./simulation/pace.js";
 import { createWaves, radiate } from "./simulation/waves.js";
-import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
+import { PALETTE, describe, inferObject, link, separate, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
@@ -28,8 +28,8 @@ import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 
-const MIN_STEPS_PER_TICK = 1;
-const MAX_STEPS_PER_TICK = 30;
+const MIN_SPEED = 1;
+const MAX_SPEED = 30;
 const MIN_CAMERA_ZOOM = 0.2;
 const MAX_CAMERA_ZOOM = 4000;
 const CAMERA_ZOOM_FACTOR = 1.25;
@@ -52,6 +52,7 @@ const tickClock = createTickClock();
 
 let start = { bodies: [], twin: false };
 let gesture = null;
+let owedSteps = 0; // part of a step still to come, at slow speeds
 let life = null; // { ids, lastMs, restMs } while lives are played; an id is null for the object not yet added
 const inferred = new Map(); // objects guessed for bodies that came with a mass only
 let cameraAdjusted = false;
@@ -304,10 +305,8 @@ function loadLink() {
   return true;
 }
 
-function clampStepsPerTick(speed) {
-  return Number.isFinite(speed)
-    ? Math.max(MIN_STEPS_PER_TICK, Math.min(MAX_STEPS_PER_TICK, Math.trunc(speed)))
-    : MIN_STEPS_PER_TICK;
+function clampSpeed(speed) {
+  return Number.isFinite(speed) ? Math.max(MIN_SPEED, Math.min(MAX_SPEED, Math.trunc(speed))) : MIN_SPEED;
 }
 
 // The world point under "point" stays where it is; without a point the view center does.
@@ -505,7 +504,7 @@ const controls = initControls({
   },
   onSceneChange: openScene,
   onSpeedChange(speed) {
-    state.ui.speed = clampStepsPerTick(speed);
+    state.ui.speed = clampSpeed(speed);
   },
   onZoomIn() {
     zoomBy(CAMERA_ZOOM_FACTOR);
@@ -588,6 +587,11 @@ const objectPanel = initObjectPanel({
     }
     changeObject(id, setSlider(objectOf(id), name, fraction));
   },
+  onLink() {
+    const id = state.ui.selectedBodyId;
+    const object = objectOf(id);
+    changeObject(id, object.own ? link(object) : separate(object));
+  },
   onPlayLife() {
     const id = state.ui.selectedBodyId;
     if (id && state.simulation.nebula) {
@@ -613,7 +617,9 @@ function frame(nowMs) {
   if (state.ui.paused || state.simulation.still || (gesture && gesture.kind !== "pan")) {
     tickClock.reset();
   } else {
-    const steps = tickClock.advance(nowMs) * clampStepsPerTick(state.ui.speed);
+    owedSteps += tickClock.advance(nowMs) * stepsPerTick(clampSpeed(state.ui.speed));
+    const steps = Math.floor(owedSteps);
+    owedSteps -= steps;
     if (steps > 0 && state.simulation.nebula) {
       if (nebulaYears() < NEBULAE[state.simulation.nebula].end) {
         advance(steps);

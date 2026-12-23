@@ -2059,6 +2059,31 @@ Boundaries
 
 ---
 
+D-v3-056 - Slow speeds and separate sliders
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner could not catch the inner planets even at speed 1, and asked for a switch in every tab that lets the sliders of an object move one by one.
+
+Decision
+
+* Speeds from 10 up are as before. Below 10 each notch is almost twice as slow as the one before, and speed 1 makes one step in 20 ticks. The time step never changes; fewer steps are made.
+* A button, Linked, stands beside every object. While it is on, sliders move together as before. When it is off, each slider moves alone, and what was set by hand wins over physics (field "own" of an object).
+* The values set by hand count everywhere: mass pulls, size and temperature set the starlight, a galaxy sets up its stars again. A planet with separate sliders is no longer warmed by its star.
+* Linking again keeps mass and age, and physics sets the rest.
+* Shared links carry separate values. parity-check.js tries all of this with every object of every scene.
+
+Boundaries
+
+* The switch belongs to one object, not to the whole map. New objects are linked.
+* Where an object has no slider for its size, as a white dwarf or a black hole, mass still decides it.
+* An object with separate sliders may not exist in nature, and the panel says so.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2118,3 +2143,4 @@ Accepted:
 * D-v3-053 - Clusters of galaxies and invisible mass
 * D-v3-054 - A crowd of stars around the giant black hole
 * D-v3-055 - Light bent by a black hole
+* D-v3-056 - Slow speeds and separate sliders

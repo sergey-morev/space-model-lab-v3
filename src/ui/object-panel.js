@@ -48,6 +48,7 @@ function lightNote(object, light) {
 }
 
 function noteFor(object, rows, light, waiting) {
+  if (object.own) return "Each slider moves on its own, so this object may not exist in nature. Press Linked to tie them together again: mass and age stay, and physics sets the rest.";
   if (isLit(object) && waiting) return "Once placed, it takes the temperature that the stars around it give.";
   if (isLit(object) && light) return lightNote(object, light);
   if (object.kind === "galaxy") return "Only the visible part: with dark matter it weighs several times more. A new mass or size sets its stars up again. Age is that of most of its stars: young ones are blue, old ones yellow. ly: light-years.";
@@ -64,7 +65,7 @@ function noteFor(object, rows, light, waiting) {
 }
 
 // Shows the selected body, or the object about to be added, and its sliders and facts.
-export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
+export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife }) {
   const element = (id) => document.getElementById(id);
   const text = (id, value) => {
     if (element(id).textContent !== value) element(id).textContent = value;
@@ -94,6 +95,7 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     });
   }
   element("play-life").addEventListener("click", onPlayLife);
+  element("link-sliders").addEventListener("click", onLink);
 
   const objects = GUIDE.map(([heading, names]) => [heading, names.map((name) => [GUIDE_NAMES[name], FACTS[name], SOURCES[name]])]);
   const known = (heading, list) => [heading, Object.values(list).map(({ name, fact, source }) => [name, fact, source])];
@@ -153,7 +155,9 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     text("play-life", playing ? "Stop" : "Play its life");
     element("play-life").setAttribute("aria-pressed", String(playing));
     // Where stars shine, they set the temperature of a planet, not the slider.
-    const locked = Boolean(light || waiting) && isLit(object);
+    const locked = Boolean(light || waiting) && isLit(object) && !object.own;
+    element("link-sliders").setAttribute("aria-pressed", String(!object.own));
+    element("link-sliders").title = object.own ? "Each slider moves on its own. Press to link them" : "Sliders move together, as physics ties them. Press to separate them";
     if (shown === object && lockedBefore === locked) return;
     shown = object;
     lockedBefore = locked;

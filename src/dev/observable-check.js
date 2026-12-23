@@ -303,7 +303,7 @@ function assertTelemetryRendering() {
   dispatch("speed-control", "input");
   assert.equal(state.ui.speed, 4);
   assertText("speed-value", "4");
-  assertText("simulation-speed", "4");
+  assertText("simulation-speed", "0.29"); // below speed 10 each notch is almost twice as slow, see clock.js
   dispatch("zoom-in", "click");
   assert.equal(state.camera.zoom, 200);
   assertText("zoom-value", "200");

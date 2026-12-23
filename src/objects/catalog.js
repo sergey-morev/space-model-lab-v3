@@ -11,6 +11,8 @@ import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequenc
 // lightest: a black hole made in a merger may lie below the slider.
 // The mass of a quasar is the one it grows to; describe() gives the mass at its age.
 // life runs from 0 to 1: through the stages of a star, or over the age range of anything else that ages.
+// own: what the object looks like when its sliders are separate: mass, radius and temperature set by hand. They win over
+// anything physics would give, until the sliders are linked again.
 // named: who it is, for known bodies and galaxies (see known.js); most objects have none.
 // For planets, temperature is what starlight alone would give; their own heat comes on top.
 // Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
@@ -91,7 +93,18 @@ export const isKind = (kind) => Object.hasOwn(KINDS, kind);
 
 const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
 
-export function createObject(kind, { mass, radius, temperature, life, named } = {}) {
+// Values set by hand may lie outside a slider, because a remnant keeps them too, but not far outside.
+function ownOf(spec, own) {
+  const kept = Object.entries(own).filter(([name, value]) => ["mass", "radius", "temperature"].includes(name) && spec[name] && value > 0 && Number.isFinite(value));
+  return Object.freeze(Object.fromEntries(kept.map(([name, value]) => [name, clamp(value, name === "mass" ? [Math.min(spec.mass[0], spec.lightest ?? Infinity), spec.mass[1]] : [spec[name][0] / 1e4, spec[name][1] * 100])])));
+}
+
+export function createObject(kind, { own, ...values } = {}) {
+  const object = createLinked(kind, values);
+  return own ? Object.freeze({ ...object, own: ownOf(KINDS[kind], own) }) : object;
+}
+
+function createLinked(kind, { mass, radius, temperature, life, named }) {
   const spec = KINDS[kind];
   const at = (value, range) => clamp(Number.isFinite(value) ? value : Math.sqrt(range[0] * range[1]), range);
   const object = { kind, mass: at(mass, [spec.lightest ?? spec.mass[0], spec.mass[1]]), radius: null, temperature: null, life: null };
@@ -207,10 +220,13 @@ function sizeText(radius, unit) {
 function describeStar(object) {
   const star = starAt(object.mass, object.life);
   if (star.stage === "remnant") {
-    const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, life: star.progress }));
-    return { ...remnant, label: `${remnant.label} (remnant)`, mass: star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
+    const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, life: star.progress, own: object.own }));
+    return { ...remnant, label: `${remnant.label} (remnant)`, mass: object.own?.mass ?? star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
   }
-  const { stage, progress, radius, temperature } = star;
+  const { stage, progress } = star;
+  const mass = object.own?.mass ?? star.mass;
+  const radius = star.radius && (object.own?.radius ?? star.radius);
+  const temperature = object.own?.temperature ?? star.temperature;
   const cloudy = stage === "cloud";
   const shining = !cloudy && stage !== "supernova";
   const kelvinClass = shining ? spectralClass(temperature) : null;
@@ -218,7 +234,7 @@ function describeStar(object) {
   return {
     label: (stage.startsWith("red") && temperature > 5000 ? "Swelling star" : STAGE_LABELS[stage]) ?? (temperature < 3700 ? "Red dwarf" : kelvinClass === "G" ? "Sun-like star" : `${kelvinClass}-type star`),
     about: stage, glyph: stage === "main" || stage === "fading" || stage === "blue-dwarf" ? "star" : stage.endsWith("giant") ? "giant" : stage,
-    progress, mass: star.mass, radius, temperature,
+    progress, mass, radius, temperature,
     color: cloudy ? stopColor([[10, "#6d6fb3"], [300, "#a4689a"], [2000, "#e08a62"]], temperature) : glowColor(temperature),
     drawn: cloudy ? (34 - 16 * progress) * (0.7 + 0.3 * toFraction(object.mass, KINDS.star.mass)) : stage === "supernova" ? 16 : stage === "nebula" ? Math.max(6, drawnRadius(radius)) : drawnRadius(radius),
     sizeText: cloudy ? "thousands of AU, shrinking" : stage === "supernova" ? "expanding shell" : sizeText(radius),
@@ -234,7 +250,7 @@ function describeStar(object) {
 const growthOf = (object) => AGING[object.kind]?.growth?.(yearsAt(AGING[object.kind].years, object.life)) ?? 1;
 
 // The same object with another mass at its present age.
-export const withMass = (object, mass) => createObject(object.kind, { ...object, mass: mass / growthOf(object) });
+export const withMass = (object, mass) => createObject(object.kind, object.own ? { ...object, own: { ...object.own, mass } } : { ...object, mass: mass / growthOf(object) });
 
 const puff = (object) => AGING[object.kind]?.puff?.(yearsAt(AGING[object.kind].years, object.life)) ?? 1;
 
@@ -251,12 +267,12 @@ const holeSize = (radius) => {
 function describeHole(object) {
   const spec = KINDS[object.kind];
   const years = yearsAt(AGING[object.kind].years, object.life);
-  const mass = object.mass * growthOf(object);
+  const mass = object.own?.mass ?? object.mass * growthOf(object);
   const radius = spec.sizeOf(mass);
   const light = object.kind === "quasar" ? quasarLight(years) : 0;
   const shines = light >= QUIET;
   // A disc at its brightest is about 100,000 K at 100 million Suns, and cooler around heavier holes.
-  const temperature = shines ? clamp(1e5 * (light * 1e8 / mass) ** 0.25, spec.temperature) : null;
+  const temperature = !shines ? null : object.own?.temperature ?? clamp(1e5 * (light * 1e8 / mass) ** 0.25, spec.temperature);
   return {
     label: object.kind !== "quasar" ? spec.label : light === 1 ? "Quasar" : shines ? "Fading quasar" : "Giant black hole",
     about: object.kind === "quasar" && !shines ? "supermassive" : object.kind, glyph: shines ? "quasar" : "black-hole",
@@ -268,7 +284,7 @@ function describeHole(object) {
 
 // Only the visible part is described. Its stars turn as fast as the mass inside their orbits asks for.
 function describeGalaxy(object) {
-  const { mass, radius } = object;
+  const { mass, radius } = { ...object, ...object.own };
   const years = yearsAt(AGING.galaxy.years, object.life);
   const known = knownAs(object.named, "galaxy");
   const speed = 436.8 * Math.sqrt(mass / radius); // km/s; 436.8 is the orbital speed at the surface of the Sun
@@ -280,7 +296,8 @@ function describeGalaxy(object) {
   };
 }
 
-function describeHalo({ mass, radius }) {
+function describeHalo(object) {
+  const { mass, radius } = { ...object, ...object.own };
   const speed = 436.8 * Math.sqrt(mass / (6 * radius)); // km/s along one line, in the middle of a Plummer sphere
   return {
     label: KINDS.halo.label, about: "halo", glyph: "halo", progress: 0, mass, radius, temperature: null, core: radius / HALO_UNIT,
@@ -308,12 +325,13 @@ export function describe(object) {
     const comet = object.kind === "comet";
     const aging = AGING[object.kind];
     const years = aging ? yearsAt(aging.years, object.life) : null;
-    const temperature = aging?.lit ? warmed(object, years) : object.temperature;
-    const settled = object.radius ?? spec.sizeOf(object.mass);
-    const radius = spec.radius ? clamp(settled * puff(object), spec.radius) : settled * puff(object);
-    const density = 1.408 * object.mass / radius ** 3;
+    const temperature = object.own?.temperature ?? (aging?.lit ? warmed(object, years) : object.temperature);
+    const mass = object.own?.mass ?? object.mass;
+    const settled = object.radius ?? spec.sizeOf(mass);
+    const radius = object.own?.radius ?? (spec.radius ? clamp(settled * puff(object), spec.radius) : settled * puff(object));
+    const density = 1.408 * mass / radius ** 3;
     view = {
-      label: spec.label, about: object.kind, glyph: object.kind, progress: comet ? cometActivity(temperature) : 0, mass: object.mass, radius, temperature,
+      label: spec.label, about: object.kind, glyph: object.kind, progress: comet ? cometActivity(temperature) : 0, mass, radius, temperature,
       // Radiation slowly bakes the surface of a comet darker.
       color: comet ? stopColor([[1e5, "#cfe3ea"], [1e8, "#a9a59d"], [1.38e10, "#7d695a"]], years) : spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
       sizeText: sizeText(radius, spec.unit),
@@ -356,27 +374,54 @@ export function sliders(object) {
   const spec = KINDS[object.kind];
   const view = describe(object);
   const linked = Boolean(spec.life) && onMainSequence(object);
-  const changed = (spec.life || spec.hole) && Math.abs(view.mass / object.mass - 1) > 0.005;
+  const own = Boolean(object.own);
+  const changed = !own && (spec.life || spec.hole) && Math.abs(view.mass / object.mass - 1) > 0.005;
   const scale = endsOf[object.kind];
   return {
     // A star that has exploded or shed its layers no longer tells its birth mass, so the slider rests.
     mass: {
-      fraction: toFraction(view.mass, spec.mass), enabled: !spec.life || object.life < LIFE.giant, ends: scale.mass,
+      fraction: toFraction(view.mass, spec.mass), enabled: own || !spec.life || object.life < LIFE.giant, ends: scale.mass,
       text: changed ? `${massText(spec, view.mass)}, ${spec.hole ? `grows to ${massText(spec, object.mass)}` : `${short(object.mass)} at birth`}` : massText(spec, view.mass)
     },
-    size: { fraction: spec.radius && view.radius ? toFraction(view.radius, spec.radius) : 0, enabled: linked || object.radius !== null, text: view.sizeText, ends: scale.size },
+    size: { fraction: spec.radius && view.radius ? toFraction(view.radius, spec.radius) : 0, enabled: own ? Boolean(spec.radius && view.radius) : linked || object.radius !== null, text: view.sizeText, ends: scale.size },
     temperature: {
       fraction: spec.temperature && view.temperature ? toFraction(view.temperature, spec.temperature) : 0,
-      enabled: linked || object.temperature !== null, ends: scale.temperature,
+      enabled: own ? Boolean(spec.temperature && view.temperature) : linked || object.temperature !== null, ends: scale.temperature,
       text: view.temperature ? kelvinText(view.temperature) : "n/a"
     },
     life: { fraction: object.life ?? 0, enabled: object.life !== null, text: view.ageText || "n/a", ends: scale.life }
   };
 }
 
+const present = (object) => {
+  const { mass, radius, temperature } = describe(object);
+  return { mass, radius, temperature };
+};
+
+// Separate sliders: each moves alone. Nothing changes until one is moved.
+export const separate = (object) => createObject(object.kind, { ...object, own: present(object) });
+
+// Linked again: mass and age stay as they are, and physics decides the rest. Planets and galaxies keep their size.
+export function link(object) {
+  const { own, ...before } = object;
+  if (!own) return object;
+  const spec = KINDS[object.kind];
+  const plain = createObject(object.kind, before);
+  const radius = own.radius && object.radius !== null ? own.radius / puff(object) : object.radius ?? undefined;
+  if (Math.abs(own.mass / describe(plain).mass - 1) < 1e-6 || !sliders(plain).mass.enabled) return createObject(object.kind, { ...before, radius });
+  const mass = spec.life ? birthMassFor(own.mass, object.life, spec.mass) : own.mass / growthOf(object);
+  return createObject(object.kind, { ...before, mass, radius });
+}
+
 export function setSlider(object, name, fraction) {
   const spec = KINDS[object.kind];
   if (!sliders(object)[name].enabled) return object;
+  if (object.own) {
+    // Everything stays where it is, except this one.
+    if (name === "life") return createObject(object.kind, { ...object, temperature: AGING[object.kind]?.lit ? object.temperature : undefined, life: fraction, own: present(object) });
+    const key = name === "size" ? "radius" : name;
+    return createObject(object.kind, { ...object, own: { ...present(object), [key]: fromFraction(fraction, spec[key]) } });
+  }
   if (name === "life") return createObject(object.kind, { ...object, life: fraction });
   if (name === "mass") {
     const target = fromFraction(fraction, spec.mass);
