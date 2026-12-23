@@ -4,9 +4,10 @@ import { solverOf } from "../physics/solvers/index.js";
 // Weightless points that move: asteroids, faint stars, stars and gas of galaxies.
 export const dotsOf = ({ rocks, crowd, discs, cluster, tides }) => [rocks?.points, crowd?.points, discs?.stars, cluster?.small, tides?.debris].reduce((sum, list) => sum + (list?.length ?? 0), 0);
 
+export const countText = (simulation) => `${simulation.bodies.length} ${simulation.bodies.length === 1 ? "body" : "bodies"} and ${dotsOf(simulation)} dots`;
+
 export function speedText({ simulation, ui }, reading, scene) {
-  const { bodies } = simulation;
-  const what = `${bodies.length} ${bodies.length === 1 ? "body" : "bodies"} and ${dotsOf(simulation)} dots · ${scene}\n${simulation.solvable ? `${solverOf(simulation).name} · ` : ""}speed ${ui.speed}`;
+  const what = `${countText(simulation)} · ${scene}\n${simulation.solvable ? `${solverOf(simulation).name} · ` : ""}speed ${ui.speed}`;
   if (!reading) return `Measuring for a few seconds…\n${what}`;
   const { rate, longest, physics, drawing, kept } = reading;
   return [

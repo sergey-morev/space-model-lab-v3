@@ -73,6 +73,15 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border: 0; bo
 #space-canvas { display: block; width: 100%; height: 100%; background: #080808; cursor: default; touch-action: none; }
 .scene-hint, .accuracy-warning { position: absolute; left: 14px; right: 14px; margin: 0; color: var(--muted); font-size: 12px; pointer-events: none; }
 .scene-hint { top: 10px; }
+.speed-table { position: fixed; z-index: 5; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(460px, calc(100vw - 16px)); padding: 10px 12px; background: #141414f2; border: 1px solid #414141; border-radius: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.speed-table p { margin: 0 0 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.speed-table #speed-note { color: var(--text); font-size: 12px; }
+.speed-table table { width: 100%; margin-bottom: 8px; border-collapse: collapse; }
+.speed-table th, .speed-table td { padding: 4px 0 4px 6px; border-bottom: 1px solid var(--border); text-align: right; font-weight: 400; }
+.speed-table thead th { color: var(--muted); font-size: 10px; }
+.speed-table th:first-child { padding-left: 0; text-align: left; }
+.speed-table small { display: block; color: var(--muted); font-size: 10px; }
+.speed-table button { border-color: #414141; margin-right: 8px; }
 .speed-panel:not([hidden]) ~ .scene-hint { display: none; }
 .speed-panel { position: absolute; left: 10px; top: 8px; margin: 0; padding: 6px 9px; background: #141414e0; border: 1px solid #414141; border-radius: 4px; color: var(--text); font-size: 12px; line-height: 1.5; white-space: pre-line; font-variant-numeric: tabular-nums; pointer-events: none; }
 .accuracy-warning { bottom: 10px; color: #ffb27a; }

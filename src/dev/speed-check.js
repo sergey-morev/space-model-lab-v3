@@ -1,9 +1,12 @@
 // Headless check of the speed test: known frames in, known numbers out, in every scene. Run: node src/dev/speed-check.js
+import { CASES, SPEED, createSpeedSeries } from "../app/speed-series.js";
 import { createSpeedometer } from "../app/speedometer.js";
+import { SOLVERS, solverOf } from "../physics/solvers/index.js";
 import { crowdFor, discsFor, clusterFor, prepare, rocksFor, rulesOf } from "../simulation/rules.js";
-import { SCENES } from "../simulation/scenes.js";
+import { SCENES, getScene } from "../simulation/scenes.js";
 import { createAppState } from "../state.js";
 import { dotsOf, speedText } from "../ui/speed-panel.js";
+import { busyShare, cellsOf, noteOf } from "../ui/speed-table.js";
 
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok, detail });
@@ -42,6 +45,42 @@ const texts = SCENES.map((scene) => {
 const wrong = texts.filter(({ id, bodies, dots, text }) => !text.startsWith("60 frames per second") || !text.includes(`${bodies} bod`) || !text.includes(`${dots} dots`) || !text.includes(` · ${id}\n`) || /NaN|undefined|null/.test(text));
 check("the text names the bodies and dots of every scene", wrong.length === 0, `${texts.length} scenes, up to ${Math.max(...texts.map(({ dots }) => dots))} dots ${wrong.map(({ id }) => id).join(", ")}`);
 check("asteroids, faint stars, galaxies and clusters count as dots", ["solar-system", "star-crowd", "antennae", "coma"].every((id) => texts.find((item) => item.id === id).dots > 100), ["solar-system", "star-crowd", "antennae", "coma"].map((id) => `${id} ${texts.find((item) => item.id === id)?.dots}`).join(", "));
+
+// All tests in a row. disturb: called with the number of the frame, may change what "holds" says or hide the tab.
+function series({ gap = 20, disturb = () => ({}) } = {}) {
+  const log = [];
+  const meter = createSpeedometer({ ticksPerSecond: 60 });
+  let undisturbed = true;
+  const run = createSpeedSeries({ apply: (test) => { log.push(test.name); meter.clear(); }, holds: () => undisturbed, describe: () => "12 bodies", restore: () => log.push("restored") });
+  run.start();
+  let now = 0;
+  let frames = 0;
+  for (; run.state().running && frames < 1e4; frames += 1) {
+    const { touched = false, hidden = 0 } = disturb(frames);
+    if (touched) undisturbed = false;
+    now += gap + hidden;
+    // Every case has its own cost, so that a mixed-up row would show.
+    run.frame(now, meter.frame(now, { ticks: gap * 0.06, physics: run.state().index + 1, drawing: 1 }));
+  }
+  return { log, now, run, ...run.state() };
+}
+{
+  const { log, now, rows, stopped } = series();
+  check("five cases in order, then the page is brought back", `${log}` === `${[...CASES.map(({ name }) => name), "restored"]}` && !stopped && rows.length === CASES.length);
+  check("every row holds the numbers of its own case", rows.every((row, i) => row.name === CASES[i].name && near(row.physics, i + 1) && near(row.rate, 50)));
+  check("it takes about half a minute", now > 24000 && now < 32000, `${(now / 1000).toFixed(0)} s`);
+  const hidden = series({ disturb: (frame) => (frame === 400 ? { hidden: 60000 } : {}) });
+  check("a tab hidden for a minute does not spoil a row", hidden.rows.length === CASES.length && hidden.rows.every(({ longest }) => near(longest, 20)));
+  const touched = series({ disturb: (frame) => ({ touched: frame === 400 }) });
+  check("a touched page stops the test and keeps what was chosen", touched.stopped && !touched.log.includes("restored") && noteOf(touched).startsWith("Stopped"));
+  const early = createSpeedSeries({ apply() {}, holds: () => true, describe: () => "", restore: () => log.push("closed") });
+  early.start();
+  early.close();
+  check("closing during a test brings the page back", log.at(-1) === "closed" && !early.state().running);
+  check("the note tells power saving from a slow device", noteOf({ rows: rows.map((row) => ({ ...row, rate: 30 })) }).includes("saving power") && !noteOf({ rows }).includes("saving power") && !noteOf({ rows: rows.map((row) => ({ ...row, rate: 30, physics: 30 })) }).includes("saving power"));
+}
+check("the busy share does not depend on the frames", near(busyShare({ physics: 2, drawing: 2, rate: 30 }), busyShare({ physics: 1, drawing: 1, rate: 60 })) && cellsOf({ rate: 30, longest: 36, physics: 2.3, drawing: 1.3, kept: 1 }).join(" ") === "30 36 2.3 1.3 11% 100%");
+check("every case exists, and its scene takes the way to compute that is named", CASES.every(({ scene, solver }) => getScene(scene).id === scene && SOLVERS.some(({ id }) => id === solver) && !getScene(scene).solver && solverOf({ ...rulesOf(getScene(scene)), solver }).id === solver) && SPEED === 10);
 
 for (const { name, ok, detail } of results) console.log(`${ok ? "PASS" : "FAIL"}: ${name}${detail ? ` (${detail})` : ""}`);
 if (results.some(({ ok }) => !ok)) process.exitCode = 1;

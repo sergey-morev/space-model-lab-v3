@@ -138,6 +138,7 @@
           <button id="share-link" type="button" title="Copy a link to this start">Copy link</button>
           <button id="save-picture" type="button" title="Save a tall picture for a phone story">Save picture</button>
           <button id="toggle-speed-test" type="button" aria-pressed="false" title="Show frames per second and the number of bodies">Speed test</button>
+          <button id="speed-test-all" type="button" title="Run five speed tests in a row and show one table">Speed test, all</button>
           </div>
         </div>
       </div>
@@ -241,6 +242,16 @@
           </section>
         </aside>
       </main>
+
+      <section id="speed-table" class="speed-table" aria-label="Results of the speed tests" hidden>
+        <p id="speed-note" role="status"></p>
+        <table>
+          <thead><tr><th scope="col">Case</th><th scope="col">Frames</th><th scope="col">Wait</th><th scope="col">Physics</th><th scope="col">Draw</th><th scope="col">Busy</th><th scope="col">Time</th></tr></thead>
+          <tbody id="speed-rows"></tbody>
+        </table>
+        <p>Frames per second; the longest wait, physics and drawing per frame in ms; the share of time the page is busy; how fast time on the map runs. <span id="speed-device"></span></p>
+        <div><button id="speed-again" type="button">Run again</button><button id="speed-close" type="button">Close</button></div>
+      </section>
 
       <footer class="status-bar">
         <span class="status-mode"><span id="run-status-dot" class="status-dot paused"></span><span id="footer-mode">Paused</span></span>

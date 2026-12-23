@@ -2371,6 +2371,29 @@ Boundaries
 
 ---
 
+D-v3-069 - All speed tests in one go
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+Comparing the ways to compute gravity on a phone took five changes of controls and five screenshots. In the first try only one of them was made.
+
+Decision
+
+* Speed test, all in the menu More, or ?speed=all at the end of the address, runs five cases one after another, five seconds each: the Solar System by the three ways to compute gravity, by Einstein with five times as many asteroids, and the crowd of stars by Newton. One table shows the results.
+* The first two seconds of a case are left out. A tab hidden during a case starts that case again.
+* Afterwards the scene, its edits, the way to compute gravity, asteroids, speed and pause are as before. Time on the map starts from zero.
+* If someone changes something during the test, it stops, says so, and leaves the page as that person set it.
+* The column Busy is the share of time spent on physics and drawing. It can be compared between a phone that shows 60 frames and one that saves power and shows 30.
+
+Boundaries
+
+* The crowd of stars is measured by Newton. In that scene Einstein's correction applies to the heavy bodies only, not to the faint stars.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2443,3 +2466,4 @@ Accepted:
 * D-v3-066 - The first correction compared with print
 * D-v3-067 - Measuring by hand, and a menu for rarer buttons
 * D-v3-068 - Speed test on the map
+* D-v3-069 - All speed tests in one go
