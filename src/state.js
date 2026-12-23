@@ -13,7 +13,7 @@ export function createAppState() {
       daysPerUnit: null,
       pace: 1, // how fast the clock runs; below 1 around giants, see pace.js
       calm: 50, // mass up to which the clock runs as always
-      sceneTides: null, // tides the scene itself asks for
+      nearTides: null, // distances at which bodies are torn apart; null where the rule does not apply
       waves: null,
       tides: null,
       still: false,

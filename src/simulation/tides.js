@@ -1,7 +1,8 @@
-import { createObject, withMass } from "../objects/catalog.js";
+import { KINDS, createObject, withMass } from "../objects/catalog.js";
 import { setObject } from "./edit.js";
+import { mergedMass, outcome } from "./waves.js";
 
-// What happens to things that come too close to a black hole or a neutron star, in scenes that ask for it.
+// What happens to things that come too close to a black hole or a neutron star, in every scene where bodies move (see rules.js).
 // The body is removed, half of its mass goes to the eater and half is lost. The gas itself is a drawing:
 // weightless points that follow the eater's gravity, with friction that turns them into a disc.
 
@@ -13,16 +14,47 @@ const HEAVIEST_NEUTRON_STAR = 2.2;
 const GIANT = 1e5; // Suns
 const CRUMB = 1e-3; // a giant also swallows compact objects lighter than this share of itself
 
-// Giants swallow what comes close in any scene: without that, bodies would be thrown about by the last, unreal turns.
-export const GIANT_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012, giantsOnly: true });
-export const hasGiant = (bodies) => bodies.some((body) => isEater(body) && body.mass >= GIANT);
+// The usual distances. They are chosen for the picture: real ones are much smaller around light holes.
+export const NEAR_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012 });
 
 // radius: closer than this a body is torn apart. inner: closer than this gas disappears.
 // sink: how fast gas spirals in, as a part of its orbital speed.
 // donor: [from, to], ids of a star that keeps losing gas and of the one that catches it.
+// start: how far along the line between them the gas is let go, sharing the turn of the pair there.
 export const createTides = (config) => ({ config, debris: [], heat: new Map(), events: 0, last: null });
 
 const isEater = (body) => EATERS.has(body.object?.kind);
+const isHole = (body) => KINDS[body.object.kind].hole === true;
+
+// Two compact bodies that touch become one, with the masses of waves.js but without the slow approach.
+function join(a, b) {
+  const [heavy, light] = a.mass >= b.mass ? [a, b] : [b, a];
+  const base = isHole(heavy) || !isHole(light) ? heavy : light;
+  const mass = isHole(a) && isHole(b) ? mergedMass(a.mass, b.mass) : outcome(a, b, { km: 1 }).mass;
+  const collapses = !isHole(base) && mass > HEAVIEST_NEUTRON_STAR;
+  const object = collapses ? createObject("black-hole", { mass, life: 0 })
+    : base.object.kind === "black-hole" && mass > GIANT ? createObject("supermassive", { mass, life: 0 }) : withMass(base.object, mass);
+  const [next] = setObject([base], base.id, object);
+  const mean = (key, axis) => (a.mass * a[key][axis] + b.mass * b[key][axis]) / (a.mass + b.mass);
+  const at = (key) => ({ x: mean(key, "x"), y: mean(key, "y") });
+  return { base, other: base === a ? b : a, collapses, next: { ...next, position: at("position"), velocity: at("velocity") } };
+}
+
+function mergeCompact(simulation) {
+  const { tides, bodies } = simulation;
+  for (let i = 0; i < bodies.length; i += 1) {
+    for (let j = i + 1; j < bodies.length; j += 1) {
+      const [a, b] = [bodies[i], bodies[j]];
+      if (!isEater(a) || !isEater(b) || Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) >= tides.config.inner) continue;
+      const { base, other, collapses, next } = join(a, b);
+      simulation.bodies = bodies.filter((item) => item !== other).map((item) => (item === base ? next : item));
+      tides.heat.set(next.id, 1);
+      tides.events += 1;
+      tides.last = { name: other.name, eater: next.name, collapsed: collapses, merged: next.mass };
+      return;
+    }
+  }
+}
 
 function fed(eater, body) {
   const gain = body.mass / 2;
@@ -60,6 +92,16 @@ function pour(tides, bodies, dt) {
   const [dx, dy] = [to.position.x - from.position.x, to.position.y - from.position.y];
   const distance = Math.hypot(dx, dy) || 1;
   const wobble = 0.03 * Math.sin(tides.debris.length * 2.4);
+  const { start } = tides.config;
+  if (start) {
+    const between = (key, axis) => from[key][axis] + start * (to[key][axis] - from[key][axis]);
+    tides.debris.push({
+      x: between("position", "x") - wobble * dy, y: between("position", "y") + wobble * dx,
+      vx: between("velocity", "x") + 2 * dx / distance, vy: between("velocity", "y") + 2 * dy / distance,
+      host: to.id, bound: true, color: from.color, heat: 0
+    });
+    return;
+  }
   tides.debris.push({
     x: from.position.x + 0.16 * dx / distance - wobble * dy, y: from.position.y + 0.16 * dy / distance + wobble * dx,
     vx: from.velocity.x + 0.5 * dx / distance, vy: from.velocity.y + 0.5 * dy / distance,
@@ -104,7 +146,7 @@ export function stepTides(simulation, dt) {
   const { tides } = simulation;
   for (const body of simulation.bodies) {
     const eater = simulation.bodies.find((item) => isEater(item) && item !== body
-      && (item.mass >= GIANT || !tides.config.giantsOnly) && (!isEater(body) || (item.mass >= GIANT && body.mass < CRUMB * item.mass))
+      && (!isEater(body) || (item.mass >= GIANT && body.mass < CRUMB * item.mass))
       && Math.hypot(item.position.x - body.position.x, item.position.y - body.position.y) < tides.config.radius);
     if (!eater) continue;
     if (!isEater(body)) shred(tides, eater, body); // compact objects are swallowed whole
@@ -114,6 +156,7 @@ export function stepTides(simulation, dt) {
     tides.last = { name: body.name, eater: next.name, collapsed: next.object.kind !== eater.object.kind, whole: isEater(body) };
     break;
   }
+  mergeCompact(simulation);
   if (tides.config.donor && simulation.stepCount % STREAM_STEPS === 0) pour(tides, simulation.bodies, dt);
   moveGas(tides, simulation.bodies, dt, simulation.pace);
 }

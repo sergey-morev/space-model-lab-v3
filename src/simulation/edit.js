@@ -1,5 +1,5 @@
 import { APP_CONFIG } from "../config.js";
-import { createObject, describe, isKind } from "../objects/catalog.js";
+import { createObject, describe, inferObject, isKind } from "../objects/catalog.js";
 
 // Pure edits of a body list. Every function returns a new list and leaves its input unchanged.
 
@@ -47,6 +47,14 @@ function dress(body, object) {
 export function setObject(bodies, id, object) {
   return bodies.map((item) => (item.id === id ? dress(item, object) : item));
 }
+
+// Bodies that came with a mass only become the object they most likely are. Masses stay exactly the same,
+// and the color they had is kept for their trails, so that equal stars can be told apart.
+export const dressAll = (bodies) => bodies.map((body) => {
+  if (body.object) return body;
+  const dressed = dress(body, inferObject(body.mass));
+  return Math.abs(dressed.mass / body.mass - 1) < 1e-9 ? { ...dressed, mass: body.mass, trail: body.color } : body;
+});
 
 const massOf = (what) => (typeof what === "number" ? what : describe(what).mass);
 

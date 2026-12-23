@@ -34,7 +34,7 @@ export const SCIENCE = Object.freeze([
     ["Chandra", "NASA's X-ray telescope, in orbit since 1999. X-rays come from very hot places: exploded stars and gas about to fall into black holes. Air blocks them, so the telescope has to be in space.", ["Chandra X-ray Center", "https://chandra.harvard.edu/"]],
     ["Webb", "The largest infrared telescope in space, launched in December 2021. It works 1.5 million km from Earth and sees through dust, into places where stars are born.", ["NASA", "https://science.nasa.gov/webb"]],
     ["Gaia", "ESA's star mapper. Tiny wobbles in the positions of stars gave away quiet black holes such as Gaia BH1.", ["El-Badry et al., 2022", arxiv("2209.06833")]],
-    ["Kepler and TESS", "NASA telescopes that watch stars for small dips in brightness, made by planets or other stars passing in front. Kepler found Kepler-16 b, TESS the triple star in Real systems.", ["NASA, 2024", "https://svs.gsfc.nasa.gov/14677"]]
+    ["Kepler and TESS", "NASA telescopes that watch stars for small dips in brightness, made by planets or other stars passing in front. Kepler found Kepler-16 b, TESS the triple star in Stars.", ["NASA, 2024", "https://svs.gsfc.nasa.gov/14677"]]
   ]]
 ]);
 

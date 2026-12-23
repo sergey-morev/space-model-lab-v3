@@ -238,6 +238,7 @@ Simulation
 * src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
 * src/simulation/events.js - scenes where something ends authorized by D-v3-045.
+* src/simulation/rules.js - one rule book for all scenes, with reasons for exceptions, authorized by D-v3-049.
 * src/simulation/starlight.js - planet temperatures and the habitable zone authorized by D-v3-048.
 * src/render/zone.js - drawing of the habitable zone authorized by D-v3-048.
 * src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
@@ -280,6 +281,7 @@ Development verification
 * src/dev/scene-check.js - dependency-free check of scenes, body edits and shared links authorized by D-v3-037.
 * src/dev/object-check.js - dependency-free check of objects and star lives authorized by D-v3-038.
 * src/dev/waves-check.js - dependency-free check of the mergers authorized by D-v3-043 and D-v3-045.
+* src/dev/parity-check.js - dependency-free check that every scene follows the same rules authorized by D-v3-049.
 * src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
 
 ---
@@ -289,7 +291,7 @@ Development verification
 The following files or modules must not be created unless a future accepted decision explicitly authorizes them.
 
 * src/physics/collisions.js
-* black-hole physics modules beyond the event scenes of D-v3-043 and D-v3-045 (elsewhere a black hole is only a heavy Newtonian body)
+* black-hole physics modules beyond the mergers and torn bodies of D-v3-043, D-v3-045 and D-v3-049
 * event-horizon modules
 * wormhole modules
 * real-ephemeris modules

@@ -7,15 +7,14 @@ import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotio
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "./simulation/edit.js";
-import { daysPerUnit } from "./simulation/real-systems.js";
+import { prepare, rulesOf, tidesFor } from "./simulation/rules.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { arrange } from "./simulation/still.js";
 import { NEBULAE, ageCenter, storyAt, yearsOf } from "./simulation/nebulae.js";
 import { lampsOf, lightAt, warm, warmPlanets } from "./simulation/starlight.js";
-import { calmMassOf, paceOf } from "./simulation/pace.js";
-import { GIANT_TIDES, createTides, hasGiant } from "./simulation/tides.js";
+import { paceOf } from "./simulation/pace.js";
 import { createWaves, radiate } from "./simulation/waves.js";
 import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
@@ -159,15 +158,14 @@ function setPace() {
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
 function begin(given, twin) {
-  const bodies = warmPlanets(given, state.simulation.lightAu);
+  const bodies = prepare(given, state.simulation);
   start = { bodies, twin };
   state.simulation.bodies = bodies;
   state.simulation.twin = twin ? makeTwin(bodies) : null;
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
   if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
-  if (!state.simulation.sceneTides && !state.simulation.waves && !twin && hasGiant(bodies)) state.simulation.tides = createTides(GIANT_TIDES);
-  else state.simulation.tides = state.simulation.sceneTides && createTides(state.simulation.sceneTides);
+  state.simulation.tides = tidesFor(state.simulation, twin);
   setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
@@ -238,17 +236,6 @@ function showAbout({ about = "", source = null } = {}) {
     link.textContent = source[0];
     link.href = source[1];
   }
-}
-
-// Special rules of a scene: real time, waves, tides, or no motion at all.
-function rulesOf(scene) {
-  return {
-    nebula: scene?.nebula ?? null,
-    daysPerUnit: scene?.nebula ? NEBULAE[scene.nebula].yearsPerUnit * 365.25 : scene?.au ? daysPerUnit(scene.au) : null, waves: scene?.waves ? createWaves(scene.waves) : null,
-    lightAu: scene?.still || scene?.nebula ? null : scene?.au ?? 1, // in the playground one unit counts as 1 AU
-    sceneTides: scene?.tides ?? null, calm: calmMassOf(scene?.bodies), still: Boolean(scene?.still),
-    rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
-  };
 }
 
 // Moves a nebula to a year: its story, and the age of the pulsar inside.
@@ -375,7 +362,7 @@ function cameraTarget() {
   const followed = state.ui.following && bodyById(state.ui.selectedBodyId);
   if (followed) return followed.position;
   const center = state.diagnostics.current.barycenter;
-  return state.simulation.bodies.length > 1 && center.finite ? center : null;
+  return (state.simulation.bodies.length > 1 || state.simulation.tides?.events) && center.finite ? center : null;
 }
 
 function advance(steps) {
@@ -398,7 +385,7 @@ function advance(steps) {
   state.simulation.bodies = warmPlanets(state.simulation.bodies, state.simulation.lightAu);
   const { tides } = state.simulation;
   if (tides?.events !== eatenBefore) {
-    state.ui.hint = tides.last.whole ? `${tides.last.name} was swallowed whole.` : `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
+    state.ui.hint = tides.last.merged ? `${tides.last.name} and ${tides.last.eater} merged into one body of ${Number(tides.last.merged.toPrecision(3)).toLocaleString("en-US")} Suns. The rest left as gravitational waves.` : tides.last.whole ? `${tides.last.name} was swallowed whole.` : `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
       + (tides.last.collapsed ? " The neutron star grew too heavy and became a black hole." : "");
   }
   if (merged !== mergedBefore || tides?.events !== eatenBefore) {
@@ -620,7 +607,7 @@ function frame(nowMs) {
   }
 
   const moved = gestureResult();
-  const result = moved && warmPlanets(moved, state.simulation.lightAu);
+  const result = moved && prepare(moved, state.simulation);
   let shown = null;
   if (result) {
     const id = gesture.kind === "add" ? result[result.length - 1].id : gesture.bodyId;

@@ -134,7 +134,7 @@ export function initControls(options) {
     element("toggle-zone").disabled = !simulation.lightAu;
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     const fixed = Boolean(simulation.still || simulation.nebula);
-    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || fixed);
+    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.nearTides?.donor || fixed);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
     element("toggle-run").disabled = Boolean(simulation.still);

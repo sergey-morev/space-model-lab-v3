@@ -57,7 +57,7 @@ const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
 export const REAL_SYSTEMS = [
   {
-    id: "inner-planets", au: 1, zone: true,
+    id: "inner-planets", group: "planets", au: 1, zone: true,
     hint: "Green: water could be liquid. Drag a planet in or out, or tap the Sun and play its life.",
     about: "Mercury, Venus, Earth and Mars. The green belt is where a planet with the right air could keep liquid water: from 0.95 to 1.68 times the distance of Earth. Temperatures assume air like Earth's. Real Venus is about 465 °C hot because of its thick carbon dioxide, and Mars has almost no air. As the Sun brightens, the belt moves outwards.",
     source: ["Kopparapu et al. 2013", arxiv("1301.6674")],
@@ -74,7 +74,7 @@ export const REAL_SYSTEMS = [
     bodies: orbit(15, body("sirius-a", "Sirius A", "star", { mass: 2.063, life: 0.35 }), body("sirius-b", "Sirius B", "white-dwarf", { mass: 1.018, temperature: 25000 }), { days: 50.1284 * 365.25, e: 0.59142 })
   },
   {
-    id: "kepler-16", au: 1, zone: true,
+    id: "kepler-16", group: "planets", au: 1, zone: true,
     hint: "A planet with two suns, like Tatooine. Drag it closer in.",
     about: "In 2011 the Kepler telescope confirmed a planet about the size of Saturn that circles two stars at once. If the two suns were one, its year here would be the published 229 days. The uneven pull of a pair shortens it to 220.",
     source: ["Doyle et al. 2011, Kepler", arxiv("1109.3432")],
@@ -83,7 +83,7 @@ export const REAL_SYSTEMS = [
       body("planet", "Kepler-16 b", "gas", { mass: 0.333 * JUPITER, temperature: 188 }), { days: 228.776, e: 0.0069, angle: 1 })
   },
   {
-    id: "trappist-1", au: 0.1, zone: true,
+    id: "trappist-1", group: "planets", au: 0.1, zone: true,
     hint: "Seven planets packed around a tiny star.",
     about: "All seven planets are about as big as Earth or smaller, and all orbit far closer than Mercury does around the Sun. Their years last from 1.5 to 19 days and keep near-simple ratios, like notes in a chord. Planets e, f and g move inside the habitable zone.",
     source: ["Agol et al. 2021", arxiv("2010.01074")],
@@ -94,7 +94,7 @@ export const REAL_SYSTEMS = [
     ].map(([name, mass, days, angle]) => [name, "rocky", mass * EARTH, days, angle]))
   },
   {
-    id: "pulsar-planets", au: 0.5,
+    id: "pulsar-planets", group: "planets", au: 0.5,
     hint: "Three planets around a dead star.",
     about: "PSR B1257+12 has the first planets confirmed outside the Solar System, announced in 1992. Tiny shifts in the pulsar's ticking gave them away. They probably formed after the supernova.",
     source: ["Konacki & Wolszczan 2003", arxiv("astro-ph/0305536")],
@@ -113,8 +113,9 @@ export const REAL_SYSTEMS = [
   },
   {
     id: "cygnus-x1", au: 0.1,
+    tides: { radius: 0.42, inner: 0.09, sink: 0.11, donor: ["star", "hole"], start: 0.35 },
     hint: "A blue supergiant feeding a black hole.",
-    about: "This X-ray source was found in 1964 and became the first widely accepted black hole. Gas blown off the star falls in, heats up and shines in X-rays. The two are four times closer to each other than the Earth is to the Sun.",
+    about: "This X-ray source was found in 1964 and became the first widely accepted black hole. Gas blown off the star falls in, heats up and shines in X-rays. The two are four times closer to each other than the Earth is to the Sun. The gas here is a drawing: masses do not change.",
     source: ["Miller-Jones et al. 2021", arxiv("2102.09091")],
     bodies: orbit(0.1, body("star", "Blue supergiant", "star", { mass: 40.6, life: 0.7 }), body("hole", "Cygnus X-1", "black-hole", { mass: 21.2 }), { days: 5.6, e: 0.0189 })
   },
@@ -140,7 +141,9 @@ export const REAL_SYSTEMS = [
     bodies: orbit(0.005, body("a", "Hole A", "black-hole", { mass: 36 }), body("b", "Hole B", "black-hole", { mass: 29 }), { days: 0.02476 })
   },
   {
-    id: "galactic-center", au: 5,
+    id: "galactic-center", group: "core", au: 5,
+    // Wider than usual: closer in, one step of the clock would jump over the edge.
+    tides: { radius: 12, inner: 4.4, sink: 0.012 },
     hint: "Stars racing around the giant black hole in the middle of our Galaxy.",
     about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough, and Einstein's small corrections are left out.",
     source: ["GRAVITY Collaboration 2022", arxiv("2112.07478")],
@@ -149,4 +152,4 @@ export const REAL_SYSTEMS = [
       (bodies, [name, mass, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", { mass, life: 0.3 }), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
       body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }))
   }
-].map((scene) => Object.freeze({ note: NOTE, ...scene, group: "real" }));
+].map((scene) => Object.freeze({ note: NOTE, group: "stars", ...scene }));

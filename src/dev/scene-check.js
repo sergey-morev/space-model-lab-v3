@@ -92,7 +92,7 @@ for (const [id, inner, outer, days, au, merged] of [
   });
   check(`${id}${merged ? " with merged suns" : ""}: one simulated turn takes ${Number(days.toPrecision(5))} days`, period && Math.abs(period / days - 1) < 0.01, period?.toPrecision(5));
 }
-check("real scenes name a source", SCENES.filter((item) => item.group === "real").every((item) => item.about && item.source[1].startsWith("https://")));
+check("real scenes name a source", SCENES.filter((item) => ["planets", "stars", "core"].includes(item.group)).every((item) => item.about && item.source[1].startsWith("https://")));
 
 // Starlight against published temperatures and zones. The brightness of the stars comes from the star model.
 const lit = (id) => {
