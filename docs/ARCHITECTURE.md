@@ -85,6 +85,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 * src/app/news.js: the line that says what has just happened.
 * src/app/switches.js: switches of the toolbar for zone, sizes, moons, asteroids and gravity.
 * src/app/measuring.js: the Measure panel: stopwatch, a body at a chosen distance, an exact mass.
+* src/app/speedometer.js: how many frames the device manages, and how much work each one is.
 * main.js holds the start of the current experiment and connects everything. When a topic there grows beyond a few functions, it moves to src/app.
 
 ---

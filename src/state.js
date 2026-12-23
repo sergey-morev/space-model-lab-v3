@@ -61,6 +61,7 @@ export function createAppState() {
       selectedBodyId: null,
       adding: false,
       following: false,
+      speedTest: false, // whether the map shows how fast the page runs
       measuring: false, // whether the Measure panel is open
       zone: false, // whether the habitable zone is drawn
       solver: "newton", // the way to compute gravity the user has chosen

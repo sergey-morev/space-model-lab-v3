@@ -27,12 +27,14 @@ import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
+import { initSpeedPanel } from "./ui/speed-panel.js";
 import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
 import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
+import { createSpeedometer } from "./app/speedometer.js";
 import { createSwitches } from "./app/switches.js";
 import { createView } from "./app/view.js";
 
@@ -267,14 +269,14 @@ function advance(steps) {
   const deadline = performance.now() + MAX_STEPPING_MS;
   const marks = news.marks();
   let late = false;
-  for (let step = 0; step < steps; step += 1) {
+  let done = 0;
+  for (; done < steps && !late; done += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
       state.simulation.twin = solverOf(state.simulation).step(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace, state.simulation);
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     late = performance.now() > deadline;
-    if (late) break;
   }
   lateFrames = late ? lateFrames + 1 : 0;
   if (lateFrames > 40 && !warned) {
@@ -289,6 +291,7 @@ function advance(steps) {
   updateDiagnosticsCurrent();
   const after = cameraTarget();
   if (before && after) view.follow(before, after);
+  return done;
 }
 
 const gestures = initGestures({ canvas, state, view, edit, select, findBody: (point) => renderer.findBodyAtPoint(state, state.camera, point) });
@@ -301,6 +304,8 @@ function openScene(id) {
   if (location.hash) history.replaceState(null, "", location.pathname);
   loadScene(id);
 }
+
+const sceneName = () => document.getElementById(`scene-${state.simulation.presetId}`)?.textContent ?? "My world";
 
 const controls = initControls({
   document,
@@ -363,13 +368,13 @@ const controls = initControls({
     begin(state.simulation.bodies, !state.simulation.twin);
   },
   async onSavePicture() {
-    const tab = document.getElementById(`scene-${state.simulation.presetId}`);
-    const title = tab?.textContent ?? "My world";
+    const title = sceneName();
     await savePicture(drawPicture(state, { title, trails: renderer.trails, mapSize: view.size(), glyphTime }), `space-model-lab-${state.simulation.presetId}`);
     state.ui.hint = "Picture ready: 1080 by 1920, the size of a story.";
   },
   async onShare() {
     const url = new URL(location.href);
+    url.search = "";
     url.hash = start.bodies.length ? `${start.twin ? "twin" : state.simulation.rules ?? "start"}=${encodeBodies(start.bodies)}` : "";
     history.replaceState(null, "", url);
     try {
@@ -384,6 +389,9 @@ const controls = initControls({
 const measuring = createMeasuring(state, { view, edit, select, objectOf, changeObject });
 const updateMeasurePanel = initMeasurePanel({ document, state, ...measuring });
 initMoreMenu(document);
+
+const speedometer = createSpeedometer(APP_CONFIG.simulation);
+const updateSpeedPanel = initSpeedPanel(document);
 
 const sound = createSound();
 const updateSolverGuide = initSolverGuide(document, SOLVERS);
@@ -436,6 +444,8 @@ const objectPanel = initObjectPanel({
 function frame(nowMs) {
   view.resize();
 
+  let kept = null; // ticks carried out, for the speed test
+  const begun = performance.now();
   lives.play(nowMs);
   measuring.follow();
   // Moving or adding a body holds the world still, moving the map does not. This works without touching
@@ -452,18 +462,21 @@ function frame(nowMs) {
     }
     const steps = Math.floor(owedSteps);
     owedSteps -= steps;
+    kept = ticks;
     if (steps > 0 && state.simulation.nebula) {
       if (nebulaYears() < NEBULAE[state.simulation.nebula].end) {
         advance(steps);
         setNebulaYears(nebulaYears());
       }
     } else if (steps > 0) {
-      advance(steps);
+      kept -= (steps - advance(steps)) / perTick;
     }
   }
 
+  const computed = performance.now();
   const preview = gestures.preview();
   renderer.draw(preview?.state ?? state, state.camera, preview?.overlay);
+  const drawn = performance.now();
   controls.updateInspector();
   const { waves } = state.simulation;
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
@@ -474,6 +487,8 @@ function frame(nowMs) {
   measuring.follow();
   updateMeasurePanel();
   updateSolverGuide(state.simulation);
+  if (!state.ui.speedTest) speedometer.clear();
+  updateSpeedPanel(state, state.ui.speedTest ? speedometer.frame(nowMs, { ticks: kept, physics: computed - begun, drawing: drawn - computed }) : null, sceneName());
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
   objectPanel.offer(state.simulation);
@@ -488,6 +503,7 @@ function frame(nowMs) {
 }
 
 state.ui.paused = reducedMotion;
+state.ui.speedTest = new URLSearchParams(location.search).has("speed");
 view.resize();
 if (!loadLink()) {
   loadScene(SCENES[0].id);

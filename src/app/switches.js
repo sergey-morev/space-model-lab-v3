@@ -18,6 +18,9 @@ export function createSwitches(state, { restartDrift, refillRocks, loadChanged }
         ? "Sizes compared: a body a thousand times wider is drawn ten times wider. The largest one sets the scale."
         : "Sizes made easy to see: small bodies are drawn much larger than they should be.";
     },
+    onToggleSpeedTest() {
+      state.ui.speedTest = !state.ui.speedTest;
+    },
     onMoons(level) {
       state.ui.moons = level;
       if (level !== "off") state.ui.hint = `Zoom in on a planet${level === "all" ? ": small dots are moons of invented places" : ""}. Moons are drawn too close to it, and gravity of other bodies does not move them.`;

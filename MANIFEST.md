@@ -258,6 +258,8 @@ Simulation
 * src/ui/measure-panel.js - the panel for them authorized by D-v3-067.
 * src/dev/measure-check.js - headless check of the panel against Kepler's law authorized by D-v3-067.
 * src/ui/more-menu.js - menu with the rarer buttons authorized by D-v3-067.
+* src/ui/speed-panel.js - speed test on the map authorized by D-v3-068.
+* src/dev/speed-check.js - headless check of the speed test authorized by D-v3-068.
 * src/ui/solver-guide.js - explanation of the ways on the page authorized by D-v3-062.
 * src/dev/layers-check.js - headless check of the boundaries between layers authorized by D-v3-064.
 * src/dev/solvers-check.js - headless check of the ways to compute gravity authorized by D-v3-062.
@@ -295,6 +297,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/lives.js
 * src/app/news.js
 * src/app/switches.js
+* src/app/speedometer.js - frames and work per frame, authorized by D-v3-068.
 * src/app/measuring.js - what the Measure panel does, authorized by D-v3-067.
 * src/render/glyphs.js - object drawings authorized by D-v3-038.
 
