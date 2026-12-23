@@ -1,7 +1,7 @@
 // Opens a scene or a shared link, and moves a nebula through its years.
 import { decodeBodies, encodeBodies } from "../simulation/edit.js";
 import { NEBULAE, ageCenter, storyAt } from "../simulation/nebulae.js";
-import { fits, rulesOf } from "../simulation/rules.js";
+import { fits, rulesOf, speedOf } from "../simulation/rules.js";
 import { RETIRED, SCENES, getScene } from "../simulation/scenes.js";
 
 function showAbout({ about = "", source = null } = {}) {
@@ -54,6 +54,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       // Drop a shared start from the address, so a reload does not bring it back.
       if (location.hash) history.replaceState(null, "", location.pathname);
       loadScene(id);
+      state.ui.speed = speedOf(getScene(id));
     },
 
     // Opens the start in the address. Returns false if there is none, or a broken one.
@@ -77,6 +78,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       state.ui.adding = false;
       state.ui.zone = Boolean(rules?.zone);
       state.ui.sizes = Boolean(rules?.sizes);
+      state.ui.speed = speedOf(rules);
       state.ui.hint = "Opened from a link. Drag any body to a new place.";
       world.begin(bodies, match[1] === "twin");
       view.fit();

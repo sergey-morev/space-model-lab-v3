@@ -2615,6 +2615,23 @@ Boundaries:
 
 ---
 
+D-v3-079 - Events open faster
+
+Status: accepted by the owner
+Date: 2026-12-23
+
+Context:
+Since D-v3-078 the page opens at speed 1. Two black holes then need about two hours to merge.
+
+Decision:
+* Scenes of the group Events open at speed 10, all others at 1. The rule is speedOf in src/simulation/rules.js.
+* The speed is set each time a scene or a link is opened, also after the slider was moved. A link does so by the scene whose rules it carries. Restart keeps the speed.
+
+Boundaries:
+* Time step, forces and the speed test are unchanged. Nebulae open at 1 too and need about two hours for their whole story there; their timeline can be moved by hand.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2697,3 +2714,4 @@ Accepted:
 * D-v3-076 - The page itself is checked in a browser
 * D-v3-077 - Beauty: a glowing disc, tried on one black hole
 * D-v3-078 - Smooth motion, traces that stay, and slower time
+* D-v3-079 - Events open faster

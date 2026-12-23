@@ -1,3 +1,4 @@
+import { APP_CONFIG } from "../config.js";
 import { createRocks } from "./rocks.js";
 import { createCrowd } from "./crowd.js";
 import { createCluster } from "./clusters.js";
@@ -70,6 +71,10 @@ export function rulesOf(scene) {
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }
+
+// The speed a scene opens at. Events open faster, or the wait would be too long: at speed 1 two black holes need two hours to merge.
+const EVENT_SPEED = 10;
+export const speedOf = (scene) => (scene?.group === "events" ? EVENT_SPEED : APP_CONFIG.simulation.defaultSpeed);
 
 // Any list of bodies as it enters the simulation: known objects, warmed by their stars.
 export const prepare = (bodies, { lightAu }) => warmPlanets(dressAll(bodies), lightAu);
