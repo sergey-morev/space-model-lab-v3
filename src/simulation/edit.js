@@ -172,12 +172,16 @@ export function largestSeparation(bodies, others) {
 
 const rounded = (value) => (value === null ? "" : Number(value.toPrecision(12)));
 
+// Height over the map and speed up or down, where a galaxy has them (see through.js), stand at the end of a row after this mark.
+const HEIGHT = "z";
+
 // Five numbers per body, plus five cells describing its object if it has one, plus who it is if it is a known body,
 // plus mass, radius and temperature if they were set by separate sliders.
 export function encodeBodies(bodies) {
-  return bodies.map(({ mass, position, velocity, object }) => [
+  return bodies.map(({ mass, position, velocity, object, height, climb }) => [
     ...[mass, position.x, position.y, velocity.x, velocity.y].map(rounded),
-    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded), ...(object.named || object.own ? [object.named ?? ""] : []), ...(object.own ? [object.own.mass, object.own.radius, object.own.temperature].map((value) => rounded(value ?? null)) : [])] : [])
+    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded), ...(object.named || object.own ? [object.named ?? ""] : []), ...(object.own ? [object.own.mass, object.own.radius, object.own.temperature].map((value) => rounded(value ?? null)) : [])] : []),
+    ...(height === undefined ? [] : [HEIGHT, rounded(height), rounded(climb)])
   ].join(",")).join(";");
 }
 
@@ -196,12 +200,13 @@ function validRow(row) {
 // Object values outside their allowed range are clamped by the catalogue.
 export function decodeBodies(text) {
   const rows = String(text).split(";").map((row) => row.split(","));
-  if (rows.length > MAX_BODIES || !rows.every(validRow)) return null;
-  return rows.reduce((bodies, row) => {
+  const heights = rows.map((row) => (row.at(-3) === HEIGHT ? row.splice(-3).slice(1) : null));
+  if (rows.length > MAX_BODIES || !rows.every(validRow) || !heights.every((pair) => !pair || pair.every((cell, i) => isNumber(cell) && Math.abs(Number(cell)) <= [LIMITS[1], LIMITS[3]][i]))) return null;
+  return rows.reduce((bodies, row, i) => {
     const [mass, x, y, vx, vy] = row.slice(0, 5).map(Number);
     const [objectMass, radius, temperature, life] = row.slice(6, 10).map((cell) => (cell === "" ? undefined : Number(cell)));
     const own = row.length === 14 ? Object.fromEntries(["mass", "radius", "temperature"].map((name, i) => [name, Number(row[11 + i])])) : undefined;
     const what = row.length === 5 ? mass : createObject(row[5], { mass: objectMass, radius, temperature, life, named: row[10] || undefined, own });
-    return [...bodies, createBody(bodies, what, { x, y }, { x: vx, y: vy })];
+    return [...bodies, { ...createBody(bodies, what, { x, y }, { x: vx, y: vy }), ...(heights[i] && { height: Number(heights[i][0]), climb: Number(heights[i][1]) }) }];
   }, []);
 }

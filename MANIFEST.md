@@ -270,6 +270,8 @@ Simulation
 * src/dev/moons-check.js - headless check of moons, sizes and the asteroid switch authorized by D-v3-061.
 * src/render/gas.js - drawings of clouds where stars are born authorized by D-v3-057.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
+* src/simulation/through.js - galaxies that pass through each other from above authorized by D-v3-072.
+* src/simulation/mover.js - choice of the force that moves the bodies of a map authorized by D-v3-072.
 * src/simulation/discs.js - stars, slowing and merging of galaxies authorized by D-v3-052.
 * src/simulation/lens.js - light bent by masses authorized by D-v3-055.
 * src/simulation/lens-scenes.js - scenes with bent light authorized by D-v3-055.

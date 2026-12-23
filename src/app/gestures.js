@@ -1,9 +1,8 @@
 // Fingers and mouse on the map: moving, adding and throwing bodies, moving and zooming the map.
 // While a body is held nothing in the simulation changes; a finished gesture becomes one edit.
 import { APP_CONFIG } from "../config.js";
-import { solverOf } from "../physics/solvers/index.js";
-import { moveCluster } from "../simulation/clusters.js";
 import { MAX_BODIES, addBody, moveBody, placeBody } from "../simulation/edit.js";
+import { moveBodies } from "../simulation/mover.js";
 import { paceOf } from "../simulation/pace.js";
 import { discsFor, prepare } from "../simulation/rules.js";
 import { radiate } from "../simulation/waves.js";
@@ -41,11 +40,11 @@ export function initGestures({ canvas, state, view, findBody, edit, select }) {
     const index = bodies.findIndex((body) => body.id === id);
     const path = [bodies[index].position];
     const deadline = performance.now() + MAX_FORECAST_MS;
-    const { waves, clusters, calm, heavy, quick } = state.simulation;
+    const { waves, calm, heavy, quick } = state.simulation;
     const dt = APP_CONFIG.physics.timeStep * (waves ? 1 : paceOf(bodies, calm, heavy, quick));
     let future = bodies;
     for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-      future = clusters ? moveCluster(future, dt) : solverOf(state.simulation).step(future, dt, state.simulation);
+      future = moveBodies(future, dt, state.simulation);
       if (waves) future = radiate(future, dt, waves.config).bodies;
       if (step % 10 === 0) path.push(future[index].position);
     }

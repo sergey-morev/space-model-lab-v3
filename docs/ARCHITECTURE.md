@@ -60,6 +60,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 * rules.js says which features work in which scene. A scene is left out only with a written reason (D-v3-049).
 * scenes.js holds the scenes; the files next to it hold those of one topic. Presets and scenes are never changed while running.
 * edit.js returns new lists of bodies and never changes its input.
+* mover.js picks the force that moves the bodies of a map: clusters.js for clusters, through.js for galaxies that pass through each other from above, a solver everywhere else. Only through.js knows a height over the map; bodies carry it as height and climb.
 * Bodies pull and are pulled. Weightless points (asteroids, stars of galaxies, faint stars, gas) are only pulled. Moons run along known orbits and are only drawn.
 * diagnostics.js computes energy, momentum, angular momentum and center of mass for the page and for the checks.
 

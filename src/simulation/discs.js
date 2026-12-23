@@ -1,6 +1,7 @@
 import { createObject, describe } from "../objects/catalog.js";
 import { knownAs } from "../objects/known.js";
 import { setObject } from "./edit.js";
+import { climbOf, heightOf } from "./through.js";
 
 // Stars of galaxies, after Toomre and Toomre (1972): each galaxy is one heavy center, and its stars are
 // weightless points that feel all centers but not each other. That is enough for bridges and tails.
@@ -20,6 +21,7 @@ const JOINED = 0.2;
 const sizeOf = (body) => describe(body.object).radius;
 export const radiusOf = (body) => sizeOf(body) / SUN_RADII_PER_UNIT;
 const isGalaxy = (body) => body.object?.kind === "galaxy";
+export const coreOf = (body) => (isGalaxy(body) ? CORE * radiusOf(body) : 1e-3);
 
 function seed(body, count) {
   const known = knownAs(body.object.named, "galaxy");
@@ -34,7 +36,7 @@ function seed(body, count) {
     const along = round * Math.sqrt(1 - slant * slant) * (known?.round ? (i % 2 ? 1 : -1) : spin);
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
     return {
-      x: body.position.x + r * cos, y: body.position.y + r * sin,
+      x: body.position.x + r * cos, y: body.position.y + r * sin, z: heightOf(body), vz: climbOf(body),
       vx: body.velocity.x - along * sin + out * cos, vy: body.velocity.y + along * cos + out * sin,
       host: body.id, inner: r < 0.3 * radius, color: body.color
     };
@@ -57,6 +59,8 @@ export function refreshDiscs(discs, before, after) {
   discs.stars = [...discs.stars.filter((star) => star.host !== after.id), ...seed(after, discs.count)];
 }
 
+const hasHeight = (a, b) => "height" in a || "height" in b;
+
 function join(a, b) {
   const [heavy, light] = a.mass >= b.mass ? [a, b] : [b, a];
   const mass = a.mass + b.mass;
@@ -66,7 +70,8 @@ function join(a, b) {
   return {
     light, next: {
       ...next, name: `${heavy.name} and ${light.name}`,
-      position: { x: mean("position", "x"), y: mean("position", "y") }, velocity: { x: mean("velocity", "x"), y: mean("velocity", "y") }
+      position: { x: mean("position", "x"), y: mean("position", "y") }, velocity: { x: mean("velocity", "x"), y: mean("velocity", "y") },
+      ...(hasHeight(a, b) && { height: (a.mass * heightOf(a) + b.mass * heightOf(b)) / mass, climb: (a.mass * climbOf(a) + b.mass * climbOf(b)) / mass })
     }
   };
 }
@@ -79,11 +84,13 @@ function meet(simulation, dt) {
       const [a, b] = [bodies[i], bodies[j]];
       if (!isGalaxy(a) || !isGalaxy(b)) continue;
       const reach = radiusOf(a) + radiusOf(b);
-      const distance = Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
+      const distance = Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y, heightOf(a) - heightOf(b));
       if (distance >= reach) continue;
       const total = a.mass + b.mass;
-      const [vx, vy] = [a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y];
-      if (distance < JOINED * Math.max(radiusOf(a), radiusOf(b)) && vx * vx + vy * vy < 2 * total / distance) {
+      const soft = hasHeight(a, b) ? Math.hypot(coreOf(a), coreOf(b)) : 0; // what goes through the middle feels no point there
+      const [vx, vy, vz] = [a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y, climbOf(a) - climbOf(b)];
+      const square = vx * vx + vy * vy + vz * vz;
+      if (distance < JOINED * Math.max(radiusOf(a), radiusOf(b)) && square < 2 * total / Math.hypot(distance, soft)) {
         const { light, next } = join(a, b);
         simulation.bodies = bodies.filter((body) => body !== light).map((body) => (body.id === next.id ? next : body));
         discs.events += 1;
@@ -91,11 +98,11 @@ function meet(simulation, dt) {
         return;
       }
       const slowing = Math.min(1, FRICTION * (1 - distance / reach) * Math.sqrt(total / reach ** 3) * dt);
-      const push = (body, share) => ({ ...body, velocity: { x: body.velocity.x - share * slowing * vx, y: body.velocity.y - share * slowing * vy } });
+      const push = (body, share) => ({ ...body, velocity: { x: body.velocity.x - share * slowing * vx, y: body.velocity.y - share * slowing * vy }, ...("climb" in body && { climb: body.climb - share * slowing * vz }) });
       if (bodies === simulation.bodies) bodies = [...bodies];
       bodies[i] = push(a, b.mass / total);
       bodies[j] = push(b, -a.mass / total);
-      discs.lost += 0.5 * a.mass * b.mass / total * (vx * vx + vy * vy) * (1 - (1 - slowing) ** 2);
+      discs.lost += 0.5 * a.mass * b.mass / total * square * (1 - (1 - slowing) ** 2);
     }
   }
   simulation.bodies = bodies;
@@ -105,19 +112,22 @@ export function stepDiscs(simulation, dt) {
   meet(simulation, dt);
   // Centers in the middle of the step, stars half a step before and half a step after.
   const centers = simulation.bodies.map((body) => [
-    body.position.x - 0.5 * dt * body.velocity.x, body.position.y - 0.5 * dt * body.velocity.y, body.mass, isGalaxy(body) ? (CORE * radiusOf(body)) ** 2 : 1e-6
+    body.position.x - 0.5 * dt * body.velocity.x, body.position.y - 0.5 * dt * body.velocity.y, body.mass, coreOf(body) ** 2, heightOf(body) - 0.5 * dt * climbOf(body)
   ]);
   for (const star of simulation.discs.stars) {
     star.x += 0.5 * dt * star.vx;
     star.y += 0.5 * dt * star.vy;
-    for (const [x, y, mass, core] of centers) {
-      const [dx, dy] = [x - star.x, y - star.y];
-      const square = dx * dx + dy * dy + core;
+    star.z += 0.5 * dt * star.vz;
+    for (const [x, y, mass, core, z] of centers) {
+      const [dx, dy, dz] = [x - star.x, y - star.y, z - star.z];
+      const square = dx * dx + dy * dy + dz * dz + core;
       const pull = mass / (square * Math.sqrt(square)) * dt;
       star.vx += pull * dx;
       star.vy += pull * dy;
+      star.vz += pull * dz;
     }
     star.x += 0.5 * dt * star.vx;
     star.y += 0.5 * dt * star.vy;
+    star.z += 0.5 * dt * star.vz;
   }
 }

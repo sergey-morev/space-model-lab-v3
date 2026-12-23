@@ -6,7 +6,7 @@ import { growth, largestOf, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
 import { drawCluster, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
-import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers } from "./labels.js";
+import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
@@ -288,7 +288,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const fewAdded = state.simulation.bodies.filter(({ id }) => id.startsWith("added-")).length <= 5;
     const named = ({ id, mass }) => id === state.ui.selectedBodyId || (fewAdded && id.startsWith("added-")) || (clusters ? mass >= 1e12 : !names || names.includes(id) || mass >= 1e5);
     const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: bodyScreenRadius };
-    drawLabels(context, state.simulation.bodies.filter(named), marks);
+    drawLabels(context, state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), marks);
     if (picture) return;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);
     if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, ratio);

@@ -22,6 +22,8 @@ export const EXCEPTIONS = Object.freeze({
   galaxies: (scene) => (scene?.galaxies || scene?.clusters ? null : "a galaxy is millions of times larger than this map"),
   // Galaxies show their stars, slow each other down and merge.
   merging: (scene) => (scene?.clusters ? "galaxies in a cluster rush past each other too fast to merge, and their stars are too small to see" : scene?.still ? "nothing moves" : scene?.galaxies ? null : "no galaxies here"),
+  // Galaxies come from above, through the plane of the map.
+  through: (scene) => (scene?.through ? null : scene?.galaxies ? "these galaxies meet in the plane of the map" : "nothing on this map leaves its plane"),
   // Invisible mass, hot gas and small galaxies.
   clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map"),
   // A swarm of faint old stars.
@@ -53,7 +55,7 @@ export function rulesOf(scene) {
     lightAu: EXCEPTIONS.light(scene) ? null : scene?.au ?? 1, // in invented scenes one unit counts as 1 AU
     nearTides: EXCEPTIONS.tearing(scene) ? null : scene?.tides ?? NEAR_TIDES,
     galaxies: !EXCEPTIONS.galaxies(scene),
-    clusters: !EXCEPTIONS.clusters(scene), merging: !EXCEPTIONS.merging(scene),
+    clusters: !EXCEPTIONS.clusters(scene), merging: !EXCEPTIONS.merging(scene), through: !EXCEPTIONS.through(scene),
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),

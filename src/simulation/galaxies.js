@@ -2,13 +2,15 @@ import { PALETTE } from "../objects/catalog.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { UNIT_AU } from "./discs.js";
 import { line } from "./exhibits.js";
-import { body, inRestFrame, pathAt } from "./real-systems.js";
+import { body, daysPerUnit, inRestFrame, pathAt } from "./real-systems.js";
 
 // Galaxies: a separate world, because one unit of its maps is 50,000 light-years.
 const NOTE = "One unit is 50,000 light-years. Centers pull, stars are weightless points (Toomre and Toomre 1972). Flat, without gas and dark matter. The slowing of merging galaxies is our own simple rule. Paths are chosen to show the shapes, not fitted to pictures.";
 const TOOMRE = ["Toomre and Toomre, 1972", "https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract"];
 
 const galaxy = (id, known, name = GALAXIES[known].name, values = {}) => body(id, name, "galaxy", { ...PALETTE.find((item) => item.id === known).object, ...values });
+
+const sized = (lightYears) => PALETTE.find((item) => item.id === "spiral").object.radius * lightYears / GALAXIES.spiral.lightYears;
 
 // Two galaxies on their way to a first meeting, already bound to each other: q is the closest distance their centers would reach without friction.
 function approach([a], [b], { q, e = 0.9, from, angle = 2.4 }) {
@@ -17,6 +19,18 @@ function approach([a], [b], { q, e = 0.9, from, angle = 2.4 }) {
     { ...a, position: { x: -x * b.mass / (a.mass + b.mass), y: -y * b.mass / (a.mass + b.mass) } },
     { ...b, position: { x: x * a.mass / (a.mass + b.mass), y: y * a.mass / (a.mass + b.mass) }, velocity: { x: vx, y: vy } }
   ]);
+}
+
+// One galaxy falls onto another from above, out of the map, and goes through its middle.
+// "from" is the height at the start, km the speed in km/s, lean how far the path leans over, in degrees.
+export const KM_PER_SECOND = daysPerUnit(UNIT_AU) * 86400 / (UNIT_AU * 1.495978707e8); // in units of the map
+function dive([target], [companion], { from, km, lean }) {
+  const angle = lean * Math.PI / 180;
+  const speed = km * KM_PER_SECOND;
+  return [
+    { ...target, height: 0, climb: 0 },
+    { ...companion, position: { x: -from * Math.tan(angle), y: 0 }, velocity: { x: speed * Math.sin(angle), y: 0 }, height: from, climb: -speed * Math.cos(angle) }
+  ];
 }
 
 export const GALAXY_SCENES = [
@@ -55,6 +69,14 @@ export const GALAXY_SCENES = [
     about: "Both galaxies are the same, but one turns along with the flyby and the other against it. Stars that move along with the passing galaxy feel its pull for a long time and are thrown into a tail. Stars that move against it are pulled back and forth, and little is left of it.",
     source: TOOMRE,
     bodies: approach(galaxy("along", "spiral", "Turns along"), galaxy("against", "spiral-back", "Turns against", { life: 0.99 }), { q: 1.1, from: 3.4 })
+  },
+  {
+    id: "cartwheel", through: true, quick: 0.2, view: { x: 3, y: 2.4 },
+    hint: "A galaxy falls through another one from above. Restart and drag the companion aside: the ring grows lopsided.",
+    note: "One unit is 50,000 light-years. You look at the disc from above, and the companion comes down towards it; its name tells how high it is. Centers pull, stars are weightless points. No gas, no dark matter. Mass of the companion, its path and the size of the disc before the hit are our choice.",
+    about: "The Cartwheel, 500 million light-years away, was hit almost in the middle by a smaller galaxy. For a moment its pull draws all stars inwards. They swing back, the inner ones first, and crowd together in a ring that runs outwards. The stars themselves do not travel with it: the ring is a wave, like one in a pond. A second ring follows. Today the ring is some 140,000 light-years wide. Here it gets there in about 230 million years. Published models give less than 250 million, NASA speaks of about 400 million. Without gas there are no new stars and no spokes.",
+    source: ["Webb and the Cartwheel, NASA, 2022", "https://science.nasa.gov/missions/webb/webb-captures-stellar-gymnastics-in-the-cartwheel-galaxy/"],
+    bodies: dive(galaxy("cartwheel", "spiral", "Cartwheel", { mass: 3e11, radius: sized(68000) }), galaxy("companion", "elliptical", "Companion", { mass: 1e11, radius: sized(28000) }), { from: 3.2, km: 900, lean: 14 })
   },
   {
     id: "galaxy-lab", adding: true, view: { x: 3, y: 2.4 },

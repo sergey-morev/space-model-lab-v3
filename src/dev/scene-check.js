@@ -30,8 +30,8 @@ const markup = readFileSync(new URL("../../index.html", import.meta.url), "utf8"
 const tabs = [...markup.matchAll(/id="scene-([^"]+)" type="button"/g)].map((match) => match[1]);
 check("the page has one tab per scene, in order", tabs.join() === SCENES.map((scene) => scene.id).join(), tabs.length);
 
-// Clusters have a force of their own: clusters-check.js. The feeding scene loses bodies on purpose: tides-check.js runs it with its own rules.
-for (const { id, bodies: first, twin: hasTwin, galaxies, calm } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && !scene.clusters && scene.id !== "feeding")) {
+// Clusters and galaxies seen from above have a force of their own: clusters-check.js, galaxies-check.js. The feeding scene loses bodies on purpose: tides-check.js runs it with its own rules.
+for (const { id, bodies: first, twin: hasTwin, galaxies, calm } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && !scene.clusters && !scene.through && scene.id !== "feeding")) {
   const energy = computeTotalEnergy(first);
   let peak = 0;
   let twin = makeTwin(first);
