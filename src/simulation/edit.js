@@ -36,9 +36,10 @@ export function circularOrbitVelocity(host, position, mass) {
 function dress(body, object) {
   const view = describe(object);
   const added = /^added-(\d+)$/.exec(body.id);
+  const exhibit = body.id.startsWith("show-");
   return {
     ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, progress: view.progress,
-    name: added ? `${view.label} +${added[1]}` : body.name
+    name: added ? `${view.label} +${added[1]}` : exhibit ? view.label : body.name
   };
 }
 
@@ -110,11 +111,12 @@ export function encodeBodies(bodies) {
   ].join(",")).join(";");
 }
 
+const MAX_MASS = 1e7; // the giant black hole in the center of the Galaxy fits
 const isNumber = (cell) => cell.trim() !== "" && Number.isFinite(Number(cell));
 
 function validRow(row) {
   const motion = row.slice(0, 5);
-  if (!motion.every((cell) => isNumber(cell) && Math.abs(Number(cell)) <= 1000) || !(Number(row[0]) > 0)) return false;
+  if (!motion.every((cell, i) => isNumber(cell) && Math.abs(Number(cell)) <= (i === 0 ? MAX_MASS : 1000)) || !(Number(row[0]) > 0)) return false;
   return row.length === 5 || (row.length === 10 && isKind(row[5]) && isNumber(row[6]) && row.slice(7).every((cell) => cell === "" || isNumber(cell)));
 }
 

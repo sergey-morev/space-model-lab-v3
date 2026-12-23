@@ -90,7 +90,7 @@ v3 is not:
 * a real astronomical prediction system
 * a NASA ephemeris tool
 * a relativistic simulator
-* a black-hole simulator (heavy bodies are drawn as black holes, but gravity stays Newtonian)
+* a black-hole simulator (heavy bodies are drawn as black holes, but gravity stays Newtonian; only the event scenes of D-v3-043 and D-v3-045 add approximate wave losses, mergers and torn bodies)
 * an eclipse predictor
 * a mission planner
 * a 3D engine
@@ -144,7 +144,7 @@ Expected model:
 * gravitational softening in world units
 * Velocity Verlet / Kick-Drift-Kick style integration
 * centralized initial presets
-* no collision behavior by default
+* no collision behavior by default (except in the event scenes of D-v3-043 and D-v3-045)
 
 The physics model must be honest about its limits.
 
@@ -251,7 +251,7 @@ The following must not be implemented without explicit future decision:
 * event horizon behavior
 * black-hole-specific physics
 * wormholes
-* relativistic effects
+* relativistic effects beyond D-v3-043 and D-v3-045
 * real ephemerides
 * eclipse prediction
 * mission planning

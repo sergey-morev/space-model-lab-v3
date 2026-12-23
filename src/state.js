@@ -11,6 +11,10 @@ export function createAppState() {
       edited: false,
       twin: null,
       daysPerUnit: null,
+      waves: null,
+      tides: null,
+      still: false,
+      rules: null, // id of the scene whose special rules apply, kept in shared links
       note: "Educational normalized Newtonian N-body sandbox."
     },
     diagnostics: {

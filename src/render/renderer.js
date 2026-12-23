@@ -2,12 +2,12 @@ import { worldToScreen } from "./camera.js";
 import { drawGlyph } from "./glyphs.js";
 
 const TRAIL_LIMIT = 150;
+const RIPPLE_CHUNK = 6;
 const STAR_BASE_COUNT = 120;
 const STAR_MAX_COUNT = 240;
 
-export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
+export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio = null, trails = new Map(), picture = false } = {}) {
   const context = canvas.getContext("2d");
-  const trails = new Map();
   let lastTrailStep = -1;
   let starCache = {
     width: 0,
@@ -16,6 +16,7 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
   };
 
   function pixelRatio() {
+    if (fixedRatio) return fixedRatio;
     const cssWidth = canvas.clientWidth || canvas.width || 1;
     return Math.max(1, canvas.width / cssWidth);
   }
@@ -116,7 +117,7 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
   }
 
   function drawTrails(state, camera) {
-    updateTrails(state);
+    if (!picture) updateTrails(state);
 
     context.save();
     context.lineCap = "round";
@@ -152,6 +153,132 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
       }
     }
 
+    context.restore();
+  }
+
+  // Gravitational waves leave a pair as a two-armed spiral. Older waves are farther out and fainter.
+  function drawRipples({ waves, time }, camera) {
+    const { history, merged, config } = waves;
+    const size = { width: canvas.width, height: canvas.height };
+    const ratio = pixelRatio();
+    const origin = worldToScreen(merged?.position ?? camera.waveCenter, camera, size);
+    const far = Math.hypot(size.width, size.height);
+    const first = history.findIndex((item) => (time - item.time) * config.ripple * camera.zoom < far);
+    context.save();
+    context.strokeStyle = "#8edbc8";
+    context.lineWidth = 1.5 * ratio;
+    for (let i = Math.max(0, first); first >= 0 && i < history.length - 1; i += RIPPLE_CHUNK) {
+      const chunk = history.slice(i, i + RIPPLE_CHUNK + 1);
+      if (chunk[0].strength < 0.004) continue;
+      const reach = (time - chunk[0].time) * config.ripple;
+      context.globalAlpha = Math.min(0.8, 1.1 * chunk[0].strength) / (1 + 0.35 * reach);
+      for (const arm of [0, Math.PI]) {
+        context.beginPath();
+        for (let k = 0; k < chunk.length - 1; k += 1) {
+          // Fast turns get extra points between samples, so that the spiral stays round.
+          const turn = Math.atan2(Math.sin(chunk[k + 1].angle - chunk[k].angle), Math.cos(chunk[k + 1].angle - chunk[k].angle));
+          const parts = Math.max(1, Math.min(12, Math.ceil(Math.abs(turn) / 0.08)));
+          for (let part = k ? 1 : 0; part <= parts; part += 1) {
+            const sent = chunk[k].time + (chunk[k + 1].time - chunk[k].time) * part / parts;
+            const angle = chunk[k].angle + turn * part / parts + arm;
+            const radius = (time - sent) * config.ripple * camera.zoom;
+            context.lineTo(origin.x + radius * Math.cos(angle), origin.y + radius * Math.sin(angle));
+          }
+        }
+        context.stroke();
+      }
+    }
+    // Two neutron stars also throw out a cloud that glows gold for much longer.
+    const cloud = merged?.thrown ? 1 - (time - merged.time) / 6 : 0;
+    if (cloud > 0) {
+      const radius = (1.05 - cloud ** 3) * 0.9 * config.ripple * camera.zoom;
+      const gold = context.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius);
+      gold.addColorStop(0, "#ffd98a");
+      gold.addColorStop(0.6, "#e08a4a");
+      gold.addColorStop(1, "#7a3cff00");
+      context.globalAlpha = 0.6 * cloud;
+      context.fillStyle = gold;
+      context.beginPath();
+      context.arc(origin.x, origin.y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+    const flash = merged ? 1 - (time - merged.time) / 0.6 : 0;
+    if (flash > 0) {
+      const radius = (1.6 - flash) * 0.37 * config.ripple * camera.zoom;
+      const glow = context.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius);
+      glow.addColorStop(0, "#ffffff");
+      glow.addColorStop(0.3, "#bff3e6");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      context.globalAlpha = 0.75 * flash;
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(origin.x, origin.y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+  }
+
+  // Gas that was torn off. It turns from its own color to orange, white and blue as it heats up.
+  function drawGas({ debris }, camera) {
+    const size = { width: canvas.width, height: canvas.height };
+    const ratio = pixelRatio();
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    for (const { x, y, heat, bound, color } of debris) {
+      const at = worldToScreen({ x, y }, camera, size);
+      const width = (heat > 0.6 ? 2.4 : 3) * ratio;
+      context.globalAlpha = bound ? 0.45 + 0.4 * heat : 0.35;
+      context.fillStyle = heat < 0.12 ? color : heat < 0.45 ? "#ff8a3d" : heat < 0.75 ? "#ffd9a0" : "#bcd8ff";
+      context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+    }
+    context.restore();
+  }
+
+  // The inner disc flares up when gas falls in.
+  function drawFlare(body, heat, camera) {
+    const screen = projectBody(body, camera);
+    const radius = bodyScreenRadius(body) * (2.5 + 3 * heat);
+    const glow = context.createRadialGradient(screen.x, screen.y, 0, screen.x, screen.y, radius);
+    glow.addColorStop(0, "#dcebff");
+    glow.addColorStop(0.45, "#ffb066");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.save();
+    context.globalAlpha = 0.85 * Math.min(1, heat);
+    context.fillStyle = glow;
+    context.beginPath();
+    context.arc(screen.x, screen.y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  // Exhibits: each drawing fills its cell, with the name underneath.
+  function drawExhibits(bodies, camera) {
+    const cell = camera.zoom;
+    const unit = cell / 108;
+    context.save();
+    context.textAlign = "center";
+    context.textBaseline = "top";
+    for (const body of bodies) {
+      const at = projectBody(body, camera);
+      const y = at.y - 0.07 * cell;
+      const scale = unit * ({ supernova: 0.45, nebula: 0.6, protostar: 1.2, magnetar: 1.05 }[body.glyph] ?? 1.25);
+      if (body.id === camera.selectedBodyId && !picture) {
+        context.beginPath();
+        context.roundRect(at.x - 0.48 * cell, at.y - 0.54 * cell, 0.96 * cell, 1.08 * cell, 0.06 * cell);
+        context.strokeStyle = "#8edbc8";
+        context.lineWidth = 1.5 * pixelRatio();
+        context.stroke();
+      }
+      drawGlyph(context, body.glyph, { x: at.x, y, r: body.visualRadius * scale, ratio: scale, color: body.color, progress: body.progress ?? 0, time: glyphTime() });
+      const font = Math.min(0.105 * cell, 15 * pixelRatio());
+      context.font = `${font}px system-ui, sans-serif`;
+      context.fillStyle = "#e4e4e4";
+      context.fillText(body.name, at.x, at.y + 0.35 * cell, 0.96 * cell);
+      if (body.caption) {
+        context.fillStyle = "#9a9a9a";
+        context.fillText(body.caption, at.x, at.y + 0.35 * cell + 1.25 * font, 0.96 * cell);
+      }
+    }
     context.restore();
   }
 
@@ -349,7 +476,7 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
 
     for (const body of state.simulation.bodies) {
       const screen = projectBody(body, camera);
-      const hitRadius = Math.max(bodyScreenRadius(body) + 8 * pixelRatio(), 12 * pixelRatio());
+      const hitRadius = state.simulation.still ? 0.5 * camera.zoom : Math.max(bodyScreenRadius(body) + 8 * pixelRatio(), 12 * pixelRatio());
       const distance = Math.hypot(point.x - screen.x, point.y - screen.y);
 
       if (distance <= hitRadius && distance < nearestDistance) {
@@ -368,7 +495,22 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
       ...camera,
       selectedBodyId: state.ui.selectedBodyId
     };
+    if (state.simulation.still) {
+      drawExhibits(state.simulation.bodies, renderCamera);
+      return;
+    }
+    if (state.simulation.waves) {
+      const { barycenter } = state.diagnostics.current;
+      drawRipples(state.simulation, { ...renderCamera, waveCenter: barycenter });
+    }
     drawTrails(state, renderCamera);
+    if (state.simulation.tides) {
+      drawGas(state.simulation.tides, renderCamera);
+      for (const body of state.simulation.bodies) {
+        const heat = state.simulation.tides.heat.get(body.id);
+        if (heat > 0.02) drawFlare(body, heat, renderCamera);
+      }
+    }
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);
     }
@@ -382,8 +524,9 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
         drawLine(overlay.arrow, "#8edbc8", 2);
       }
     }
-    drawBarycenterMarker(state, renderCamera);
+    if (!picture) drawBarycenterMarker(state, renderCamera);
     drawLabels(state.simulation.bodies, renderCamera);
+    if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);
   }
 
@@ -392,5 +535,5 @@ export function createRenderer(canvas, { glyphTime = () => 0 } = {}) {
     lastTrailStep = -1;
   }
 
-  return { draw, findBodyAtPoint, resetPresentation };
+  return { draw, findBodyAtPoint, resetPresentation, trails };
 }

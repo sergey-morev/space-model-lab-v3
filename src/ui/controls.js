@@ -18,7 +18,8 @@ export function initControls(options) {
     onToggleFollow,
     onDelete,
     onToggleTwin,
-    onShare
+    onShare,
+    onSavePicture
   } = options;
 
   const elements = new Map();
@@ -53,7 +54,8 @@ export function initControls(options) {
   }
 
   // Real systems have a real clock.
-  function formatRealTime(days) {
+  function formatRealTime(days, inSeconds) {
+    if (inSeconds) return `${(days * 86400).toFixed(3)} seconds`;
     const [value, unit] = days >= 730 ? [days / 365.25, "years"] : days >= 3 ? [days, "days"] : [days * 24, "hours"];
     return `${value.toFixed(1)} ${unit}`;
   }
@@ -95,6 +97,7 @@ export function initControls(options) {
     });
   }
   element("share-link").addEventListener("click", onShare);
+  element("save-picture").addEventListener("click", () => onSavePicture());
   speedControl.addEventListener("input", () => {
     onSpeedChange(Number(speedControl.value));
     speedControl.value = String(state.ui.speed);
@@ -127,8 +130,11 @@ export function initControls(options) {
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
-    element("delete-body").disabled = !selectedBody;
-    element("toggle-follow").disabled = !selectedBody;
+    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || simulation.still);
+    // Exhibits stay in place: they can be studied and changed, but not moved or removed.
+    for (const id of ["toggle-adding", "object-kind", "share-link", "toggle-run"]) element(id).disabled = Boolean(simulation.still);
+    element("delete-body").disabled = !selectedBody || Boolean(simulation.still);
+    element("toggle-follow").disabled = !selectedBody || Boolean(simulation.still);
     element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
     // A relative drift means nothing when the reference energy is close to zero.
     const drift = diagnostics.comparison?.relativeEnergyDrift;
@@ -201,7 +207,7 @@ export function initControls(options) {
 
     text("footer-mode", mode);
     element("run-status-dot").classList.toggle("paused", state.ui.paused);
-    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit) : time);
+    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
     text("footer-selected", selectedLabel);

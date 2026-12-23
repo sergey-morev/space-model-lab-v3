@@ -1711,6 +1711,84 @@ Boundaries
 
 ---
 
+D-v3-043 - Black hole merger with gravitational waves
+
+Status: ACCEPTED
+Date: 2026-12-22
+
+Context
+
+The owner approved a separate mode in which two black holes approach, merge and lose mass, and asked for the field guide to grow along with the page.
+
+Decision
+
+* One scene, Black hole merger, adds energy loss to gravitational waves on top of Newton's gravity. The rate for a circular orbit is the one derived by Peters in 1964. The code is in src/simulation/waves.js, outside src/physics.
+* Two holes join at 2.5 G M / c^2. The distance was chosen so that GW150914 ends near its measured 250 Hz. Mass lost follows the exact limit for a tiny partner and 4.8% for equal holes without spin.
+* src/dev/waves-check.js joins the automatic run. It compares the scene with Peters' formula and with the published GW150914: time from 35 Hz to the merger, final tone and final mass.
+* The field guide gains entries on gravitational waves and telescopes, with links to sources.
+
+Boundaries
+
+* Every other scene stays purely Newtonian. The force law, integrator, time step, softening and both accepted presets are unchanged.
+* Only black holes send out waves and merge. Spin, recoil, and the extra loss on uneven orbits are left out. The last orbits need Einstein's full theory.
+* The ringing after the merger uses the tone and damping of a hole spinning at about 0.7 of the limit.
+* Ripples and the flash are drawings. Real waves are invisible and would not fit on the map.
+* The twin is switched off in this scene, and shared links keep the waves.
+
+---
+
+D-v3-044 - Objects side by side, pictures and self-repair
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked for one tab with every object to tap, study and share as a picture, and for the three ways a star can end. After an update the page also failed for a while on the owner's laptop.
+
+Decision
+
+* A new group, Objects. All objects shows every kind; Three endings plays the lives of stars born with 1, 12 and 40 Suns side by side. Nothing moves or attracts in these scenes.
+* Save picture makes a 1080 by 1920 image of any scene, with the page address. Phones open the share sheet, computers download the file.
+* Star readouts name the remnant the star will leave.
+* If the page fails to start, it fetches every file anew and reloads, twice at most, then shows a message. The likely cause of the failure is a browser mixing cached files of two releases. This was reproduced in a test, not observed on the laptop.
+
+Boundaries
+
+* Sizes on these tabs are symbolic. The borders between endings, 8 and 20 Suns, are simplified.
+* The repair works from this release on: an older cached page does not contain it.
+
+---
+
+D-v3-045 - Events: torn bodies, discs, neutron star mergers, sound; center of the Galaxy
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked for objects pulled into a black hole, a disc that heats up, discs of neutron stars, mergers of other objects, the sound of a merger, and stars around the center of the Galaxy.
+
+Decision
+
+* A new group, Events, holds the supernova and every scene that adds something to Newton's gravity.
+* Torn apart: a body closer than a set distance to a black hole or neutron star is removed. Half of its mass goes to the eater, half is lost. A neutron star above 2.2 Suns becomes a black hole.
+* Neutron star disc: a star feeds a lasting disc.
+* Neutron star merger and Hole and neutron star use the wave loss of D-v3-043, with contact when the surfaces touch. Total masses follow GW170817 and GW200115.
+* Sound plays the frequency of the waves; it starts only after a tap. The black hole merger is raised four times to be heard on small speakers.
+* Center of the Galaxy joins Real systems: S2, S38 and S55 around 4.3 million Suns, compared in scene-check with the published period and size of S2.
+* src/dev/tides-check.js joins the automatic run.
+
+Boundaries
+
+* Gas is a drawing: weightless points with friction, not a fluid. Distances for tearing are chosen for the picture, not computed from sizes.
+* In the disc scene the drawn gas does not change the masses.
+* How GW170817's mass was shared, its remnant and the 2.2 Sun limit are uncertain. 1.46 and 1.27 Suns is one split that fits the published ranges.
+* Relativistic precession and light effects near the center of the Galaxy are left out. Orbits are drawn flat, not as seen from Earth.
+* src/physics, the time step, softening and both accepted presets are unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1757,3 +1835,6 @@ Accepted:
 * D-v3-040 - Phone layout puts sliders next to the map
 * D-v3-041 - Real systems and scene groups
 * D-v3-042 - Age for everything that ages
+* D-v3-043 - Black hole merger with gravitational waves
+* D-v3-044 - Objects side by side, pictures and self-repair
+* D-v3-045 - Events: torn bodies, discs, neutron star mergers, sound; center of the Galaxy

@@ -11,14 +11,20 @@ import { daysPerUnit } from "./simulation/real-systems.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
+import { arrange } from "./simulation/still.js";
+import { createTides } from "./simulation/tides.js";
+import { createWaves, radiate } from "./simulation/waves.js";
 import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
+import { drawPicture, savePicture } from "./ui/picture.js";
+import { createSound } from "./ui/sound.js";
+import { initWavePanel } from "./ui/wave-panel.js";
 
 const MIN_STEPS_PER_TICK = 1;
 const MAX_STEPS_PER_TICK = 30;
-const MIN_CAMERA_ZOOM = 2;
+const MIN_CAMERA_ZOOM = 0.2;
 const MAX_CAMERA_ZOOM = 4000;
 const CAMERA_ZOOM_FACTOR = 1.25;
 const CAMERA_FIT_MARGIN = 0.42;
@@ -27,6 +33,7 @@ const FORECAST_STEPS = 1500;
 const MAX_FORECAST_MS = 6;
 const MAX_STEPPING_MS = 12;
 const LIFE_SECONDS = 24; // a whole star life, when played
+const LIFE_REST_MS = 4000; // before lives in a still scene start over
 
 const canvas = document.getElementById("space-canvas");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,7 +46,7 @@ const tickClock = createTickClock();
 
 let start = { bodies: [], twin: false };
 let gesture = null;
-let life = null; // { id, lastMs } while a star life is played; id is null for the object not yet added
+let life = null; // { ids, lastMs, restMs } while lives are played; an id is null for the object not yet added
 const inferred = new Map(); // objects guessed for bodies that came with a mass only
 let cameraAdjusted = false;
 let pixelRatio = 1;
@@ -56,7 +63,13 @@ function snapshotOf(bodies) {
 function updateDiagnosticsCurrent() {
   const current = snapshotOf(state.simulation.bodies);
   state.diagnostics.current = current;
-  state.diagnostics.comparison = compareInvariantSnapshot(state.diagnostics.reference, current);
+  const { reference } = state.diagnostics;
+  const comparison = compareInvariantSnapshot(reference, current);
+  // Energy carried away by waves is not an error of the simulation.
+  const radiated = state.simulation.waves?.radiated;
+  state.diagnostics.comparison = radiated
+    ? { ...comparison, relativeEnergyDrift: Math.abs((current.totalEnergy + radiated - reference.totalEnergy) / reference.totalEnergy) }
+    : comparison;
   state.diagnostics.twinSeparation = state.simulation.twin
     ? largestSeparation(state.simulation.bodies, state.simulation.twin)
     : null;
@@ -93,20 +106,36 @@ function changeObject(id, object, { played = false } = {}) {
     start = { ...start, bodies: setObject(start.bodies, id, object) };
     simulation.edited = true;
   }
-  state.diagnostics.reference = snapshotOf(simulation.bodies);
+  restartDrift();
+}
+
+function restartDrift() {
+  if (state.simulation.waves) state.simulation.waves.radiated = 0;
+  state.diagnostics.reference = snapshotOf(state.simulation.bodies);
   updateDiagnosticsCurrent();
 }
 
 function playLife(nowMs) {
   if (!life) return;
-  const object = objectOf(life.id);
-  if ((life.id !== null && !bodyById(life.id)) || object.life === null || object.life >= 1) {
-    life = null;
-    return;
-  }
   const elapsed = Math.min(100, Math.max(0, nowMs - (life.lastMs ?? nowMs)));
   life.lastMs = nowMs;
-  if (elapsed > 0) changeObject(life.id, setSlider(object, "life", Math.min(1, object.life + elapsed / 1000 / LIFE_SECONDS)), { played: true });
+  const living = life.ids.filter((id) => (id === null || bodyById(id)) && objectOf(id).life !== null && objectOf(id).life < 1);
+  if (living.length === 0) {
+    if (!state.simulation.still || life.ids.length < 2) {
+      life = null;
+      return;
+    }
+    life.restMs = (life.restMs ?? 0) + elapsed;
+    if (life.restMs < LIFE_REST_MS) return;
+    life.restMs = 0;
+    for (const id of life.ids) changeObject(id, setSlider(objectOf(id), "life", 0), { played: true });
+    return;
+  }
+  if (elapsed === 0) return;
+  for (const id of living) {
+    const object = objectOf(id);
+    changeObject(id, setSlider(object, "life", Math.min(1, object.life + elapsed / 1000 / LIFE_SECONDS)), { played: true });
+  }
 }
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
@@ -116,6 +145,8 @@ function begin(bodies, twin) {
   state.simulation.twin = twin ? makeTwin(bodies) : null;
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
+  if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
+  if (state.simulation.tides) state.simulation.tides = createTides(state.simulation.tides.config);
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
   }
@@ -150,6 +181,16 @@ function resizeCanvas() {
 }
 
 function fitCamera(view) {
+  if (state.simulation.still) {
+    // Exhibits fill the map in whatever shape it has.
+    const margin = 44 * (window.devicePixelRatio || 1);
+    const { bodies: placed, zoom } = arrange(state.simulation.bodies, { width: canvas.width - margin / 2, height: canvas.height - margin });
+    state.simulation.bodies = placed;
+    Object.assign(state.camera, { center: { x: 0, y: -0.2 * margin / zoom }, zoom });
+    cameraAdjusted = false;
+    state.ui.following = false;
+    return;
+  }
   const { bodies } = state.simulation;
   const center = state.diagnostics.current?.barycenter;
   state.camera.center = center?.finite ? { x: center.x, y: center.y } : { x: 0, y: 0 };
@@ -163,12 +204,13 @@ function fitCamera(view) {
 
 // Some scenes open with a star life already playing.
 function playSceneLife(scene) {
-  life = scene.life && !reducedMotion ? { id: scene.life, lastMs: null } : null;
+  life = scene.life && !reducedMotion ? { ids: scene.life, lastMs: null } : null;
 }
 
 function showAbout({ about = "", source = null } = {}) {
   document.getElementById("scene-about").hidden = !about;
   document.getElementById("scene-about-text").textContent = about;
+  document.getElementById("scene-source").parentElement.hidden = !source;
   if (source) {
     const link = document.getElementById("scene-source");
     link.textContent = source[0];
@@ -176,9 +218,18 @@ function showAbout({ about = "", source = null } = {}) {
   }
 }
 
+// Special rules of a scene: real time, waves, tides, or no motion at all.
+function rulesOf(scene) {
+  return {
+    daysPerUnit: scene?.au ? daysPerUnit(scene.au) : null, waves: scene?.waves ? createWaves(scene.waves) : null,
+    tides: scene?.tides ? createTides(scene.tides) : null, still: Boolean(scene?.still),
+    rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
+  };
+}
+
 function loadScene(id) {
   const scene = getScene(id);
-  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, daysPerUnit: scene.au ? daysPerUnit(scene.au) : null });
+  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rulesOf(scene) });
   state.ui.sceneGroup = scene.group;
   showAbout(scene);
   select(null);
@@ -190,17 +241,19 @@ function loadScene(id) {
 }
 
 function loadLink() {
-  const match = /^#(start|twin)=(.+)$/.exec(location.hash);
+  const match = /^#([a-z0-9-]+)=(.+)$/.exec(location.hash);
   let bodies = null;
   try {
     bodies = match && decodeBodies(decodeURIComponent(match[2]));
   } catch {
     // A malformed escape is treated as an invalid link.
   }
-  if (!bodies) {
+  const plain = match && ["start", "twin"].includes(match[1]);
+  const rules = match && SCENES.find((scene) => scene.id === (match[1] === "waves" ? "merger" : match[1]) && rulesOf(scene).rules);
+  if (!bodies || (!plain && !rules)) {
     return false;
   }
-  Object.assign(state.simulation, { presetId: "shared-link", note: "Opened from a shared link.", edited: true, daysPerUnit: null });
+  Object.assign(state.simulation, { presetId: "shared-link", note: rules?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(rules) });
   showAbout();
   select(null);
   life = null;
@@ -241,6 +294,7 @@ function panBy(from, to) {
 
 // The bodies as they would be if the current gesture ended now.
 function gestureResult() {
+  if (state.simulation.still) return null;
   const { bodies } = state.simulation;
   if (gesture?.kind === "move" && gesture.dragged) {
     const at = screenToWorld(gesture.to, state.camera, viewport());
@@ -266,6 +320,7 @@ function forecast(bodies, id) {
   let future = bodies;
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
     future = integrateStep(future).bodies;
+    if (state.simulation.waves) future = radiate(future, APP_CONFIG.physics.timeStep, state.simulation.waves.config).bodies;
     if (step % 10 === 0) {
       path.push(future[index].position);
     }
@@ -285,6 +340,8 @@ function cameraTarget() {
 function advance(steps) {
   const before = cameraTarget();
   const deadline = performance.now() + MAX_STEPPING_MS;
+  const mergedBefore = state.simulation.waves?.merged;
+  const eatenBefore = state.simulation.tides?.events;
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
@@ -292,6 +349,19 @@ function advance(steps) {
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     if (performance.now() > deadline) break;
+  }
+  const merged = state.simulation.waves?.merged;
+  if (merged !== mergedBefore) {
+    state.ui.hint = `Merged into a ${merged.kind === "neutron" ? "neutron star" : "black hole"} of ${Number(merged.mass.toPrecision(2))} Suns. Press Restart to watch it again.`;
+  }
+  const { tides } = state.simulation;
+  if (tides?.events !== eatenBefore) {
+    state.ui.hint = `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
+      + (tides.last.collapsed ? " The neutron star grew too heavy and became a black hole." : "");
+  }
+  if (merged !== mergedBefore || tides?.events !== eatenBefore) {
+    if (state.ui.selectedBodyId && !bodyById(state.ui.selectedBodyId)) select(null);
+    restartDrift();
   }
   updateDiagnosticsCurrent();
   const after = cameraTarget();
@@ -380,9 +450,10 @@ const controls = initControls({
     state.ui.paused = !state.ui.paused;
   },
   onReset() {
+    if (state.simulation.rules && !state.ui.adding) state.ui.hint = getScene(state.simulation.rules).hint;
     begin(start.bodies, start.twin);
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
-    if (!cameraAdjusted) fitCamera(state.simulation.edited ? null : getScene(state.simulation.presetId).view);
+    if (!cameraAdjusted || state.simulation.still) fitCamera(state.simulation.edited ? null : getScene(state.simulation.presetId).view);
   },
   onGroupChange(group) {
     if (group !== state.ui.sceneGroup || state.simulation.presetId === "shared-link") openScene(groups[group][0]);
@@ -422,9 +493,15 @@ const controls = initControls({
   onToggleTwin() {
     begin(state.simulation.bodies, !state.simulation.twin);
   },
+  async onSavePicture() {
+    const tab = document.getElementById(`scene-${state.simulation.presetId}`);
+    const title = tab?.textContent ?? "My world";
+    await savePicture(drawPicture(state, { title, trails: renderer.trails, mapSize: viewport(), glyphTime }), `space-model-lab-${state.simulation.presetId}`);
+    state.ui.hint = "Picture ready: 1080 by 1920, the size of a story.";
+  },
   async onShare() {
     const url = new URL(location.href);
-    url.hash = start.bodies.length ? `${start.twin ? "twin" : "start"}=${encodeBodies(start.bodies)}` : "";
+    url.hash = start.bodies.length ? `${start.twin ? "twin" : state.simulation.rules ?? "start"}=${encodeBodies(start.bodies)}` : "";
     history.replaceState(null, "", url);
     try {
       await navigator.clipboard.writeText(url.href);
@@ -434,6 +511,9 @@ const controls = initControls({
     }
   }
 });
+
+const sound = createSound();
+const updateWavePanel = initWavePanel(document, sound);
 
 const objectPanel = initObjectPanel({
   document,
@@ -450,12 +530,12 @@ const objectPanel = initObjectPanel({
   },
   onPlayLife() {
     const id = state.ui.selectedBodyId;
-    if (life?.id === id) {
+    if (life?.ids.includes(id)) {
       life = null;
       return;
     }
     if (objectOf(id).life >= (objectOf(id).kind === "star" ? 1 : 0.8)) changeObject(id, setSlider(objectOf(id), "life", 0));
-    life = { id, lastMs: null };
+    life = { ids: [id], lastMs: null };
   }
 });
 
@@ -465,7 +545,7 @@ function frame(nowMs) {
   playLife(nowMs);
   // Moving or adding a body holds the world still, moving the map does not. This works without touching
   // the toolbar, which could reflow under the finger.
-  if (state.ui.paused || (gesture && gesture.kind !== "pan")) {
+  if (state.ui.paused || state.simulation.still || (gesture && gesture.kind !== "pan")) {
     tickClock.reset();
   } else {
     const steps = tickClock.advance(nowMs) * clampStepsPerTick(state.ui.speed);
@@ -484,12 +564,17 @@ function frame(nowMs) {
     renderer.draw(state, state.camera);
   }
   controls.updateInspector();
+  const { waves } = state.simulation;
+  const secondsPerUnit = state.simulation.daysPerUnit * 86400;
+  updateWavePanel(state.simulation, secondsPerUnit);
+  sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   const selected = bodyById(state.ui.selectedBodyId);
   objectPanel.update({
     object: objectOf(state.ui.selectedBodyId), title: selected?.name ?? "New body", placed: Boolean(selected),
-    playing: Boolean(life) && life.id === state.ui.selectedBodyId, time: glyphTime()
+    playing: Boolean(life?.ids.includes(state.ui.selectedBodyId)), time: glyphTime()
   });
   requestAnimationFrame(frame);
+  window.smlStarted?.();
 }
 
 state.ui.paused = reducedMotion;
