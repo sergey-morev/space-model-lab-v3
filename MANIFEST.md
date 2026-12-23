@@ -297,6 +297,9 @@ Render
 
 Application, taken out of main.js by D-v3-063
 
+* src/app/world.js - the current experiment and its start.
+* src/app/opening.js - scenes and shared links.
+* src/app/passing.js - time, steps and the camera.
 * src/app/view.js
 * src/app/gestures.js
 * src/app/lives.js
