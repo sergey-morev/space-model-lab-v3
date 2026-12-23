@@ -3,7 +3,7 @@
 import { APP_CONFIG } from "../config.js";
 import { solverOf } from "../physics/solvers/index.js";
 import { moveCluster } from "../simulation/clusters.js";
-import { MAX_BODIES, addBody, moveBody, resettles, settlePoints } from "../simulation/edit.js";
+import { MAX_BODIES, addBody, moveBody, placeBody } from "../simulation/edit.js";
 import { paceOf } from "../simulation/pace.js";
 import { discsFor, prepare } from "../simulation/rules.js";
 import { radiate } from "../simulation/waves.js";
@@ -86,12 +86,11 @@ export function initGestures({ canvas, state, view, findBody, edit, select }) {
       const { kind, dragged, bodyId } = gesture;
       const moved = result();
       const place = view.worldAt(gesture.from);
-      const { bodies, crowd, rocks } = state.simulation;
-      const newOrbits = moved && kind === "add" && !dragged && resettles(bodies, state.ui.newObject, place);
+      const placed = moved && kind === "add" && !dragged ? placeBody(state.simulation, state.ui.newObject, place) : null;
+      const newOrbits = placed?.newOrbits;
       gesture = null;
       if (moved) {
-        const settled = (swarm) => swarm && { ...swarm, points: settlePoints(swarm.points, bodies, state.ui.newObject, place) };
-        edit(moved, newOrbits ? { ...state.simulation, crowd: settled(crowd), rocks: settled(rocks) } : state.simulation);
+        edit(moved, placed?.before ?? state.simulation);
         select(kind === "add" ? moved[moved.length - 1].id : bodyId);
         if (kind === "add") {
           // One at a time, so dragging empty space moves the map again right away.

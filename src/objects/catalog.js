@@ -420,6 +420,11 @@ export function link(object) {
   return createObject(object.kind, { ...before, mass, radius });
 }
 
+// An exact mass in Suns, as far as such an object allows. Null where the mass cannot be changed.
+export function setMass(object, suns) {
+  return suns > 0 && sliders(object).mass.enabled ? setSlider(object, "mass", toFraction(suns, KINDS[object.kind].mass)) : null;
+}
+
 export function setSlider(object, name, fraction) {
   const spec = KINDS[object.kind];
   if (!sliders(object)[name].enabled) return object;

@@ -6,7 +6,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 export const createTurning = (id) => ({ id, center: null, last: null, first: null, passes: 0, turned: 0, angle: 0, far: 0, expected: null, round: false });
 
 // The body that holds another one, never one much lighter than itself, or the Sun would circle Mercury: not the strongest pull, or the Moon would belong to the Sun.
-const holderOf = (bodies, body) => bodies.filter((item) => item !== body && item.mass > 0 && 2 * item.mass > body.mass)
+export const holderOf = (bodies, body) => bodies.filter((item) => item !== body && item.mass > 0 && 2 * item.mass > body.mass)
   .map((item) => ({ item, grip: item.mass / Math.hypot(item.position.x - body.position.x, item.position.y - body.position.y) ** 3 }))
   .sort((a, b) => b.grip - a.grip)[0]?.item;
 

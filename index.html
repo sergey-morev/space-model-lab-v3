@@ -122,6 +122,7 @@
           </select>
           <button id="delete-body" type="button" title="Delete the selected body" disabled>Delete</button>
           <button id="toggle-follow" type="button" aria-pressed="false" title="Keep the selected body in the center" disabled>Follow</button>
+          <button id="toggle-measure" type="button" aria-pressed="false" title="Distance, stopwatch, a planet at a chosen distance, the mass of the star">Measure</button>
         </div>
         <div class="control-group show-group">
           <select id="moons-level" aria-label="Moons" title="Moons of the planets"><option value="off">No moons</option><option value="large" selected>Large moons</option><option value="all">All moons</option></select>
@@ -130,10 +131,13 @@
           <button id="toggle-sizes" type="button" aria-pressed="false" title="Draw bodies in proportion to each other">Sizes</button>
         </div>
         <div class="control-group extra-group">
+          <button id="more-button" type="button" popovertarget="more-menu">More</button>
+          <div id="more-menu" class="more-menu" popover aria-label="More">
           <button id="toggle-twin" type="button" aria-pressed="false" title="Run the same start with one body moved by 0.001">Twin</button>
           <button id="toggle-zone" type="button" aria-pressed="false" title="Show where water could be liquid">Habitable zone</button>
           <button id="share-link" type="button" title="Copy a link to this start">Copy link</button>
           <button id="save-picture" type="button" title="Save a tall picture for a phone story">Save picture</button>
+          </div>
         </div>
       </div>
 
@@ -145,6 +149,22 @@
 
         <aside id="inspector" class="control-panel" aria-label="Inspector and diagnostics">
           <div class="panel-heading"><span>Inspector</span><span class="panel-heading-detail">Live values</span></div>
+          <section id="measure-panel" class="inspector-section measure-section" aria-labelledby="measure-heading" hidden>
+            <div class="section-heading"><h2 id="measure-heading">Measure</h2><select id="measure-body" aria-label="Body to measure"></select></div>
+            <p id="measure-from" class="measure-title">Distance</p>
+            <dl class="measure-values">
+              <div><dt>Now</dt><dd id="measure-now">n/a</dd></div>
+              <div><dt>Average</dt><dd id="measure-average">n/a</dd></div>
+              <div><dt>Nearest</dt><dd id="measure-nearest">n/a</dd></div>
+              <div><dt>Farthest</dt><dd id="measure-farthest">n/a</dd></div>
+            </dl>
+            <p class="measure-title">Stopwatch</p>
+            <div class="measure-row"><output id="stopwatch-value">0.00 hours</output><button id="stopwatch" type="button">Start</button><button id="stopwatch-clear" type="button">Clear</button></div>
+            <form id="add-at" class="measure-row"><label id="add-at-label" for="add-at-distance">New orbit, AU</label><input id="add-at-distance" type="text" inputmode="decimal" autocomplete="off" value="4"><button type="submit" title="Puts the object chosen beside Add body on a round orbit">Add</button></form>
+            <form id="star-mass" class="measure-row"><label id="star-mass-label" for="star-mass-value">Mass, Suns</label><input id="star-mass-value" type="text" inputmode="decimal" autocomplete="off" value="2"><button type="submit">Set</button></form>
+            <p class="section-caption">Average is halfway between nearest and farthest. Start marks the direction with a dashed line: stop when the body is back on it.</p>
+          </section>
+
           <section class="inspector-section object-section" aria-labelledby="object-heading">
             <div class="section-heading"><h2 id="object-heading">Object</h2><span id="object-state" class="section-tag"></span></div>
             <div class="object-identity"><canvas id="object-preview" width="96" height="96" aria-hidden="true"></canvas><div><strong id="object-title"></strong><span id="object-label"></span><span class="object-buttons"><button id="play-life" type="button" aria-pressed="false">Play its life</button><button id="link-sliders" type="button" aria-pressed="true">Linked</button></span></div></div>

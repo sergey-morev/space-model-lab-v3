@@ -70,6 +70,9 @@ jobs:
       - name: Einstein's correction
         if: ${{ !cancelled() }}
         run: node src/dev/einstein-check.js
+      - name: Measuring by hand and Kepler's law
+        if: ${{ !cancelled() }}
+        run: node src/dev/measure-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js

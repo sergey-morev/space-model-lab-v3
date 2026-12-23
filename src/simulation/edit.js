@@ -135,6 +135,14 @@ export function addBody(bodies, what, position, velocity = null) {
   return [...settle(bodies, host, added), added].map((item) => ({ ...item, velocity: { x: item.velocity.x - drift.x, y: item.velocity.y - drift.y } }));
 }
 
+// Puts a body into orbit. "before" holds the weightless points of the map, with new orbits too if the body is heavy.
+export function placeBody(simulation, what, position) {
+  const { bodies, crowd, rocks } = simulation;
+  const newOrbits = resettles(bodies, what, position);
+  const settled = (swarm) => swarm && { ...swarm, points: settlePoints(swarm.points, bodies, what, position) };
+  return { bodies: addBody(bodies, what, position), newOrbits, before: newOrbits ? { ...simulation, crowd: settled(crowd), rocks: settled(rocks) } : simulation };
+}
+
 // A light body dropped near a much heavier one gets a circular orbit there.
 // Bodies of comparable mass keep their velocity.
 export function moveBody(bodies, id, position) {

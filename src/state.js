@@ -32,6 +32,9 @@ export function createAppState() {
       lightSpeed: null, // in units of the map; null where Einstein's correction has no meaning
       watch: null, // id of the body whose orbit is measured when none is selected
       turning: null, // how far that orbit has turned, see turning.js
+      measurable: false, // whether distances and times can be measured in AU and days
+      au: null, // astronomical units per unit of the map; null where it has no true scale
+      measure: null, // what the Measure panel has seen so far, see measure.js
       trail: null, // how many points a trail keeps, where a scene wants more
       many: 1, // how many times the usual number of asteroids; 0 for none
       moony: false, // whether moons may be drawn on this map
@@ -58,6 +61,7 @@ export function createAppState() {
       selectedBodyId: null,
       adding: false,
       following: false,
+      measuring: false, // whether the Measure panel is open
       zone: false, // whether the habitable zone is drawn
       solver: "newton", // the way to compute gravity the user has chosen
       moons: "large", // off, large or all

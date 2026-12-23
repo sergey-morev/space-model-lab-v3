@@ -8,6 +8,7 @@ import { stepLens } from "./lens.js";
 import { setObject } from "./edit.js";
 import { stepRocks } from "./rocks.js";
 import { isEater, stepTides } from "./tides.js";
+import { stepMeasure } from "./measure.js";
 import { stepTurning } from "./turning.js";
 import { mergeTouching, radiate, recordWaves } from "./waves.js";
 
@@ -34,6 +35,7 @@ export function stepSimulation(state) {
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
   if (state.simulation.turning) stepTurning(state.simulation);
+  if (state.simulation.measure) stepMeasure(state.simulation);
   if (state.simulation.waves) stepWaves(state.simulation, dt);
   if (state.simulation.lens) stepLens(state.simulation);
   if (state.simulation.crowd) stepCrowd(state.simulation, dt);
