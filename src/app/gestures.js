@@ -4,7 +4,7 @@ import { APP_CONFIG } from "../config.js";
 import { MAX_BODIES, addBody, moveBody, placeBody } from "../simulation/edit.js";
 import { moveBodies } from "../simulation/mover.js";
 import { paceOf } from "../simulation/pace.js";
-import { discsFor, prepare } from "../simulation/rules.js";
+import { discsFor, prepare, tidesFor } from "../simulation/rules.js";
 import { radiate } from "../simulation/waves.js";
 import { initPointer } from "../ui/pointer.js";
 
@@ -57,7 +57,8 @@ export function initGestures({ canvas, state, view, findBody, edit, select }) {
     if (!moved) return null;
     const bodies = prepare(moved, state.simulation);
     const id = gesture.kind === "add" ? bodies[bodies.length - 1].id : gesture.bodyId;
-    const simulation = { ...state.simulation, bodies, twin: null, discs: discsFor({ ...state.simulation, bodies }) };
+    const after = { ...state.simulation, bodies };
+    const simulation = { ...after, twin: null, discs: discsFor(after, state.simulation), tides: state.simulation.tides && tidesFor(after, false, state.simulation) };
     return {
       bodies,
       held: bodies.find((body) => body.id === id),

@@ -1,10 +1,21 @@
 import { APP_CONFIG } from "../config.js";
 
 // Simulation steps in one tick for a position of the speed slider. From 10 up they are equal. Below, each notch is
-// almost twice as slow as the one before, down to one step in 20 ticks. The step itself never changes.
+// almost twice as slow as the one before, down to one step in 20 ticks at 1. Below 1 each notch is exactly twice as
+// slow: 0 is one half, -4 is 1/32. The step itself never changes.
 const USUAL = 10;
-const SLOWEST = 0.05;
-export const stepsPerTick = (speed) => (speed >= USUAL ? speed : USUAL * (SLOWEST / USUAL) ** ((USUAL - speed) / (USUAL - 1)));
+const AT_ONE = 0.05;
+export const [SLOWEST, FASTEST] = [-4, 30];
+export function stepsPerTick(speed) {
+  if (speed >= USUAL) return speed;
+  return speed >= 1 ? USUAL * (AT_ONE / USUAL) ** ((USUAL - speed) / (USUAL - 1)) : AT_ONE * 2 ** (speed - 1);
+}
+
+// Time of the simulation in one tick.
+export const timePerTick = (speed, pace = 1) => stepsPerTick(speed) * APP_CONFIG.physics.timeStep * pace;
+
+// The speed as the page writes it.
+export const speedText = (speed) => (speed >= 1 ? String(speed) : `1/${2 ** (1 - speed)}`);
 
 // Converts display-frame timestamps into whole fixed-rate ticks, so the
 // simulation rate does not depend on the monitor refresh rate. Browser time

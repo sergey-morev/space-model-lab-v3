@@ -12,7 +12,7 @@ export const APP_CONFIG = Object.freeze({
   }),
   simulation: Object.freeze({
     defaultTimeStep: 0.001,
-    defaultSpeed: 10,
+    defaultSpeed: 1,
     ticksPerSecond: 60,
     maxCatchUpMs: 100
   }),

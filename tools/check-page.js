@@ -164,6 +164,12 @@ const BROKEN = /\b(NaN|undefined|Infinity|null)\b|\[object/;
 async function checkScenes(browser, from, step) {
   const page = await openPage(browser, COMPUTER);
   const scenes = await page.run(() => [...document.querySelectorAll("button[id^=scene-]")].map((item) => item.id));
+  // The page opens slowly, and a nebula does not visibly grow within a second then.
+  await page.run(() => {
+    const slider = document.getElementById("speed-control");
+    slider.value = 10;
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   const failed = [];
   for (let i = from; i < scenes.length; i += step) {
     const id = scenes[i];
@@ -255,6 +261,13 @@ async function checkControls(browser, screen, name, folder) {
     await open("solar-system");
     await press("toggle-run");
     await press("toggle-run");
+    if (await text("speed-value") !== "1") failed.push("the page does not open at speed 1");
+    await set("speed-control", 0);
+    if (await text("speed-value") !== "1/32") failed.push("the slider does not go down to 1/32");
+    if (screen.mobile && await page.run(() => {
+      document.querySelector(".command-bar").scrollLeft = 0;
+      return document.getElementById("speed-control").getBoundingClientRect().right > window.innerWidth;
+    })) failed.push("the speed slider is not seen without scrolling");
     await set("speed-control", 0.8);
     await page.pump(60);
     await press("reset-sim");

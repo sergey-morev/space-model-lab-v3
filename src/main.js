@@ -47,9 +47,9 @@ const view = createView(canvas, state);
 const news = createNews(state);
 
 const world = createWorld(state, {
-  onBegin() {
+  onBegin(goesOn) {
     news.forgetShower();
-    renderer.resetPresentation();
+    renderer.resetPresentation(goesOn ? state.simulation.bodies : null);
     passing.rest();
   }
 });

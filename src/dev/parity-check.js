@@ -5,9 +5,10 @@ import { PALETTE, createObject, describe, link, separate, setSlider, sliders } f
 import { integrateStep } from "../physics/integrator.js";
 import { REACH_NAMES, GLYPHS } from "../render/glyphs.js";
 import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../simulation/edit.js";
-import { stepsPerTick } from "../simulation/clock.js";
+import { shown } from "../simulation/ahead.js";
+import { SLOWEST, speedText, stepsPerTick } from "../simulation/clock.js";
 import { paceOf } from "../simulation/pace.js";
-import { EXCEPTIONS, discsFor, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
+import { EXCEPTIONS, discsFor, prepare, rulesOf, tidesFor, wavesFor } from "../simulation/rules.js";
 import { PRESETS } from "../simulation/presets.js";
 import { GROUPS, SCENES } from "../simulation/scenes.js";
 import { placeOf, lampsOf, lightAt } from "../simulation/starlight.js";
@@ -114,6 +115,60 @@ check("links keep separate sliders", moving.filter((scene) => scene.bodies.lengt
   return bodies.map((body, i) => !(opened[i]?.object.own && same(values(opened[i].object).slice(0, 3), values(body.object).slice(0, 3))) && `${scene.id}/${body.id}`);
 }));
 check("speed 1 is 20 times slower than one step per tick, and 10 to 30 are as before", [Math.abs(stepsPerTick(1) - 0.05) > 1e-12 && "1", ...Array.from({ length: 29 }, (_, i) => !(stepsPerTick(i + 2) > stepsPerTick(i + 1)) && `${i + 2}`), ...[10, 17, 30].map((speed) => stepsPerTick(speed) !== speed && `${speed}`)]);
+check("below 1 each notch is twice as slow, down to 1/32", Array.from({ length: 1 - SLOWEST }, (_, i) => i).filter((i) => Math.abs(stepsPerTick(-i) * 2 / stepsPerTick(1 - i) - 1) > 1e-12 || speedText(-i) !== `1/${2 ** (i + 1)}`));
+check("the page opens at speed 1", [createAppState().ui.speed !== 1 && createAppState().ui.speed]);
+
+// What was on the map stays there when a body is added, moved or deleted.
+const edited = (before, bodies) => ({ ...before, tides: tidesFor({ ...before, bodies }, false, before), discs: discsFor({ ...before, bodies }, before) });
+check("gas on the map outlives an edit, in every scene where bodies are torn apart", torn.map((scene) => {
+  const simulation = run(open(scene, pair(pick("black-hole"), pick("sun"), 0.85 * rulesOf(scene).nearTides.radius)), 2);
+  const { debris } = simulation.tides;
+  const added = edited(simulation, addBody(simulation.bodies, pick("sun"), at(FAR))).tides;
+  const moved = edited(simulation, simulation.bodies.map((body) => (body.id === "test-0" ? { ...body, position: { x: body.position.x + 1, y: body.position.y } } : body))).tides;
+  const state = { ...open(scene, []), simulation: { ...simulation, ...edited(simulation, []), bodies: [], pace: 1, waves: null } };
+  const orphans = state.simulation.tides.debris.length;
+  run(state, 100);
+  const later = state.simulation.tides.debris.length;
+  run(state, 420);
+  return (added.debris.length !== debris.length || moved.debris.some((piece, i) => piece.host === "test-0" && Math.abs(piece.x - debris[i].x - 1) > 1e-9) || orphans !== debris.length
+    || !later || state.simulation.tides.debris.length) && `${scene.id} ${debris.length} ${orphans} ${later} ${state.simulation.tides.debris.length}`;
+}));
+check("stars of galaxies keep their places when a galaxy is added", SCENES.filter((scene) => scene.bodies.length && !EXCEPTIONS.merging(scene)).map((scene) => {
+  const simulation = run(open(scene), 200);
+  const places = new Set(simulation.discs.stars.map(({ x, y }) => `${x} ${y}`));
+  const after = edited(simulation, addBody(simulation.bodies, pick("milky-way"), at(FAR))).discs.stars;
+  const kept = after.filter(({ x, y }) => places.has(`${x} ${y}`)).length;
+  return (after.length > 6000 || kept < 0.5 * places.size || !after.some(({ host }) => host === "added-1")) && `${scene.id} ${kept} of ${places.size}, ${after.length} now`;
+}));
+check("stars of a deleted galaxy go out by themselves", SCENES.filter((scene) => scene.bodies.length > 1 && !EXCEPTIONS.merging(scene)).map((scene) => {
+  const state = open(scene);
+  const [lost, ...rest] = state.simulation.bodies;
+  const discs = discsFor({ ...state.simulation, bodies: rest }, state.simulation);
+  Object.assign(state.simulation, { bodies: rest, discs });
+  const left = () => state.simulation.discs.stars.filter(({ host }) => host === lost.id).length;
+  const counts = [left(), run(state, 100) && left(), run(state, 910) && left()];
+  return !(counts[0] && counts[1] && !counts[2]) && `${scene.id} ${counts}`;
+}));
+check("waves on their way and thrown-out gas outlive an edit", SCENES.filter((scene) => scene.waves).map((scene) => {
+  const simulation = run(open(scene), 2000);
+  const before = { ...simulation, waves: { ...simulation.waves, merged: { time: simulation.time - 0.5 } } };
+  const { history, merged } = wavesFor(simulation, before);
+  const age = (list, now) => now - list.at(-1).time;
+  return (!history.length || history.length !== simulation.waves.history.length || Math.abs(age(history, 0) - age(simulation.waves.history, simulation.time)) > 1e-9 || Math.abs(merged.time + 0.5) > 1e-9) && scene.id;
+}));
+check("between two steps bodies are drawn along their way, and a whole step on they are where the step puts them", moving.filter((scene) => scene.bodies.length).map((scene) => {
+  const state = open(scene);
+  const before = shown({ ...state.simulation, owed: 1 }).bodies;
+  const place = JSON.stringify(state.simulation.bodies.map(({ position }) => position));
+  if (JSON.stringify(shown({ ...state.simulation, owed: 0 }).bodies.map(({ position }) => position)) !== place) return `${scene.id} moved without a reason`;
+  run(state, 1);
+  const { bodies } = state.simulation;
+  return before.some((body) => {
+    const now = bodies.find(({ id }) => id === body.id);
+    const step = now && Math.hypot(now.velocity.x, now.velocity.y) * 0.001 * (state.simulation.pace ?? 1);
+    return now && Math.hypot(now.position.x - body.position.x, now.position.y - body.position.y) > 0.1 * step + 1e-9;
+  }) && scene.id;
+}));
 
 // Neutron stars, brown dwarfs and gas giants keep about the same size at any mass; white dwarfs shrink.
 check("the size on the map follows the mass slider", PALETTE.filter(({ object }) => sliders(object).mass.enabled && !["neutron", "pulsar", "magnetar", "white-dwarf", "brown", "gas"].includes(object.kind)).map(({ id, object }) =>

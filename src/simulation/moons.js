@@ -6,7 +6,9 @@ import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 
 const EARTHS_IN_SUN = 332946;
 const AU_KM = 1.495978707e8;
-export const DAYS_PER_SECOND = 2; // faster than this they would only flicker
+// The most days per second at speed 10. It grows and shrinks with the root of the speed: Io needs 3.5 seconds for a turn
+// at 10 and 50 seconds at 1. A clock of their own, chosen for the eye.
+export const DAYS_PER_SECOND = 0.5;
 export const LEVELS = Object.freeze(["off", "large", "all"]);
 
 // Name, period in days (negative: against the turn of the planets), radius in km, color, and the start in radians.
@@ -62,5 +64,5 @@ export const hasMoons = (bodies) => bodies.some((body) => MOONS[body.object?.nam
 
 export const angleOf = ({ start, days }, clock) => start + 2 * Math.PI * clock / days;
 
-// How many days the moons move on in "seconds" of watching, where the map runs at "pace" days per second.
-export const moonDays = (seconds, pace) => seconds * Math.min(DAYS_PER_SECOND, pace);
+// How many days the moons move on in "seconds" of watching, where the map runs at "pace" days per second and makes "perTick" steps per tick.
+export const moonDays = (seconds, pace, perTick = 10) => seconds * Math.min(DAYS_PER_SECOND * Math.sqrt(perTick / 10), pace);

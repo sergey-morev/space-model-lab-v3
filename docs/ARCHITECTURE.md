@@ -57,6 +57,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 4. Simulation
 
 * step.js advances the state by one fixed step. The frame time of a browser never becomes a physics step; clock.js turns it into a whole number of steps, and a slow device runs slower instead.
+* ahead.js moves the picture, and only the picture, along between two steps, so that slow speeds glide. No step, force or measurement reads it.
 * rules.js says which features work in which scene. A scene is left out only with a written reason (D-v3-049).
 * scenes.js holds the scenes; the files next to it hold those of one topic. Presets and scenes are never changed while running.
 * edit.js returns new lists of bodies and never changes its input.
@@ -106,7 +107,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 | state.camera | center and zoom |
 | state.ui | selection, pause, speed, switches of the view, the hint line |
 
-Every edit starts a new experiment: time, trails, twin and drift reference restart together. Changing an object by its sliders keeps time going and restarts only the drift reference.
+Every edit starts a new experiment: time, twin and drift reference restart together, while torn-off gas, waves, stars of galaxies, moons and trails stay on the map. Changing an object by its sliders keeps time going and restarts only the drift reference.
 
 ---
 

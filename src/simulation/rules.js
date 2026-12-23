@@ -44,6 +44,9 @@ export const EXCEPTIONS = Object.freeze({
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // Discs of glowing grains, drawn by the graphics card.
   beauty: (scene) => (scene?.id === "feeding" ? null : "a trial in one scene, until the owner has seen it (D-v3-077)"),
+  // What is already on the map stays there after an edit and goes out by itself: gas, stars, waves, trails.
+  // The light curve of a lens and the stopwatch start anew everywhere: they are measurements of one experiment.
+  staying: (scene) => (scene?.still ? "nothing moves, so nothing is left behind" : scene?.nebula ? "the cloud follows from its age alone, and no bodies are added" : null),
   // A far picture seen through a lens.
   lens: (scene) => (scene?.lens ? null : "a ring of true size needs something far behind the map")
 });
@@ -74,7 +77,30 @@ export const prepare = (bodies, { lightAu }) => warmPlanets(dressAll(bodies), li
 // Whether an object belongs on the map of a scene.
 export const fits = (object, { galaxies, clusters }) => (object.kind === "halo" ? Boolean(clusters) : (object.kind === "galaxy") === Boolean(galaxies));
 
-export const discsFor = ({ merging, bodies }) => (merging ? createDiscs(bodies) : null);
+// Weightless points that belong to a body stay on the map after an edit. If their body was moved or got another speed, they go with it.
+// If it was deleted by hand, they go out slowly. before: the simulation before the edit.
+function carried(points, before, bodies) {
+  const now = new Map(bodies.map((body) => [body.id, body]));
+  const shifts = new Map(before.bodies.map((old) => {
+    const body = now.get(old.id);
+    return [old.id, body && ["position", "velocity"].flatMap((key) => ["x", "y"].map((axis) => body[key][axis] - old[key][axis]))];
+  }));
+  return points.map((point) => {
+    const [x, y, vx, vy] = shifts.get(point.host) ?? [0, 0, 0, 0];
+    const orphan = shifts.has(point.host) && !shifts.get(point.host);
+    return { ...point, ...(orphan && { fade: point.fade ?? 1 }), x: point.x + x, y: point.y + y, vx: point.vx + vx, vy: point.vy + vy };
+  });
+}
+
+export const discsFor = ({ merging, bodies }, before = null) => (merging ? createDiscs(bodies, before?.discs ? carried(before.discs.stars, before, bodies) : []) : null);
+
+// Waves on their way go on spreading, and thrown-out gas goes on glowing. The clock starts from zero, so their times move along.
+export function wavesFor({ waves }, before = null) {
+  if (!waves) return null;
+  const { history = [], merged = null } = before?.waves ?? {};
+  const earlier = (item) => ({ ...item, time: item.time - before.time });
+  return { ...createWaves(waves.config), history: history.map(earlier), merged: merged && earlier(merged) };
+}
 
 export const clusterFor = ({ clusters, bodies }, before) => (clusters ? createCluster(bodies, before) : null);
 
@@ -85,4 +111,5 @@ export const rocksFor = ({ rocky, bodies, many = 1 }, before) => (rocky && many 
 const manyOf = (rocky, many) => ({ ...rocky, ...(rocky.belt && { belt: many * rocky.belt }), ...(rocky.stream && { stream: { ...rocky.stream, count: many * rocky.stream.count } }) });
 
 // The twin compares two runs body by body, so nothing may disappear from it.
-export const tidesFor = ({ nearTides }, twin) => (nearTides && !twin ? createTides(nearTides) : null);
+export const tidesFor = ({ nearTides, bodies }, twin, before = null) => (nearTides && !twin
+  ? createTides(nearTides, before?.tides ? { debris: carried(before.tides.debris, before, bodies), heat: before.tides.heat, count: before.tides.count } : {}) : null);

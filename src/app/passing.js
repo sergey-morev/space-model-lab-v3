@@ -1,40 +1,39 @@
 // Turns the time of the browser into steps of the simulation, and keeps the camera with what moves.
 import { APP_CONFIG } from "../config.js";
 import { solverOf } from "../physics/solvers/index.js";
-import { createTickClock, stepsPerTick } from "../simulation/clock.js";
+import { aheadOf } from "../simulation/ahead.js";
+import { FASTEST, SLOWEST, createTickClock, stepsPerTick } from "../simulation/clock.js";
 import { moonDays } from "../simulation/moons.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 import { warmPlanets } from "../simulation/starlight.js";
 import { stepSimulation } from "../simulation/step.js";
 import { createTurning } from "../simulation/turning.js";
 
-const MIN_SPEED = 1;
-const MAX_SPEED = 30;
 const MAX_STEPPING_MS = 12;
 
-export const clampSpeed = (speed) => (Number.isFinite(speed) ? Math.max(MIN_SPEED, Math.min(MAX_SPEED, Math.trunc(speed))) : MIN_SPEED);
+export const clampSpeed = (speed) => (Number.isFinite(speed) ? Math.max(SLOWEST, Math.min(FASTEST, Math.trunc(speed))) : 1);
 
 export function createPassing(state, { world, view, news, setNebulaYears }) {
   const tickClock = createTickClock();
-  let owedSteps = 0; // part of a step still to come, at slow speeds
   let lateFrames = 0; // in a row, in which the steps did not fit into the time of a frame
   let warned = false;
 
   const nebulaYears = () => state.simulation.time * NEBULAE[state.simulation.nebula].yearsPerUnit;
 
-  // What the camera keeps up with: the followed body, or the center of mass of a system.
+  // What the camera keeps up with: the followed body, or the center of mass of a system, where they are drawn now.
   // A lone body is left to fly past.
   function cameraTarget() {
+    const ahead = aheadOf(state.simulation);
+    const moved = ({ x, y }, speed, share = 1) => ({ x: x + ahead * speed.x * share, y: y + ahead * speed.y * share });
     const followed = state.ui.following && world.bodyById(state.ui.selectedBodyId);
-    if (followed) return followed.position;
-    const center = state.diagnostics.current.barycenter;
-    return (state.simulation.bodies.length > 1 || state.simulation.tides?.events) && center.finite ? center : null;
+    if (followed) return moved(followed.position, followed.velocity);
+    const { barycenter, totalMomentum } = state.diagnostics.current;
+    return (state.simulation.bodies.length > 1 || state.simulation.tides?.events) && barycenter.finite ? moved(barycenter, totalMomentum, 1 / barycenter.totalMass) : null;
   }
 
   function advance(steps) {
     const watched = state.ui.selectedBodyId ?? state.simulation.watch;
     if (watched && state.simulation.turning?.id !== watched) state.simulation.turning = createTurning(watched);
-    const before = cameraTarget();
     const deadline = performance.now() + MAX_STEPPING_MS;
     const marks = news.marks();
     let late = false;
@@ -58,8 +57,6 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
       world.restartDrift();
     }
     world.updateDiagnosticsCurrent();
-    const after = cameraTarget();
-    if (before && after) view.follow(before, after);
     return done;
   }
 
@@ -74,13 +71,15 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
     move(nowMs) {
       const ticks = tickClock.advance(nowMs);
       const perTick = stepsPerTick(clampSpeed(state.ui.speed));
-      owedSteps += ticks * perTick;
       if (state.simulation.moony && state.simulation.daysPerUnit) {
         const { ticksPerSecond } = APP_CONFIG.simulation;
-        state.simulation.moonClock += moonDays(ticks / ticksPerSecond, ticksPerSecond * perTick * APP_CONFIG.physics.timeStep * state.simulation.pace * state.simulation.daysPerUnit);
+        state.simulation.moonClock += moonDays(ticks / ticksPerSecond, ticksPerSecond * perTick * APP_CONFIG.physics.timeStep * state.simulation.pace * state.simulation.daysPerUnit, perTick);
       }
-      const steps = Math.floor(owedSteps);
-      owedSteps -= steps;
+      const before = cameraTarget();
+      const { simulation } = state;
+      const due = (simulation.owed ?? 0) + ticks * perTick;
+      const steps = Math.floor(due);
+      simulation.owed = due - steps;
       if (steps > 0 && state.simulation.nebula) {
         if (nebulaYears() < NEBULAE[state.simulation.nebula].end) {
           advance(steps);
@@ -88,7 +87,10 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
         }
         return ticks;
       }
-      return steps > 0 ? ticks - (steps - advance(steps)) / perTick : ticks;
+      const kept = steps > 0 ? ticks - (steps - advance(steps)) / perTick : ticks;
+      const after = cameraTarget();
+      if (before && after) view.follow(before, after);
+      return kept;
     }
   };
 }
