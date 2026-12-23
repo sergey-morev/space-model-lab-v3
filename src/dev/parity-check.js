@@ -1,0 +1,101 @@
+// Headless check that every scene follows the same rules. Run: node src/dev/parity-check.js
+// A new feature of the sandbox belongs here: it is tried in every scene, or the scene has a reason in rules.js.
+import { APP_CONFIG } from "../config.js";
+import { PALETTE, createObject, describe, setSlider, sliders } from "../objects/catalog.js";
+import { integrateStep } from "../physics/integrator.js";
+import { REACH_NAMES, GLYPHS } from "../render/glyphs.js";
+import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../simulation/edit.js";
+import { paceOf } from "../simulation/pace.js";
+import { EXCEPTIONS, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
+import { GROUPS, SCENES } from "../simulation/scenes.js";
+import { placeOf, lampsOf, lightAt } from "../simulation/starlight.js";
+import { stepSimulation } from "../simulation/step.js";
+import { createAppState } from "../state.js";
+
+const results = [];
+const check = (name, bad, detail = "") => results.push({ name, bad: bad.filter(Boolean), detail });
+const pick = (id) => PALETTE.find((item) => item.id === id).object;
+const at = (x, y = 0) => ({ x, y });
+const FAR = 400; // far from everything a scene already holds
+
+const open = (scene, extra = []) => {
+  const state = createAppState();
+  Object.assign(state.simulation, rulesOf(scene));
+  state.simulation.bodies = prepare([...scene.bodies, ...extra], state.simulation);
+  state.simulation.tides = tidesFor(state.simulation, false);
+  state.simulation.pace = state.simulation.waves ? 1 : paceOf(state.simulation.bodies, state.simulation.calm);
+  return state;
+};
+// A test pair far away from the scene: something at rest and a neighbour, "apart" units from it.
+const pair = (first, second, apart) => {
+  const [a, b] = [first, second].map((object, i) => setObject([{ id: `test-${i}`, name: `test-${i}`, position: at(FAR + i * apart), velocity: at(0) }], `test-${i}`, object)[0]);
+  return [a, b];
+};
+const run = (state, steps) => {
+  for (let i = 0; i < steps; i += 1) stepSimulation(state);
+  return state.simulation;
+};
+const left = ({ bodies }) => bodies.filter((body) => body.id.startsWith("test-"));
+
+// Exceptions in words, so that the list can be read in the output.
+for (const [rule, exceptionOf] of Object.entries(EXCEPTIONS)) {
+  const out = SCENES.filter(exceptionOf);
+  check(`rule "${rule}" covers all scenes but those with a reason`, SCENES.map((scene) => exceptionOf(scene) === "" && scene.id), `${SCENES.length - out.length} of ${SCENES.length}; not in ${out.map((scene) => scene.id).join(", ")}`);
+}
+
+check("every body in every scene is a known object", SCENES.flatMap((scene) => open(scene).simulation.bodies.filter((body) => !body.object || !GLYPHS.includes(body.glyph)).map((body) => `${scene.id}/${body.id}`)));
+check("dressing a body changes neither its mass nor its motion", SCENES.flatMap((scene) => dressAll(scene.bodies).filter((body, i) =>
+  ["mass", "position", "velocity"].some((key) => body[key] !== scene.bodies[i][key])).map((body) => `${scene.id}/${body.id}`)));
+
+check("the two accepted presets move exactly as before", SCENES.slice(0, 2).map((scene) => {
+  let plain = scene.bodies;
+  const { bodies } = run(open(scene), 2000);
+  for (let i = 0; i < 2000; i += 1) plain = integrateStep(plain, { dt: APP_CONFIG.physics.timeStep }).bodies;
+  return plain.some((body, i) => body.position.x !== bodies[i].position.x || body.velocity.y !== bodies[i].velocity.y) && scene.id;
+}));
+
+const moving = SCENES.filter((scene) => !scene.still && !scene.nebula);
+check("an added object looks the same in every scene", moving.flatMap((scene) => PALETTE.map(({ id, object }) => {
+  const view = describe(object);
+  const added = addBody(scene.bodies, object, at(FAR)).at(-1);
+  return (added.glyph !== view.glyph || added.visualRadius !== view.drawn) && `${scene.id}/${id}`;
+})));
+
+check("planets are warmed by a star", SCENES.filter((scene) => !EXCEPTIONS.light(scene)).map((scene) => {
+  const { lightAu, bodies } = open(scene, pair(pick("sun"), createObject("rocky", { temperature: 40 }), 1 / rulesOf(scene).lightAu)).simulation;
+  const planet = bodies.find((body) => body.id === "test-1");
+  return (placeOf(lightAt(lampsOf(bodies), lightAu, planet.position)) === "dark" || !(planet.object.temperature > 200)) && scene.id;
+}));
+
+const torn = SCENES.filter((scene) => !EXCEPTIONS.tearing(scene));
+for (const eater of ["black-hole", "neutron", "pulsar", "magnetar", "supermassive"]) {
+  check(`a star is torn apart next to: ${eater}`, torn.map((scene) => {
+    const simulation = run(open(scene, pair(pick(eater), pick("sun"), 0.85 * rulesOf(scene).nearTides.radius)), 2);
+    return (left(simulation).length !== 1 || simulation.tides.debris.length < 100) && scene.id;
+  }));
+}
+for (const [a, b, kind] of [["black-hole", "black-hole", "black-hole"], ["neutron", "neutron", "black-hole"], ["black-hole", "neutron", "black-hole"], ["supermassive", "supermassive", "supermassive"], ["quasar", "supermassive", "quasar"]]) {
+  check(`${a} and ${b} merge when they touch`, torn.map((scene) => {
+    const start = open(scene, pair(pick(a), pick(b), 0.8 * rulesOf(scene).nearTides.inner));
+    const total = left(start.simulation).reduce((sum, body) => sum + body.mass, 0);
+    const [one, two] = left(run(start, 2));
+    return (two || one.object.kind !== kind || !(one.mass < total && one.mass > 0.9 * total)) && `${scene.id} ${one.object.kind} ${one.mass / total}`;
+  }));
+}
+check("nothing in a scene is torn or merged at once, except where it is the subject", torn.filter((scene) => scene.id !== "feeding")
+  .map((scene) => run(open(scene), 1500).tides.events > 0 && scene.id));
+
+check("links keep every object", moving.filter((scene) => scene.bodies.length).flatMap((scene) => {
+  const { bodies } = open(scene).simulation;
+  const opened = prepare(decodeBodies(encodeBodies(bodies)), rulesOf(scene));
+  return bodies.map((body, i) => (opened[i].object.kind !== body.object.kind || opened[i].glyph !== body.glyph) && `${scene.id}/${body.id}`);
+}));
+
+// Neutron stars, brown dwarfs and gas giants keep about the same size at any mass; white dwarfs shrink.
+check("the size on the map follows the mass slider", PALETTE.filter(({ object }) => sliders(object).mass.enabled && !["neutron", "pulsar", "magnetar", "white-dwarf", "brown", "gas"].includes(object.kind)).map(({ id, object }) =>
+  !(describe(setSlider(object, "mass", 1)).drawn > describe(setSlider(object, "mass", 0)).drawn) && id));
+check("marks stay outside the discs", ["black-hole", "quasar"].map((name) => !REACH_NAMES.includes(name) && name));
+check("groups go from small to large", [SCENES.some((scene, i) => i && GROUPS.indexOf(scene.group) < GROUPS.indexOf(SCENES[i - 1].group)) && "order", ...SCENES.map((scene) => !GROUPS.includes(scene.group) && scene.id)]);
+
+for (const { name, bad, detail } of results) console.log(`${bad.length ? "FAIL" : "PASS"}: ${name} ${[detail, ...bad.slice(0, 12)].filter(Boolean).join(" ")}`);
+if (results.some(({ bad }) => bad.length)) process.exitCode = 1;

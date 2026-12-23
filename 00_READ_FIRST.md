@@ -32,6 +32,7 @@ This is the main physics check. Its accepted metrics are in the README. [checks.
 * The renderer and interface never change bodies. Edits go through the pure functions in `src/simulation/edit.js`.
 * The force law, integrator, time step, softening and the two accepted presets change only by an explicit decision.
 * Units are normalized and educational. This is not real ephemeris data.
+* A change that can apply to every scene applies to every scene. Shared rules live in `src/simulation/rules.js`. A scene is left out only with a reason written there, and `src/dev/parity-check.js` tries each rule in each scene. A new feature adds its own line to that check. What belongs to one scene stays in that scene.
 * No dependencies, build step or packaging without a decision.
 
 ## If sources disagree

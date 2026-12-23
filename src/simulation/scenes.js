@@ -68,7 +68,10 @@ const PLAYGROUND = [
 ].map((scene) => Object.freeze({ ...scene, group: "play" }));
 
 // One entry per tab, in tab order. The first two are the accepted presets, unchanged.
-export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS, ...NEBULA_SCENES]);
+// Groups go from small to large, after the two places to try things out.
+export const GROUPS = Object.freeze(["play", "show", "planets", "stars", "events", "core", "sky"]);
+export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS, ...NEBULA_SCENES]
+  .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group)));
 
 export function getScene(id) {
   return SCENES.find((scene) => scene.id === id) ?? SCENES[0];

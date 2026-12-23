@@ -5,7 +5,7 @@ Space Model Lab v3 is both:
 * an educational browser-based 2D Newtonian N-body sandbox
 * a controlled multi-agent LLM development case study with reproducible baseline verification
 
-It runs in the browser: pick a ready-made scene, move bodies around and watch what gravity does. Every scene uses the same softened Newtonian force and fixed-step Velocity Verlet integrator; scenes in the Events group may add effects, such as energy loss to gravitational waves, and say so. Live readouts show how well energy and momentum are conserved.
+It runs in the browser: pick a ready-made scene, move bodies around and watch what gravity does. Every scene uses the same softened Newtonian force and fixed-step Velocity Verlet integrator; scenes may add effects on top, such as energy loss to gravitational waves, and say so. Live readouts show how well energy and momentum are conserved.
 
 ## Why This Is Reviewable
 
@@ -29,7 +29,7 @@ Choose a scene, drag a body and see how the system responds. Hints on the page e
 
 ![Space Model Lab running a scene in the browser.](assets/cockpit-preview.png)
 
-Outside the Events group there are no collisions: bodies pass through each other. The exception is a giant black hole or quasar, which tears apart what comes too close; around such giants the clock also runs slower, and the page shows by how much. After a very close encounter the fixed time step loses accuracy, and the page warns when energy drift exceeds the accepted tolerance. The accepted checks validate the reference scenes, not systems you have edited.
+Ordinary bodies do not collide: they pass through each other. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene where bodies move, at distances chosen for the picture. Around giants the clock also runs slower, and the page shows by how much.
 
 GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 
@@ -84,7 +84,7 @@ relative angular momentum drift: 3.213114654476e-15
 
 The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. The other checks cover a longer three-body run, the interface and the scenes. A fault-injection check tests the physics checks themselves: it breaks the physics on purpose in temporary copies and requires every fault to be caught. The checks, not the screenshot, are the main evidence that the project is more than a visual demo.
 
-The model uses normalized educational Newtonian N-body units. Real systems are built from published masses and periods, but the page is not real ephemeris data, date-accurate astronomy, or real solar-system scale.
+The model uses normalized educational Newtonian N-body units. Real systems are built from published masses and periods, but the page is not real ephemeris data, date-accurate astronomy, or a solar system with bodies drawn to scale.
 
 ## How This Project Is Built
 

@@ -2,6 +2,7 @@ import { FACTS } from "../objects/facts.js";
 import { AGING } from "../objects/aging.js";
 import { SCIENCE, SOURCES } from "../objects/science.js";
 import { PALETTE, describe, sliders } from "../objects/catalog.js";
+import { isLit, placeOf } from "../simulation/starlight.js";
 import { drawGlyph } from "../render/glyphs.js";
 
 const SLIDERS = ["mass", "size", "temperature", "life"];
@@ -20,7 +21,25 @@ const GUIDE_NAMES = {
   "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar"
 };
 
-function noteFor(object, rows) {
+const VERDICTS = {
+  dark: "No star nearby: only its own heat is left.",
+  harsh: "It is lit mostly by X-rays or ultraviolet light, which is no place for life.",
+  hot: "Too close for liquid water: oceans would boil away.",
+  cold: "Too far for liquid water: everything freezes."
+};
+
+function lightNote(object, light) {
+  const place = placeOf(light);
+  const verdict = VERDICTS[place] ?? (object.kind !== "rocky" ? "In the habitable zone: a large moon here could have liquid water."
+    : describe(object).temperature > 400 ? "In the habitable zone, but the young planet is still hot from its birth."
+      : "In the habitable zone: with the right air, water could be liquid.");
+  const share = place === "dark" ? "" : `Starlight: ${Number(light.flux.toPrecision(2)).toLocaleString("en-US")} times what Earth gets. `;
+  return `${share}${verdict} Move the planet to change its temperature.${object.kind === "rocky" ? " Air like Earth's is assumed." : ""}`;
+}
+
+function noteFor(object, rows, light, waiting) {
+  if (isLit(object) && waiting) return "Once placed, it takes the temperature that the stars around it give.";
+  if (isLit(object) && light) return lightNote(object, light);
   if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. The hole itself does not age, but its disc fades when no new gas arrives. How fast depends on the surroundings; the pace here is made up.";
   if (object.kind === "quasar") return "Mass sets the size and the temperature of the disc. With age it first grows, then runs out of gas and fades. Around giants the clock of the sandbox runs slower, or everything would move too fast to see.";
   if (AGING[object.kind]?.lit) return "Born hot, it cools with age until starlight sets the temperature. Its mass hardly changes.";
@@ -46,6 +65,7 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
   }));
   let sliding = null;
   let shown = null;
+  let lockedBefore = false;
 
   const picker = element("object-kind");
   picker.addEventListener("change", () => onPick(PALETTE.find((item) => item.id === picker.value)));
@@ -99,21 +119,24 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     });
   }
 
-  function update({ object, title, placed, playing, time }) {
+  function update({ object, light, waiting, title, placed, playing, time }) {
     const view = describe(object);
     drawPreview(view, time);
     text("object-title", title);
     text("object-state", placed ? "selected" : "next to add");
     text("play-life", playing ? "Stop" : "Play its life");
     element("play-life").setAttribute("aria-pressed", String(playing));
-    if (shown === object) return;
+    // Where stars shine, they set the temperature of a planet, not the slider.
+    const locked = Boolean(light || waiting) && isLit(object);
+    if (shown === object && lockedBefore === locked) return;
     shown = object;
+    lockedBefore = locked;
 
     const rows = sliders(object);
     for (const name of SLIDERS) {
       const row = rows[name];
       const input = element(`object-${name}`);
-      input.disabled = !row.enabled;
+      input.disabled = !row.enabled || (locked && name === "temperature");
       input.hidden = !row.enabled && row.fraction === 0;
       if (sliding !== name) input.value = String(Math.round(row.fraction * RESOLUTION));
       input.setAttribute("aria-valuetext", row.text);
@@ -124,7 +147,7 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     element("object-life-row").hidden = element("play-life").hidden = !rows.life.enabled;
     element("object-temperature-row").hidden = rows.temperature.text === "n/a" && !rows.temperature.ends.length;
     text("object-label", view.label);
-    text("object-note", noteFor(object, rows));
+    text("object-note", noteFor(object, rows, light, waiting));
     text("object-details", view.details.map(([name, value]) => `${name}: ${value}`).join(" · "));
     text("object-fact", view.fact);
   }

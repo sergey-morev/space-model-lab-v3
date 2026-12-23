@@ -1845,6 +1845,70 @@ Boundaries
 
 ---
 
+D-v3-048 - Starlight warms planets; the habitable zone
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The temperature of a planet was set by hand and ignored the stars next to it. The owner approved a habitable zone.
+
+Decision
+
+* Where stars shine, the temperature of a planet follows from their brightness and distance, all stars added up. It changes while the planet moves or is dragged. Its slider is locked there. This replaces the boundary in D-v3-042 that the temperature is set by hand.
+* A Habitable zone button draws the belt where water could be liquid, with the limits of Kopparapu et al. 2013 (runaway and maximum greenhouse). Several stars share one zone, each weighted by its color.
+* New scene Sun and planets: Mercury, Venus, Earth and Mars. The zone is on there, in Kepler-16 and in TRAPPIST-1.
+* The stars of Kepler-16 and TRAPPIST-1 were too far along in their lives and so too bright. They are now young for their kind, as stars this light must be.
+* scene-check compares the zone of the Sun, Earth, six planets of TRAPPIST-1 and Kepler-16 b with published values.
+* The field guide gains three entries with sources.
+
+Boundaries
+
+* Light changes only temperature and color, never masses or motion. Physics files, configured step and accepted presets are unchanged.
+* Every planet sends back 30% of the light. Rocky ones have air like Earth's, so the thick air of Venus and the thin air of Mars are not reproduced. Temperatures follow the light at once, without seasons or delay.
+* The limits are published for stars of 2,600 to 7,200 K; others use the nearest end. Neutron stars and quasars heat planets but have no zone.
+* In the playground one unit counts as the distance from Earth to the Sun, for light only.
+* The age used for Kepler-16 is an assumption. An exploding star gives a billion Suns of light, a round figure.
+* Old links open, but planets in them take the temperature their stars give.
+
+---
+
+D-v3-049 - The same rules in every scene; tabs ordered by scale
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner saw that a new black hole in the playground seemed to have no disc, and that changes made for one tab did not reach the others. The owner asked for a rule that a change which can apply everywhere does, for a review of all tabs, and for tabs in order.
+
+What the review found
+
+* The disc of a black hole was drawn, but the selection circle and the center-of-mass mark covered it.
+* Bodies were torn apart only in two event scenes and near giants. Compact bodies merged only in the merger scenes and passed through each other elsewhere.
+* Bodies of the playground had a mass and a color only, so they did not look or behave like stars and planets until a slider was moved.
+* Cygnus X-1 was described as feeding a black hole, but showed no gas.
+* In the center of the Galaxy stars jumped over the edge where they should be torn apart.
+
+Decision
+
+* Rule: a change that can apply to every scene applies to every scene. The shared rules are in src/simulation/rules.js. A scene is left out only with a reason written there. src/dev/parity-check.js tries every rule in every scene and joins the automatic run.
+* Every body is a catalogue object in every scene, with the same drawing and sliders. The color it came with is kept for its trail.
+* Near black holes and neutron stars bodies are torn apart in every scene where they move, and compact bodies merge when they touch. The merger scenes keep their own rule, objects side by side and nebulae have no motion.
+* Cygnus X-1 has a gas stream and a disc. Black holes are drawn a little larger, and marks and labels stay outside of their discs.
+* Groups in order of scale: Playground, Objects, Planets, Stars, Events, Galaxy center, Nebulae. Real systems is split into Planets, Stars and Galaxy center. On phones the groups and their scenes are two rows.
+
+Boundaries
+
+* This replaces the statement in D-v3-045 that only event scenes add these effects.
+* The accepted presets are unchanged as data and move bit for bit as before, which parity-check confirms. Their bodies are now drawn as a star and planets instead of colored dots.
+* The distances of tearing and merging are chosen for the picture. Merging outside the merger scenes is sudden, without the slow approach.
+* With a twin running nothing is torn or merged, because the twin compares runs body by body.
+* Addresses of shared links do not change.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1896,3 +1960,5 @@ Accepted:
 * D-v3-045 - Events: torn bodies, discs, neutron star mergers, sound; center of the Galaxy
 * D-v3-046 - Real masses for giants, a slower clock around them, age for every object
 * D-v3-047 - Nebulae that grow with the years
+* D-v3-048 - Starlight warms planets; the habitable zone
+* D-v3-049 - The same rules in every scene; tabs ordered by scale

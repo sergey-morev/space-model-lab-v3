@@ -1,6 +1,7 @@
 import { worldToScreen } from "./camera.js";
-import { drawGlyph } from "./glyphs.js";
+import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawNebula } from "./nebula.js";
+import { drawZone } from "./zone.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
 const TRAIL_LIMIT = 150;
@@ -132,8 +133,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       }
 
       const ratio = pixelRatio();
-      const color = body.color ?? "#e6edf5";
-      context.strokeStyle = color;
+      context.strokeStyle = body.trail ?? body.color ?? "#e6edf5";
       context.lineWidth = Math.max(1, ratio);
 
       for (let i = 1; i < points.length; i += 1) {
@@ -303,13 +303,13 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.arc(screen.x, screen.y, haloRadius, 0, Math.PI * 2);
     context.globalAlpha = selected ? 0.42 : central ? 0.34 : 0.2;
     context.fillStyle = glow;
-    context.fill();
+    if (reachOf(body.glyph) === 1) context.fill(); // a disc brings its own light
 
     context.globalCompositeOperation = "source-over";
     if (selected) {
       context.globalAlpha = 1;
       context.beginPath();
-      context.arc(screen.x, screen.y, radius + 7 * ratio, 0, Math.PI * 2);
+      context.arc(screen.x, screen.y, radius * reachOf(body.glyph) + 7 * ratio, 0, Math.PI * 2);
       context.strokeStyle = "#eaf6ff";
       context.lineWidth = 1.5 * ratio;
       context.stroke();
@@ -325,7 +325,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const ratio = pixelRatio();
     const padding = 3 * ratio;
     const margin = 6 * ratio;
-    const projected = bodies.map((body) => ({ body, screen: projectBody(body, camera), radius: bodyScreenRadius(body) }));
+    const projected = bodies.map((body) => ({ body, screen: projectBody(body, camera), radius: bodyScreenRadius(body) * reachOf(body.glyph) }));
     const occupied = projected.map(({ screen, radius }) => ({
       x: screen.x - radius - padding, y: screen.y - radius - padding,
       width: 2 * (radius + padding), height: 2 * (radius + padding)
@@ -450,7 +450,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const screen = projectBody(body, camera);
       context.beginPath();
       context.arc(screen.x, screen.y, bodyScreenRadius(body), 0, Math.PI * 2);
-      context.strokeStyle = body.color ?? "#e6edf5";
+      context.strokeStyle = body.trail ?? body.color ?? "#e6edf5";
       context.stroke();
     }
     context.restore();
@@ -478,7 +478,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     for (const body of state.simulation.bodies) {
       const screen = projectBody(body, camera);
-      const hitRadius = state.simulation.still ? 0.5 * camera.zoom : Math.max(bodyScreenRadius(body) + 8 * pixelRatio(), 12 * pixelRatio());
+      const hitRadius = state.simulation.still ? 0.5 * camera.zoom : Math.max(bodyScreenRadius(body) * reachOf(body.glyph) + 8 * pixelRatio(), 12 * pixelRatio());
       const distance = Math.hypot(point.x - screen.x, point.y - screen.y);
 
       if (distance <= hitRadius && distance < nearestDistance) {
@@ -506,11 +506,15 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const center = worldToScreen({ x: 0, y: 0 }, renderCamera, { width: canvas.width, height: canvas.height });
       drawNebula(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
     }
+    if (state.ui.zone && state.simulation.lightAu) {
+      drawZone(context, state.simulation.bodies, state.simulation.lightAu, renderCamera, { width: canvas.width, height: canvas.height }, pixelRatio());
+    }
     if (state.simulation.waves) {
       const { barycenter } = state.diagnostics.current;
       drawRipples(state.simulation, { ...renderCamera, waveCenter: barycenter });
     }
     drawTrails(state, renderCamera);
+    if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
       for (const body of state.simulation.bodies) {
@@ -531,7 +535,6 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         drawLine(overlay.arrow, "#8edbc8", 2);
       }
     }
-    if (!picture && !nebula) drawBarycenterMarker(state, renderCamera);
     drawLabels(state.simulation.bodies, renderCamera);
     if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);

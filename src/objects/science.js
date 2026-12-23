@@ -9,6 +9,11 @@ export const SCIENCE = Object.freeze([
     ["The clearest signal", "GW250114, caught in January 2025, came through about twice as clearly as the best one before it. It let physicists test Hawking's idea that the total area of horizons never shrinks.", ["American Physical Society, 2025", "https://www.aps.org/about/news/2025/09/clearest-signal-hawkings-area-theorem"]],
     ["Gold from neutron stars", "In August 2017 two neutron stars merged. Light and gravitational waves from one event were seen for the first time. The cloud they threw out, a few hundredths of a Sun, held heavy elements; gold alone may have weighed as much as 100 to 200 Earths.", ["Metzger, 2017", arxiv("1710.05931")]]
   ]],
+  ["Light and life", [
+    ["Habitable zone", "The belt around a star where a rocky planet with the right air could keep liquid water. Around the Sun it runs from about 0.95 to 1.7 times the distance of Earth. It says that water is possible, not that there is life.", ["Kopparapu et al., 2013", arxiv("1301.6674")]],
+    ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
+    ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]]
+  ]],
   ["Nebulae", [
     ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1140 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
     ["Ring Nebula", "Gas that a dying star like the Sun let go of about 6,000 years ago. It moves at 20 to 30 km/s and glows in the ultraviolet light of the hot core.", ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")]],
@@ -29,7 +34,7 @@ export const SCIENCE = Object.freeze([
     ["Chandra", "NASA's X-ray telescope, in orbit since 1999. X-rays come from very hot places: exploded stars and gas about to fall into black holes. Air blocks them, so the telescope has to be in space.", ["Chandra X-ray Center", "https://chandra.harvard.edu/"]],
     ["Webb", "The largest infrared telescope in space, launched in December 2021. It works 1.5 million km from Earth and sees through dust, into places where stars are born.", ["NASA", "https://science.nasa.gov/webb"]],
     ["Gaia", "ESA's star mapper. Tiny wobbles in the positions of stars gave away quiet black holes such as Gaia BH1.", ["El-Badry et al., 2022", arxiv("2209.06833")]],
-    ["Kepler and TESS", "NASA telescopes that watch stars for small dips in brightness, made by planets or other stars passing in front. Kepler found Kepler-16 b, TESS the triple star in Real systems.", ["NASA, 2024", "https://svs.gsfc.nasa.gov/14677"]]
+    ["Kepler and TESS", "NASA telescopes that watch stars for small dips in brightness, made by planets or other stars passing in front. Kepler found Kepler-16 b, TESS the triple star in Stars.", ["NASA, 2024", "https://svs.gsfc.nasa.gov/14677"]]
   ]]
 ]);
 

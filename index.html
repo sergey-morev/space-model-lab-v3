@@ -34,8 +34,9 @@
       </header>
 
       <nav class="scene-tabs" aria-label="Scenes">
-        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-real" type="button" aria-pressed="false">Real systems</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button></span>
-        <button id="scene-normalized-educational-nbody" type="button" aria-pressed="false">Planets</button>
+        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button></span>
+        <span class="scene-list" role="group" aria-label="Scenes of this kind">
+        <button id="scene-normalized-educational-nbody" type="button" aria-pressed="false">Five planets</button>
         <button id="scene-normalized-star-planet-moon" type="button" aria-pressed="false">Moon</button>
         <button id="scene-figure-eight" type="button" aria-pressed="false">Figure eight</button>
         <button id="scene-two-suns" type="button" aria-pressed="false">Two suns</button>
@@ -44,24 +45,26 @@
         <button id="scene-empty" type="button" aria-pressed="false">Empty</button>
         <button id="scene-all-objects" type="button" aria-pressed="false" hidden>All objects</button>
         <button id="scene-endings" type="button" aria-pressed="false" hidden>Three endings</button>
-        <button id="scene-sirius" type="button" aria-pressed="false" hidden>Sirius</button>
+        <button id="scene-inner-planets" type="button" aria-pressed="false" hidden>Sun and planets</button>
         <button id="scene-kepler-16" type="button" aria-pressed="false" hidden>Kepler-16</button>
         <button id="scene-trappist-1" type="button" aria-pressed="false" hidden>TRAPPIST-1</button>
         <button id="scene-pulsar-planets" type="button" aria-pressed="false" hidden>Pulsar planets</button>
+        <button id="scene-sirius" type="button" aria-pressed="false" hidden>Sirius</button>
         <button id="scene-triple-star" type="button" aria-pressed="false" hidden>Triple star</button>
         <button id="scene-cygnus-x1" type="button" aria-pressed="false" hidden>Cygnus X-1</button>
         <button id="scene-gaia-bh1" type="button" aria-pressed="false" hidden>Gaia BH1</button>
         <button id="scene-hulse-taylor" type="button" aria-pressed="false" hidden>Two neutron stars</button>
         <button id="scene-black-holes" type="button" aria-pressed="false" hidden>Two black holes</button>
-        <button id="scene-galactic-center" type="button" aria-pressed="false" hidden>Center of the Galaxy</button>
         <button id="scene-supernova" type="button" aria-pressed="false" hidden>Supernova</button>
         <button id="scene-feeding" type="button" aria-pressed="false" hidden>Torn apart</button>
         <button id="scene-neutron-disc" type="button" aria-pressed="false" hidden>Neutron star disc</button>
         <button id="scene-merger" type="button" aria-pressed="false" hidden>Black hole merger</button>
         <button id="scene-neutron-merger" type="button" aria-pressed="false" hidden>Neutron star merger</button>
         <button id="scene-hole-and-star" type="button" aria-pressed="false" hidden>Hole and neutron star</button>
+        <button id="scene-galactic-center" type="button" aria-pressed="false" hidden>Center of the Galaxy</button>
         <button id="scene-crab" type="button" aria-pressed="false" hidden>Crab Nebula</button>
         <button id="scene-ring" type="button" aria-pressed="false" hidden>Ring Nebula</button>
+        </span>
       </nav>
 
       <div class="command-bar" role="group" aria-label="Simulation controls">
@@ -97,6 +100,7 @@
         </div>
         <div class="control-group extra-group">
           <button id="toggle-twin" type="button" aria-pressed="false" title="Run the same start with one body moved by 0.001">Twin</button>
+          <button id="toggle-zone" type="button" aria-pressed="false" title="Show where water could be liquid">Habitable zone</button>
           <button id="share-link" type="button" title="Copy a link to this start">Copy link</button>
           <button id="save-picture" type="button" title="Save a tall picture for a phone story">Save picture</button>
         </div>

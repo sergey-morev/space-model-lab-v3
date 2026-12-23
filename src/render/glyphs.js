@@ -184,6 +184,11 @@ const DRAW = {
   }
 };
 
+// How far a drawing reaches, in radii: marks and labels stay outside of a disc.
+const REACH = { "black-hole": 2.35, quasar: 2.7 };
+export const REACH_NAMES = Object.freeze(Object.keys(REACH));
+export const reachOf = (name) => REACH[name] ?? 1;
+
 export const GLYPHS = Object.freeze(Object.keys(DRAW));
 
 export function drawGlyph(context, name, options) {

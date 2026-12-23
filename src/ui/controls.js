@@ -18,6 +18,7 @@ export function initControls(options) {
     onToggleFollow,
     onDelete,
     onToggleTwin,
+    onToggleZone,
     onShare,
     onSavePicture
   } = options;
@@ -89,7 +90,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
@@ -129,9 +130,11 @@ export function initControls(options) {
     }
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
+    element("toggle-zone").setAttribute("aria-pressed", String(Boolean(state.ui.zone)));
+    element("toggle-zone").disabled = !simulation.lightAu;
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     const fixed = Boolean(simulation.still || simulation.nebula);
-    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || fixed);
+    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.nearTides?.donor || fixed);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
     element("toggle-run").disabled = Boolean(simulation.still);

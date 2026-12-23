@@ -1,4 +1,4 @@
-import { AGING, QUIET, discFading, lifeAtTemperature, quasarLight, settledLife, yearsAt } from "./aging.js";
+import { AGING, QUIET, discFading, lifeAtTemperature, quasarLight, quasarOutput, settledLife, yearsAt } from "./aging.js";
 import { glowColor, stopColor } from "./color.js";
 import { FACTS } from "./facts.js";
 import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
@@ -112,7 +112,7 @@ export const PALETTE = Object.freeze([
 export function inferObject(mass) {
   if (mass > KINDS["black-hole"].mass[1]) return createObject("supermassive", { mass });
   if (mass > KINDS.star.mass[1]) return createObject("black-hole", { mass });
-  if (mass >= KINDS.brown.mass[1]) return createObject("star", { mass });
+  if (mass >= KINDS.brown.mass[1]) return createObject("star", { mass: birthMassFor(mass, 0.4, KINDS.star.mass), life: 0.4 });
   if (mass >= KINDS.gas.mass[1]) return createObject("brown", { mass });
   if (mass >= 50 * EARTH_MASS) return createObject("gas", { mass, temperature: 110 });
   if (mass >= 10 * EARTH_MASS) return createObject("ice", { mass, temperature: 47 });
@@ -136,8 +136,8 @@ const suns = (value) => (value >= 1e12 ? `${short(value / 1e12)} trillion Suns` 
 function yearsText(years) {
   if (years < 1e4) return amount(Number(years.toPrecision(2)), "year", "years");
   if (years >= 1e12) return `${short(years)} years`;
-  if (years < 1e6) return `${short(Math.round(years / 1e3))} thousand years`;
-  if (years < 1e9) return `${short(years / 1e6)} million years`;
+  if (years < 9.995e5) return `${short(Math.round(years / 1e3))} thousand years`;
+  if (years < 9.995e8) return `${short(years / 1e6)} million years`;
   return `${short(years / 1e9)} billion years`;
 }
 
@@ -154,7 +154,7 @@ function drawnRadius(radius) {
   const [[x0, y0], [x1, y1]] = [DRAWN[i - 1], DRAWN[i]];
   return y0 + (y1 - y0) * Math.max(0, Math.min(1, (size - x0) / (x1 - x0)));
 }
-const drawnHole = (mass) => 5 + 1.5 * Math.log10(mass);
+const drawnHole = (mass) => 7 + 1.4 * Math.log10(mass);
 
 const STAGE_LABELS = {
   cloud: "Gas cloud", protostar: "Protostar", "red-giant": "Red giant", "red-supergiant": "Red supergiant",
@@ -225,7 +225,7 @@ function describeHole(object) {
     about: object.kind === "quasar" && !shines ? "supermassive" : object.kind, glyph: shines ? "quasar" : "black-hole",
     progress: shines ? 1 - light : discFading(years), mass, radius, temperature,
     color: shines ? spec.colorOf(temperature) : "#ff9d4d", drawn: drawnHole(mass), sizeText: holeSize(radius), ageText: `${yearsText(years)} old`,
-    details: shines ? [["Brightness", `up to ${suns(3.2e4 * mass * light)}`]] : [["Would evaporate in", yearsText(2.1e67 * mass ** 3)]]
+    details: shines ? [["Brightness", `up to ${suns(quasarOutput(mass, years))}`]] : [["Would evaporate in", yearsText(2.1e67 * mass ** 3)]]
   };
 }
 

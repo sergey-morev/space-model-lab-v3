@@ -9,6 +9,7 @@ import {
 } from "../simulation/edit.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
+import { lampsOf, lightAt, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
 import { SCENES } from "../simulation/scenes.js";
 
 const results = [];
@@ -63,6 +64,7 @@ const center = (bodies) => {
   return { mass, position: { x: mean("position", "x"), y: mean("position", "y") }, velocity: { x: mean("velocity", "x"), y: mean("velocity", "y") } };
 };
 for (const [id, inner, outer, days, au, merged] of [
+  ["inner-planets", [0], [1], 87.969, 0.3871], ["inner-planets", [0, 1, 2], [3], 365.256, 1], ["inner-planets", [0, 1, 2, 3], [4], 686.98, 1.5237],
   ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 220.1, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
   ["pulsar-planets", [0], [1], 25.262, 0.19], ["pulsar-planets", [0, 1, 2], [3], 98.2114, 0.46],
@@ -90,7 +92,36 @@ for (const [id, inner, outer, days, au, merged] of [
   });
   check(`${id}${merged ? " with merged suns" : ""}: one simulated turn takes ${Number(days.toPrecision(5))} days`, period && Math.abs(period / days - 1) < 0.01, period?.toPrecision(5));
 }
-check("real scenes name a source", SCENES.filter((item) => item.group === "real").every((item) => item.about && item.source[1].startsWith("https://")));
+check("real scenes name a source", SCENES.filter((item) => ["planets", "stars", "core"].includes(item.group)).every((item) => item.about && item.source[1].startsWith("https://")));
+
+// Starlight against published temperatures and zones. The brightness of the stars comes from the star model.
+const lit = (id) => {
+  const { bodies, au } = scene(id);
+  const lamps = lampsOf(bodies);
+  return { lamps, au, warmed: warmPlanets(bodies, au), at: (name) => lightAt(lamps, au, bodies.find((body) => body.id === name).position) };
+};
+const home = lit("inner-planets");
+const kelvin = (name) => describe(home.warmed.find((body) => body.id === name).object).temperature;
+check("Earth is at about 288 K", Math.abs(kelvin("Earth") - 288) < 4, kelvin("Earth").toFixed(0));
+const k16 = lit("kepler-16");
+const planet = describe(k16.warmed[2].object);
+check("Kepler-16 b: about 190 K from its two suns, as published", Math.abs(balanceTemperature(k16.at("planet").flux) - 189.8) < 8, `${balanceTemperature(k16.at("planet").flux).toFixed(0)} K, ${planet.temperature.toFixed(0)} K with its own heat, ${placeOf(k16.at("planet"))}`);
+const [zoneIn, zoneOut] = zoneOf(home.lamps[0], 1);
+check("zone of the Sun: 0.95 to 1.68 AU", Math.abs(zoneIn - 0.95) < 0.02 && Math.abs(zoneOut - 1.676) < 0.03, `${zoneIn.toFixed(3)} to ${zoneOut.toFixed(3)}`);
+check("Mercury and Venus too hot, Earth and Mars in the zone", ["Mercury", "Venus", "Earth", "Mars"].map((name) => placeOf(home.at(name))).join() === "hot,hot,zone,zone");
+const tiny = lit("trappist-1");
+// Published for a black planet, 2017: 400, 342, 288, 251, 219, 199 K.
+const published = { b: 400, c: 342, d: 288, e: 251, f: 219, g: 199 };
+const ratios = Object.entries(published).map(([name, value]) => balanceTemperature(tiny.at(name).flux, 0) / value);
+check("TRAPPIST-1: temperatures within 10% of the published ones", ratios.every((ratio) => Math.abs(ratio - 1) < 0.1), ratios.map((ratio) => ratio.toFixed(2)).join(" "));
+check("TRAPPIST-1: e, f and g in the zone", ["e", "f", "g"].every((name) => placeOf(tiny.at(name)) === "zone"), ["b", "c", "d", "e", "f", "g", "h"].map((name) => placeOf(tiny.at(name))).join());
+const farOut = warmPlanets(home.warmed.map((body) => (body.id === "Earth" ? { ...body, position: { x: 3 * body.position.x, y: 3 * body.position.y } } : body)), 1);
+const earths = [home.warmed, farOut].map((bodies) => bodies.find((body) => body.id === "Earth"));
+check("three times farther: colder by the square root of three", Math.abs(earths[1].object.temperature / earths[0].object.temperature * Math.sqrt(3) - 1) < 0.02);
+check("light never changes masses or motion", scene("inner-planets").bodies.every((body, i) => ["mass", "position", "velocity"].every((key) => home.warmed[i][key] === body[key])));
+const oldSun = setObject(scene("inner-planets").bodies, "sun", createObject("star", { mass: 1, life: 0.8 }));
+check("a red giant pushes its zone past Mars", zoneOf(lampsOf(oldSun)[0], 1)[0] > 1.7, zoneOf(lampsOf(oldSun)[0], 1).map((r) => r.toFixed(1)).join(" to "));
+check("no star, no light", placeOf(lightAt([], 1, { x: 0, y: 0 })) === "dark");
 
 // Nebulae against published sizes and speeds. The size of the Crab and the speed of the Ring are inputs;
 // the speed of the Crab and the size of the Ring are results.

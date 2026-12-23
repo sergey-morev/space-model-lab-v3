@@ -13,11 +13,12 @@ export function createAppState() {
       daysPerUnit: null,
       pace: 1, // how fast the clock runs; below 1 around giants, see pace.js
       calm: 50, // mass up to which the clock runs as always
-      sceneTides: null, // tides the scene itself asks for
+      nearTides: null, // distances at which bodies are torn apart; null where the rule does not apply
       waves: null,
       tides: null,
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
+      lightAu: null, // astronomical units per length unit for starlight; null where no light falls
       rules: null, // id of the scene whose special rules apply, kept in shared links
       note: "Educational normalized Newtonian N-body sandbox."
     },
@@ -36,6 +37,7 @@ export function createAppState() {
       selectedBodyId: null,
       adding: false,
       following: false,
+      zone: false, // whether the habitable zone is drawn
       newObject: null,
       sceneGroup: "play",
       hint: "",

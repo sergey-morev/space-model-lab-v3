@@ -65,7 +65,7 @@ export function mergedMass(m1, m2) {
 
 // What is left of a pair, and how much was thrown out. With neutron stars the waves take the energy
 // that a circular orbit at contact has lost.
-function outcome(a, b, config) {
+export function outcome(a, b, config) {
   const total = a.mass + b.mass;
   if (isHole(a) && isHole(b)) return { mass: mergedMass(a.mass, b.mass), thrown: 0 };
   const waves = a.mass * b.mass / (2 * contactDistance(a, b, config)) * gravityRadius(config);
