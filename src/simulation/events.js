@@ -53,7 +53,7 @@ export const EVENTS = [
     tides: { radius: 0.36, inner: 0.13, sink: 0.012 },
     view: { x: 3, y: 2.6 },
     hint: "Everything that comes too close is torn apart. The glowing disc is drawn, not computed.",
-    note: `${NOTE} The gas is a drawing, not a fluid simulation. With Beauty on, the glowing disc is drawn, not computed: its grains, colors, tilt and size are chosen for the eye. Only the bending of its light follows a published approximation.`,
+    note: `${NOTE} The gas is a drawing, not a fluid simulation. With Beauty on, the glowing disc is drawn, not computed: its grains, their pace, colors, tilt and size are chosen for the eye. Only the bending of its light follows a published approximation.`,
     about: "Near a black hole its pull is much stronger on the near side of a star than on the far side, so the star is stretched into a stream. Part of the gas flies away. The rest spirals into a disc, heats up by friction and shines. NASA's TESS telescope watched this happen in 2019. Add bodies of your own, close or far.",
     source: ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"],
     bodies: inRestFrame([

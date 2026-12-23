@@ -284,6 +284,7 @@ Simulation
 * src/simulation/cluster-scenes.js - scenes with clusters authorized by D-v3-053.
 * src/simulation/galaxies.js - scenes with galaxies authorized by D-v3-052.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
+* src/simulation/ahead.js - the picture between two steps authorized by D-v3-078.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
 

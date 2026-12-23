@@ -2591,6 +2591,30 @@ Boundaries:
 
 ---
 
+D-v3-078 - Smooth motion, traces that stay, and slower time
+
+Status: accepted by the owner as a task; the look on a phone is still to be judged
+Date: 2026-12-23
+
+Context:
+On a phone the disc of the trial (D-v3-077) moved in jerks, the glow of an earlier throw vanished with the next one, and everything, moons above all, was too fast.
+Measured before the change, without a phone: at speed 10 gas turned 18 degrees around the hole in one frame (median), at speed 30 47 degrees, and at speed 1 nothing moved in 228 of 240 frames. Grains were dealt anew whenever a piece of gas left the list.
+
+Decision:
+* Between two steps everything is drawn a little further along its velocity (src/simulation/ahead.js). The camera follows the same way.
+* A piece of gas keeps one number for life, so its grains stay with it. Where gas in a round orbit would jump too far in one frame, its grains keep their computed distance and circle at the pace of the drawn disc. This is a drawing.
+* Adding, moving, deleting or changing a body keeps torn-off gas, heat, gravitational waves on their way, stars of galaxies, moons and trails, in every scene where bodies move (rule "staying" in src/simulation/rules.js, with reasons for the others). Restart, a new scene and a link still begin with an empty map. Gas whose holder is gone, stars of a deleted galaxy, gas far away and the oldest gas go out slowly; how slowly is our choice.
+* The page opens at speed 1. The slider goes on below 1 in halves, down to 1/32.
+* Drawn moons have their own clock: at most half a day per second at speed 10, changing with the root of the speed. It is chosen for the eye.
+* On a phone the speed slider stands right after Play and Restart.
+
+Boundaries:
+* Time step, forces, solvers and tolerances are unchanged. The speed test stays at speed 10.
+* At speed 1 events take 200 times longer than at 10: the first star of "Torn apart" is torn after about 6 minutes, black holes merge after about 2 hours.
+* The load of the drawing on a real phone was not measured.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2672,3 +2696,4 @@ Accepted:
 * D-v3-075 - Published numbers for stars, and our own color of glowing bodies
 * D-v3-076 - The page itself is checked in a browser
 * D-v3-077 - Beauty: a glowing disc, tried on one black hole
+* D-v3-078 - Smooth motion, traces that stay, and slower time

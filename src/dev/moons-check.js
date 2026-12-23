@@ -4,6 +4,7 @@ import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { placeMoons } from "../render/moons-view.js";
 import { largestOf, relativeRadius, trueRadius } from "../render/proportions.js";
 import { addBody } from "../simulation/edit.js";
+import { SLOWEST, stepsPerTick } from "../simulation/clock.js";
 import { DAYS_PER_SECOND, LEVELS, MOONS, angleOf, distanceKm, hasMoons, moonDays, moonsOf } from "../simulation/moons.js";
 import { EXCEPTIONS, prepare, rocksFor, rulesOf } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
@@ -34,7 +35,9 @@ check("Triton moves against the planets", moonsOf(body("neptune"), bodies, "larg
 
 const withMoon = addBody(bodies, object("moon"), { x: 3, y: 3 });
 check("a moon added as a real body is not drawn twice", !moonsOf(withMoon.find((item) => item.object.named === "earth"), withMoon, "large").length);
-check("moons keep the clock of the map when it is slow, and no more than two days per second", moonDays(3, 0.5) === 1.5 && moonDays(3, 400) === 3 * DAYS_PER_SECOND);
+check("moons keep the clock of the map when it is slow, and their own when it is fast", moonDays(3, 0.4) === 3 * 0.4 && moonDays(3, 400) === 3 * DAYS_PER_SECOND);
+const ioTurn = (speed) => 1.769 / moonDays(1, 400, stepsPerTick(speed)); // seconds
+check("moons slow down with the slider: Io needs less than 4 seconds at 10 and more than 45 at 1", ioTurn(10) < 4 && ioTurn(1) > 45 && ioTurn(SLOWEST) > 4 * ioTurn(1), `${[10, 1, SLOWEST].map((speed) => ioTurn(speed).toFixed(1)).join(", ")} s`);
 
 const planet = { x: 0, y: 0, r: 8, reach: 1 };
 const options = { clock: 0, ratio: 1 };

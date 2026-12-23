@@ -6,11 +6,10 @@ import { refreshDiscs } from "../simulation/discs.js";
 import { largestSeparation, makeTwin, setObject } from "../simulation/edit.js";
 import { energyOf } from "../simulation/mover.js";
 import { paceOf } from "../simulation/pace.js";
-import { clusterFor, crowdFor, discsFor, prepare, rocksFor, tidesFor } from "../simulation/rules.js";
+import { clusterFor, crowdFor, discsFor, prepare, rocksFor, tidesFor, wavesFor } from "../simulation/rules.js";
 import { lampsOf, lightAt, warm, warmPlanets } from "../simulation/starlight.js";
-import { createWaves } from "../simulation/waves.js";
 
-// onBegin is called after every new start.
+// onBegin is called after every new start, with true if the map goes on after an edit.
 export function createWorld(state, { onBegin }) {
   let start = { bodies: [], twin: false };
   const inferred = new Map(); // objects guessed for bodies that came with a mass only
@@ -98,9 +97,10 @@ export function createWorld(state, { onBegin }) {
     restartDrift();
   }
 
-  // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
-  // "before": weightless things that stay where they were, the gas and small galaxies of a cluster and the faint stars of a crowd.
-  function begin(given, twin, before = {}) {
+  // Every edit starts a new experiment: time, twin and drift reference restart together.
+  // "before": weightless things that stay where they were, such as the small galaxies of a cluster and the faint stars of a crowd.
+  // After an edit it is the whole simulation, and torn-off gas, waves, stars of galaxies, moons and trails go on as well.
+  function begin(given, twin, before = {}, goesOn = false) {
     const bodies = prepare(given, state.simulation);
     state.simulation.bodies = bodies;
     start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd), rocks: rocksFor(state.simulation, before.rocks) };
@@ -111,19 +111,20 @@ export function createWorld(state, { onBegin }) {
     state.simulation.twin = twin ? makeTwin(bodies) : null;
     state.simulation.time = 0;
     state.simulation.stepCount = 0;
-    if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
-    state.simulation.tides = tidesFor(state.simulation, twin);
-    state.simulation.discs = discsFor(state.simulation);
+    state.simulation.owed = 0;
+    state.simulation.waves = wavesFor(state.simulation, before);
+    state.simulation.tides = tidesFor(state.simulation, twin, before);
+    state.simulation.discs = discsFor(state.simulation, before);
     state.simulation.turning = null;
     state.simulation.measure = null;
-    state.simulation.moonClock = 0;
+    state.simulation.moonClock = before.moonClock ?? 0;
     setPace();
     if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
       select(null);
     }
     state.diagnostics.reference = snapshotOf(bodies);
     updateDiagnosticsCurrent();
-    onBegin();
+    onBegin(goesOn);
   }
 
   return {
@@ -131,7 +132,7 @@ export function createWorld(state, { onBegin }) {
     start: () => start,
     edit(bodies, before = state.simulation) {
       state.simulation.edited = true;
-      begin(bodies, Boolean(state.simulation.twin), before);
+      begin(bodies, Boolean(state.simulation.twin), { ...before }, true);
     },
     // Gives the map its asteroids anew, now and for the next restart.
     refillRocks() {

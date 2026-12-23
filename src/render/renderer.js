@@ -11,6 +11,8 @@ import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers, withHeight } fr
 import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
+import { timePerTick } from "../simulation/clock.js";
+import { shown } from "../simulation/ahead.js";
 import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
@@ -24,6 +26,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   const drawSky = createSky();
   const clear = createBackdrop();
   let lastTrailStep = -1;
+  let leftBehind = 0; // trails without a body so far
   function pixelRatio() {
     if (fixedRatio) return fixedRatio;
     const cssWidth = canvas.clientWidth || canvas.width || 1;
@@ -52,35 +55,45 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     lastTrailStep = state.simulation.stepCount;
     const limit = state.simulation.trail ?? TRAIL_LIMIT;
+    leaveBehind(state.simulation.bodies);
 
     for (const body of state.simulation.bodies) {
-      const points = trails.get(body.id) ?? [];
-      points.push({ x: body.position.x, y: body.position.y });
+      const trail = trails.get(body.id) ?? { points: [] };
+      Object.assign(trail, { color: body.trail ?? body.color ?? "#e6edf5", hole: isHole(body) });
+      trail.points.push({ x: body.position.x, y: body.position.y });
+      if (trail.points.length > limit) trail.points.splice(0, trail.points.length - limit);
+      trails.set(body.id, trail);
+    }
+    // What was left behind goes out from its far end.
+    for (const [id, trail] of trails) {
+      if (!trail.past) continue;
+      trail.points.shift();
+      if (trail.points.length < 2) trails.delete(id);
+    }
+  }
 
-      if (points.length > limit) {
-        points.splice(0, points.length - limit);
-      }
-
-      trails.set(body.id, points);
+  // Trails of bodies that are gone or were put elsewhere stay on the map until they have gone out.
+  function leaveBehind(bodies) {
+    const places = new Map(bodies.map(({ id, position }) => [id, position]));
+    for (const [id, trail] of [...trails]) {
+      if (trail.past || (places.has(id) && !trail.cut)) continue;
+      trails.delete(id);
+      leftBehind += 1;
+      trails.set(`past ${leftBehind}`, { ...trail, past: true });
     }
   }
 
   function drawTrails(state, camera) {
-    if (!picture) updateTrails(state);
 
     context.save();
     context.lineCap = "round";
     context.lineJoin = "round";
 
-    for (const body of state.simulation.bodies) {
-      const points = trails.get(body.id);
-      if (state.ui.beauty && state.simulation.beautiful && isHole(body)) continue;
-      if (!points || points.length < 2) {
-        continue;
-      }
+    for (const { points, color, hole } of trails.values()) {
+      if (points.length < 2 || (hole && state.ui.beauty && state.simulation.beautiful)) continue;
 
       const ratio = pixelRatio();
-      context.strokeStyle = body.trail ?? body.color ?? "#e6edf5";
+      context.strokeStyle = color;
       context.lineWidth = Math.max(1, ratio);
 
       for (let i = 1; i < points.length; i += 1) {
@@ -225,7 +238,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   }
 
   // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
-  function draw(state, camera, overlay = null) {
+  function draw(given, camera, overlay = null) {
+    if (!picture && !given.simulation.still) updateTrails(given);
+    const state = { ...given, simulation: shown(given.simulation) };
+    const { ahead } = state.simulation;
     const ratio = pixelRatio();
     const renderCamera = {
       ...camera,
@@ -261,15 +277,15 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (!picture) drawStopwatchMark(state.simulation, camera, ratio);
     if (!picture && !nebula && !state.simulation.lens && !beauty) drawBarycenterMarker(context, state.diagnostics?.current?.barycenter, renderCamera, ratio); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(context, state.simulation, renderCamera, ratio);
-    if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio);
-    if (state.simulation.crowd) drawStars(context, state.simulation.crowd.points, renderCamera, ratio, 2);
-    if (state.simulation.rocks) drawRocks(context, state.simulation.rocks, renderCamera, ratio);
+    if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio, undefined, ahead);
+    if (state.simulation.crowd) drawStars(context, state.simulation.crowd.points, renderCamera, ratio, 2, ahead);
+    if (state.simulation.rocks) drawRocks(context, state.simulation.rocks, renderCamera, ratio, ahead);
     if (beauty) {
       const holes = state.simulation.bodies.filter(isHole).map((body) => ({ body, radius: bodyScreenRadius(body) }));
-      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime() });
+      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
       glowing = new Map(holes.map(({ body, radius }) => [body.id, SHADOW * unitOf(radius, state.simulation.tides?.config.inner ?? 0, camera.zoom)]));
     } else if (state.simulation.tides) {
-      drawGas(context, state.simulation.tides, renderCamera, ratio);
+      drawGas(context, state.simulation.tides, renderCamera, ratio, ahead);
       for (const body of state.simulation.bodies) {
         const heat = state.simulation.tides.heat.get(body.id);
         if (heat > 0.02) drawFlare(context, projectBody(body, renderCamera), bodyScreenRadius(body), heat);
@@ -304,8 +320,14 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, ratio);
   }
 
-  function resetPresentation() {
-    trails.clear();
+  // bodies: those of a map that goes on after an edit, or null for a new one.
+  function resetPresentation(bodies = null) {
+    if (!bodies) trails.clear();
+    for (const { id, position } of bodies ?? []) {
+      const trail = trails.get(id);
+      const last = trail?.points.at(-1);
+      if (last && (last.x !== position.x || last.y !== position.y)) trail.cut = true; // it was put elsewhere
+    }
     lastTrailStep = -1;
   }
 

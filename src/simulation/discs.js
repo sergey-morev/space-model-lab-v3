@@ -17,6 +17,7 @@ const CORE = 0.25; // part of the radius over which the mass of a galaxy is spre
 // Weightless stars cannot take it, so it is removed here. How fast, and when two count as one, is our choice.
 const FRICTION = 0.3;
 const JOINED = 0.2;
+const FADING = 1; // units of time, at the usual clock, in which the stars of a deleted galaxy go out, our choice too
 
 const sizeOf = (body) => describe(body.object).radius;
 export const radiusOf = (body) => sizeOf(body) / SUN_RADII_PER_UNIT;
@@ -43,10 +44,15 @@ function seed(body, count) {
   });
 }
 
-export function createDiscs(bodies) {
+// before: stars that stay as they are after an edit, with their tails. Only galaxies without stars get new ones.
+export function createDiscs(bodies, before = []) {
   const galaxies = bodies.filter(isGalaxy);
   const count = Math.min(STARS, Math.floor(MOST_STARS / Math.max(1, galaxies.length)));
-  return { stars: galaxies.flatMap((body) => seed(body, count)), count, lost: 0, events: 0, last: null };
+  const known = new Set(before.map((star) => star.host));
+  const fresh = galaxies.filter(({ id }) => !known.has(id)).flatMap((body) => seed(body, count));
+  const room = Math.max(0, MOST_STARS - fresh.length);
+  const kept = before.length <= room ? before : before.filter((_, i) => Math.floor(i * room / before.length) !== Math.floor((i - 1) * room / before.length));
+  return { stars: [...kept, ...fresh], count, lost: 0, events: 0, last: null };
 }
 
 // After a slider has moved: a new mass or size starts the stars of this galaxy again, a new age only recolors them.
@@ -114,7 +120,9 @@ export function stepDiscs(simulation, dt) {
   const centers = simulation.bodies.map((body) => [
     body.position.x - 0.5 * dt * body.velocity.x, body.position.y - 0.5 * dt * body.velocity.y, body.mass, coreOf(body) ** 2, heightOf(body) - 0.5 * dt * climbOf(body)
   ]);
+  let out = false;
   for (const star of simulation.discs.stars) {
+    if (star.fade !== undefined) out = (star.fade -= dt / (simulation.pace ?? 1) / FADING) <= 0 || out;
     star.x += 0.5 * dt * star.vx;
     star.y += 0.5 * dt * star.vy;
     star.z += 0.5 * dt * star.vz;
@@ -130,4 +138,5 @@ export function stepDiscs(simulation, dt) {
     star.y += 0.5 * dt * star.vy;
     star.z += 0.5 * dt * star.vz;
   }
+  if (out) simulation.discs.stars = simulation.discs.stars.filter(({ fade = 1 }) => fade > 0);
 }

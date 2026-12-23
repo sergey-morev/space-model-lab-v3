@@ -81,14 +81,15 @@ export function drawRipples(context, { waves, time }, camera, ratio) {
 }
 
 // Gas that was torn off. It turns from its own color to orange, white and blue as it heats up.
-export function drawGas(context, { debris }, camera, ratio) {
+// ahead: time since the last step of the simulation.
+export function drawGas(context, { debris }, camera, ratio, ahead = 0) {
   const size = { width: context.canvas.width, height: context.canvas.height };
   context.save();
   context.globalCompositeOperation = "lighter";
-  for (const { x, y, heat, bound, color } of debris) {
-    const at = worldToScreen({ x, y }, camera, size);
+  for (const { x, y, vx, vy, heat, bound, color, fade = 1 } of debris) {
+    const at = worldToScreen({ x: x + ahead * vx, y: y + ahead * vy }, camera, size);
     const width = (heat > 0.6 ? 2.4 : 3) * ratio;
-    context.globalAlpha = bound ? 0.45 + 0.4 * heat : 0.35;
+    context.globalAlpha = (bound ? 0.45 + 0.4 * heat : 0.35) * fade;
     context.fillStyle = heat < 0.12 ? color : heat < 0.45 ? "#ff8a3d" : heat < 0.75 ? "#ffd9a0" : "#bcd8ff";
     context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
   }
@@ -96,7 +97,7 @@ export function drawGas(context, { debris }, camera, ratio) {
 }
 
 // Blue: invisible mass. Pink: hot gas. The same colors as in the famous picture of the Bullet Cluster.
-export function drawCluster(context, { bodies, cluster }, camera, ratio) {
+export function drawCluster(context, { bodies, cluster, ahead = 0 }, camera, ratio) {
   const size = { width: context.canvas.width, height: context.canvas.height };
   const cloud = ({ x, y }, reach, color, strength) => {
     const at = worldToScreen({ x, y }, camera, size);
@@ -112,39 +113,42 @@ export function drawCluster(context, { bodies, cluster }, camera, ratio) {
   context.save();
   context.globalCompositeOperation = "lighter";
   for (const { position, core } of bodies.filter((body) => body.core)) cloud(position, 2.6 * core, "#3f5fe0", 0.5);
-  for (const gas of cluster.clouds) cloud(gas, 2.2 * gas.size, "#ff5f93", 0.5);
+  const now = ({ x, y, vx, vy }) => ({ x: x + ahead * vx, y: y + ahead * vy });
+  for (const gas of cluster.clouds) cloud(now(gas), 2.2 * gas.size, "#ff5f93", 0.5);
   const width = 1.6 * ratio;
   context.globalAlpha = 0.8;
   context.fillStyle = "#ffdcae";
-  for (const { x, y } of cluster.small) {
-    const at = worldToScreen({ x, y }, camera, size);
+  for (const item of cluster.small) {
+    const at = worldToScreen(now(item), camera, size);
     context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
   }
   context.restore();
 }
 
 // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
-export function drawStars(context, stars, camera, ratio, breadth = 1.7) {
+export function drawStars(context, stars, camera, ratio, breadth = 1.7, ahead = 0) {
   const size = { width: context.canvas.width, height: context.canvas.height };
   const width = breadth * ratio;
   context.save();
   context.globalCompositeOperation = "lighter";
   context.globalAlpha = 0.75;
-  for (const { x, y, color, inner } of stars) {
-    const at = worldToScreen({ x, y }, camera, size);
+  for (const { x, y, vx, vy, color, inner, fade } of stars) {
+    if (fade !== undefined) context.globalAlpha = 0.75 * fade;
+    const at = worldToScreen(ahead ? { x: x + ahead * vx, y: y + ahead * vy } : { x, y }, camera, size);
     context.fillStyle = inner ? "#ffe9c9" : color;
     context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+    if (fade !== undefined) context.globalAlpha = 0.75;
   }
   context.restore();
 }
 
 // Asteroids are dots. Grains close to Earth burn up in its air: drawn as streaks along their path.
-export function drawRocks(context, { points }, camera, ratio) {
-  drawStars(context, points, camera, ratio, camera.zoom > 55 * ratio ? 1.6 : 1); // finer dots on wide maps
+export function drawRocks(context, { points }, camera, ratio, ahead = 0) {
+  drawStars(context, points, camera, ratio, camera.zoom > 55 * ratio ? 1.6 : 1, ahead); // finer dots on wide maps
   const size = { width: context.canvas.width, height: context.canvas.height };
   for (const { x, y, vx, vy, lit } of points) {
     if (!lit) continue;
-    const at = worldToScreen({ x, y }, camera, size);
+    const at = worldToScreen({ x: x + ahead * vx, y: y + ahead * vy }, camera, size);
     const long = 13 * ratio / (Math.hypot(vx, vy) || 1);
     drawLine(context, [{ x: at.x - long * vx, y: at.y - long * vy }, at], "#fff3d0", 1.6 * ratio);
   }

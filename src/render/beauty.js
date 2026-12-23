@@ -11,7 +11,7 @@ const TILT = 1.4; // radians; 0 would be the view from above, as on the rest of 
 const GRAINS = 26000;
 const LARGER = 1.7; // the hole and what is close to it, compared with the map: otherwise a few pixels on the whole map
 const PER_PIECE = 26; // grains for one piece of torn-off gas
-const FIELDS = 8; // numbers for one piece
+const FIELDS = 11; // numbers for one piece
 
 const COMMON = `#version 300 es
 precision highp float;
@@ -83,14 +83,23 @@ void main() {
 const GAS = `${COMMON}
 layout(location = 0) in vec4 piece; // place and speed seen from the hole, in pixels and pixels per unit of time
 layout(location = 1) in vec4 look;  // its own color, and its heat; below 0 for gas that gets away
+layout(location = 2) in vec3 self;  // its number, which never changes, how far it has settled into a round orbit, and 1 to 0 while it goes out
+uniform float frame;                // unit of time that passes in one frame
 uniform float pull;                 // mass of the hole, in pixels cubed per unit of time squared
 uniform float trail;                // unit of time
 uniform float time;
 void main() {
-  uint id = uint(gl_InstanceID) * ${PER_PIECE}u + uint(gl_VertexID);
+  uint id = uint(self.x) * ${PER_PIECE}u + uint(gl_VertexID);
   float back = trail * chance(id * 3u + 1u);
   float far = max(length(piece.xy), 1.0);
   vec2 path = piece.xy - piece.zw * back - 0.5 * pull * piece.xy / (far * far * far) * back * back;
+  // Gas in a round orbit may jump so far from one frame to the next that the eye sees jerks instead of a turn.
+  // There its grains keep their computed distance but circle at the pace of the drawn disc.
+  float jump = sqrt(pull / (far * far * far)) * frame;
+  if (unit > 0.0 && chance(id * 3u + 11u) < self.y * smoothstep(0.07, 0.2, jump)) {
+    float turn = 6.2831853 * chance(id * 3u + 12u) + sign(piece.x * piece.w - piece.y * piece.z) * 7.0 * time * pow(max(far * ${LARGER} / unit, ${INNER.toFixed(1)}), -1.5);
+    path = far * vec2(cos(turn), sin(turn));
+  }
   float speed = max(length(piece.zw), 1e-3);
   float side = chance(id * 3u + 2u) + chance(id * 3u + 3u) - 1.0;
   path += vec2(-piece.w, piece.z) / speed * side * (2.0 * ratio + 0.035 * far);
@@ -109,11 +118,11 @@ void main() {
     path = unit * at;
   }
   // Waves of light and color run along the stream.
-  float wave = sin(9.0 * back / trail - 5.0 * time + 0.35 * float(gl_InstanceID));
+  float wave = sin(9.0 * back / trail - 5.0 * time + 0.35 * self.x);
   float shimmer = 0.7 + 0.45 * wave * chance(id * 3u + 7u);
   vec3 own = mix(mix(look.rgb, vec3(1.0, 0.45, 0.22), 0.45), vec3(0.55, 0.72, 1.0), 0.3 + 0.3 * wave);
   light = strength * mix(own, glowOf(0.25 + 0.75 * heat), smoothstep(0.05, 0.45, heat)) * (0.7 + 1.1 * heat + 1.6 * near) * gain * gain * shimmer
-    * (1.0 - 0.8 * back / trail) * (look.w < 0.0 ? 1.5 : 1.0);
+    * (1.0 - 0.8 * back / trail) * (look.w < 0.0 ? 1.5 : 1.0) * self.z;
   place(hole + path, grain);
 }`;
 
@@ -169,9 +178,9 @@ function open() {
     surface.pieces = gl.createVertexArray();
     gl.bindVertexArray(surface.pieces);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    for (const at of [0, 1]) {
+    for (const [at, count] of [[0, 4], [1, 4], [2, 3]]) {
       gl.enableVertexAttribArray(at);
-      gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 4 * FIELDS, 16 * at);
+      gl.vertexAttribPointer(at, count, gl.FLOAT, false, 4 * FIELDS, 16 * at);
       gl.vertexAttribDivisor(at, 1);
     }
     gl.enable(gl.BLEND);
@@ -206,7 +215,11 @@ export const isHole = (body) => body.glyph === "black-hole";
 export const unitOf = (radius, inner, zoom) => LARGER * Math.max(radius / SHADOW, inner * zoom / INNER);
 
 // holes: { body, radius } with the radius of the plain drawing in pixels.
-export function drawBeauty(context, { tides, bodies }, holes, camera, { ratio, time }) {
+let settledBefore = new Map(); // by the number of a piece
+const hosts = new Map(); // what held gas last, by id
+
+// frameTime: time of the simulation that passes in one frame.
+export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0 }) {
   const { canvas, gl, disc, gas, empty, pieces } = shared;
   const size = { width: context.canvas.width, height: context.canvas.height };
   if (canvas.width !== size.width || canvas.height !== size.height) Object.assign(canvas, size);
@@ -232,26 +245,36 @@ export function drawBeauty(context, { tides, bodies }, holes, camera, { ratio, t
     }
   }
 
+  const settledNow = new Map();
   const byHost = group(tides?.debris ?? []);
   for (const [id, list] of byHost) {
-    const host = bodies.find((body) => body.id === id);
+    const host = bodies.find((body) => body.id === id) ?? hosts.get(id);
     if (!host) continue;
+    const unit = units.get(id) ?? host.unit;
+    // Gas that has lost its hole goes out around the place where the hole was.
+    hosts.set(id, { id, position: host.position, velocity: { x: 0, y: 0 }, mass: 0, unit });
     const data = new Float32Array(FIELDS * list.length);
     list.forEach((piece, i) => {
-      data.set([(piece.x - host.position.x) * camera.zoom, (piece.y - host.position.y) * camera.zoom,
-        (piece.vx - host.velocity.x) * camera.zoom, (piece.vy - host.velocity.y) * camera.zoom,
-        ...rgb(piece.color), piece.bound ? piece.heat : -1], FIELDS * i);
+      const [vx, vy] = [piece.vx - host.velocity.x, piece.vy - host.velocity.y];
+      const [x, y] = [piece.x + ahead * piece.vx - host.position.x, piece.y + ahead * piece.vy - host.position.y];
+      // Grows while the piece moves round the hole and not to or from it.
+      const round = Math.abs(x * vx + y * vy) < 0.35 * Math.hypot(x, y) * Math.hypot(vx, vy);
+      const settled = Math.max(0, Math.min(1, (settledBefore.get(piece.number) ?? 0) + (round ? 0.025 : -0.05)));
+      settledNow.set(piece.number, settled);
+      data.set([x * camera.zoom, y * camera.zoom, vx * camera.zoom, vy * camera.zoom,
+        ...rgb(piece.color), piece.bound ? piece.heat : -1, piece.number, settled, piece.fade ?? 1], FIELDS * i);
     });
     gl.bindVertexArray(pieces);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
     for (const [count, grain, strength] of [[PER_PIECE, 2.6 * ratio, 0.4], [5, 13 * ratio, 0.24]]) {
-      const base = common(host);
+      const base = { ...common(host), unit: unit ?? 0 };
       // On a small disc the same grains lie closer together.
       const crowd = base.unit ? Math.min(1, (base.unit / (16 * ratio)) ** 1.2) : 1;
-      gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * camera.zoom ** 3, trail: 0.025, time });
+      gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * camera.zoom ** 3, trail: 0.025, time, frame: frameTime });
       gl.drawArraysInstanced(gl.POINTS, 0, count, list.length);
     }
   }
+  settledBefore = settledNow;
 
   context.save();
   for (const { body } of holes) {

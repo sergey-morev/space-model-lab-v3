@@ -9,6 +9,7 @@ import { mergedMass, outcome } from "./waves.js";
 const EATERS = new Set(["black-hole", "supermassive", "quasar", "neutron", "pulsar", "magnetar"]);
 const PIECES = 160;
 const MAX_PIECES = 900;
+const FADING = 0.4; // units of time, at the usual clock, in which gas goes out
 const STREAM_STEPS = 9;
 const HEAVIEST_NEUTRON_STAR = 2.2;
 const GIANT = 1e5; // Suns
@@ -21,7 +22,8 @@ export const NEAR_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012 
 // sink: how fast gas spirals in, as a part of its orbital speed.
 // donor: [from, to], ids of a star that keeps losing gas and of the one that catches it.
 // start: how far along the line between them the gas is let go, sharing the turn of the pair there.
-export const createTides = (config) => ({ config, debris: [], heat: new Map(), events: 0, last: null });
+// debris, heat, count of pieces so far: what was on the map before an edit goes on glowing.
+export const createTides = (config, { debris = [], heat = [], count = 0 } = {}) => ({ config, debris, count, heat: new Map(heat), events: 0, last: null });
 
 export const isEater = (body) => EATERS.has(body.object?.kind);
 const isHole = (body) => KINDS[body.object.kind].hole === true;
@@ -69,7 +71,10 @@ function fed(eater, body) {
 function shred(tides, eater, body) {
   const [dx, dy] = [eater.position.x - body.position.x, eater.position.y - body.position.y];
   const distance = Math.hypot(dx, dy) || 1;
-  for (let i = 0; i < PIECES && tides.debris.length < MAX_PIECES; i += 1) {
+  // The oldest gas makes room for the new one: it starts to go out in time for the next body, or is dropped.
+  tides.debris.splice(0, Math.max(0, tides.debris.length + PIECES - MAX_PIECES));
+  tides.debris.slice(0, Math.max(0, tides.debris.length + 2 * PIECES - MAX_PIECES)).forEach((piece) => { piece.fade ??= 1; });
+  for (let i = 0; i < PIECES; i += 1) {
     // Stretched along the pull: the near half stays, the far half gets away.
     const along = 2 * i / (PIECES - 1) - 1;
     const across = 0.16 * Math.sin(i * 2.4) * (1 - along * along);
@@ -77,6 +82,7 @@ function shred(tides, eater, body) {
     const bound = along > 0;
     const boost = bound ? 1 : 1.25 + 0.35 * -along;
     tides.debris.push({
+      number: (tides.count += 1),
       x: body.position.x + spread * (along * dx - across * dy) / distance,
       y: body.position.y + spread * (along * dy + across * dx) / distance,
       vx: eater.velocity.x + (body.velocity.x - eater.velocity.x) * boost,
@@ -96,6 +102,7 @@ function pour(tides, bodies, dt) {
   if (start) {
     const between = (key, axis) => from[key][axis] + start * (to[key][axis] - from[key][axis]);
     tides.debris.push({
+      number: (tides.count += 1),
       x: between("position", "x") - wobble * dy, y: between("position", "y") + wobble * dx,
       vx: between("velocity", "x") + 2 * dx / distance, vy: between("velocity", "y") + 2 * dy / distance,
       host: to.id, bound: true, color: from.color, heat: 0
@@ -103,6 +110,7 @@ function pour(tides, bodies, dt) {
     return;
   }
   tides.debris.push({
+      number: (tides.count += 1),
     x: from.position.x + 0.16 * dx / distance - wobble * dy, y: from.position.y + 0.16 * dy / distance + wobble * dx,
     vx: from.velocity.x + 0.5 * dx / distance, vy: from.velocity.y + 0.5 * dy / distance,
     host: to.id, bound: true, color: from.color, heat: 0
@@ -114,14 +122,21 @@ function moveGas(tides, bodies, dt, pace) {
   const hosts = new Map(bodies.map((body) => [body.id, body]));
   tides.debris = tides.debris.filter((piece) => {
     const host = hosts.get(piece.host);
-    if (!host) return false;
+    if (!host) piece.fade ??= 1; // what held it is gone
+    if (piece.fade !== undefined) piece.fade -= dt / pace / FADING;
+    if (piece.fade <= 0) return false;
+    if (!host) {
+      piece.x += piece.vx * dt;
+      piece.y += piece.vy * dt;
+      return true;
+    }
     const [x, y] = [piece.x - host.position.x, piece.y - host.position.y];
     const r = Math.hypot(x, y);
     if (r < inner) {
       tides.heat.set(host.id, Math.min(1, (tides.heat.get(host.id) ?? 0) + 0.02));
       return false;
     }
-    if (r > 14 * radius) return false;
+    if (r > 14 * radius) piece.fade ??= 1;
     const pull = host.mass / r ** 3;
     piece.vx -= pull * x * dt;
     piece.vy -= pull * y * dt;

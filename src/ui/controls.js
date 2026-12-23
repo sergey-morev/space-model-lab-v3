@@ -1,4 +1,4 @@
-import { stepsPerTick } from "../simulation/clock.js";
+import { speedText, stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
 import { hasMoons } from "../simulation/moons.js";
 
@@ -183,7 +183,8 @@ export function initControls(options) {
     toggleButton.title = state.ui.paused ? "Play simulation" : "Pause simulation";
     element("play-icon").toggleAttribute("hidden", !state.ui.paused);
     element("pause-icon").toggleAttribute("hidden", state.ui.paused);
-    text("speed-value", state.ui.speed);
+    text("speed-value", speedText(state.ui.speed));
+    speedControl.setAttribute("aria-valuetext", speedText(state.ui.speed));
     for (const [id, value] of [["speed-control", state.ui.speed], ["rocks-level", simulation.many]]) if (element(id).value !== String(value)) element(id).value = String(value);
     text("zoom-value", zoom);
 
