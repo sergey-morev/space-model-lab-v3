@@ -21,6 +21,7 @@ export function createAppState() {
       merging: false, // whether they merge
       discs: null, // their stars, see discs.js
       clusters: false, // whether this is a map of a cluster of galaxies
+      through: false, // whether galaxies pass through each other from above, see through.js
       cluster: null, // its gas and small galaxies, see clusters.js
       bending: true, // whether stars of the backdrop bend around black holes
       lens: null, // a far sky seen through the masses on the map, see lens.js

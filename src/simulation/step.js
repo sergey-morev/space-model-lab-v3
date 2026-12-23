@@ -1,11 +1,11 @@
 import { APP_CONFIG, STATUS } from "../config.js";
 import { createObject } from "../objects/catalog.js";
-import { solverOf } from "../physics/solvers/index.js";
-import { moveCluster, stepCluster } from "./clusters.js";
+import { stepCluster } from "./clusters.js";
 import { stepCrowd } from "./crowd.js";
 import { stepDiscs } from "./discs.js";
 import { stepLens } from "./lens.js";
 import { setObject } from "./edit.js";
+import { moveBodies } from "./mover.js";
 import { stepRocks } from "./rocks.js";
 import { isEater, stepTides } from "./tides.js";
 import { stepMeasure } from "./measure.js";
@@ -31,7 +31,7 @@ export function stepSimulation(state) {
   }
 
   const dt = APP_CONFIG.physics.timeStep * (state.simulation.pace ?? 1);
-  state.simulation.bodies = state.simulation.clusters ? moveCluster(state.simulation.bodies, dt) : solverOf(state.simulation).step(state.simulation.bodies, dt, state.simulation);
+  state.simulation.bodies = moveBodies(state.simulation.bodies, dt, state.simulation);
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
   if (state.simulation.turning) stepTurning(state.simulation);

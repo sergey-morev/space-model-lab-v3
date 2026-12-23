@@ -1,6 +1,7 @@
 // What the map shows: size of the canvas, zoom and center. Projection only, no body is ever touched,
 // except that exhibits are placed anew in the shape of the map.
 import { screenToWorld } from "../render/camera.js";
+import { radiusOf } from "../simulation/discs.js";
 import { getScene } from "../simulation/scenes.js";
 import { arrange } from "../simulation/still.js";
 
@@ -15,7 +16,7 @@ export function createView(canvas, state) {
   const size = () => ({ width: canvas.width, height: canvas.height });
 
   function fit(view) {
-    const { bodies, still, lens, nebula } = state.simulation;
+    const { bodies, still, lens, nebula, through } = state.simulation;
     adjusted = false;
     state.ui.following = false;
     if (still) {
@@ -29,7 +30,9 @@ export function createView(canvas, state) {
     const center = state.diagnostics.current?.barycenter;
     // With a lens or a nebula the middle of the map is the thing behind it, wherever the masses are.
     state.camera.center = center?.finite && !lens && !nebula ? { x: center.x, y: center.y } : { x: 0, y: 0 };
-    const reach = Math.max(0.5, ...bodies.map((body) =>
+    // Galaxies seen from above start over each other, so their discs count, not only their middles.
+    const rim = through ? 2 * Math.max(...bodies.map(radiusOf), 0) : 0;
+    const reach = Math.max(0.5, rim, ...bodies.map((body) =>
       Math.hypot(body.position.x - state.camera.center.x, body.position.y - state.camera.center.y)));
     state.camera.zoom = clampZoom(CAMERA_FIT_MARGIN * Math.min(
       canvas.width / (view?.x ?? reach), canvas.height / (view?.y ?? reach)));

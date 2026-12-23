@@ -1,6 +1,17 @@
 // Names of bodies, arrows to bodies outside the view and the mark of the center of mass.
 import { worldToScreen } from "./camera.js";
 import { reachOf } from "./glyphs.js";
+import { UNIT_LIGHT_YEARS } from "../simulation/discs.js";
+
+const STEP = 10000; // light-years, so that the text does not flicker
+
+// Seen from above, a galaxy looks the same at any height, so its name says how high it is over the heaviest one.
+export function withHeight(body, bodies) {
+  if (!bodies.some((item) => item.height)) return body;
+  const over = (body.height ?? 0) - (bodies.reduce((most, item) => (item.mass > most.mass ? item : most)).height ?? 0);
+  const lightYears = Math.round(Math.abs(over) * UNIT_LIGHT_YEARS / STEP) * STEP;
+  return lightYears ? { ...body, name: `${body.name}, ${lightYears.toLocaleString("en-US")} light-years ${over > 0 ? "above" : "below"}` } : body;
+}
 
 export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiusOf }) {
   const { canvas } = context;

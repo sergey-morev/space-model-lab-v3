@@ -2443,6 +2443,33 @@ Boundaries
 
 ---
 
+D-v3-072 - A ring galaxy, hit from above
+
+Status: ACCEPTED
+
+Date: 2026-12-23
+
+Context:
+Ring galaxies such as the Cartwheel form when a smaller galaxy goes through the middle of a disc, across its plane. The map is flat, and the field guide said that it could not show this.
+
+Decision:
+
+* One new scene in Galaxies, Cartwheel. You look at the disc from above.
+* src/simulation/through.js: in this scene every galaxy also has a height over the map and a speed up or down. Galaxies pull as spread-out masses, so that one can go through the middle of the other. Their stars move in three dimensions too.
+* src/simulation/mover.js picks the force of a map in one place; stepping and the forecast line both use it.
+* The name of a galaxy says how high it is over the heaviest one. Shared links carry heights after a mark at the end of a row; links made before stay valid.
+* The clock of the scene runs five times slower than in the other galaxy scenes, because the ring needs only 200 million years.
+* Checked in galaxies-check.js: the place of the ring after 100 and 200 million years agrees within 10% with a second computation (one push, then every star on its own), and with finer steps.
+
+Boundaries:
+
+* Mass and path of the companion and the size of the disc before the hit are chosen, not fitted. No gas, so no new stars and no spokes; no dark matter.
+* The ring reaches its present size after about 230 million years. Published models give less than 250 million, NASA speaks of about 400 million; the difference is stated in the scene.
+* The other galaxy scenes keep their force and their paths; rules.js gives the reason.
+* gravity.js, integrator.js, presets.js and all tolerances are unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2518,3 +2545,4 @@ Accepted:
 * D-v3-069 - All speed tests in one go
 * D-v3-070 - The swarm of faint stars by Einstein
 * D-v3-071 - The date of the page under the speed test
+* D-v3-072 - A ring galaxy, hit from above

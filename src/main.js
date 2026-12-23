@@ -6,7 +6,7 @@ import { createTickClock, stepsPerTick } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import { decodeBodies, encodeBodies, largestSeparation, makeTwin, removeBody, setObject } from "./simulation/edit.js";
 import { clusterFor, crowdFor, discsFor, fits, prepare, rocksFor, rulesOf, tidesFor } from "./simulation/rules.js";
-import { clusterEnergy } from "./simulation/clusters.js";
+import { energyOf } from "./simulation/mover.js";
 import { refreshDiscs } from "./simulation/discs.js";
 import { RETIRED, SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera } from "./render/camera.js";
@@ -65,7 +65,7 @@ const inferred = new Map(); // objects guessed for bodies that came with a mass 
 
 function snapshotOf(bodies) {
   const snapshot = createInvariantSnapshot(bodies, { softeningLength: solverOf(state.simulation).softeningLength });
-  if (state.simulation.clusters) snapshot.totalEnergy = clusterEnergy(bodies);
+  snapshot.totalEnergy = energyOf(bodies, state.simulation) ?? snapshot.totalEnergy;
   Object.assign(snapshot, solverOf(state.simulation).invariants?.(bodies, state.simulation));
   snapshot.relativeMotionByBodyId = computeRelativeMotion(bodies);
   return snapshot;
