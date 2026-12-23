@@ -144,7 +144,7 @@ Expected model:
 * gravitational softening in world units
 * Velocity Verlet / Kick-Drift-Kick style integration
 * centralized initial presets
-* no collision behavior by default (except in the event scenes of D-v3-043 and D-v3-045)
+* no collision behavior by default (except in the event scenes of D-v3-043 and D-v3-045, and near the giants of D-v3-046)
 
 The physics model must be honest about its limits.
 

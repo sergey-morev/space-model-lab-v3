@@ -448,7 +448,7 @@ Do not turn this manifest into a progress log.
 The newest entries in docs/DECISION_LOG.md describe what the page does now. Standing constraints:
 
 * plain JavaScript modules; no framework, dependencies, build system or TypeScript
-* no physics beyond the accepted Newtonian model, except the event scenes of D-v3-043 and D-v3-045
+* no physics beyond the accepted Newtonian model, except the event scenes of D-v3-043 and D-v3-045 and the giants of D-v3-046
 * the two accepted presets are the only scenes behind the accepted checks
 * local preview: tools/serve-local.js, or start-space-model-lab.bat on Windows, at http://127.0.0.1:4173/
 * public preview: https://sergey-morev.github.io/space-model-lab-v3/, served from the root of main

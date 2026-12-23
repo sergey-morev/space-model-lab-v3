@@ -29,7 +29,7 @@ Choose a scene, drag a body and see how the system responds. Hints on the page e
 
 ![Space Model Lab running a scene in the browser.](assets/cockpit-preview.png)
 
-Outside the Events group there are no collisions: bodies pass through each other. After a very close encounter the fixed time step loses accuracy, and the page warns when energy drift exceeds the accepted tolerance. The accepted checks validate the reference scenes, not systems you have edited.
+Outside the Events group there are no collisions: bodies pass through each other. The exception is a giant black hole or quasar, which tears apart what comes too close; around such giants the clock also runs slower, and the page shows by how much. After a very close encounter the fixed time step loses accuracy, and the page warns when energy drift exceeds the accepted tolerance. The accepted checks validate the reference scenes, not systems you have edited.
 
 GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 
