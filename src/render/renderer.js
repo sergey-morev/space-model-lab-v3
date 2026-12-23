@@ -1,6 +1,7 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph } from "./glyphs.js";
 import { drawNebula } from "./nebula.js";
+import { drawZone } from "./zone.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
 const TRAIL_LIMIT = 150;
@@ -505,6 +506,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (nebula) {
       const center = worldToScreen({ x: 0, y: 0 }, renderCamera, { width: canvas.width, height: canvas.height });
       drawNebula(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
+    }
+    if (state.ui.zone && state.simulation.lightAu) {
+      drawZone(context, state.simulation.bodies, state.simulation.lightAu, renderCamera, { width: canvas.width, height: canvas.height }, pixelRatio());
     }
     if (state.simulation.waves) {
       const { barycenter } = state.diagnostics.current;

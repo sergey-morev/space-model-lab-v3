@@ -18,6 +18,7 @@ export function createAppState() {
       tides: null,
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
+      lightAu: null, // astronomical units per length unit for starlight; null where no light falls
       rules: null, // id of the scene whose special rules apply, kept in shared links
       note: "Educational normalized Newtonian N-body sandbox."
     },
@@ -36,6 +37,7 @@ export function createAppState() {
       selectedBodyId: null,
       adding: false,
       following: false,
+      zone: false, // whether the habitable zone is drawn
       newObject: null,
       sceneGroup: "play",
       hint: "",

@@ -1845,6 +1845,35 @@ Boundaries
 
 ---
 
+D-v3-048 - Starlight warms planets; the habitable zone
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The temperature of a planet was set by hand and ignored the stars next to it. The owner approved a habitable zone.
+
+Decision
+
+* Where stars shine, the temperature of a planet follows from their brightness and distance, all stars added up. It changes while the planet moves or is dragged. Its slider is locked there. This replaces the boundary in D-v3-042 that the temperature is set by hand.
+* A Habitable zone button draws the belt where water could be liquid, with the limits of Kopparapu et al. 2013 (runaway and maximum greenhouse). Several stars share one zone, each weighted by its color.
+* New scene Sun and planets: Mercury, Venus, Earth and Mars. The zone is on there, in Kepler-16 and in TRAPPIST-1.
+* The stars of Kepler-16 and TRAPPIST-1 were too far along in their lives and so too bright. They are now young for their kind, as stars this light must be.
+* scene-check compares the zone of the Sun, Earth, six planets of TRAPPIST-1 and Kepler-16 b with published values.
+* The field guide gains three entries with sources.
+
+Boundaries
+
+* Light changes only temperature and color, never masses or motion. Physics files, configured step and accepted presets are unchanged.
+* Every planet sends back 30% of the light. Rocky ones have air like Earth's, so the thick air of Venus and the thin air of Mars are not reproduced. Temperatures follow the light at once, without seasons or delay.
+* The limits are published for stars of 2,600 to 7,200 K; others use the nearest end. Neutron stars and quasars heat planets but have no zone.
+* In the playground one unit counts as the distance from Earth to the Sun, for light only.
+* The age used for Kepler-16 is an assumption. An exploding star gives a billion Suns of light, a round figure.
+* Old links open, but planets in them take the temperature their stars give.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1896,3 +1925,4 @@ Accepted:
 * D-v3-045 - Events: torn bodies, discs, neutron star mergers, sound; center of the Galaxy
 * D-v3-046 - Real masses for giants, a slower clock around them, age for every object
 * D-v3-047 - Nebulae that grow with the years
+* D-v3-048 - Starlight warms planets; the habitable zone

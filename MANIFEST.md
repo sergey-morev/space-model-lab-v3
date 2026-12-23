@@ -238,6 +238,8 @@ Simulation
 * src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
 * src/simulation/events.js - scenes where something ends authorized by D-v3-045.
+* src/simulation/starlight.js - planet temperatures and the habitable zone authorized by D-v3-048.
+* src/render/zone.js - drawing of the habitable zone authorized by D-v3-048.
 * src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.

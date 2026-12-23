@@ -13,6 +13,7 @@ import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { arrange } from "./simulation/still.js";
 import { NEBULAE, ageCenter, storyAt, yearsOf } from "./simulation/nebulae.js";
+import { lampsOf, lightAt, warm, warmPlanets } from "./simulation/starlight.js";
 import { calmMassOf, paceOf } from "./simulation/pace.js";
 import { GIANT_TIDES, createTides, hasGiant } from "./simulation/tides.js";
 import { createWaves, radiate } from "./simulation/waves.js";
@@ -90,7 +91,15 @@ function objectOf(id) {
   if (!body) return state.ui.newObject;
   if (body.object) return body.object;
   if (inferred.get(id)?.mass !== body.mass) inferred.set(id, inferObject(body.mass));
+  const light = lightOn(body);
+  if (light) inferred.set(id, warm(inferred.get(id), light.flux));
   return inferred.get(id);
+}
+
+// Starlight on a body, or null in scenes without a length scale for it.
+function lightOn(body, bodies = state.simulation.bodies) {
+  const { lightAu } = state.simulation;
+  return body && lightAu ? lightAt(lampsOf(bodies.filter((item) => item.id !== body.id)), lightAu, body.position) : null;
 }
 
 // Changing an object keeps time and motion going. The drift reference restarts,
@@ -109,6 +118,7 @@ function changeObject(id, object, { played = false } = {}) {
     start = { ...start, bodies: setObject(start.bodies, id, object) };
     simulation.edited = true;
   }
+  simulation.bodies = warmPlanets(simulation.bodies, simulation.lightAu);
   setPace();
   restartDrift();
 }
@@ -148,7 +158,8 @@ function setPace() {
 }
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
-function begin(bodies, twin) {
+function begin(given, twin) {
+  const bodies = warmPlanets(given, state.simulation.lightAu);
   start = { bodies, twin };
   state.simulation.bodies = bodies;
   state.simulation.twin = twin ? makeTwin(bodies) : null;
@@ -234,6 +245,7 @@ function rulesOf(scene) {
   return {
     nebula: scene?.nebula ?? null,
     daysPerUnit: scene?.nebula ? NEBULAE[scene.nebula].yearsPerUnit * 365.25 : scene?.au ? daysPerUnit(scene.au) : null, waves: scene?.waves ? createWaves(scene.waves) : null,
+    lightAu: scene?.still || scene?.nebula ? null : scene?.au ?? 1, // in the playground one unit counts as 1 AU
     sceneTides: scene?.tides ?? null, calm: calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
@@ -256,6 +268,7 @@ function loadScene(id) {
   showAbout(scene);
   select(null);
   state.ui.adding = Boolean(scene.adding);
+  state.ui.zone = Boolean(scene.zone);
   state.ui.hint = scene.hint;
   begin(scene.bodies, Boolean(scene.twin));
   playSceneLife(scene);
@@ -284,6 +297,7 @@ function loadLink() {
   select(null);
   life = null;
   state.ui.adding = false;
+  state.ui.zone = Boolean(rules?.zone);
   state.ui.hint = "Opened from a link. Drag any body to a new place.";
   begin(bodies, match[1] === "twin");
   fitCamera();
@@ -381,6 +395,7 @@ function advance(steps) {
   if (merged !== mergedBefore) {
     state.ui.hint = `Merged into a ${merged.kind === "neutron" ? "neutron star" : "black hole"} of ${Number(merged.mass.toPrecision(2))} Suns. Press Restart to watch it again.`;
   }
+  state.simulation.bodies = warmPlanets(state.simulation.bodies, state.simulation.lightAu);
   const { tides } = state.simulation;
   if (tides?.events !== eatenBefore) {
     state.ui.hint = tides.last.whole ? `${tides.last.name} was swallowed whole.` : `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
@@ -517,6 +532,13 @@ const controls = initControls({
       edit(removeBody(state.simulation.bodies, state.ui.selectedBodyId));
     }
   },
+  onToggleZone() {
+    state.ui.zone = !state.ui.zone;
+    if (!state.ui.zone) return;
+    state.ui.hint = lampsOf(state.simulation.bodies).some((lamp) => lamp.inner)
+      ? "Green: water could be liquid on a planet like Earth. Drag a planet in or out."
+      : "Nothing here shines like a star, so there is no habitable zone.";
+  },
   onToggleTwin() {
     begin(state.simulation.bodies, !state.simulation.twin);
   },
@@ -597,11 +619,14 @@ function frame(nowMs) {
     }
   }
 
-  const result = gestureResult();
+  const moved = gestureResult();
+  const result = moved && warmPlanets(moved, state.simulation.lightAu);
+  let shown = null;
   if (result) {
     const id = gesture.kind === "add" ? result[result.length - 1].id : gesture.bodyId;
     const preview = { ...state, simulation: { ...state.simulation, bodies: result, twin: null }, ui: { ...state.ui, selectedBodyId: id } };
     const arrow = gesture.kind === "add" && gesture.dragged ? [gesture.from, gesture.to] : null;
+    shown = result.find((body) => body.id === id);
     renderer.draw(preview, state.camera, { path: forecast(result, id), arrow });
   } else {
     renderer.draw(state, state.camera);
@@ -612,9 +637,11 @@ function frame(nowMs) {
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
-  const selected = bodyById(state.ui.selectedBodyId);
+  // While a planet is dragged, the panel shows what it would be at the new place.
+  const selected = shown?.object ? shown : bodyById(state.ui.selectedBodyId);
   objectPanel.update({
-    object: objectOf(state.ui.selectedBodyId), title: selected?.name ?? "New body", placed: Boolean(selected),
+    waiting: !selected && Boolean(state.simulation.lightAu),
+    light: lightOn(selected, result ?? undefined), object: selected?.object ?? objectOf(state.ui.selectedBodyId), title: selected?.name ?? "New body", placed: Boolean(selected),
     playing: Boolean(life?.ids.includes(state.ui.selectedBodyId)), time: glyphTime()
   });
   requestAnimationFrame(frame);

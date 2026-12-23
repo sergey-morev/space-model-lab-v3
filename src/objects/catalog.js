@@ -1,4 +1,4 @@
-import { AGING, QUIET, discFading, lifeAtTemperature, quasarLight, settledLife, yearsAt } from "./aging.js";
+import { AGING, QUIET, discFading, lifeAtTemperature, quasarLight, quasarOutput, settledLife, yearsAt } from "./aging.js";
 import { glowColor, stopColor } from "./color.js";
 import { FACTS } from "./facts.js";
 import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
@@ -225,7 +225,7 @@ function describeHole(object) {
     about: object.kind === "quasar" && !shines ? "supermassive" : object.kind, glyph: shines ? "quasar" : "black-hole",
     progress: shines ? 1 - light : discFading(years), mass, radius, temperature,
     color: shines ? spec.colorOf(temperature) : "#ff9d4d", drawn: drawnHole(mass), sizeText: holeSize(radius), ageText: `${yearsText(years)} old`,
-    details: shines ? [["Brightness", `up to ${suns(3.2e4 * mass * light)}`]] : [["Would evaporate in", yearsText(2.1e67 * mass ** 3)]]
+    details: shines ? [["Brightness", `up to ${suns(quasarOutput(mass, years))}`]] : [["Would evaporate in", yearsText(2.1e67 * mass ** 3)]]
   };
 }
 

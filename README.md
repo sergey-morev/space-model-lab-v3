@@ -84,7 +84,7 @@ relative angular momentum drift: 3.213114654476e-15
 
 The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. The other checks cover a longer three-body run, the interface and the scenes. A fault-injection check tests the physics checks themselves: it breaks the physics on purpose in temporary copies and requires every fault to be caught. The checks, not the screenshot, are the main evidence that the project is more than a visual demo.
 
-The model uses normalized educational Newtonian N-body units. Real systems are built from published masses and periods, but the page is not real ephemeris data, date-accurate astronomy, or real solar-system scale.
+The model uses normalized educational Newtonian N-body units. Real systems are built from published masses and periods, but the page is not real ephemeris data, date-accurate astronomy, or a solar system with bodies drawn to scale.
 
 ## How This Project Is Built
 
