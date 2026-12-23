@@ -80,6 +80,9 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 6. User interface and application
 
 * Files in src/ui bind elements of the page and report what the user wants through callbacks. They do not decide what happens.
+* src/app/world.js: the current experiment: its bodies, the start it goes back to, every change of it, and the numbers measured against the start.
+* src/app/opening.js: opening a scene or a shared link, copying a link, the years of a nebula.
+* src/app/passing.js: turns the time of the browser into steps, and moves the camera along.
 * src/app/view.js: size of the canvas, zoom, center, following.
 * src/app/gestures.js: moving, adding and throwing bodies, with a forecast by the chosen solver. The simulation waits while a body is held.
 * src/app/lives.js: playing the life of an object.
@@ -89,7 +92,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 * src/app/speedometer.js: how many frames the device manages, and how much work each one is.
 * src/app/speed-series.js: the speed test of six cases in a row.
 * src/app/page-version.js: the date of the running copy of the page, shown under the results.
-* main.js holds the start of the current experiment and connects everything. When a topic there grows beyond a few functions, it moves to src/app.
+* main.js connects everything and runs the frame loop. When a topic there grows beyond a few functions, it moves to src/app.
 
 ---
 

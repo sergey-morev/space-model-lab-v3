@@ -376,10 +376,15 @@ try {
 } finally {
   if (browser) {
     const gone = new Promise((resolve) => { browser.child.once("exit", resolve); });
-    browser.child.kill();
+    browser.send("Browser.close").catch(() => browser.child.kill());
     await gone;
   }
-  rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+  // Helpers of the browser may still write for a moment. A folder left behind says nothing about the page.
+  try {
+    rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (error) {
+    console.log(`The temporary folder stays: ${error.message}`);
+  }
 }
 // The local server keeps running otherwise. A busy port has already set the exit code.
 process.exit(results.length && results.every(Boolean) ? process.exitCode ?? 0 : 1);
