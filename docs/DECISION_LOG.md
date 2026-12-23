@@ -2109,6 +2109,30 @@ Boundaries
 
 ---
 
+D-v3-058 - Orbits after a heavy newcomer
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner put a black hole into the Solar System and found the gravity strange. The force was right, the start was not: the hole was given an orbit around the Sun and carried the center of mass away at almost its own speed, while the planets kept speeds that belong to a light Sun. Most were lost or torn apart.
+
+Decision
+
+* A body placed without a throw, with at least a tenth of the mass of its host, gives the others new circular orbits. What the host holds tightly stays with it, what is far from both circles the pair, the rest circles the heavier one.
+* The center of mass keeps the motion it had. Faint stars and asteroids follow the same rule.
+* A thrown body changes no speeds: it breaks orbits as a real visitor would. The page says so.
+* The rule for giants, a thousand times heavier than all the rest, is now a case of this one.
+
+Boundaries
+
+* The force, the integrator and the time step are unchanged.
+* Circular starts are our choice. In a system with two or three heavy bodies some orbits still break, as they do in nature.
+* Maps of galaxies and clusters keep the motion they have.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2170,3 +2194,4 @@ Accepted:
 * D-v3-055 - Light bent by a black hole
 * D-v3-056 - Slow speeds and separate sliders
 * D-v3-057 - Three nebulae where stars are born
+* D-v3-058 - Orbits after a heavy newcomer

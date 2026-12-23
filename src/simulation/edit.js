@@ -7,7 +7,9 @@ import { knownAs } from "../objects/known.js";
 export const MAX_BODIES = 30;
 export const TWIN_OFFSET = 1e-3;
 const ORBIT_MASS_RATIO = 10;
-const GIANT_RATIO = 1000; // so much heavier than all the rest that everything starts to circle it
+const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass changes the orbits of everything else
+const HELD = 0.45; // share of the Hill radius within which a companion is safe
+const WIDE = 2.5; // so many times wider than a pair, an orbit goes around both
 const COLORS = ["#8edbc8", "#8fb7ff", "#ff9d8a", "#d3a6ff", "#b7e07a", "#f5a3cf", "#9ce3f5", "#ffd27a"];
 
 const kindOf = (mass) => (mass >= 0.1 ? "Star" : mass >= 0.01 ? "Giant" : "Planet");
@@ -78,18 +80,59 @@ function createBody(bodies, what, position, velocity) {
   return typeof what === "number" ? body : dress(body, what);
 }
 
+const isSpread = (body) => body.core || body.object?.kind === "galaxy"; // galaxies and clusters keep the motion they have
+
+// Whether placing something without a throw gives the bodies already there new orbits.
+export function resettles(bodies, what, position) {
+  const host = strongestPull(bodies, position);
+  return Boolean(host) && massOf(what) >= HEAVY_SHARE * host.mass && !bodies.some(isSpread) && what.kind !== "galaxy" && what.kind !== "halo";
+}
+
+// New orbits after a heavy body has joined: what is held tightly by the old host stays with it,
+// what is far from both circles the pair, and the rest circles the heavier one. Places do not change.
+function settle(bodies, host, added) {
+  const apart = Math.hypot(added.position.x - host.position.x, added.position.y - host.position.y);
+  const [heavy, light] = added.mass > host.mass ? [added, host] : [host, added];
+  const reach = HELD * apart * Math.cbrt(light.mass / (3 * heavy.mass));
+  const total = host.mass + added.mass;
+  const middle = (key, axis) => (host.mass * host[key][axis] + added.mass * added[key][axis]) / total;
+  const both = { mass: total, position: { x: middle("position", "x"), y: middle("position", "y") }, velocity: { x: middle("velocity", "x"), y: middle("velocity", "y") } };
+  const far = (body, center) => Math.hypot(body.position.x - center.position.x, body.position.y - center.position.y);
+  return bodies.map((body) => {
+    if (body === host || (far(body, host) < reach && far(body, host) < far(body, added))) return body;
+    const center = far(body, light) < reach ? light : far(body, both) > WIDE * apart ? both : heavy;
+    return { ...body, velocity: circularOrbitVelocity(center, body.position, body.mass) };
+  });
+}
+
+// The center of mass keeps the motion it had, so the whole system does not fly off with the newcomer.
+function driftOf(before, after) {
+  const drift = (bodies, axis) => bodies.reduce((sum, item) => sum + item.mass * item.velocity[axis], 0) / bodies.reduce((sum, item) => sum + item.mass, 0);
+  return { x: drift(after, "x") - drift(before, "x"), y: drift(after, "y") - drift(before, "y") };
+}
+
+// The same for weightless points, such as asteroids and the stars of a crowd.
+export function settlePoints(points, bodies, what, position) {
+  if (!resettles(bodies, what, position)) return points;
+  const host = strongestPull(bodies, position);
+  const added = createBody(bodies, what, position, circularOrbitVelocity(host, position, massOf(what)));
+  const drift = driftOf(bodies, [...settle(bodies, host, added), added]);
+  return points.map((point) => {
+    const [{ velocity }] = settle([{ mass: 0, position: { x: point.x, y: point.y }, velocity: { x: point.vx, y: point.vy } }], host, added);
+    return { ...point, vx: velocity.x - drift.x, vy: velocity.y - drift.y };
+  });
+}
+
 // Without a velocity the body starts in a circular orbit around whatever pulls hardest there.
 export function addBody(bodies, what, position, velocity = null) {
   const mass = massOf(what);
   // Invisible mass put into a crowd of galaxies holds them as they are.
   if (!velocity && what.kind === "halo" && !bodies.some((item) => item.core)) return [...bodies, createBody(bodies, what, position, { x: 0, y: 0 })];
-  if (!velocity && bodies.length && bodies.every((item) => mass >= GIANT_RATIO * item.mass)) {
-    const giant = createBody(bodies, what, position, { x: 0, y: 0 });
-    return [...bodies.map((item) => ({ ...item, velocity: circularOrbitVelocity(giant, item.position, item.mass) })), giant];
-  }
   const host = strongestPull(bodies, position);
-  const start = velocity ?? (host ? circularOrbitVelocity(host, position, massOf(what)) : { x: 0, y: 0 });
-  return [...bodies, createBody(bodies, what, position, start)];
+  const added = createBody(bodies, what, position, velocity ?? (host ? circularOrbitVelocity(host, position, mass) : { x: 0, y: 0 }));
+  if (velocity || !host || !resettles(bodies, what, position)) return [...bodies, added];
+  const drift = driftOf(bodies, [...settle(bodies, host, added), added]);
+  return [...settle(bodies, host, added), added].map((item) => ({ ...item, velocity: { x: item.velocity.x - drift.x, y: item.velocity.y - drift.y } }));
 }
 
 // A light body dropped near a much heavier one gets a circular orbit there.

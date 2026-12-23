@@ -5,7 +5,7 @@ import { stepSimulation } from "./simulation/step.js";
 import { createTickClock, stepsPerTick } from "./simulation/clock.js";
 import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotion } from "./simulation/diagnostics.js";
 import {
-  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
+  MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, resettles, setObject, settlePoints
 } from "./simulation/edit.js";
 import { clusterFor, crowdFor, discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
 import { clusterEnergy, moveCluster } from "./simulation/clusters.js";
@@ -189,9 +189,9 @@ function begin(given, twin, before = {}) {
   tickClock.reset();
 }
 
-function edit(bodies) {
+function edit(bodies, before = state.simulation) {
   state.simulation.edited = true;
-  begin(bodies, Boolean(state.simulation.twin), state.simulation);
+  begin(bodies, Boolean(state.simulation.twin), before);
 }
 
 function resizeCanvas() {
@@ -437,14 +437,19 @@ const pointer = initPointer(canvas, {
   onEnd() {
     const { kind, dragged, bodyId } = gesture;
     const result = gestureResult();
+    const place = screenToWorld(gesture.from, state.camera, viewport());
+    const { bodies, crowd } = state.simulation;
+    const newOrbits = result && kind === "add" && !dragged && resettles(bodies, state.ui.newObject, place);
     gesture = null;
     if (result) {
-      edit(result);
+      const settled = (swarm) => swarm && { ...swarm, points: settlePoints(swarm.points, bodies, state.ui.newObject, place) };
+      edit(result, newOrbits ? { ...state.simulation, crowd: settled(crowd) } : state.simulation);
       select(kind === "add" ? result[result.length - 1].id : bodyId);
       if (kind === "add") {
         // One at a time, so dragging empty space moves the map again right away.
         state.ui.adding = false;
-        state.ui.hint = "Its sliders are in the panel. Press Add body for another one.";
+        state.ui.hint = newOrbits ? "So heavy that everything got a new orbit. Throw it in instead, and the orbits break."
+          : "Its sliders are in the panel. Press Add body for another one.";
       }
     } else if (kind === "add") {
       state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
