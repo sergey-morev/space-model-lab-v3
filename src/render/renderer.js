@@ -1,6 +1,8 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawBeltChart } from "./belt-chart.js";
+import { drawMoons } from "./moons-view.js";
+import { growth, largestOf, relativeRadius } from "./proportions.js";
 import { drawBirthplace } from "./gas.js";
 import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
@@ -32,7 +34,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   }
 
   let crowded = []; // kinds drawn smaller: galaxies of a cluster and stars of a crowd, because there are many, and black holes before a far sky
+  let relative = null; // { largest, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
+    if (relative) return relativeRadius(body, relative.largest, relative.zoom) * pixelRatio();
     return Math.max(3, (body.visualRadius ?? 4) * (crowded.includes(body.object?.kind) ? 0.45 : 1)) * pixelRatio();
   }
 
@@ -579,6 +583,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
     crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
+    relative = state.ui.sizes && state.simulation.sizable ? { largest: largestOf(state.simulation.bodies), zoom: camera.zoom / pixelRatio() } : null;
     if (state.simulation.lens) {
       drawSky(context, state.simulation, camera);
     } else {
@@ -613,6 +618,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         const heat = state.simulation.tides.heat.get(body.id);
         if (heat > 0.02) drawFlare(body, heat, renderCamera);
       }
+    }
+    if (state.simulation.moony && state.ui.moons !== "off") {
+      drawMoons(context, state.simulation, state.ui.moons, {
+        screenOf: (body) => projectBody(body, camera), radiusOf: bodyScreenRadius, reachOf, ratio: pixelRatio(), zoom: camera.zoom / pixelRatio(), growth: growth(camera.zoom / pixelRatio()), selected: state.ui.selectedBodyId
+      });
     }
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);

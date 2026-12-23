@@ -121,6 +121,11 @@
           <button id="delete-body" type="button" title="Delete the selected body" disabled>Delete</button>
           <button id="toggle-follow" type="button" aria-pressed="false" title="Keep the selected body in the center" disabled>Follow</button>
         </div>
+        <div class="control-group show-group">
+          <select id="moons-level" aria-label="Moons" title="Moons of the planets"><option value="off">No moons</option><option value="large" selected>Large moons</option><option value="all">All moons</option></select>
+          <select id="rocks-level" aria-label="Asteroids" title="Fewer asteroids make the page faster"><option value="0">No asteroids</option><option value="1" selected>Asteroids</option><option value="5">Many asteroids</option></select>
+          <button id="toggle-sizes" type="button" aria-pressed="false" title="Draw bodies in proportion to each other">Sizes</button>
+        </div>
         <div class="control-group extra-group">
           <button id="toggle-twin" type="button" aria-pressed="false" title="Run the same start with one body moved by 0.001">Twin</button>
           <button id="toggle-zone" type="button" aria-pressed="false" title="Show where water could be liquid">Habitable zone</button>

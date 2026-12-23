@@ -2182,6 +2182,31 @@ Boundaries
 
 ---
 
+D-v3-061 - Switches for moons, asteroids and sizes
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked for moons at all planets, for switches so that a slow computer can drop them and a strong one can show more, and for sizes closer to nature. True sizes were turned down, because even the Sun would be smaller than a pixel; sizes should compare bodies instead.
+
+Decision
+
+* Moons: none, large or all. 23 with names, the other known ones as dots. They are a drawing on known circles, not bodies: the step of the Solar System is 15.6 hours, and Io goes around in 42.
+* Asteroids: none, the usual number or five times as many. One asteroid now costs about eight times less to compute.
+* Sizes: a body a thousand times wider is drawn ten times wider. On in the scenes of the Solar System, a switch everywhere else.
+* If a device cannot keep up, the page says so once and names what helps.
+* The switches follow the rules of D-v3-049, with reasons in rules.js. moons-check.js is the fifteenth check.
+
+Boundaries
+
+* Moons keep their real order and periods, but are drawn much too close to the planet, on circles, and no other body moves them. Their clock runs at most two days per second.
+* Places of the small moons and all starting places are invented. Counts are those of NASA in 2026 and will grow.
+* A shared link does not carry the switches.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2246,3 +2271,4 @@ Accepted:
 * D-v3-058 - Orbits after a heavy newcomer
 * D-v3-059 - Every scene has its own reason
 * D-v3-060 - Asteroids and meteors
+* D-v3-061 - Switches for moons, asteroids and sizes

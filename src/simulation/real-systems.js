@@ -114,7 +114,7 @@ const finished = (scene) => Object.freeze({ note: NOTE, group: "stars", ...scene
 
 // The Playground opens with it: our own system and a visitor that has not come.
 export const PASSING_STAR = {
-  id: "passing-star", au: 5, view: { x: 10, y: 7.5 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
+  id: "passing-star", au: 5, sizes: true, view: { x: 10, y: 7.5 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
   hint: "What if a star flew through the Solar System? Drag it, or give it more mass.",
   about: "An invented visit by a red dwarf of 0.6 Suns, which passes between the orbits of Uranus and Saturn. Try it heavier, closer or slower and see which planets the Sun keeps. Nothing like this is expected: the closest visitor known, Gliese 710, will pass in about 1.3 million years some 13,000 times farther away than the Earth is from the Sun. Planets and asteroids are the real ones, at places of our choice.",
   source: ["Bailer-Jones 2022, close encounters from Gaia", arxiv("2207.06258")],
@@ -125,23 +125,23 @@ export const PASSING_STAR = {
 
 export const REAL_SYSTEMS = [
   {
-    id: "solar-system", group: "planets", au: 5, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
-    hint: "From Mercury to Pluto. Zoom in for the inner planets. Halley's comet is on its way in.",
-    about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. Bodies are drawn far too big, or none would be seen. The dots are asteroids, most of them between Mars and Jupiter. The Moon is left out, because it would hide inside the dot of Earth.",
+    id: "solar-system", group: "planets", au: 5, sizes: true, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
+    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons. Halley's comet is on its way in.",
+    about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. In true proportion even the Sun would be smaller than a dot here, so sizes are only compared: a body a thousand times wider is drawn ten times wider. The dots are asteroids, most of them between Mars and Jupiter. Moons appear when you zoom in. They keep their real order and periods, but they are drawn much too close to their planets and on a clock of their own, two days per second at most, because Io would otherwise turn hundreds of times a second.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
       mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8, ceres: 1.7, jupiter: 3.6, saturn: 0.2, uranus: 2.2, neptune: 5.2, pluto: 3.3
     }), known("halley"), { q: 0.587, e: 0.967, from: 20, angle: 1.2, turn: -1 })
   },
   {
-    id: "inner-planets", group: "planets", au: 1, zone: true,
+    id: "inner-planets", group: "planets", au: 1, sizes: true, zone: true,
     hint: "Green: water could be liquid. Drag a planet in or out, or tap the Sun and play its life.",
     about: "Mercury, Venus, Earth and Mars. The green belt is where a planet with the right air could keep liquid water: from 0.95 to 1.68 times the distance of Earth. Temperatures assume air like Earth's. Real Venus is about 465 °C hot because of its thick carbon dioxide, and Mars has almost no air. As the Sun brightens, the belt moves outwards.",
     source: ["Kopparapu et al. 2013", arxiv("1301.6674")],
     bodies: aroundSun(1, { mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8 })
   },
   {
-    id: "jupiter-moons", group: "planets", au: 0.00282, sunlit: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
+    id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
     hint: "Io goes around four times while Europa does it twice and Ganymede once.",
     about: "The four moons Galileo saw in January 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. Real masses and periods; the orbits are drawn as circles, which they almost are. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
     source: ["Lari 2018, motion of the Galilean moons", arxiv("1802.07878")],
@@ -149,14 +149,14 @@ export const REAL_SYSTEMS = [
       known("io"), { days: 1.769, angle: 2.14 }), known("europa"), { days: 3.551, angle: 1 }), known("ganymede"), { days: 7.155, angle: 2 }), known("callisto"), { days: 16.69, angle: 5 })
   },
   {
-    id: "asteroids", group: "planets", au: 2, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },
+    id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },
     hint: "Jupiter herds them. Follow the blue groups ahead of it and behind it, and read the gaps in the chart.",
     about: "Most asteroids circle between Mars and Jupiter. Where an orbit would keep time with Jupiter, three turns to its one for example, its pull adds up and few are left: the Kirkwood gaps. Trojans, blue here, share the orbit of Jupiter 60 degrees ahead and behind. Hildas, orange, make three turns while it makes two and form a triangle. Real gaps took many millions of years to clear, so here they are there from the start, drawn a little too wide. Number and places of the dots are invented, and there are too many Hildas and Trojans.",
     source: ["Kirkwood gaps, NASA JPL", "https://ssd.jpl.nasa.gov/diagrams/mb_hist.html"],
     bodies: aroundSun(2, { earth: 4.6, mars: 5.8, vesta: 0.9, ceres: 2.7, jupiter: 3.6 })
   },
   {
-    id: "meteors", group: "planets", au: 1, view: { x: 2.7, y: 2.5 },
+    id: "meteors", group: "planets", au: 1, sizes: true, view: { x: 2.7, y: 2.5 },
     rocks: { stream: { count: 700, size: 1.271, e: 0.89, turn: PHAETHON_TURN }, near: { id: "Earth", reach: 0.07 } },
     hint: "Grains lost by the asteroid Phaethon circle with it. Watch Earth run into them.",
     about: "Every year in mid-December the Earth crosses a stream of grains, and they burn up in the air at about 35 km/s: the Geminids, one of the richest meteor showers. Most showers come from comets, this one from an asteroid. Each dot stands for a swarm of grains. The orbit is really tilted by 22 degrees and meets ours in December only; drawn flat, it is crossed twice a year. The stream is drawn wider than it is.",
@@ -164,7 +164,7 @@ export const REAL_SYSTEMS = [
     bodies: incoming(1, aroundSun(1, { venus: 2.6, earth: 4.6 }), known("phaethon"), { q: 0.14, e: 0.89, from: 2.2, angle: PHAETHON_TURN })
   },
   {
-    id: "comets", group: "planets", au: 1, view: { x: 6.2, y: 5.6 },
+    id: "comets", group: "planets", au: 1, sizes: true, view: { x: 6.2, y: 5.6 },
     hint: "67P will be back in six years. 3I/ATLAS never will. Watch the tails near the Sun.",
     about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Tails always point away from the Sun: blue gas straight, pale dust bent. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
     source: ["Orbit of 3I/ATLAS, 2025", arxiv("2507.15755")],

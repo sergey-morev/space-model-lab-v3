@@ -247,6 +247,10 @@ Simulation
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
+* src/simulation/moons.js - drawn moons of the planets authorized by D-v3-061.
+* src/render/moons-view.js - where moons are drawn authorized by D-v3-061.
+* src/render/proportions.js - sizes in proportion authorized by D-v3-061.
+* src/dev/moons-check.js - headless check of moons, sizes and the asteroid switch authorized by D-v3-061.
 * src/render/gas.js - drawings of clouds where stars are born authorized by D-v3-057.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
 * src/simulation/discs.js - stars, slowing and merging of galaxies authorized by D-v3-052.
