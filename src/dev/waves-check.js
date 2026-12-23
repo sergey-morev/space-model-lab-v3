@@ -56,7 +56,7 @@ const heavy = createAppState();
 heavy.simulation.waves = createWaves(scene.waves);
 heavy.simulation.bodies = scene.bodies.map((item) => setObject([item], item.id, createObject("black-hole", { mass: 250 }))[0]);
 stepSimulation(heavy);
-check("a merged hole heavier than the slider keeps its mass", near(heavy.simulation.bodies[0].mass, 2 * 250 * 0.9516, 0.001), heavy.simulation.bodies[0].mass.toFixed(0));
+check("a merger of two heavy holes loses about 5%", near(heavy.simulation.bodies[0].mass, 2 * 250 * 0.9516, 0.001), heavy.simulation.bodies[0].mass.toFixed(0));
 
 // The two scenes with neutron stars, against the same formula. GW170817: 2.73 Suns, light debris; GW200115: no light.
 for (const [id, kind, thrown] of [["neutron-merger", "black-hole", 0.04], ["hole-and-star", "black-hole", 0]]) {

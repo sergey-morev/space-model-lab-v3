@@ -235,8 +235,12 @@ Simulation
 * src/simulation/scenes.js - scene tabs authorized by D-v3-037.
 * src/simulation/real-systems.js - published systems authorized by D-v3-041.
 * src/simulation/waves.js - gravitational waves and mergers of black holes and neutron stars authorized by D-v3-043 and D-v3-045.
+* src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
 * src/simulation/events.js - scenes where something ends authorized by D-v3-045.
+* src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
+* src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
+* src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
@@ -447,7 +451,7 @@ Do not turn this manifest into a progress log.
 The newest entries in docs/DECISION_LOG.md describe what the page does now. Standing constraints:
 
 * plain JavaScript modules; no framework, dependencies, build system or TypeScript
-* no physics beyond the accepted Newtonian model, except the event scenes of D-v3-043 and D-v3-045
+* no physics beyond the accepted Newtonian model, except the event scenes of D-v3-043 and D-v3-045 and the giants of D-v3-046
 * the two accepted presets are the only scenes behind the accepted checks
 * local preview: tools/serve-local.js, or start-space-model-lab.bat on Windows, at http://127.0.0.1:4173/
 * public preview: https://sergey-morev.github.io/space-model-lab-v3/, served from the root of main

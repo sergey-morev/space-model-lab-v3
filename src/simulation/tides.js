@@ -1,4 +1,4 @@
-import { createObject } from "../objects/catalog.js";
+import { createObject, withMass } from "../objects/catalog.js";
 import { setObject } from "./edit.js";
 
 // What happens to things that come too close to a black hole or a neutron star, in scenes that ask for it.
@@ -10,6 +10,12 @@ const PIECES = 160;
 const MAX_PIECES = 900;
 const STREAM_STEPS = 9;
 const HEAVIEST_NEUTRON_STAR = 2.2;
+const GIANT = 1e5; // Suns
+const CRUMB = 1e-3; // a giant also swallows compact objects lighter than this share of itself
+
+// Giants swallow what comes close in any scene: without that, bodies would be thrown about by the last, unreal turns.
+export const GIANT_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012, giantsOnly: true });
+export const hasGiant = (bodies) => bodies.some((body) => isEater(body) && body.mass >= GIANT);
 
 // radius: closer than this a body is torn apart. inner: closer than this gas disappears.
 // sink: how fast gas spirals in, as a part of its orbital speed.
@@ -23,7 +29,7 @@ function fed(eater, body) {
   const mass = eater.mass + gain;
   const collapses = mass > HEAVIEST_NEUTRON_STAR && ["neutron", "pulsar", "magnetar"].includes(eater.object.kind);
   const kind = collapses ? "black-hole" : eater.object.kind;
-  const [next] = setObject([eater], eater.id, createObject(kind, { ...eater.object, mass }));
+  const [next] = setObject([eater], eater.id, collapses ? createObject(kind, { mass, life: 0 }) : withMass(eater.object, mass));
   const mean = (axis) => (eater.velocity[axis] * eater.mass + body.velocity[axis] * gain) / mass;
   return { ...next, velocity: { x: mean("x"), y: mean("y") } };
 }
@@ -61,7 +67,7 @@ function pour(tides, bodies, dt) {
   });
 }
 
-function moveGas(tides, bodies, dt) {
+function moveGas(tides, bodies, dt, pace) {
   const { radius, inner } = tides.config;
   const hosts = new Map(bodies.map((body) => [body.id, body]));
   tides.debris = tides.debris.filter((piece) => {
@@ -91,23 +97,23 @@ function moveGas(tides, bodies, dt) {
     piece.heat = piece.bound ? Math.max(0, Math.min(1, 1 - (r - inner) / (1.4 * radius - inner))) : 0;
     return true;
   });
-  for (const [id, heat] of tides.heat) tides.heat.set(id, heat * (1 - 0.25 * dt));
+  for (const [id, heat] of tides.heat) tides.heat.set(id, heat * (1 - 0.25 * dt / pace));
 }
 
 export function stepTides(simulation, dt) {
   const { tides } = simulation;
   for (const body of simulation.bodies) {
-    if (isEater(body)) continue;
-    const eater = simulation.bodies.find((item) => isEater(item)
+    const eater = simulation.bodies.find((item) => isEater(item) && item !== body
+      && (item.mass >= GIANT || !tides.config.giantsOnly) && (!isEater(body) || (item.mass >= GIANT && body.mass < CRUMB * item.mass))
       && Math.hypot(item.position.x - body.position.x, item.position.y - body.position.y) < tides.config.radius);
     if (!eater) continue;
-    shred(tides, eater, body);
+    if (!isEater(body)) shred(tides, eater, body); // compact objects are swallowed whole
     const next = fed(eater, body);
     simulation.bodies = simulation.bodies.filter((item) => item !== body).map((item) => (item === eater ? next : item));
     tides.events += 1;
-    tides.last = { name: body.name, eater: next.name, collapsed: next.object.kind !== eater.object.kind };
+    tides.last = { name: body.name, eater: next.name, collapsed: next.object.kind !== eater.object.kind, whole: isEater(body) };
     break;
   }
   if (tides.config.donor && simulation.stepCount % STREAM_STEPS === 0) pour(tides, simulation.bodies, dt);
-  moveGas(tides, simulation.bodies, dt);
+  moveGas(tides, simulation.bodies, dt, simulation.pace);
 }

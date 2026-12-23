@@ -130,11 +130,13 @@ export function initControls(options) {
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
-    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || simulation.still);
+    const fixed = Boolean(simulation.still || simulation.nebula);
+    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.tides || fixed);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
-    for (const id of ["toggle-adding", "object-kind", "share-link", "toggle-run"]) element(id).disabled = Boolean(simulation.still);
-    element("delete-body").disabled = !selectedBody || Boolean(simulation.still);
-    element("toggle-follow").disabled = !selectedBody || Boolean(simulation.still);
+    for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
+    element("toggle-run").disabled = Boolean(simulation.still);
+    element("delete-body").disabled = !selectedBody || fixed;
+    element("toggle-follow").disabled = !selectedBody || fixed;
     element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
     // A relative drift means nothing when the reference energy is close to zero.
     const drift = diagnostics.comparison?.relativeEnergyDrift;
@@ -146,7 +148,8 @@ export function initControls(options) {
     text("body-reference-distance", hasReference ? formatValue(relative.distance) : "n/a");
     text("body-reference-speed", hasReference ? formatValue(relative.speed) : "n/a");
     const mode = state.ui.paused ? "Paused" : "Running";
-    const time = formatValue(simulation.time, 3);
+    const slowed = simulation.pace < 1 ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
+    const time = simulation.pace < 1 ? String(Number(simulation.time.toPrecision(3))) : formatValue(simulation.time, 3);
     const zoom = formatValue(state.camera.zoom, 0);
 
     text("toggle-run-label", state.ui.paused ? "Play" : "Pause");
@@ -207,7 +210,7 @@ export function initControls(options) {
 
     text("footer-mode", mode);
     element("run-status-dot").classList.toggle("paused", state.ui.paused);
-    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time);
+    text("footer-time", (simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time) + slowed);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
     text("footer-selected", selectedLabel);

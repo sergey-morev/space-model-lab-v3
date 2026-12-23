@@ -1789,6 +1789,62 @@ Boundaries
 
 ---
 
+D-v3-046 - Real masses for giants, a slower clock around them, age for every object
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked why quasars stopped at 200 Suns while real ones have millions and billions, and wanted them in the sandbox. The owner also asked that every slider change the drawing and that quasars get an age. The old limit existed because bodies near a real giant move too fast for the fixed step.
+
+Decision
+
+* Black holes go from 3 to 100,000 Suns, giant black holes from 100,000 to 50 billion, quasars from 1 million to 50 billion. Giant black hole joins the list of objects to add.
+* Masses stay real; the clock slows down. Above 50 Suns, or above the heaviest body of the scene, the step is multiplied by (mass / limit)^-0.465. For gravity alone this does not change paths. A heavier giant still looks somewhat faster. The time readout tells how much the clock is slowed.
+* The step is constant during an experiment and changes only when a mass is changed. The configured step of 0.001 and src/physics are unchanged.
+* A giant added by a tap stays put and everything lighter starts to circle it. Bodies closer than 0.3 units to a giant are torn apart, as in D-v3-045.
+* A quasar grows 2.7 times every 45 million years, shines for 100 million years, then fades to a quiet giant black hole. Its disc has a temperature that follows from mass and light.
+* Black holes have an age: their disc fades.
+* Drawn sizes of planets, stars and black holes differ more. Neutron stars change color with temperature. object-check requires every slider to change the drawing.
+
+Boundaries
+
+* Only the mass of neutron stars has no visible effect of its own, because their size hardly depends on it.
+* The time a black hole's disc takes to fade is made up. The colors of quasar discs are exaggerated.
+* A quasar is modelled with one feeding episode at the greatest steady rate. Real ones flicker.
+* Gravity near giants is Newtonian. In scenes with real distances the horizon of a giant may be larger than the scene.
+* Old links with a quasar open with at least 1 million Suns.
+
+---
+
+D-v3-047 - Nebulae that grow with the years
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner approved nebulae as a background with a short story, starting with the Crab and the Ring.
+
+Decision
+
+* A new group, Nebulae. One unit is one light-year. The cloud grows while the clock runs, with a timeline, a Today button and a line of history for each period.
+* Crab: 11 light-years long in 2026. Its size grows as years^1.097, because threads traced back at today's speed meet in about 1140 and not in 1054. The resulting speed of the edge, about 1,900 km/s, is compared with published speeds in scene-check.
+* Ring: 30 km/s along the long axis for 6,000 years, which gives 1.2 light-years.
+* The dead star in the middle has the age of its cloud. One slider moves both. White dwarfs can now be as young as 100 years.
+* The pictures are painted by code. No photographs are used.
+* The field guide gains entries on nebulae with sources.
+
+Boundaries
+
+* Gravity plays no part in these scenes, so bodies cannot be added or moved there, and no link can be copied.
+* The threads are invented; only size, speed, shape and dates follow published values. Published sizes and distances differ by tens of percent, and ages of the Ring from about 5,000 to 8,000 years.
+* The future after 2026 continues today's growth. How fast the clouds dim is made up.
+* The mass of the Ring's core is a typical one. The temperature of such a young core is held at the end of the slider, 150,000 K.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1838,3 +1894,5 @@ Accepted:
 * D-v3-043 - Black hole merger with gravitational waves
 * D-v3-044 - Objects side by side, pictures and self-repair
 * D-v3-045 - Events: torn bodies, discs, neutron star mergers, sound; center of the Galaxy
+* D-v3-046 - Real masses for giants, a slower clock around them, age for every object
+* D-v3-047 - Nebulae that grow with the years

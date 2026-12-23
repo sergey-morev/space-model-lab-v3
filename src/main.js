@@ -12,13 +12,16 @@ import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { arrange } from "./simulation/still.js";
-import { createTides } from "./simulation/tides.js";
+import { NEBULAE, ageCenter, storyAt, yearsOf } from "./simulation/nebulae.js";
+import { calmMassOf, paceOf } from "./simulation/pace.js";
+import { GIANT_TIDES, createTides, hasGiant } from "./simulation/tides.js";
 import { createWaves, radiate } from "./simulation/waves.js";
 import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
+import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 
@@ -106,6 +109,7 @@ function changeObject(id, object, { played = false } = {}) {
     start = { ...start, bodies: setObject(start.bodies, id, object) };
     simulation.edited = true;
   }
+  setPace();
   restartDrift();
 }
 
@@ -138,6 +142,11 @@ function playLife(nowMs) {
   }
 }
 
+function setPace() {
+  const { simulation } = state;
+  simulation.pace = simulation.waves ? 1 : paceOf(simulation.bodies, simulation.calm);
+}
+
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
 function begin(bodies, twin) {
   start = { bodies, twin };
@@ -146,7 +155,9 @@ function begin(bodies, twin) {
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
   if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
-  if (state.simulation.tides) state.simulation.tides = createTides(state.simulation.tides.config);
+  if (!state.simulation.sceneTides && !state.simulation.waves && !twin && hasGiant(bodies)) state.simulation.tides = createTides(GIANT_TIDES);
+  else state.simulation.tides = state.simulation.sceneTides && createTides(state.simulation.sceneTides);
+  setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
   }
@@ -221,11 +232,22 @@ function showAbout({ about = "", source = null } = {}) {
 // Special rules of a scene: real time, waves, tides, or no motion at all.
 function rulesOf(scene) {
   return {
-    daysPerUnit: scene?.au ? daysPerUnit(scene.au) : null, waves: scene?.waves ? createWaves(scene.waves) : null,
-    tides: scene?.tides ? createTides(scene.tides) : null, still: Boolean(scene?.still),
+    nebula: scene?.nebula ?? null,
+    daysPerUnit: scene?.nebula ? NEBULAE[scene.nebula].yearsPerUnit * 365.25 : scene?.au ? daysPerUnit(scene.au) : null, waves: scene?.waves ? createWaves(scene.waves) : null,
+    sceneTides: scene?.tides ?? null, calm: calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }
+
+// Moves a nebula to a year: its story, and the age of the pulsar inside.
+function setNebulaYears(years) {
+  const { simulation } = state;
+  const { end, yearsPerUnit } = NEBULAE[simulation.nebula];
+  simulation.time = Math.max(0, Math.min(end, years)) / yearsPerUnit;
+  simulation.bodies = ageCenter(simulation.bodies, simulation.time * yearsPerUnit);
+  state.ui.hint = storyAt(simulation.nebula, simulation.time * yearsPerUnit);
+}
+const nebulaYears = () => state.simulation.time * NEBULAE[state.simulation.nebula].yearsPerUnit;
 
 function loadScene(id) {
   const scene = getScene(id);
@@ -237,6 +259,10 @@ function loadScene(id) {
   state.ui.hint = scene.hint;
   begin(scene.bodies, Boolean(scene.twin));
   playSceneLife(scene);
+  if (scene.nebula) {
+    select(scene.bodies[0].id);
+    if (reducedMotion) setNebulaYears(NEBULAE[scene.nebula].today);
+  }
   fitCamera(scene.view);
 }
 
@@ -294,7 +320,7 @@ function panBy(from, to) {
 
 // The bodies as they would be if the current gesture ended now.
 function gestureResult() {
-  if (state.simulation.still) return null;
+  if (state.simulation.still || state.simulation.nebula) return null;
   const { bodies } = state.simulation;
   if (gesture?.kind === "move" && gesture.dragged) {
     const at = screenToWorld(gesture.to, state.camera, viewport());
@@ -303,8 +329,8 @@ function gestureResult() {
   if (gesture?.kind === "add" && bodies.length < MAX_BODIES) {
     const velocity = gesture.dragged
       ? {
-        x: THROW_SPEED * (gesture.to.x - gesture.from.x) / state.camera.zoom,
-        y: THROW_SPEED * (gesture.to.y - gesture.from.y) / state.camera.zoom
+        x: THROW_SPEED / state.simulation.pace * (gesture.to.x - gesture.from.x) / state.camera.zoom,
+        y: THROW_SPEED / state.simulation.pace * (gesture.to.y - gesture.from.y) / state.camera.zoom
       }
       : null;
     return addBody(bodies, state.ui.newObject, screenToWorld(gesture.from, state.camera, viewport()), velocity);
@@ -318,9 +344,10 @@ function forecast(bodies, id) {
   const path = [bodies[index].position];
   const deadline = performance.now() + MAX_FORECAST_MS;
   let future = bodies;
+  const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm));
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-    future = integrateStep(future).bodies;
-    if (state.simulation.waves) future = radiate(future, APP_CONFIG.physics.timeStep, state.simulation.waves.config).bodies;
+    future = integrateStep(future, { dt }).bodies;
+    if (state.simulation.waves) future = radiate(future, dt, state.simulation.waves.config).bodies;
     if (step % 10 === 0) {
       path.push(future[index].position);
     }
@@ -345,7 +372,7 @@ function advance(steps) {
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
-      state.simulation.twin = integrateStep(state.simulation.twin).bodies;
+      state.simulation.twin = integrateStep(state.simulation.twin, { dt: APP_CONFIG.physics.timeStep * state.simulation.pace }).bodies;
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     if (performance.now() > deadline) break;
@@ -356,7 +383,7 @@ function advance(steps) {
   }
   const { tides } = state.simulation;
   if (tides?.events !== eatenBefore) {
-    state.ui.hint = `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
+    state.ui.hint = tides.last.whole ? `${tides.last.name} was swallowed whole.` : `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
       + (tides.last.collapsed ? " The neutron star grew too heavy and became a black hole." : "");
   }
   if (merged !== mergedBefore || tides?.events !== eatenBefore) {
@@ -515,6 +542,8 @@ const controls = initControls({
 const sound = createSound();
 const updateWavePanel = initWavePanel(document, sound);
 
+const updateNebulaPanel = initNebulaPanel(document, setNebulaYears);
+
 const objectPanel = initObjectPanel({
   document,
   onPick(item) {
@@ -526,10 +555,19 @@ const objectPanel = initObjectPanel({
   onSlide(name, fraction) {
     const id = state.ui.selectedBodyId;
     if (name === "life") life = null;
+    if (name === "life" && id && state.simulation.nebula) {
+      setNebulaYears(yearsOf(objectOf(id), fraction)); // the dead star and its cloud have one age
+      return;
+    }
     changeObject(id, setSlider(objectOf(id), name, fraction));
   },
   onPlayLife() {
     const id = state.ui.selectedBodyId;
+    if (id && state.simulation.nebula) {
+      setNebulaYears(0);
+      state.ui.paused = false;
+      return;
+    }
     if (life?.ids.includes(id)) {
       life = null;
       return;
@@ -549,7 +587,12 @@ function frame(nowMs) {
     tickClock.reset();
   } else {
     const steps = tickClock.advance(nowMs) * clampStepsPerTick(state.ui.speed);
-    if (steps > 0) {
+    if (steps > 0 && state.simulation.nebula) {
+      if (nebulaYears() < NEBULAE[state.simulation.nebula].end) {
+        advance(steps);
+        setNebulaYears(nebulaYears());
+      }
+    } else if (steps > 0) {
       advance(steps);
     }
   }
@@ -567,6 +610,7 @@ function frame(nowMs) {
   const { waves } = state.simulation;
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
   updateWavePanel(state.simulation, secondsPerUnit);
+  updateNebulaPanel(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   const selected = bodyById(state.ui.selectedBodyId);
   objectPanel.update({

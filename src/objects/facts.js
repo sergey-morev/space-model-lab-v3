@@ -20,5 +20,5 @@ export const FACTS = Object.freeze({
   magnetar: "A neutron star with the strongest magnetic field known, up to a thousand times that of an ordinary pulsar. The field powers bursts of X-rays and gamma rays. A 2004 burst disturbed Earth's upper atmosphere from across the Galaxy.",
   "black-hole": "Nothing leaves from inside the horizon, not even light. The horizon grows by about 3 km for each solar mass. It is not a vacuum cleaner: far away it pulls like any body of the same mass. This page uses Newton's gravity only, so there is no real horizon or bent light.",
   supermassive: "Almost every big galaxy has one in its center. Ours, Sagittarius A*, weighs 4.3 million Suns and is quiet today. Others weigh billions. How they grew so big so early is an open question.",
-  quasar: "A giant black hole swallowing gas in the center of a galaxy. The hot disc outshines all the galaxy's stars, and some shoot jets. Real ones have millions to billions of solar masses. The mass here is scaled down to fit."
+  quasar: "A giant black hole swallowing gas in the center of a galaxy. The hot disc outshines all the galaxy's stars, and some shoot jets. They weigh from millions to tens of billions of Suns. Move the age: it grows while gas pours in, then runs out and goes quiet."
 });

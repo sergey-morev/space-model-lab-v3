@@ -21,8 +21,8 @@ const GUIDE_NAMES = {
 };
 
 function noteFor(object, rows) {
-  if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. A black hole hardly ages: it only changes by swallowing something.";
-  if (object.kind === "quasar") return "Mass alone sets the size. It shines only while there is gas to swallow, usually for tens of millions of years.";
+  if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. The hole itself does not age, but its disc fades when no new gas arrives. How fast depends on the surroundings; the pace here is made up.";
+  if (object.kind === "quasar") return "Mass sets the size and the temperature of the disc. With age it first grows, then runs out of gas and fades. Around giants the clock of the sandbox runs slower, or everything would move too fast to see.";
   if (AGING[object.kind]?.lit) return "Born hot, it cools with age until starlight sets the temperature. Its mass hardly changes.";
   if (AGING[object.kind]) return "It only cools, so age and temperature move together. Its mass stays the same.";
   if (!rows.mass.enabled) return "The star has lost most of its mass. Move the age back to change it.";
@@ -93,7 +93,7 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     if (canvas.width !== size) canvas.width = canvas.height = size;
     const context = canvas.getContext("2d");
     context.clearRect(0, 0, size, size);
-    const scale = { supernova: 0.45, nebula: 0.6, protostar: 1.3 }[view.glyph] ?? 1.25;
+    const scale = { supernova: 0.45, nebula: 0.6, protostar: 1.3, "black-hole": 0.85, quasar: 0.85 }[view.glyph] ?? 1.25;
     drawGlyph(context, view.glyph, {
       x: size / 2, y: size / 2, r: view.drawn * scale * ratio, ratio: scale * ratio, color: view.color, progress: view.progress, time
     });
@@ -122,7 +122,7 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
       [...scales[name].children].forEach((end, i) => { end.textContent = row.ends[i] ?? ""; });
     }
     element("object-life-row").hidden = element("play-life").hidden = !rows.life.enabled;
-    element("object-temperature-row").hidden = rows.temperature.text === "n/a" && !rows.life.enabled;
+    element("object-temperature-row").hidden = rows.temperature.text === "n/a" && !rows.temperature.ends.length;
     text("object-label", view.label);
     text("object-note", noteFor(object, rows));
     text("object-details", view.details.map(([name, value]) => `${name}: ${value}`).join(" · "));

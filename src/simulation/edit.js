@@ -6,6 +6,7 @@ import { createObject, describe, isKind } from "../objects/catalog.js";
 export const MAX_BODIES = 30;
 export const TWIN_OFFSET = 1e-3;
 const ORBIT_MASS_RATIO = 10;
+const GIANT_RATIO = 1000; // so much heavier than all the rest that everything starts to circle it
 const COLORS = ["#8edbc8", "#8fb7ff", "#ff9d8a", "#d3a6ff", "#b7e07a", "#f5a3cf", "#9ce3f5", "#ffd27a"];
 
 const kindOf = (mass) => (mass >= 0.1 ? "Star" : mass >= 0.01 ? "Giant" : "Planet");
@@ -69,6 +70,11 @@ function createBody(bodies, what, position, velocity) {
 
 // Without a velocity the body starts in a circular orbit around whatever pulls hardest there.
 export function addBody(bodies, what, position, velocity = null) {
+  const mass = massOf(what);
+  if (!velocity && bodies.length && bodies.every((item) => mass >= GIANT_RATIO * item.mass)) {
+    const giant = createBody(bodies, what, position, { x: 0, y: 0 });
+    return [...bodies.map((item) => ({ ...item, velocity: circularOrbitVelocity(giant, item.position, item.mass) })), giant];
+  }
   const host = strongestPull(bodies, position);
   const start = velocity ?? (host ? circularOrbitVelocity(host, position, massOf(what)) : { x: 0, y: 0 });
   return [...bodies, createBody(bodies, what, position, start)];
@@ -111,12 +117,12 @@ export function encodeBodies(bodies) {
   ].join(",")).join(";");
 }
 
-const MAX_MASS = 1e7; // the giant black hole in the center of the Galaxy fits
+const LIMITS = [1e11, 1000, 1000, 1e6, 1e6]; // mass, position, velocity: the heaviest quasar and orbits around it fit
 const isNumber = (cell) => cell.trim() !== "" && Number.isFinite(Number(cell));
 
 function validRow(row) {
   const motion = row.slice(0, 5);
-  if (!motion.every((cell, i) => isNumber(cell) && Math.abs(Number(cell)) <= (i === 0 ? MAX_MASS : 1000)) || !(Number(row[0]) > 0)) return false;
+  if (!motion.every((cell, i) => isNumber(cell) && Math.abs(Number(cell)) <= LIMITS[i]) || !(Number(row[0]) > 0)) return false;
   return row.length === 5 || (row.length === 10 && isKind(row[5]) && isNumber(row[6]) && row.slice(7).every((cell) => cell === "" || isNumber(cell)));
 }
 

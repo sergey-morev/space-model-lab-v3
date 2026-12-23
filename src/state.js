@@ -11,9 +11,13 @@ export function createAppState() {
       edited: false,
       twin: null,
       daysPerUnit: null,
+      pace: 1, // how fast the clock runs; below 1 around giants, see pace.js
+      calm: 50, // mass up to which the clock runs as always
+      sceneTides: null, // tides the scene itself asks for
       waves: null,
       tides: null,
       still: false,
+      nebula: null, // name of the nebula drawn behind, see nebulae.js
       rules: null, // id of the scene whose special rules apply, kept in shared links
       note: "Educational normalized Newtonian N-body sandbox."
     },

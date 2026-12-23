@@ -8,6 +8,7 @@ import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "../simulation/edit.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
+import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
 import { SCENES } from "../simulation/scenes.js";
 
 const results = [];
@@ -28,7 +29,7 @@ const tabs = [...markup.matchAll(/id="scene-([^"]+)" type="button"/g)].map((matc
 check("the page has one tab per scene, in order", tabs.join() === SCENES.map((scene) => scene.id).join(), tabs.length);
 
 // The feeding scene loses bodies on purpose: tides-check.js runs it with its own rules.
-for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scene.bodies.length && !scene.still && scene.id !== "feeding")) {
+for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && scene.id !== "feeding")) {
   const energy = computeTotalEnergy(first);
   let peak = 0;
   let twin = makeTwin(first);
@@ -90,6 +91,22 @@ for (const [id, inner, outer, days, au, merged] of [
   check(`${id}${merged ? " with merged suns" : ""}: one simulated turn takes ${Number(days.toPrecision(5))} days`, period && Math.abs(period / days - 1) < 0.01, period?.toPrecision(5));
 }
 check("real scenes name a source", SCENES.filter((item) => item.group === "real").every((item) => item.about && item.source[1].startsWith("https://")));
+
+// Nebulae against published sizes and speeds. The size of the Crab and the speed of the Ring are inputs;
+// the speed of the Crab and the size of the Ring are results.
+const crabSpeed = speedKmS("crab", NEBULAE.crab.today);
+check("Crab: its edge moves at 1,000 to 2,000 km/s today", crabSpeed > 1000 && crabSpeed < 2000, crabSpeed.toFixed(0));
+const meet = 2026 - NEBULAE.crab.radius(NEBULAE.crab.today) * 299792.458 / crabSpeed;
+check("Crab: threads traced back meet in about 1140", Math.abs(meet - 1140) < 2, meet.toFixed(0));
+const ringLength = 2 * NEBULAE.ring.radius(NEBULAE.ring.today);
+check("Ring: about one light-year long today", ringLength > 0.8 && ringLength < 2, ringLength.toFixed(2));
+check("nebulae grow all the time and always have a story", Object.entries(NEBULAE).every(([kind, { end, radius }]) =>
+  Array.from({ length: 100 }, (_, i) => i / 99 * end).every((years) => storyAt(kind, years) && radius(years + 1) > radius(years))));
+const aged = ageCenter(scene("crab").bodies, 972)[0];
+check("the Crab pulsar is as old as its cloud", /97\d years old|970 years old/.test(describe(aged.object).ageText), describe(aged.object).ageText);
+
+const core = describe(ageCenter(scene("ring").bodies, 6000)[0].object);
+check("the core of the Ring is hotter than 100,000 K at 6,000 years", core.temperature > 1e5, `${core.temperature.toFixed(0)} K, ${core.ageText}`);
 
 const doomed = scene("supernova");
 const wrecked = run(setObject(doomed.bodies, doomed.life[0], createObject("star", { mass: 12, life: 0.9 })), 8000);
