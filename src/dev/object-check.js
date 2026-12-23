@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { integrateStep } from "../physics/integrator.js";
 import { AGING } from "../objects/aging.js";
 import { FACTS } from "../objects/facts.js";
+import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
 import { mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
 import { GLYPHS } from "../render/glyphs.js";
@@ -86,9 +87,11 @@ check("a planet orbits the star and flies off after the supernova", near(reach(p
 const hole = addBody([{ id: "s", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0.2, y: 0 } }], createObject("black-hole", { mass: 10 }), { x: 1, y: 0 });
 check("a star and a heavier black hole circle each other", near(reach(hole), 1, 0.01), reach(hole).toFixed(4));
 
-const all = PALETTE.reduce((bodies, item, i) => addBody(bodies, item.object, { x: i, y: 1 }, { x: 0, y: 0 }), []);
-const opened = decodeBodies(encodeBodies(all));
-check("links keep objects", opened?.every((body, i) => near(body.mass, all[i].mass, 1e-9) && body.name === all[i].name && body.color === all[i].color));
+const all = PALETTE.map((item, i) => addBody([], item.object, { x: i, y: 1 }, { x: 0, y: 0 })[0]);
+const opened = all.map((body) => decodeBodies(encodeBodies([body]))?.[0]);
+check("known bodies keep their name, on the map and in links", Object.entries(SOLAR_SYSTEM).every(([id, { name }]) => opened[PALETTE.findIndex((item) => item.id === id)].name === name));
+check("a known body with another name or kind is refused", ["rocky,1e-6,,288,,constructor", "star,1,,,0.4,earth"].every((tail) => decodeBodies(`1,0,0,0,0,${tail}`) === null));
+check("links keep objects", opened.every((body) => body) && opened.every((body, i) => near(body.mass, all[i].mass, 1e-9) && body.name === all[i].name && body.color === all[i].color));
 for (const tail of ["constructor,1,,,", "star,x,,,", "star,,,,", "star,1,,", "star,1,,,1e999"]) {
   check(`rejects bad object "${tail}"`, decodeBodies(`1,0,0,0,0,${tail}`) === null);
 }

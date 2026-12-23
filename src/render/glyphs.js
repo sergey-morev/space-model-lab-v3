@@ -115,6 +115,16 @@ const DRAW = {
     bands(c, x, y, r, 0.22);
     shade(c, x, y, r);
   },
+  // Rings: the far half behind the planet, the near half in front.
+  ringed(c, { x, y, r, color }) {
+    const ring = (from, to) => {
+      ellipse(c, x, y, r * 1.62, r * 0.5, -0.35, "#d8c49a", r * 0.3, 0.75, from, to);
+      ellipse(c, x, y, r * 2.05, r * 0.63, -0.35, "#b7a27c", r * 0.24, 0.65, from, to);
+    };
+    ring(Math.PI, TAU);
+    DRAW.gas(c, { x, y, r, color });
+    ring(0, Math.PI);
+  },
   brown(c, { x, y, r, color }) {
     glow(c, x, y, r * 1.9, color, 0.4);
     disc(c, x, y, r, color);
@@ -203,6 +213,27 @@ const DRAW = {
     // The near half of the disc passes in front.
     ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.95 * light, 0.15, Math.PI - 0.15);
   },
+  // progress 1: turns the other way.
+  galaxy(c, { x, y, r, color, progress }) {
+    const side = progress > 0.5 ? -1 : 1;
+    glow(c, x, y, r * 1.35, color, 0.3);
+    for (let i = 0; i < 90; i += 1) {
+      const reach = 0.2 + 1.05 * (i >> 1) / 44;
+      const angle = side * (-3.6 * Math.log(reach) + 0.35 * Math.sin(i * 2.4) / (1 + reach)) + (i % 2) * Math.PI;
+      disc(c, x + r * reach * Math.cos(angle), y + r * reach * 0.8 * Math.sin(angle), r * (0.13 - 0.06 * reach), i % 5 ? color : "#ffffff", 0.75 - 0.35 * reach);
+    }
+    glow(c, x, y, r * 0.5, "#fff0d2", 1);
+  },
+  elliptical(c, { x, y, r, color }) {
+    glow(c, x, y, r * 1.35, color, 0.55);
+    glow(c, x, y, r * 0.8, color, 0.7);
+    glow(c, x, y, r * 0.4, "#fff6e4", 1);
+  },
+  // The middle of a galaxy on a map where its stars are drawn one by one.
+  core(c, { x, y, r, color }) {
+    glow(c, x, y, r * 0.9, color, 0.7);
+    glow(c, x, y, r * 0.4, "#fff6e4", 1);
+  },
   quasar(c, { x, y, r, color, progress = 0, time }) {
     const light = 1 - 0.75 * progress;
     beams(c, x, y, r * 7, 0.09, -Math.PI / 2 - 0.3, "#a9c8ff", (0.85 + 0.1 * Math.sin(time * 2)) * (1 - progress));
@@ -214,7 +245,7 @@ const DRAW = {
 };
 
 // How far a drawing reaches, in radii: marks and labels stay outside of a disc.
-const REACH = { "black-hole": 2.35, quasar: 2.7 };
+const REACH = { ringed: 2.2, "black-hole": 2.35, quasar: 2.7 };
 export const REACH_NAMES = Object.freeze(Object.keys(REACH));
 export const reachOf = (name) => REACH[name] ?? 1;
 

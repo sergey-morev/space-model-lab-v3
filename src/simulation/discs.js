@@ -1,0 +1,122 @@
+import { createObject } from "../objects/catalog.js";
+import { knownAs } from "../objects/known.js";
+import { setObject } from "./edit.js";
+
+// Stars of galaxies, after Toomre and Toomre (1972): each galaxy is one heavy center, and its stars are
+// weightless points that feel all centers but not each other. That is enough for bridges and tails.
+// Gravity between the centers is the ordinary one of the sandbox.
+export const UNIT_LIGHT_YEARS = 50000;
+export const UNIT_AU = UNIT_LIGHT_YEARS * 63241.08;
+const SUN_RADII_PER_UNIT = UNIT_LIGHT_YEARS * 1.35988e7;
+const STARS = 1500;
+const MOST_STARS = 6000;
+const CORE = 0.25; // part of the radius over which the mass of a galaxy is spread
+
+// Real galaxies slow down as they pass through each other: the energy goes into their stars and dark matter.
+// Weightless stars cannot take it, so it is removed here. How fast, and when two count as one, is our choice.
+const FRICTION = 0.3;
+const JOINED = 0.2;
+
+export const radiusOf = (body) => body.object.radius / SUN_RADII_PER_UNIT;
+const isGalaxy = (body) => body.object?.kind === "galaxy";
+
+function seed(body, count) {
+  const known = knownAs(body.object.named, "galaxy");
+  const [radius, spin] = [radiusOf(body), known?.spin ?? 1];
+  return Array.from({ length: count }, (_, i) => {
+    const r = radius * (0.08 + 0.92 * ((i + 0.5) / count) ** 0.75);
+    const angle = i * 2.399963;
+    const round = Math.sqrt(body.mass * r * r / (r * r + (CORE * radius) ** 2) ** 1.5);
+    // In round galaxies half of the stars go the other way, and all move in or out as well.
+    const slant = known?.round ? 0.6 * Math.sin(i * 1.7) : 0;
+    const out = round * slant;
+    const along = round * Math.sqrt(1 - slant * slant) * (known?.round ? (i % 2 ? 1 : -1) : spin);
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    return {
+      x: body.position.x + r * cos, y: body.position.y + r * sin,
+      vx: body.velocity.x - along * sin + out * cos, vy: body.velocity.y + along * cos + out * sin,
+      host: body.id, inner: r < 0.3 * radius, color: body.color
+    };
+  });
+}
+
+export function createDiscs(bodies) {
+  const galaxies = bodies.filter(isGalaxy);
+  const count = Math.min(STARS, Math.floor(MOST_STARS / Math.max(1, galaxies.length)));
+  return { stars: galaxies.flatMap((body) => seed(body, count)), count, lost: 0, events: 0, last: null };
+}
+
+// After a slider has moved: a new mass or size starts the stars of this galaxy again, a new age only recolors them.
+export function refreshDiscs(discs, before, after) {
+  if (!discs || !isGalaxy(after)) return;
+  if (before.mass === after.mass && before.object.radius === after.object.radius) {
+    for (const star of discs.stars) if (star.host === after.id) star.color = after.color;
+    return;
+  }
+  discs.stars = [...discs.stars.filter((star) => star.host !== after.id), ...seed(after, discs.count)];
+}
+
+function join(a, b) {
+  const [heavy, light] = a.mass >= b.mass ? [a, b] : [b, a];
+  const mass = a.mass + b.mass;
+  const mean = (key, axis) => (a.mass * a[key][axis] + b.mass * b[key][axis]) / mass;
+  const object = createObject("galaxy", { mass, radius: Math.hypot(a.object.radius, b.object.radius), life: Math.max(a.object.life, b.object.life), named: "elliptical" });
+  const [next] = setObject([heavy], heavy.id, object);
+  return {
+    light, next: {
+      ...next, name: `${heavy.name} and ${light.name}`,
+      position: { x: mean("position", "x"), y: mean("position", "y") }, velocity: { x: mean("velocity", "x"), y: mean("velocity", "y") }
+    }
+  };
+}
+
+function meet(simulation, dt) {
+  const { discs } = simulation;
+  let { bodies } = simulation;
+  for (let i = 0; i < bodies.length; i += 1) {
+    for (let j = i + 1; j < bodies.length; j += 1) {
+      const [a, b] = [bodies[i], bodies[j]];
+      if (!isGalaxy(a) || !isGalaxy(b)) continue;
+      const reach = radiusOf(a) + radiusOf(b);
+      const distance = Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
+      if (distance >= reach) continue;
+      const total = a.mass + b.mass;
+      const [vx, vy] = [a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y];
+      if (distance < JOINED * Math.max(radiusOf(a), radiusOf(b)) && vx * vx + vy * vy < 2 * total / distance) {
+        const { light, next } = join(a, b);
+        simulation.bodies = bodies.filter((body) => body !== light).map((body) => (body.id === next.id ? next : body));
+        discs.events += 1;
+        discs.last = `${a.name} and ${b.name}`;
+        return;
+      }
+      const slowing = Math.min(1, FRICTION * (1 - distance / reach) * Math.sqrt(total / reach ** 3) * dt);
+      const push = (body, share) => ({ ...body, velocity: { x: body.velocity.x - share * slowing * vx, y: body.velocity.y - share * slowing * vy } });
+      if (bodies === simulation.bodies) bodies = [...bodies];
+      bodies[i] = push(a, b.mass / total);
+      bodies[j] = push(b, -a.mass / total);
+      discs.lost += 0.5 * a.mass * b.mass / total * (vx * vx + vy * vy) * (1 - (1 - slowing) ** 2);
+    }
+  }
+  simulation.bodies = bodies;
+}
+
+export function stepDiscs(simulation, dt) {
+  meet(simulation, dt);
+  // Centers in the middle of the step, stars half a step before and half a step after.
+  const centers = simulation.bodies.map((body) => [
+    body.position.x - 0.5 * dt * body.velocity.x, body.position.y - 0.5 * dt * body.velocity.y, body.mass, isGalaxy(body) ? (CORE * radiusOf(body)) ** 2 : 1e-6
+  ]);
+  for (const star of simulation.discs.stars) {
+    star.x += 0.5 * dt * star.vx;
+    star.y += 0.5 * dt * star.vy;
+    for (const [x, y, mass, core] of centers) {
+      const [dx, dy] = [x - star.x, y - star.y];
+      const square = dx * dx + dy * dy + core;
+      const pull = mass / (square * Math.sqrt(square)) * dt;
+      star.vx += pull * dx;
+      star.vy += pull * dy;
+    }
+    star.x += 0.5 * dt * star.vx;
+    star.y += 0.5 * dt * star.vy;
+  }
+}

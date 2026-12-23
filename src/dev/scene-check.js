@@ -10,16 +10,17 @@ import {
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
 import { lampsOf, lightAt, tailOf, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
+import { paceOf } from "../simulation/pace.js";
 import { SCENES } from "../simulation/scenes.js";
 
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
 const dt = APP_CONFIG.physics.timeStep;
 const distance = (a, b) => Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
-const run = (bodies, steps, watch) => {
+const run = (bodies, steps, watch, options) => {
   let current = bodies;
   for (let step = 1; step <= steps; step += 1) {
-    current = integrateStep(current).bodies;
+    current = integrateStep(current, options).bodies;
     watch?.(current, step);
   }
   return current;
@@ -30,7 +31,7 @@ const tabs = [...markup.matchAll(/id="scene-([^"]+)" type="button"/g)].map((matc
 check("the page has one tab per scene, in order", tabs.join() === SCENES.map((scene) => scene.id).join(), tabs.length);
 
 // The feeding scene loses bodies on purpose: tides-check.js runs it with its own rules.
-for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && scene.id !== "feeding")) {
+for (const { id, bodies: first, twin: hasTwin, galaxies } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && scene.id !== "feeding")) {
   const energy = computeTotalEnergy(first);
   let peak = 0;
   let twin = makeTwin(first);
@@ -42,7 +43,7 @@ for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scen
       const miss = largestSeparation(bodies, first);
       check("figure-eight returns to its start after one period", miss < 0.01, miss.toExponential(2));
     }
-  });
+  }, galaxies ? { dt: dt * paceOf(first, 1) } : undefined); // galaxies run on the slow clock of the app; their mergers are in galaxies-check.js
   check(`${id}: energy drift to t=12`, peak <= APP_CONFIG.tolerances.relativeEnergyDrift, peak.toExponential(2));
   if (hasTwin) check(`${id}: twins separate`, largestSeparation(last, twin) > 0.4, largestSeparation(last, twin).toFixed(3));
   if (id === "two-suns") {
@@ -57,6 +58,13 @@ for (const { id, bodies: first, twin: hasTwin } of SCENES.filter((scene) => scen
 // and the simulated time of one turn with the published period in days.
 // Kepler-16 b is the exception: the published 228.776 days hold when its two suns are merged into one (last flag).
 // Two separate suns pull harder and shorten the turn to 220.1 days; a four times smaller time step gives the same.
+// Size in AU and period in years of an orbit around the first body.
+function aroundCenter({ bodies, au }, id) {
+  const [sun, item] = [bodies[0], bodies.find((other) => other.id === id)];
+  const speed2 = (item.velocity.x - sun.velocity.x) ** 2 + (item.velocity.y - sun.velocity.y) ** 2;
+  const size = au / (2 / distance(sun, item) - speed2 / sun.mass);
+  return { size, years: size ** 1.5 };
+}
 const scene = (id) => SCENES.find((item) => item.id === id);
 const center = (bodies) => {
   const mass = bodies.reduce((sum, item) => sum + item.mass, 0);
@@ -65,6 +73,8 @@ const center = (bodies) => {
 };
 for (const [id, inner, outer, days, au, merged] of [
   ["inner-planets", [0], [1], 87.969, 0.3871], ["inner-planets", [0, 1, 2], [3], 365.256, 1], ["inner-planets", [0, 1, 2, 3], [4], 686.98, 1.5237],
+  ["solar-system", [0], [1], 87.969, 0.3871], ["solar-system", [0, 1, 2, 3, 4, 5], [6], 4332.589, 5.203], ["solar-system", [0, 1, 2, 3, 4, 5, 6], [7], 10759.22, 9.58],
+  ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7], [8], 30685, 19.2], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8], [9], 60189, 30.18], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10], 90560, 39.48],
   ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 220.1, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
   ["pulsar-planets", [0], [1], 25.262, 0.19], ["pulsar-planets", [0, 1, 2], [3], 98.2114, 0.46],
@@ -121,6 +131,8 @@ check("three times farther: colder by the square root of three", Math.abs(earths
 check("light never changes masses or motion", scene("inner-planets").bodies.every((body, i) => ["mass", "position", "velocity"].every((key) => home.warmed[i][key] === body[key])));
 const oldSun = setObject(scene("inner-planets").bodies, "sun", createObject("star", { mass: 1, life: 0.8 }));
 check("a red giant pushes its zone past Mars", zoneOf(lampsOf(oldSun)[0], 1)[0] > 1.7, zoneOf(lampsOf(oldSun)[0], 1).map((r) => r.toFixed(1)).join(" to "));
+const halley = aroundCenter(scene("solar-system"), "Halley's comet");
+check("Halley's comet comes back after about 76 years", Math.abs(halley.years - 76) < 2, `${halley.years.toFixed(1)} years, ${halley.size.toFixed(1)} AU`);
 // Comets against published orbits: 67P (3.46 AU, 6.45 years) and 3I/ATLAS (58 km/s far from the Sun).
 const comets = scene("comets");
 const aroundSun = (bodies, id) => {

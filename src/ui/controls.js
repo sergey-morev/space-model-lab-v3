@@ -57,6 +57,7 @@ export function initControls(options) {
   // Real systems have a real clock.
   function formatRealTime(days, inSeconds) {
     if (inSeconds) return `${(days * 86400).toFixed(3)} seconds`;
+    if (days >= 3.6525e8) return `${(days / 3.6525e8).toLocaleString("en-US", { maximumFractionDigits: 0 })} million years`;
     const [value, unit] = days >= 730 ? [days / 365.25, "years"] : days >= 3 ? [days, "days"] : [days * 24, "hours"];
     return `${value.toFixed(1)} ${unit}`;
   }
@@ -134,7 +135,7 @@ export function initControls(options) {
     element("toggle-zone").disabled = !simulation.lightAu;
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     const fixed = Boolean(simulation.still || simulation.nebula);
-    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.nearTides?.donor || fixed);
+    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.discs || simulation.nearTides?.donor || fixed);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
     element("toggle-run").disabled = Boolean(simulation.still);
@@ -151,7 +152,7 @@ export function initControls(options) {
     text("body-reference-distance", hasReference ? formatValue(relative.distance) : "n/a");
     text("body-reference-speed", hasReference ? formatValue(relative.speed) : "n/a");
     const mode = state.ui.paused ? "Paused" : "Running";
-    const slowed = simulation.pace < 1 ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
+    const slowed = simulation.pace < 1 && !simulation.galaxies ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
     const time = simulation.pace < 1 ? String(Number(simulation.time.toPrecision(3))) : formatValue(simulation.time, 3);
     const zoom = formatValue(state.camera.zoom, 0);
 
@@ -213,7 +214,7 @@ export function initControls(options) {
 
     text("footer-mode", mode);
     element("run-status-dot").classList.toggle("paused", state.ui.paused);
-    text("footer-time", (simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time) + slowed);
+    text("footer-time", (simulation.daysPerUnit ? formatRealTime(simulation.bodies.length ? simulation.time * simulation.daysPerUnit : 0, Boolean(simulation.waves)) : time) + slowed);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
     text("footer-selected", selectedLabel);

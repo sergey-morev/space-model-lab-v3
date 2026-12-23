@@ -69,6 +69,7 @@ export const AGING = Object.freeze({
   magnetar: { years: [1, 1e5], heat: (mass, years) => curve(MAGNETAR, years) },
   "black-hole": { years: [1e3, UNIVERSE_AGE], usual: 1e6 },
   supermassive: { years: [1e6, UNIVERSE_AGE], usual: 1e10 },
+  galaxy: { years: [1e9, UNIVERSE_AGE], usual: 6e9 },
   quasar: { years: [1e6, UNIVERSE_AGE], usual: 5e7, growth: quasarGrowth }
 });
 

@@ -237,6 +237,21 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.restore();
   }
 
+  // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
+  function drawStars({ stars }, camera) {
+    const size = { width: canvas.width, height: canvas.height };
+    const width = 1.7 * pixelRatio();
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    context.globalAlpha = 0.75;
+    for (const { x, y, color, inner } of stars) {
+      const at = worldToScreen({ x, y }, camera, size);
+      context.fillStyle = inner ? "#ffe9c9" : color;
+      context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+    }
+    context.restore();
+  }
+
   // The inner disc flares up when gas falls in.
   function drawFlare(body, heat, camera) {
     const screen = projectBody(body, camera);
@@ -322,7 +337,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
 
     context.restore();
-    drawGlyph(context, body.glyph ?? (central ? "star" : "rocky"), {
+    drawGlyph(context, body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
       x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
     });
   }
@@ -522,6 +537,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     drawTrails(state, renderCamera);
     if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
+    if (state.simulation.discs) drawStars(state.simulation.discs, renderCamera);
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
       for (const body of state.simulation.bodies) {

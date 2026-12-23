@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "../config.js";
 import { createObject, describe, inferObject, isKind } from "../objects/catalog.js";
+import { knownAs } from "../objects/known.js";
 
 // Pure edits of a body list. Every function returns a new list and leaves its input unchanged.
 
@@ -40,7 +41,7 @@ function dress(body, object) {
   const exhibit = body.id.startsWith("show-");
   return {
     ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, progress: view.progress,
-    name: added ? `${view.label} +${added[1]}` : exhibit ? view.label : body.name
+    name: added ? view.name ?? `${view.label} +${added[1]}` : exhibit ? view.name ?? view.label : body.name
   };
 }
 
@@ -117,21 +118,22 @@ export function largestSeparation(bodies, others) {
 
 const rounded = (value) => (value === null ? "" : Number(value.toPrecision(12)));
 
-// Five numbers per body, plus five cells describing its object if it has one.
+// Five numbers per body, plus five cells describing its object if it has one, plus who it is if it is a known body.
 export function encodeBodies(bodies) {
   return bodies.map(({ mass, position, velocity, object }) => [
     ...[mass, position.x, position.y, velocity.x, velocity.y].map(rounded),
-    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded)] : [])
+    ...(object ? [object.kind, ...[object.mass, object.radius, object.temperature, object.life].map(rounded), ...(object.named ? [object.named] : [])] : [])
   ].join(",")).join(";");
 }
 
-const LIMITS = [1e11, 1000, 1000, 1e6, 1e6]; // mass, position, velocity: the heaviest quasar and orbits around it fit
+const LIMITS = [1e13, 1000, 1000, 1e8, 1e8]; // mass, position, velocity: the heaviest galaxy and orbits around it fit
 const isNumber = (cell) => cell.trim() !== "" && Number.isFinite(Number(cell));
 
 function validRow(row) {
   const motion = row.slice(0, 5);
   if (!motion.every((cell, i) => isNumber(cell) && Math.abs(Number(cell)) <= LIMITS[i]) || !(Number(row[0]) > 0)) return false;
-  return row.length === 5 || (row.length === 10 && isKind(row[5]) && isNumber(row[6]) && row.slice(7).every((cell) => cell === "" || isNumber(cell)));
+  const named = row.length === 11 && knownAs(row[10], row[5]);
+  return row.length === 5 || ((row.length === 10 || named) && isKind(row[5]) && isNumber(row[6]) && row.slice(7, 10).every((cell) => cell === "" || isNumber(cell)));
 }
 
 // Shared links are untrusted input: anything malformed is rejected as a whole.
@@ -141,8 +143,8 @@ export function decodeBodies(text) {
   if (rows.length > MAX_BODIES || !rows.every(validRow)) return null;
   return rows.reduce((bodies, row) => {
     const [mass, x, y, vx, vy] = row.slice(0, 5).map(Number);
-    const [objectMass, radius, temperature, life] = row.slice(6).map((cell) => (cell === "" ? undefined : Number(cell)));
-    const what = row.length === 5 ? mass : createObject(row[5], { mass: objectMass, radius, temperature, life });
+    const [objectMass, radius, temperature, life] = row.slice(6, 10).map((cell) => (cell === "" ? undefined : Number(cell)));
+    const what = row.length === 5 ? mass : createObject(row[5], { mass: objectMass, radius, temperature, life, named: row[10] });
     return [...bodies, createBody(bodies, what, { x, y }, { x: vx, y: vy })];
   }, []);
 }
