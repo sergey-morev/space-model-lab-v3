@@ -193,6 +193,9 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | --- | --- | --- | --- |
 | Closest known visitor | Gliese 710, 0.0636 pc in 1.3 million years | [Bailer-Jones, Stars that approach within one parsec of the Sun](https://arxiv.org/abs/2207.06258), 2022 | Search extract or abstract |
 | Figure eight | Exists for three equal masses | [Chenciner and Montgomery, A remarkable periodic solution of the three-body problem in the case of equal masses](https://arxiv.org/abs/math/0011268), 2000 | Search extract or abstract |
+| Place next to a planet | A planet keeps a body placed within 0.35 of its Hill radius | [Shen and Tremaine, Stability of Distant Satellites of Giant Planets in the Solar System](https://arxiv.org/abs/0806.2882), 2008 | Abstract: about 0.5 for satellites in the same direction, 0.7 against it. Our own runs with circular starts: all kept up to 0.37, none from 0.45 |
+| Orbit around two stars | A new body circles both stars from 2.5 times their distance | [Holman and Wiegert, Long-Term Stability of Planets in Binary Systems](https://arxiv.org/abs/astro-ph/9809315), 1999 | Equation 3 read in the paper: 2.39 for a circular pair of equal stars |
+| Three heavy bodies | Such groups rarely stay together | [Stone and Leigh, A Statistical Solution to the Chaotic, Non-Hierarchical Three-Body Problem](https://arxiv.org/abs/1909.05272), 2019 | Abstract: such triples almost always break up into a pair and one star that escapes |
 | Three-body problem | No general formula | [Musielak and Quarles, The three-body problem](https://arxiv.org/abs/1508.02312), 2014 | Search extract or abstract |
 
 ## Moons
