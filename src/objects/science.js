@@ -34,7 +34,10 @@ export const SCIENCE = Object.freeze([
   ["Close to a black hole", [
     ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
     ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],
-    ["The center of our Galaxy", "The star S2 circles something dark of 4.3 million Suns in 16 years. In 2018 it came within 120 Earth-Sun distances, at almost 3% of the speed of light.", ["ESO", "https://eso.org/public/blog/centre-of-the-milky-way-3/"]]
+    ["The center of our Galaxy", "The star S2 circles something dark of 4.3 million Suns in 16 years. In 2018 it came within 120 Earth-Sun distances, at almost 3% of the speed of light.", ["ESO", "https://eso.org/public/blog/centre-of-the-milky-way-3/"]],
+    ["A crowd around the giant", "Orbits of about 40 stars have been measured there. Their directions look random, and long narrow orbits are common.", ["Gillessen et al., 2017", arxiv("1611.09144")]],
+    ["Too young to be there", "Many of these stars have 8 to 14 Suns and live only for millions of years. S2 is about 7 million years old. How such young stars came so close to a giant black hole is still debated.", ["Habibi et al., 2017", arxiv("1708.06353")]],
+    ["Old stars crowd inwards", "Faint old stars get denser toward the hole, about as distance to the power of minus 1.4. The brighter giants do not follow.", ["Gallego-Cano et al., 2018", arxiv("1701.03816")]]
   ]],
   ["Galaxies", [
     ["Bridges and tails", "Two galaxies that pass each other raise tides. The near side of a disc is drawn into a bridge, the far side is flung into a long tail. The brothers Toomre showed it in 1972 with a few hundred weightless points, the method used here.", ["Toomre and Toomre, 1972", "https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract"]],
@@ -42,6 +45,12 @@ export const SCIENCE = Object.freeze([
     ["Our meeting with Andromeda", "It is no longer certain. With data from Hubble and Gaia the chance of a merger within 10 billion years is about one half. The Large Magellanic Cloud makes it less likely, the Triangulum galaxy more likely.", ["Hubble and Gaia, ESA, 2025", "https://www.esa.int/Science_Exploration/Space_Science/Hubble_and_Gaia_revisit_fate_of_our_galaxy"]],
     ["Stars do not collide", "The Sun is ten million times smaller than the distance to the next star. Two galaxies pass through each other and their stars miss. Gas clouds do collide, and new stars are born there. Slow meetings can turn two spirals into one elliptical galaxy.", ["Galaxy mergers, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/28-2-galaxy-mergers-and-active-galactic-nuclei"]],
     ["Rings", "In the Cartwheel galaxy a smaller one went straight through the middle, some 400 million years ago. A ring of new stars still spreads like a wave in a pond. This map is flat, so it cannot show such a hit from above.", ["Webb and the Cartwheel, NASA, 2022", "https://science.nasa.gov/missions/webb/webb-captures-stellar-gymnastics-in-the-cartwheel-galaxy/"]]
+  ]],
+  ["Clusters of galaxies", [
+    ["The largest things held together", "Hundreds to thousands of galaxies in one cloud of dark matter. About 85% of the mass is dark matter, 12% hot gas and only 3% stars.", ["Chandra X-ray Center", "https://chandra.si.edu/blog/node/82"]],
+    ["How dark matter was noticed", "In 1933 Fritz Zwicky measured the speeds of galaxies in the Coma cluster. They were far too fast for the mass that could be seen. Today the measured spread is 1,000 to 1,100 km/s.", ["A history of dark matter, 2016", arxiv("1605.04909")]],
+    ["The Bullet Cluster", "Two clusters went through each other. The hot gas stayed behind, the mass went on with the galaxies. The shock in the gas runs at 4,500 km/s, but the small cluster itself moves at about 2,600.", ["Springel and Farrar, 2007", arxiv("astro-ph/0703232")]],
+    ["Our neighbour in Virgo", "The Virgo cluster, about 54 million light-years away, is the nearest one. It has more than 2,000 galaxies, with M87 in the middle.", ["Suzaku and the Virgo cluster, NASA", "https://svs.gsfc.nasa.gov/12028"]]
   ]],
   ["Telescopes and detectors", [
     ["LISA", "Three spacecraft, 2.5 million km apart, that will feel slow gravitational waves from space. Planned for launch in 2035.", ["ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"]],

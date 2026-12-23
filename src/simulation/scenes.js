@@ -1,5 +1,6 @@
 import { circularOrbitVelocity } from "./edit.js";
 import { BASELINE_PRESET_ID, HIERARCHY_PRESET_ID, getPreset } from "./presets.js";
+import { CLUSTER_SCENES } from "./cluster-scenes.js";
 import { EVENTS } from "./events.js";
 import { EXHIBITS } from "./exhibits.js";
 import { GALAXY_SCENES } from "./galaxies.js";
@@ -70,8 +71,8 @@ const PLAYGROUND = [
 
 // One entry per tab, in tab order. The first two are the accepted presets, unchanged.
 // Groups go from small to large, after the two places to try things out.
-export const GROUPS = Object.freeze(["play", "show", "planets", "stars", "events", "core", "sky", "galaxies"]);
-export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS, ...NEBULA_SCENES, ...GALAXY_SCENES]
+export const GROUPS = Object.freeze(["play", "show", "planets", "stars", "events", "core", "sky", "galaxies", "clusters"]);
+export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS, ...NEBULA_SCENES, ...GALAXY_SCENES, ...CLUSTER_SCENES]
   .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group)));
 
 export function getScene(id) {

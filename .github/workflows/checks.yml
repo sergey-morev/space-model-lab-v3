@@ -49,3 +49,9 @@ jobs:
       - name: Galaxies, tidal tails and mergers
         if: ${{ !cancelled() }}
         run: node src/dev/galaxies-check.js
+      - name: Clusters of galaxies
+        if: ${{ !cancelled() }}
+        run: node src/dev/clusters-check.js
+      - name: Crowd of stars
+        if: ${{ !cancelled() }}
+        run: node src/dev/crowd-check.js

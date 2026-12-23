@@ -34,7 +34,7 @@
       </header>
 
       <nav class="scene-tabs" aria-label="Scenes">
-        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button><button id="group-galaxies" type="button" aria-pressed="false">Galaxies</button></span>
+        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button><button id="group-galaxies" type="button" aria-pressed="false">Galaxies</button><button id="group-clusters" type="button" aria-pressed="false">Clusters</button></span>
         <span class="scene-list" role="group" aria-label="Scenes of this kind">
         <button id="scene-normalized-educational-nbody" type="button" aria-pressed="false">Five planets</button>
         <button id="scene-normalized-star-planet-moon" type="button" aria-pressed="false">Moon</button>
@@ -65,6 +65,7 @@
         <button id="scene-neutron-merger" type="button" aria-pressed="false" hidden>Neutron star merger</button>
         <button id="scene-hole-and-star" type="button" aria-pressed="false" hidden>Hole and neutron star</button>
         <button id="scene-galactic-center" type="button" aria-pressed="false" hidden>Center of the Galaxy</button>
+        <button id="scene-star-crowd" type="button" aria-pressed="false" hidden>Crowd of stars</button>
         <button id="scene-crab" type="button" aria-pressed="false" hidden>Crab Nebula</button>
         <button id="scene-ring" type="button" aria-pressed="false" hidden>Ring Nebula</button>
         <button id="scene-known-galaxies" type="button" aria-pressed="false" hidden>Known galaxies</button>
@@ -73,6 +74,10 @@
         <button id="scene-whirlpool-pass" type="button" aria-pressed="false" hidden>Whirlpool</button>
         <button id="scene-two-turns" type="button" aria-pressed="false" hidden>Two turns</button>
         <button id="scene-galaxy-lab" type="button" aria-pressed="false" hidden>Your own</button>
+        <button id="scene-coma" type="button" aria-pressed="false" hidden>Coma cluster</button>
+        <button id="scene-coma-visible" type="button" aria-pressed="false" hidden>Without dark matter</button>
+        <button id="scene-bullet" type="button" aria-pressed="false" hidden>Bullet Cluster</button>
+        <button id="scene-cluster-lab" type="button" aria-pressed="false" hidden>Your own</button>
         </span>
       </nav>
 
@@ -106,6 +111,7 @@
             <optgroup label="Galaxy cores"><option value="supermassive">Giant black hole</option><option value="quasar">Quasar</option></optgroup>
             <optgroup label="Solar System"><option value="the-sun">Sun</option><option value="mercury">Mercury</option><option value="venus">Venus</option><option value="earth">Earth</option><option value="moon">Moon</option><option value="mars">Mars</option><option value="ceres">Ceres</option><option value="jupiter">Jupiter</option><option value="saturn">Saturn</option><option value="uranus">Uranus</option><option value="neptune">Neptune</option><option value="pluto">Pluto</option><option value="halley">Halley's comet</option><option value="comet-67p">67P</option></optgroup>
             <optgroup label="Galaxies"><option value="spiral">Spiral galaxy</option><option value="spiral-back">Spiral, turning back</option><option value="elliptical">Elliptical galaxy</option><option value="milky-way">Milky Way</option><option value="andromeda">Andromeda</option><option value="triangulum">Triangulum</option><option value="magellanic">Large Magellanic Cloud</option><option value="whirlpool">Whirlpool</option><option value="sombrero">Sombrero</option><option value="m87">M87</option></optgroup>
+            <optgroup label="Clusters"><option value="halo">Invisible mass</option></optgroup>
           </select>
           <button id="delete-body" type="button" title="Delete the selected body" disabled>Delete</button>
           <button id="toggle-follow" type="button" aria-pressed="false" title="Keep the selected body in the center" disabled>Follow</button>

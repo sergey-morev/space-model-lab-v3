@@ -84,6 +84,30 @@ const comet = (id, tonnes, radiusKm, years) => body(id, id, "comet", {
 const NOTE = "Published masses, periods and shapes, drawn flat. Real orbits are tilted. Not an ephemeris: positions do not match any date.";
 const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
+// Stars around the giant black hole. Young ones have 8 to 14 Suns (Habibi et al. 2017); which one has how many is invented, except S2.
+const YOUNG = (mass) => ({ mass, life: 0.3 });
+const OLD = { mass: 1.5, life: 0.82 };
+const CROWD_AU = 16;
+const PARSECS = 8277; // to the center of the Galaxy; an arcsecond there is as many AU
+// Name, size of the orbit in arcseconds, its shape, and the star: Gillessen et al. 2017.
+export const S_STARS = Object.freeze([
+  ["S1", 0.595, 0.556, YOUNG(12)], ["S2", 0.1255, 0.8839, YOUNG(14)], ["S4", 0.357, 0.3905, YOUNG(12)], ["S6", 0.6574, 0.84, YOUNG(9)],
+  ["S8", 0.4047, 0.8031, YOUNG(13)], ["S9", 0.2724, 0.644, YOUNG(8)], ["S12", 0.2987, 0.8883, YOUNG(8)], ["S14", 0.2863, 0.9761, YOUNG(9)],
+  ["S21", 0.219, 0.764, OLD], ["S24", 0.944, 0.897, OLD], ["S29", 0.428, 0.728, YOUNG(10)], ["S31", 0.449, 0.5497, YOUNG(11)],
+  ["S38", 0.1416, 0.8201, OLD], ["S39", 0.37, 0.9236, YOUNG(9)], ["S55", 0.1078, 0.7209, YOUNG(10)], ["S60", 0.3877, 0.7179, YOUNG(10)]
+]);
+export const sizeInAu = (arcseconds) => arcseconds * PARSECS;
+function crowdOfStars() {
+  const hole = body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 });
+  return inRestFrame([...hole, ...S_STARS.flatMap(([name, arcseconds, e, star], i) => {
+    const size = sizeInAu(arcseconds) / CROWD_AU;
+    const from = size * (1 - e * Math.cos(Math.PI * (0.25 + 0.7 * ((i * 0.618) % 1))));
+    const { x, y, vx, vy } = pathAt(hole[0].mass, { q: size * (1 - e), e, from, angle: 1.9 * i, turn: i % 3 ? 1 : -1 });
+    const way = i % 2 ? 1 : -1; // half of them are on their way in, half on their way out
+    return shift(body(name.toLowerCase(), name, "star", star), 1, { x, y, vx: way * vx, vy: way * vy });
+  })]);
+}
+
 export const REAL_SYSTEMS = [
   {
     id: "solar-system", group: "planets", au: 5, view: { x: 9.6, y: 8 },
@@ -191,8 +215,18 @@ export const REAL_SYSTEMS = [
     about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough, and Einstein's small corrections are left out.",
     source: ["GRAVITY Collaboration 2022", arxiv("2112.07478")],
     // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
-    bodies: [["S2", 14, 1034.2, 0.884, 0.5], ["S38", 10, 1179.8, 0.818, 2.7], ["S55", 10, 864.1, 0.722, 4.6]].reduce(
-      (bodies, [name, mass, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", { mass, life: 0.3 }), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
+    bodies: [["S2", YOUNG(14), 1034.2, 0.884, 0.5], ["S38", OLD, 1179.8, 0.818, 2.7], ["S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(
+      (bodies, [name, star, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", star), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
       body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }))
+  },
+  {
+    id: "star-crowd", group: "core", au: CROWD_AU, view: { x: 480, y: 380 },
+    calm: 5e4, heavy: 4.3e6, // a slower clock: S14 rushes past the hole
+    tides: { radius: 2.2, inner: 0.9, sink: 0.012 }, // S14 has to get through
+    crowd: { count: 320, reach: 420 }, names: ["hole", "s2", "s14"],
+    hint: "Sixteen real stars and a swarm of faint ones. Delete the black hole and see who stays.",
+    about: "The stars with names follow their published orbits. S14 dives to about 57 times the distance from the Earth to the Sun and rushes past at almost 4% of the speed of light. Most of the bright ones are young and blue, S21, S24 and S38 are old and red. The small points stand for old faint stars, which crowd toward the hole. Real orbits are tilted in all directions; here they lie flat, and where each star starts, which way it goes and the number of points are invented.",
+    source: ["Gillessen et al., 2017", arxiv("1611.09144")],
+    bodies: crowdOfStars()
   }
 ].map((scene) => Object.freeze({ note: NOTE, group: "stars", ...scene }));

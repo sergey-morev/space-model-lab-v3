@@ -17,7 +17,7 @@ function strongestPull(bodies, position) {
   let host = null;
   let strongest = 0;
   for (const candidate of bodies) {
-    const pull = candidate.mass / ((position.x - candidate.position.x) ** 2 + (position.y - candidate.position.y) ** 2 + eps * eps);
+    const pull = candidate.mass / ((position.x - candidate.position.x) ** 2 + (position.y - candidate.position.y) ** 2 + (candidate.core ?? eps) ** 2);
     if (pull > strongest) {
       strongest = pull;
       host = candidate;
@@ -27,7 +27,8 @@ function strongestPull(bodies, position) {
 }
 
 export function circularOrbitVelocity(host, position, mass) {
-  const { gravitationalConstant: G, softeningLength: eps } = APP_CONFIG.physics;
+  const { gravitationalConstant: G, softeningLength } = APP_CONFIG.physics;
+  const eps = host.core ?? softeningLength; // invisible mass is spread out, see clusters.js
   const dx = position.x - host.position.x;
   const dy = position.y - host.position.y;
   const omega = Math.sqrt(G * (host.mass + mass) / (dx * dx + dy * dy + eps * eps) ** 1.5);
@@ -40,7 +41,7 @@ function dress(body, object) {
   const added = /^added-(\d+)$/.exec(body.id);
   const exhibit = body.id.startsWith("show-");
   return {
-    ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, progress: view.progress,
+    ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, ...(view.core && { core: view.core }), progress: view.progress,
     name: added ? view.name ?? `${view.label} +${added[1]}` : exhibit ? view.name ?? view.label : body.name
   };
 }
@@ -80,6 +81,8 @@ function createBody(bodies, what, position, velocity) {
 // Without a velocity the body starts in a circular orbit around whatever pulls hardest there.
 export function addBody(bodies, what, position, velocity = null) {
   const mass = massOf(what);
+  // Invisible mass put into a crowd of galaxies holds them as they are.
+  if (!velocity && what.kind === "halo" && !bodies.some((item) => item.core)) return [...bodies, createBody(bodies, what, position, { x: 0, y: 0 })];
   if (!velocity && bodies.length && bodies.every((item) => mass >= GIANT_RATIO * item.mass)) {
     const giant = createBody(bodies, what, position, { x: 0, y: 0 });
     return [...bodies.map((item) => ({ ...item, velocity: circularOrbitVelocity(giant, item.position, item.mass) })), giant];
@@ -126,7 +129,7 @@ export function encodeBodies(bodies) {
   ].join(",")).join(";");
 }
 
-const LIMITS = [1e13, 1000, 1000, 1e8, 1e8]; // mass, position, velocity: the heaviest galaxy and orbits around it fit
+const LIMITS = [1e16, 1000, 1000, 5e8, 5e8]; // mass, position, velocity: the heaviest cluster and orbits in it fit
 const isNumber = (cell) => cell.trim() !== "" && Number.isFinite(Number(cell));
 
 function validRow(row) {

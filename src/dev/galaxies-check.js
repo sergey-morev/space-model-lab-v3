@@ -81,7 +81,7 @@ while (turns.simulation.bodies.length === 2 && turns.simulation.stepCount < 6000
 check("a disc that turns along with the flyby loses more stars", reach.along > 1.5 * reach.against, JSON.stringify(reach));
 
 // Objects on the right maps, and sliders.
-check("galaxies only fit on maps of galaxies", PALETTE.every(({ object: item }) => SCENES.every((scene) => fits(item, rulesOf(scene)) === ((item.kind === "galaxy") === Boolean(scene.galaxies)))));
+check("galaxies only fit on maps of galaxies", PALETTE.every(({ object: item }) => SCENES.every((scene) => fits(item, rulesOf(scene)) === (item.kind === "halo" ? Boolean(scene.clusters) : (item.kind === "galaxy") === Boolean(scene.galaxies || scene.clusters)))));
 const one = prepare(addBody([], object("milky-way"), { x: 0, y: 0 }, { x: 0, y: 0 }), rulesOf(lab));
 const discs = createDiscs(one);
 const first = discs.stars[0];

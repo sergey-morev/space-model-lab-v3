@@ -15,13 +15,13 @@ const GUIDE = [
   ["Between planets and stars", ["brown"]],
   ["Life of a star", ["cloud", "protostar", "main", "red-giant", "red-supergiant", "blue-supergiant", "blue-dwarf", "nebula", "fading", "supernova"]],
   ["What stars leave behind", ["white-dwarf", "neutron", "pulsar", "magnetar", "black-hole"]],
-  ["Galaxy cores", ["supermassive", "quasar", "galaxy"]]
+  ["Galaxy cores", ["supermassive", "quasar", "galaxy", "halo"]]
 ];
 const GUIDE_NAMES = {
   comet: "Comet", rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
   main: "Star in its prime", "red-giant": "Red giant", "red-supergiant": "Red supergiant", "blue-supergiant": "Blue supergiant",
   "blue-dwarf": "Blue dwarf (predicted)", nebula: "Planetary nebula", fading: "Fading small star", supernova: "Supernova",
-  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar", galaxy: "Galaxy"
+  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar", galaxy: "Galaxy", halo: "Invisible mass of a cluster"
 };
 
 const VERDICTS = {
@@ -51,6 +51,7 @@ function noteFor(object, rows, light, waiting) {
   if (isLit(object) && waiting) return "Once placed, it takes the temperature that the stars around it give.";
   if (isLit(object) && light) return lightNote(object, light);
   if (object.kind === "galaxy") return "Only the visible part: with dark matter it weighs several times more. A new mass or size sets its stars up again. Age is that of most of its stars: young ones are blue, old ones yellow. ly: light-years.";
+  if (object.kind === "halo") return "Dark matter and hot gas together. Galaxies pull it back, but hardly move it. As far as we know, dark matter does not age.";
   if (object.kind === "comet") return "Temperature decides how much ice turns into gas, and so how long the tails are. Age only darkens the surface.";
   if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. The hole itself does not age, but its disc fades when no new gas arrives. How fast depends on the surroundings; the pace here is made up.";
   if (object.kind === "quasar") return "Mass sets the size and the temperature of the disc. With age it first grows, then runs out of gas and fades. Around giants the clock of the sandbox runs slower, or everything would move too fast to see.";
@@ -119,13 +120,15 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     }
   }
 
-  // The list offers only what fits the map: galaxies among galaxies, everything else elsewhere.
+  // The list offers only what fits the map: invisible mass and galaxies in clusters, galaxies among galaxies, the rest elsewhere.
   const lists = [...picker.children];
-  const galaxyList = lists.find((list) => list.label === "Galaxies");
-  function offer(galaxies) {
-    if (picker.contains(galaxyList) === galaxies && picker.children.length === (galaxies ? 1 : lists.length - 1)) return;
-    picker.replaceChildren(...lists.filter((list) => (list === galaxyList) === galaxies));
-    picker.value = galaxies ? "milky-way" : "rocky";
+  let offered = null;
+  function offer({ galaxies, clusters }) {
+    const now = clusters ? "halo" : galaxies ? "milky-way" : "rocky";
+    if (now === offered) return;
+    offered = now;
+    picker.replaceChildren(...lists.filter(({ label }) => (label === "Clusters" ? clusters : (label === "Galaxies") === galaxies)));
+    picker.value = now;
     onPick(PALETTE.find((item) => item.id === picker.value), true);
   }
 

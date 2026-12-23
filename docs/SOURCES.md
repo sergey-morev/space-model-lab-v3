@@ -137,6 +137,28 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | M87 | Several trillion stars, 54 million light-years away, 132,000 light-years across | [NASA, Hubble Messier catalog, Messier 87](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87) | Search extract; the diameter comes from Wikipedia |
 | Stars miss each other | Stars do not collide, gas does; two spirals can become one elliptical galaxy | [OpenStax Astronomy, 28.2 Galaxy Mergers and Active Galactic Nuclei](https://openstax.org/books/astronomy/pages/28-2-galaxy-mergers-and-active-galactic-nuclei) | Search extract or abstract |
 
+## Galaxy center
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Orbits of sixteen stars | Sizes, shapes and periods of S1, S2, S4, S6, S8, S9, S12, S14, S21, S24, S29, S31, S38, S39, S55, S60; which stars are old | [Gillessen et al., An Update on Monitoring Stellar Orbits in the Galactic Center](https://arxiv.org/abs/1611.09144), 2017 | Search extracts, some without column headings, and periods recomputed in crowd-check |
+| Masses and ages of the young stars | 8 to 14 Suns; S2 is 6.6 million years old | [Habibi et al., Twelve years of spectroscopic monitoring in the Galactic Center](https://arxiv.org/abs/1708.06353), 2017 | Search extract or abstract |
+| Faint old stars | Density falls as distance to the power of 1.43 | [Gallego-Cano et al., The distribution of stars around the Milky Way's central black hole I](https://arxiv.org/abs/1701.03816), 2018 | Search extract or abstract |
+
+## Clusters
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Mass of Coma | 1,400 trillion Suns inside 9.5 million light-years, within 30% | [Lokas and Mamon, Dark matter distribution in the Coma cluster from galaxy kinematics](https://arxiv.org/abs/astro-ph/0302461), 2003 | Search extract, and recomputed in clusters-check |
+| Speeds in Coma | Spread along the line of sight: 1,015 km/s for the whole cluster, about 1,080 in later papers that quote it | [Colless and Dunn, Structure and Dynamics of the Coma Cluster](https://arxiv.org/abs/astro-ph/9508070), 1996 | Search extract, and recomputed in clusters-check. The core is chosen to match it |
+| Coma cluster | About 320 million light-years away; the number of galaxies is given from almost 1,000 to thousands | [NASA, Spiral Galaxy NGC 4911 in the Coma Cluster](https://science.nasa.gov/asset/hubble/spiral-galaxy-ngc-4911-in-the-coma-cluster/) | Search extract or abstract |
+| Zwicky 1933 | Visible galaxies are far too light to hold the cluster | [English and Spanish Translation of Zwicky's (1933) The Redshift of Extragalactic Nebulae](https://arxiv.org/abs/1711.01693), 2017 | Search extract or abstract |
+| History of dark matter | Zwicky used the speeds of eight galaxies | [Bertone and Hooper, A History of Dark Matter](https://arxiv.org/abs/1605.04909), 2016 | Search extract or abstract |
+| What clusters are made of | 85% dark matter, 12% hot gas, 3% stars | [Chandra X-ray Center blog](https://chandra.si.edu/blog/node/82) | Search extract or abstract |
+| Bullet Cluster | Most of the mass is not where the gas is | [Clowe et al., Catching a bullet: direct evidence for the existence of dark matter](https://arxiv.org/abs/astro-ph/0611496), 2006 | Search extract or abstract |
+| Bullet Cluster, speed and mass ratio | Shock 4,500 km/s, small cluster 2,600 km/s, masses 1,500 and 150 trillion Suns, fall from rest far away | [Springel and Farrar, The speed of the bullet in the merging galaxy cluster 1E0657-56](https://arxiv.org/abs/astro-ph/0703232), 2007 | Search extract. Here the small cluster is faster than published |
+| Virgo cluster | 54 million light-years away, more than 2,000 galaxies | [NASA, Suzaku finds common chemical composition at largest cosmic scales](https://svs.gsfc.nasa.gov/12028) | Search extract or abstract |
+
 ## Our choices
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -153,6 +175,9 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Faint stars in the crowd | 320 points; their number, places and directions, and where the sixteen named stars start | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Hot gas in clusters | One cloud for each invisible mass; how strongly gas brakes gas is chosen for the picture | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Invisible mass | A Plummer sphere; real halos have a different profile | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Slowing and merging of galaxies | A drag while discs overlap; two become one when close and bound to each other | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Ages of galaxies | Typical ages of their stars, chosen for the colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Moon | Can be added, but has no orbit of its own: too close to Earth for the scales here | None: chosen for the sandbox | Stated in the sandbox or its documents |

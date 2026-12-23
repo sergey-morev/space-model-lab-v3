@@ -25,8 +25,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     return Math.max(1, canvas.width / cssWidth);
   }
 
+  let crowded = null; // galaxies of a cluster and stars of a crowd are drawn smaller, because there are many
   function bodyScreenRadius(body) {
-    return Math.max(3 * pixelRatio(), (body.visualRadius ?? 4) * pixelRatio());
+    return Math.max(3, (body.visualRadius ?? 4) * (body.object?.kind === crowded ? 0.45 : 1)) * pixelRatio();
   }
 
   function projectBody(body, camera) {
@@ -237,10 +238,38 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.restore();
   }
 
-  // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
-  function drawStars({ stars }, camera) {
+  // Blue: invisible mass. Pink: hot gas. The same colors as in the famous picture of the Bullet Cluster.
+  function drawCluster({ bodies, cluster }, camera) {
     const size = { width: canvas.width, height: canvas.height };
-    const width = 1.7 * pixelRatio();
+    const cloud = ({ x, y }, reach, color, strength) => {
+      const at = worldToScreen({ x, y }, camera, size);
+      const radius = Math.max(1, reach * camera.zoom);
+      const glow = context.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
+      glow.addColorStop(0, `${color}ff`);
+      glow.addColorStop(0.35, `${color}88`);
+      glow.addColorStop(1, `${color}00`);
+      context.globalAlpha = strength;
+      context.fillStyle = glow;
+      context.fillRect(at.x - radius, at.y - radius, 2 * radius, 2 * radius);
+    };
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    for (const { position, core } of bodies.filter((body) => body.core)) cloud(position, 2.6 * core, "#3f5fe0", 0.5);
+    for (const gas of cluster.clouds) cloud(gas, 2.2 * gas.size, "#ff5f93", 0.5);
+    const width = 1.6 * pixelRatio();
+    context.globalAlpha = 0.8;
+    context.fillStyle = "#ffdcae";
+    for (const { x, y } of cluster.small) {
+      const at = worldToScreen({ x, y }, camera, size);
+      context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+    }
+    context.restore();
+  }
+
+  // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
+  function drawStars(stars, camera, breadth = 1.7) {
+    const size = { width: canvas.width, height: canvas.height };
+    const width = breadth * pixelRatio();
     context.save();
     context.globalCompositeOperation = "lighter";
     context.globalAlpha = 0.75;
@@ -337,7 +366,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
 
     context.restore();
-    drawGlyph(context, body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
+    drawGlyph(context, camera.cores && body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
       x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
     });
   }
@@ -516,8 +545,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     clear();
     const renderCamera = {
       ...camera,
-      selectedBodyId: state.ui.selectedBodyId
+      cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
+    crowded = state.simulation.clusters ? "galaxy" : state.simulation.crowded ? "star" : null;
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera);
@@ -537,7 +567,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     drawTrails(state, renderCamera);
     if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
-    if (state.simulation.discs) drawStars(state.simulation.discs, renderCamera);
+    if (state.simulation.cluster) drawCluster(state.simulation, renderCamera);
+    if (state.simulation.discs) drawStars(state.simulation.discs.stars, renderCamera);
+    if (state.simulation.crowd) drawStars(state.simulation.crowd.points, renderCamera, 2);
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
       for (const body of state.simulation.bodies) {
@@ -558,7 +590,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         drawLine(overlay.arrow, "#8edbc8", 2);
       }
     }
-    drawLabels(state.simulation.bodies, renderCamera);
+    // Where there are many bodies, only a few are named, and the one that is selected. In a shared link every body counts as added.
+    const { clusters, names } = state.simulation;
+    const fewAdded = state.simulation.bodies.filter(({ id }) => id.startsWith("added-")).length <= 5;
+    const named = ({ id, mass }) => id === state.ui.selectedBodyId || (fewAdded && id.startsWith("added-")) || (clusters ? mass >= 1e12 : !names || names.includes(id) || mass >= 1e5);
+    drawLabels(state.simulation.bodies.filter(named), renderCamera);
     if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);
   }

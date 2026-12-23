@@ -12,12 +12,19 @@ export function createAppState() {
       twin: null,
       daysPerUnit: null,
       pace: 1, // how fast the clock runs; below 1 around giants, see pace.js
+      heavy: 0, // mass the clock always counts with
       calm: 50, // mass up to which the clock runs as always
       nearTides: null, // distances at which bodies are torn apart; null where the rule does not apply
       waves: null,
       tides: null,
       galaxies: false, // whether this is a map of galaxies
+      merging: false, // whether they merge
       discs: null, // their stars, see discs.js
+      clusters: false, // whether this is a map of a cluster of galaxies
+      cluster: null, // its gas and small galaxies, see clusters.js
+      crowded: null, // number and reach of faint stars around the giant black hole
+      crowd: null, // these stars, see crowd.js
+      names: null, // ids of the bodies with a name on the map; null means all
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
       lightAu: null, // astronomical units per length unit for starlight; null where no light falls

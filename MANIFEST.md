@@ -246,6 +246,9 @@ Simulation
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
 * src/simulation/discs.js - stars, slowing and merging of galaxies authorized by D-v3-052.
+* src/simulation/crowd.js - faint stars around the giant black hole authorized by D-v3-054.
+* src/simulation/clusters.js - invisible mass, hot gas and small galaxies of clusters authorized by D-v3-053.
+* src/simulation/cluster-scenes.js - scenes with clusters authorized by D-v3-053.
 * src/simulation/galaxies.js - scenes with galaxies authorized by D-v3-052.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
@@ -287,6 +290,8 @@ Development verification
 * src/dev/scene-check.js - dependency-free check of scenes, body edits and shared links authorized by D-v3-037.
 * src/dev/object-check.js - dependency-free check of objects and star lives authorized by D-v3-038.
 * src/dev/waves-check.js - dependency-free check of the mergers authorized by D-v3-043 and D-v3-045.
+* src/dev/crowd-check.js - dependency-free check of the crowd of stars authorized by D-v3-054.
+* src/dev/clusters-check.js - dependency-free check of clusters authorized by D-v3-053.
 * src/dev/galaxies-check.js - dependency-free check of galaxies authorized by D-v3-052.
 * src/dev/parity-check.js - dependency-free check that every scene follows the same rules authorized by D-v3-049.
 * src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
