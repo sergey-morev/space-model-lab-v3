@@ -13,6 +13,7 @@ import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { NEBULAE, ageCenter, storyAt, yearsOf } from "./simulation/nebulae.js";
 import { lampsOf, lightAt, warm, warmPlanets } from "./simulation/starlight.js";
+import { createTurning } from "./simulation/turning.js";
 import { paceOf } from "./simulation/pace.js";
 import { createWaves } from "./simulation/waves.js";
 import { PALETTE, inferObject, link, separate, setSlider } from "./objects/catalog.js";
@@ -24,6 +25,7 @@ import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
+import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
@@ -56,6 +58,7 @@ const inferred = new Map(); // objects guessed for bodies that came with a mass 
 function snapshotOf(bodies) {
   const snapshot = createInvariantSnapshot(bodies, { softeningLength: solverOf(state.simulation).softeningLength });
   if (state.simulation.clusters) snapshot.totalEnergy = clusterEnergy(bodies);
+  Object.assign(snapshot, solverOf(state.simulation).invariants?.(bodies, state.simulation));
   snapshot.relativeMotionByBodyId = computeRelativeMotion(bodies);
   return snapshot;
 }
@@ -122,6 +125,7 @@ function changeObject(id, object, { played = false } = {}) {
 }
 
 function restartDrift() {
+  state.simulation.turning = null;
   if (state.simulation.waves) state.simulation.waves.radiated = 0;
   if (state.simulation.discs) state.simulation.discs.lost = 0;
   state.diagnostics.reference = snapshotOf(state.simulation.bodies);
@@ -152,6 +156,7 @@ function begin(given, twin, before = {}) {
   state.simulation.tides = tidesFor(state.simulation, twin);
   state.simulation.discs = discsFor(state.simulation);
   news.forgetShower();
+  state.simulation.turning = null;
   state.simulation.moonClock = 0;
   setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
@@ -194,7 +199,7 @@ const nebulaYears = () => state.simulation.time * NEBULAE[state.simulation.nebul
 
 function loadScene(id) {
   const scene = getScene(id);
-  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rulesOf(scene) });
+  Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rulesOf(scene), solver: scene.solver ?? state.ui.solver });
   state.ui.sceneGroup = scene.group;
   showAbout(scene);
   select(null);
@@ -224,7 +229,7 @@ function loadLink() {
   if (!bodies || (!plain && !rules) || !bodies.every((body) => fits(body.object ?? {}, rulesOf(rules)))) {
     return false;
   }
-  Object.assign(state.simulation, { presetId: "shared-link", note: rules?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(rules) });
+  Object.assign(state.simulation, { presetId: "shared-link", note: rules?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(rules), solver: rules?.solver ?? state.ui.solver });
   showAbout();
   select(null);
   lives.stop();
@@ -251,6 +256,8 @@ function cameraTarget() {
 }
 
 function advance(steps) {
+  const watched = state.ui.selectedBodyId ?? state.simulation.watch;
+  if (watched && state.simulation.turning?.id !== watched) state.simulation.turning = createTurning(watched);
   const before = cameraTarget();
   const deadline = performance.now() + MAX_STEPPING_MS;
   const marks = news.marks();
@@ -258,7 +265,7 @@ function advance(steps) {
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
-      state.simulation.twin = solverOf(state.simulation).step(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace);
+      state.simulation.twin = solverOf(state.simulation).step(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace, state.simulation);
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     late = performance.now() > deadline;
@@ -370,7 +377,8 @@ const controls = initControls({
 });
 
 const sound = createSound();
-initSolverGuide(document, SOLVERS);
+const updateSolverGuide = initSolverGuide(document, SOLVERS);
+const updateTurnPanel = initTurnPanel(document);
 const updateWavePanel = initWavePanel(document, sound);
 const updateLensPanel = initLensPanel(document);
 
@@ -452,6 +460,8 @@ function frame(nowMs) {
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
   updateLensPanel(state.simulation);
+  updateTurnPanel(state.simulation);
+  updateSolverGuide(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
   objectPanel.offer(state.simulation);

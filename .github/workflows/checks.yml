@@ -67,6 +67,9 @@ jobs:
       - name: Ways to compute gravity
         if: ${{ !cancelled() }}
         run: node src/dev/solvers-check.js
+      - name: Einstein's correction
+        if: ${{ !cancelled() }}
+        run: node src/dev/einstein-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js

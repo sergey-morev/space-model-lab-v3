@@ -4,7 +4,7 @@ import { createCluster } from "./clusters.js";
 import { createLens } from "./lens.js";
 import { NEBULAE } from "./nebulae.js";
 import { calmMassOf } from "./pace.js";
-import { daysPerUnit } from "./real-systems.js";
+import { daysPerUnit, lightSpeed } from "./real-systems.js";
 import { createDiscs } from "./discs.js";
 import { dressAll } from "./edit.js";
 import { warmPlanets } from "./starlight.js";
@@ -34,6 +34,8 @@ export const EXCEPTIONS = Object.freeze({
   sizes: (scene) => (scene?.still ? "each drawing fills its frame" : scene?.nebula ? "one star and a cloud" : scene?.galaxies || scene?.clusters ? "galaxies have a scale of their own" : null),
   // Other ways to compute gravity than the simple one, see physics/solvers.
   solvers: (scene) => (scene?.still || scene?.nebula ? "nothing moves" : scene?.galaxies || scene?.clusters ? "galaxies are soft clouds with a force of their own" : null),
+  // Einstein's correction, which needs a true scale and slow motion compared with light.
+  einstein: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "bodies about to merge are too close for a first correction, and the scene has its own rule for the waves" : null),
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // A far picture seen through a lens.
@@ -53,7 +55,8 @@ export function rulesOf(scene) {
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
-    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), solvable: !EXCEPTIONS.solvers(scene), names: scene?.names ?? null,
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
+    watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }

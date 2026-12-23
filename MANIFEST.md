@@ -250,6 +250,10 @@ Simulation
 * src/physics/solvers/index.js - list of the ways to compute gravity authorized by D-v3-062.
 * src/physics/solvers/newton.js - the accepted core as one of them authorized by D-v3-062.
 * src/physics/solvers/precise.js - precise Newtonian solver authorized by D-v3-062.
+* src/physics/solvers/einstein.js - first correction of general relativity for any number of bodies authorized by D-v3-065.
+* src/simulation/turning.js - measuring how far an orbit turns authorized by D-v3-065.
+* src/ui/turn-panel.js - the line that shows it authorized by D-v3-065.
+* src/dev/einstein-check.js - headless check of the correction and of the measuring authorized by D-v3-065.
 * src/ui/solver-guide.js - explanation of the ways on the page authorized by D-v3-062.
 * src/dev/layers-check.js - headless check of the boundaries between layers authorized by D-v3-064.
 * src/dev/solvers-check.js - headless check of the ways to compute gravity authorized by D-v3-062.

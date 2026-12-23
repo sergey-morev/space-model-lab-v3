@@ -61,14 +61,17 @@ async function record(browser, folder) {
     seen[`${name}, text`] = hash(text);
   };
 
+  // A fresh page for every scene, so that a new tab does not shift the clock and the chance of the ones after it.
   async function scenes(from, step) {
-    const page = await open();
-    const ids = await page.$$eval("button[id^=scene-]", (list) => list.map((item) => item.id));
+    const first = await open();
+    const ids = await first.$$eval("button[id^=scene-]", (list) => list.map((item) => item.id));
     for (let i = from; i < ids.length; i += step) {
+      const page = await open();
       await page.evaluate((id) => { document.getElementById(id).click(); window.pump(1); }, ids[i]);
       await look(page, `${ids[i]} at the start`);
       await page.evaluate(() => window.pump(90));
       await look(page, `${ids[i]} after 90 frames`);
+      await page.context().close();
     }
   }
 

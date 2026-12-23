@@ -29,6 +29,10 @@ export function createAppState() {
       names: null, // ids of the bodies with a name on the map; null means all
       solver: "newton", // how gravity is computed, see physics/solvers
       solvable: true, // whether this map lets one choose
+      lightSpeed: null, // in units of the map; null where Einstein's correction has no meaning
+      watch: null, // id of the body whose orbit is measured when none is selected
+      turning: null, // how far that orbit has turned, see turning.js
+      trail: null, // how many points a trail keeps, where a scene wants more
       many: 1, // how many times the usual number of asteroids; 0 for none
       moony: false, // whether moons may be drawn on this map
       moonClock: 0, // days the moons have moved
@@ -55,6 +59,7 @@ export function createAppState() {
       adding: false,
       following: false,
       zone: false, // whether the habitable zone is drawn
+      solver: "newton", // the way to compute gravity the user has chosen
       moons: "large", // off, large or all
       sizes: false, // whether sizes are in proportion
       newObject: null,

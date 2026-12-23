@@ -48,7 +48,7 @@ Forbidden:
 
 gravity.js and integrator.js are the accepted core: softened Newtonian gravity, one fixed step, kick-drift-kick. They change only by a decision that says so, together with baseline.js.
 
-Every way to compute gravity is one file in src/physics/solvers with the same fields: id, name, what, why, limits, price, softeningLength and step(bodies, dt). Taking its line out of index.js takes it out of the sandbox. The core stays the default (D-v3-062).
+Every way to compute gravity is one file in src/physics/solvers with the same fields: id, name, what, why, limits, price, softeningLength and step(bodies, dt, map), where map.lightSpeed is the speed of light in units of the map. Optional fields: notice, trouble, needsLight, and invariants for a law that keeps another energy than Newton's. Taking its line out of index.js takes it out of the sandbox; the scenes that ask for it fall back to the core. The core stays the default (D-v3-062).
 
 src/physics/collisions.js must not be created without an accepted decision.
 
@@ -116,4 +116,3 @@ tools/compare-versions.cjs replays the page of two versions with an artificial c
 * Local preview: node tools/serve-local.js, http://127.0.0.1:4173/. Opening index.html as a file is not supported.
 * GitHub Pages serves branch main as it is: https://sergey-morev.github.io/space-model-lab-v3/
 * The page is made for computers and phones.
-

@@ -618,3 +618,14 @@ The isolated softened Planet–Moon analytic relative-position error, normalized
 D-v3-059 change
 
 The two accepted presets are run by the headless checks only and have no tab on the page any more. Their data, checks and tolerances are unchanged.
+
+---
+
+D-v3-062 and D-v3-065 change: ways to compute gravity
+
+The contract above describes the accepted core, which stays the default and is unchanged. src/physics/solvers holds other ways that the user or a scene can choose. Each is one file, says on the page what it cannot do, and is checked against known answers.
+
+* precise.js: the same law of Newton without softening, integrated to eighth order.
+* einstein.js: the same, with the first correction of general relativity between all bodies (Einstein, Infeld and Hoffmann 1938). It needs the scale of the map, from which the speed of light follows. Where gravity or speed is too strong for a first correction it steps back to precise.js and the page says so.
+
+Not covered: the strong field near a horizon, loss of energy to gravitational waves outside the merger scenes, the slowing of clocks, rotating bodies, real positions for a date.

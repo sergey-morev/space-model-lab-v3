@@ -31,10 +31,11 @@ export function createSwitches(state, { restartDrift, refillRocks, loadChanged }
     },
     onSolver(id) {
       state.simulation.solver = id;
+      state.ui.solver = id;
       loadChanged();
       restartDrift();
-      const { name, price } = SOLVERS.find((solver) => solver.id === id);
-      state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. More in the panel: How gravity is computed.`;
+      const { name, price, notice } = SOLVERS.find((solver) => solver.id === id);
+      state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. ${notice ?? "More in the panel: How gravity is computed."}`;
     }
   };
 }
