@@ -154,30 +154,33 @@ const DRAW = {
     beams(c, x, y, r * 6, 0.16, 0.6 + time * 2.2, "#8fd0ff", 0.9);
     DRAW.neutron(c, { x, y, r, color });
   },
-  magnetar(c, { x, y, r, time }) {
+  magnetar(c, { x, y, r, color, time }) {
     const tilt = 0.4 + 0.15 * Math.sin(time);
     for (const size of [1.5, 2.3, 3.2]) {
       for (const side of [-1, 1]) {
-        ellipse(c, x + side * size * r * Math.cos(tilt), y + side * size * r * Math.sin(tilt), size * r, size * r * 0.62, tilt, "#d08bff", Math.max(1, r * 0.13), 0.75);
+        ellipse(c, x + side * size * r * Math.cos(tilt), y + side * size * r * Math.sin(tilt), size * r, size * r * 0.62, tilt, color, Math.max(1, r * 0.13), 0.75);
       }
     }
-    glow(c, x, y, r * 2.6, "#d08bff", 0.8);
+    glow(c, x, y, r * 2.6, color, 0.8);
     disc(c, x, y, r * 0.8, "#ffffff");
   },
-  "black-hole"(c, { x, y, r, color }) {
-    glow(c, x, y, r * 2.6, color, 0.35);
-    ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.9);
+  // progress: how far its disc has faded.
+  "black-hole"(c, { x, y, r, color, progress = 0 }) {
+    const light = 1 - 0.7 * progress;
+    glow(c, x, y, r * 2.6, color, 0.35 * light);
+    ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.9 * light);
     disc(c, x, y, r, "#000000");
     ellipse(c, x, y, r * 1.08, r * 1.08, 0, "#ffe2b8", Math.max(1, r * 0.12), 0.95);
     // The near half of the disc passes in front.
-    ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.95, 0.15, Math.PI - 0.15);
+    ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.95 * light, 0.15, Math.PI - 0.15);
   },
-  quasar(c, { x, y, r, color, time }) {
-    beams(c, x, y, r * 7, 0.09, -Math.PI / 2 - 0.3, "#a9c8ff", 0.85 + 0.1 * Math.sin(time * 2));
-    glow(c, x, y, r * 3.4, "#fff0d0", 0.75);
-    ellipse(c, x, y, r * 2.4, r * 0.7, -0.3, "#fff6e0", r * 0.55, 0.95);
+  quasar(c, { x, y, r, color, progress = 0, time }) {
+    const light = 1 - 0.75 * progress;
+    beams(c, x, y, r * 7, 0.09, -Math.PI / 2 - 0.3, "#a9c8ff", (0.85 + 0.1 * Math.sin(time * 2)) * (1 - progress));
+    glow(c, x, y, r * 3.4, "#fff0d0", 0.75 * light);
+    ellipse(c, x, y, r * 2.4, r * 0.7, -0.3, "#fff6e0", r * 0.55, 0.95 * light);
     disc(c, x, y, r * 0.75, "#000000");
-    ellipse(c, x, y, r * 2.4, r * 0.7, -0.3, color, r * 0.4, 0.95, 0.15, Math.PI - 0.15);
+    ellipse(c, x, y, r * 2.4, r * 0.7, -0.3, color, r * 0.4, 0.95 * light, 0.15, Math.PI - 0.15);
   }
 };
 

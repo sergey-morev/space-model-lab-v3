@@ -261,7 +261,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     for (const body of bodies) {
       const at = projectBody(body, camera);
       const y = at.y - 0.07 * cell;
-      const scale = unit * ({ supernova: 0.45, nebula: 0.6, protostar: 1.2, magnetar: 1.05 }[body.glyph] ?? 1.25);
+      const scale = unit * ({ supernova: 0.45, nebula: 0.6, protostar: 1.2, magnetar: 1.05, quasar: 1 }[body.glyph] ?? 1.25);
       if (body.id === camera.selectedBodyId && !picture) {
         context.beginPath();
         context.roundRect(at.x - 0.48 * cell, at.y - 0.54 * cell, 0.96 * cell, 1.08 * cell, 0.06 * cell);

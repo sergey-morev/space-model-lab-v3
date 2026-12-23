@@ -146,7 +146,8 @@ export function initControls(options) {
     text("body-reference-distance", hasReference ? formatValue(relative.distance) : "n/a");
     text("body-reference-speed", hasReference ? formatValue(relative.speed) : "n/a");
     const mode = state.ui.paused ? "Paused" : "Running";
-    const time = formatValue(simulation.time, 3);
+    const slowed = simulation.pace < 1 ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
+    const time = simulation.pace < 1 ? String(Number(simulation.time.toPrecision(3))) : formatValue(simulation.time, 3);
     const zoom = formatValue(state.camera.zoom, 0);
 
     text("toggle-run-label", state.ui.paused ? "Play" : "Pause");
@@ -207,7 +208,7 @@ export function initControls(options) {
 
     text("footer-mode", mode);
     element("run-status-dot").classList.toggle("paused", state.ui.paused);
-    text("footer-time", simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time);
+    text("footer-time", (simulation.daysPerUnit ? formatRealTime(simulation.time * simulation.daysPerUnit, Boolean(simulation.waves)) : time) + slowed);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
     text("footer-selected", selectedLabel);

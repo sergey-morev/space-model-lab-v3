@@ -6,6 +6,9 @@ import { FACTS } from "../objects/facts.js";
 import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
 import { mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
 import { GLYPHS } from "../render/glyphs.js";
+import { computeTotalEnergy } from "../simulation/diagnostics.js";
+import { paceOf } from "../simulation/pace.js";
+import { getPreset } from "../simulation/presets.js";
 import { addBody, decodeBodies, encodeBodies, setObject } from "../simulation/edit.js";
 
 const results = [];
@@ -60,7 +63,7 @@ for (const [id, years, kelvin, part] of [["rocky", 4.5e9, 288, 0.01], ["gas", 4.
   const { temperature } = at(id, years);
   check(`${id} at ${years.toExponential(1)} years is about ${kelvin} K`, near(temperature, kelvin, part), temperature.toFixed(0));
 }
-check("everything that ages cools, never grows and keeps its mass", PALETTE.filter(({ object }) => AGING[object.kind]).every(({ object }) =>
+check("everything that ages by cooling never grows and keeps its mass", PALETTE.filter(({ object }) => AGING[object.kind]?.heat).every(({ object }) =>
   Array.from({ length: 101 }, (_, i) => describe(setSlider(object, "life", i / 100))).every((view, i, all) => view.mass === object.mass
     && (i === 0 || (view.temperature <= all[i - 1].temperature * (1 + 1e-9) && view.radius <= all[i - 1].radius * (1 + 1e-9))))));
 const lossy = [1, 12, 40].map((mass) => [0.59, 0.84].map((life) => describe(star(mass, life)).mass / mass));
@@ -90,6 +93,53 @@ for (const tail of ["constructor,1,,,", "star,x,,,", "star,,,,", "star,1,,", "st
   check(`rejects bad object "${tail}"`, decodeBodies(`1,0,0,0,0,${tail}`) === null);
 }
 check("values out of range are clamped", decodeBodies("1,0,0,0,0,star,1e30,,,7")[0].object.mass === KINDS.star.mass[1]);
+
+// Every slider that can be moved must change the drawing: its size, color, shape or brightness.
+// Neutron stars keep their size at any mass; it acts through gravity only.
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const looksDifferent = (a, b) => Math.abs(a.drawn / b.drawn - 1) > 0.08 || a.glyph !== b.glyph || Math.abs(a.progress - b.progress) > 0.2
+  || Math.hypot(...channels(a.color).map((value, i) => value - channels(b.color)[i])) > 40;
+const unseen = PALETTE.flatMap(({ id, object }) => Object.entries(sliders(object)).filter(([, item]) => item.enabled).map(([name]) => [id, name]))
+  .filter(([id, name]) => {
+    const { object } = PALETTE.find((item) => item.id === id);
+    return !looksDifferent(describe(setSlider(object, name, 0.02)), describe(setSlider(object, name, 0.98)));
+  }).map((item) => item.join(" "));
+check("every slider changes the drawing", unseen.join() === "neutron mass,pulsar mass,magnetar mass", unseen.join(", "));
+check("everything in the palette has an age", PALETTE.every(({ object }) => sliders(object).life.enabled));
+const quasarAt = (years) => describe(setSlider(createObject("quasar", { mass: 1e9 }), "life", Math.log(years / 1e6) / Math.log(1.38e10 / 1e6)));
+check("a quasar grows 2.7 times in 45 million years, then fades to a quiet hole", near(quasarAt(9e7).mass / quasarAt(4.5e7).mass, Math.E, 0.01)
+  && quasarAt(1.2e8).label === "Fading quasar" && quasarAt(1e9).glyph === "black-hole" && near(quasarAt(1e9).mass, 1e9, 1e-9));
+check("bigger objects are drawn bigger", ["rocky", "ice", "gas", "sun"].map((id) => describe(PALETTE.find((item) => item.id === id).object).drawn).every((size, i, list) => i === 0 || size > list[i - 1]));
+
+// Giants: the slower clock must not change a path, and a system must stay stable around one.
+const giant = (mass) => createObject("supermassive", { mass });
+const turn = (mass) => {
+  const pace = paceOf([{ mass }], 1);
+  let bodies = [{ id: "g", mass, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }, { id: "p", mass: 1e-6, position: { x: 1, y: 0 }, velocity: { x: 0, y: 0.8 * Math.sqrt(mass) } }];
+  const steps = Math.round(2 / (0.001 * pace * Math.sqrt(mass)));
+  for (let i = 0; i < steps; i += 1) bodies = integrateStep(bodies, { dt: 2 / Math.sqrt(mass) / steps }).bodies;
+  return bodies[1].position;
+};
+const [light, heavy] = [turn(1), turn(4e9)];
+check("a slower clock keeps the path around a giant", Math.hypot(light.x - heavy.x, light.y - heavy.y) < 1e-3, Math.hypot(light.x - heavy.x, light.y - heavy.y).toExponential(1));
+for (const mass of [1e5, 1e9, 5e10]) {
+  let bodies = addBody(getPreset("normalized-educational-nbody").bodies, giant(mass), { x: 1.4, y: 0.6 });
+  const dt = 0.001 * paceOf(bodies);
+  const energy = computeTotalEnergy(bodies);
+  let drift = 0;
+  let [near0, far0] = [Infinity, 0];
+  for (let i = 0; i < 12000; i += 1) {
+    bodies = integrateStep(bodies, { dt }).bodies;
+    if (i % 20) continue;
+    drift = Math.max(drift, Math.abs(computeTotalEnergy(bodies) / energy - 1));
+    const hole = bodies.at(-1).position;
+    for (const { position } of bodies.slice(0, -1)) {
+      const away = Math.hypot(position.x - hole.x, position.y - hole.y);
+      [near0, far0] = [Math.min(near0, away), Math.max(far0, away)];
+    }
+  }
+  check(`${mass.toExponential(0)} Suns among the planets: all circle it, energy holds`, near0 > 0.3 && far0 < 6 && drift < 1e-3, `${near0.toFixed(2)} to ${far0.toFixed(2)}, drift ${drift.toExponential(1)}`);
+}
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name} ${detail}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;

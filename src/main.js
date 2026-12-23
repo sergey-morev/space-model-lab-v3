@@ -12,7 +12,8 @@ import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { arrange } from "./simulation/still.js";
-import { createTides } from "./simulation/tides.js";
+import { calmMassOf, paceOf } from "./simulation/pace.js";
+import { GIANT_TIDES, createTides, hasGiant } from "./simulation/tides.js";
 import { createWaves, radiate } from "./simulation/waves.js";
 import { PALETTE, describe, inferObject, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
@@ -106,6 +107,7 @@ function changeObject(id, object, { played = false } = {}) {
     start = { ...start, bodies: setObject(start.bodies, id, object) };
     simulation.edited = true;
   }
+  setPace();
   restartDrift();
 }
 
@@ -138,6 +140,11 @@ function playLife(nowMs) {
   }
 }
 
+function setPace() {
+  const { simulation } = state;
+  simulation.pace = simulation.waves ? 1 : paceOf(simulation.bodies, simulation.calm);
+}
+
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
 function begin(bodies, twin) {
   start = { bodies, twin };
@@ -146,7 +153,9 @@ function begin(bodies, twin) {
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
   if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
-  if (state.simulation.tides) state.simulation.tides = createTides(state.simulation.tides.config);
+  if (!state.simulation.sceneTides && !state.simulation.waves && !twin && hasGiant(bodies)) state.simulation.tides = createTides(GIANT_TIDES);
+  else state.simulation.tides = state.simulation.sceneTides && createTides(state.simulation.sceneTides);
+  setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
   }
@@ -222,7 +231,7 @@ function showAbout({ about = "", source = null } = {}) {
 function rulesOf(scene) {
   return {
     daysPerUnit: scene?.au ? daysPerUnit(scene.au) : null, waves: scene?.waves ? createWaves(scene.waves) : null,
-    tides: scene?.tides ? createTides(scene.tides) : null, still: Boolean(scene?.still),
+    sceneTides: scene?.tides ?? null, calm: calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }
@@ -303,8 +312,8 @@ function gestureResult() {
   if (gesture?.kind === "add" && bodies.length < MAX_BODIES) {
     const velocity = gesture.dragged
       ? {
-        x: THROW_SPEED * (gesture.to.x - gesture.from.x) / state.camera.zoom,
-        y: THROW_SPEED * (gesture.to.y - gesture.from.y) / state.camera.zoom
+        x: THROW_SPEED / state.simulation.pace * (gesture.to.x - gesture.from.x) / state.camera.zoom,
+        y: THROW_SPEED / state.simulation.pace * (gesture.to.y - gesture.from.y) / state.camera.zoom
       }
       : null;
     return addBody(bodies, state.ui.newObject, screenToWorld(gesture.from, state.camera, viewport()), velocity);
@@ -318,9 +327,10 @@ function forecast(bodies, id) {
   const path = [bodies[index].position];
   const deadline = performance.now() + MAX_FORECAST_MS;
   let future = bodies;
+  const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm));
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-    future = integrateStep(future).bodies;
-    if (state.simulation.waves) future = radiate(future, APP_CONFIG.physics.timeStep, state.simulation.waves.config).bodies;
+    future = integrateStep(future, { dt }).bodies;
+    if (state.simulation.waves) future = radiate(future, dt, state.simulation.waves.config).bodies;
     if (step % 10 === 0) {
       path.push(future[index].position);
     }
@@ -345,7 +355,7 @@ function advance(steps) {
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
-      state.simulation.twin = integrateStep(state.simulation.twin).bodies;
+      state.simulation.twin = integrateStep(state.simulation.twin, { dt: APP_CONFIG.physics.timeStep * state.simulation.pace }).bodies;
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     if (performance.now() > deadline) break;
@@ -356,7 +366,7 @@ function advance(steps) {
   }
   const { tides } = state.simulation;
   if (tides?.events !== eatenBefore) {
-    state.ui.hint = `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
+    state.ui.hint = tides.last.whole ? `${tides.last.name} was swallowed whole.` : `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
       + (tides.last.collapsed ? " The neutron star grew too heavy and became a black hole." : "");
   }
   if (merged !== mergedBefore || tides?.events !== eatenBefore) {

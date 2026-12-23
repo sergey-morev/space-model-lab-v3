@@ -9,6 +9,11 @@ export const SCIENCE = Object.freeze([
     ["The clearest signal", "GW250114, caught in January 2025, came through about twice as clearly as the best one before it. It let physicists test Hawking's idea that the total area of horizons never shrinks.", ["American Physical Society, 2025", "https://www.aps.org/about/news/2025/09/clearest-signal-hawkings-area-theorem"]],
     ["Gold from neutron stars", "In August 2017 two neutron stars merged. Light and gravitational waves from one event were seen for the first time. The cloud they threw out, a few hundredths of a Sun, held heavy elements; gold alone may have weighed as much as 100 to 200 Earths.", ["Metzger, 2017", arxiv("1710.05931")]]
   ]],
+  ["Giants", [
+    ["The heaviest", "The black hole of the quasar TON 618 was first put at 66 billion Suns; a newer estimate gives about 40 billion. Theory suggests that growing by swallowing gas gets very hard near 50 billion, so the slider ends there.", ["List of most massive black holes, Wikipedia", "https://en.wikipedia.org/wiki/List_of_most_massive_black_holes"]],
+    ["The missing middle", "Holes between a hundred and a hundred thousand Suns are hard to find. In 2024 fast stars in the cluster Omega Centauri pointed to one of at least 8,200 Suns.", ["Häberle et al., 2024", arxiv("2405.06015")]],
+    ["How long a quasar shines", "Probably 10 to 100 million years in all. At full speed a black hole grows about 2.7 times every 45 million years, so the first giants had to start early or grow very fast.", ["Hopkins and Hernquist, 2008", arxiv("0809.3789")]]
+  ]],
   ["Close to a black hole", [
     ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
     ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],
@@ -30,5 +35,6 @@ export const SOURCES = Object.freeze({
   supernova: ["Crab Nebula by Webb, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light"],
   neutron: ["Yakovlev et al., 2007", arxiv("0710.2047")],
   magnetar: ["A review, PNAS", "https://pmc.ncbi.nlm.nih.gov/articles/PMC33576"],
+  quasar: ["Hopkins and Hernquist, 2008", arxiv("0809.3789")],
   "black-hole": ["LIGO and Virgo, 2016", arxiv("1602.03837")]
 });

@@ -37,7 +37,18 @@ function whiteDwarf(mass, years) {
   return SUN_TEMPERATURE * (luminosity / whiteDwarfRadius(mass) ** 2) ** 0.25;
 }
 
-// years: range of the age slider. heat: temperature from the object's own heat.
+// Giant black holes grow about 2.7 times every 45 million years while gas pours in at the greatest steady rate.
+// Here a quasar shines for 100 million years, the upper end of the estimates, then runs out of gas.
+const QUASAR_YEARS = 1e8;
+const GROWTH_YEARS = 4.5e7;
+export const quasarGrowth = (years) => Math.exp(Math.min(0, years - QUASAR_YEARS) / GROWTH_YEARS);
+export const quasarLight = (years) => Math.min(1, (QUASAR_YEARS / years) ** 2);
+export const QUIET = 0.05; // below this share of its light a quasar counts as a quiet black hole
+
+// The disc of a black hole that gets no new gas. How fast it fades is made up: it depends on the surroundings.
+export const discFading = (years) => Math.max(0, Math.min(1, Math.log(years / 1e7) / Math.log(UNIVERSE_AGE / 1e7)));
+
+// years: range of the age slider. usual: the age if none is given. heat: temperature from the object's own heat.
 // lit: starlight also warms it. puff: how much bigger it is than when settled.
 export const AGING = Object.freeze({
   rocky: { years: [1e5, UNIVERSE_AGE], lit: true, heat: (mass, years) => curve(ROCK, years) },
@@ -53,11 +64,14 @@ export const AGING = Object.freeze({
   "white-dwarf": { years: [1e5, UNIVERSE_AGE], heat: whiteDwarf },
   neutron: { years: [1, 1e10], heat: (mass, years) => curve(NEUTRON, years) },
   pulsar: { years: [1, 1e8], heat: (mass, years) => curve(NEUTRON, years) },
-  magnetar: { years: [1, 1e5], heat: (mass, years) => curve(MAGNETAR, years) }
+  magnetar: { years: [1, 1e5], heat: (mass, years) => curve(MAGNETAR, years) },
+  "black-hole": { years: [1e3, UNIVERSE_AGE], usual: 1e6 },
+  supermassive: { years: [1e6, UNIVERSE_AGE], usual: 1e10 },
+  quasar: { years: [1e6, UNIVERSE_AGE], usual: 5e7, growth: quasarGrowth }
 });
 
 export const yearsAt = ([low, high], life) => low * (high / low) ** life;
-export const settledLife = ([low, high]) => Math.log(SOLAR_SYSTEM_AGE / low) / Math.log(high / low);
+export const settledLife = ([low, high], years = SOLAR_SYSTEM_AGE) => Math.log(years / low) / Math.log(high / low);
 
 // The age at which an object has cooled to a temperature.
 export function lifeAtTemperature({ years, heat }, mass, temperature) {

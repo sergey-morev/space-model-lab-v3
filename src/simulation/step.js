@@ -5,7 +5,7 @@ import { setObject } from "./edit.js";
 import { stepTides } from "./tides.js";
 import { mergeTouching, radiate, recordWaves } from "./waves.js";
 
-const reshape = (body, kind, mass) => setObject([body], body.id, createObject(kind, { mass, temperature: 1e7 }))[0];
+const reshape = (body, kind, mass) => setObject([body], body.id, createObject(kind, { mass, temperature: 1e7, life: kind === "black-hole" ? 0 : undefined }))[0];
 
 // Only scenes with waves come here; everywhere else gravity stays Newtonian.
 function stepWaves(simulation, dt) {
@@ -23,7 +23,7 @@ export function stepSimulation(state) {
     throw new TypeError("stepSimulation requires an app state with simulation state.");
   }
 
-  const dt = APP_CONFIG.physics.timeStep;
+  const dt = APP_CONFIG.physics.timeStep * (state.simulation.pace ?? 1);
   const step = integrateStep(state.simulation.bodies, {
     dt,
     gravitationalConstant: APP_CONFIG.physics.gravitationalConstant,

@@ -235,6 +235,7 @@ Simulation
 * src/simulation/scenes.js - scene tabs authorized by D-v3-037.
 * src/simulation/real-systems.js - published systems authorized by D-v3-041.
 * src/simulation/waves.js - gravitational waves and mergers of black holes and neutron stars authorized by D-v3-043 and D-v3-045.
+* src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
 * src/simulation/events.js - scenes where something ends authorized by D-v3-045.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
