@@ -27,6 +27,10 @@ export function createAppState() {
       crowded: null, // number and reach of faint stars around the giant black hole
       crowd: null, // these stars, see crowd.js
       names: null, // ids of the bodies with a name on the map; null means all
+      many: 1, // how many times the usual number of asteroids; 0 for none
+      moony: false, // whether moons may be drawn on this map
+      moonClock: 0, // days the moons have moved
+      sizable: false, // whether sizes can be drawn in proportion
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
       lightAu: null, // astronomical units per length unit for starlight; null where no light falls
@@ -49,6 +53,8 @@ export function createAppState() {
       adding: false,
       following: false,
       zone: false, // whether the habitable zone is drawn
+      moons: "large", // off, large or all
+      sizes: false, // whether sizes are in proportion
       newObject: null,
       sceneGroup: "play",
       hint: "",

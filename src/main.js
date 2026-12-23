@@ -19,6 +19,7 @@ import { lampsOf, lightAt, warm, warmPlanets } from "./simulation/starlight.js";
 import { paceOf } from "./simulation/pace.js";
 import { createWaves, radiate } from "./simulation/waves.js";
 import { PALETTE, describe, inferObject, link, separate, setSlider } from "./objects/catalog.js";
+import { moonDays } from "./simulation/moons.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { initPointer } from "./ui/pointer.js";
@@ -53,6 +54,8 @@ const tickClock = createTickClock();
 let start = { bodies: [], twin: false };
 let gesture = null;
 let owedSteps = 0; // part of a step still to come, at slow speeds
+let lateFrames = 0; // in a row, in which the steps did not fit into the time of a frame
+let warned = false;
 let showering = false; // whether Earth is inside a stream of grains
 let life = null; // { ids, lastMs, restMs } while lives are played; an id is null for the object not yet added
 const inferred = new Map(); // objects guessed for bodies that came with a mass only
@@ -182,6 +185,7 @@ function begin(given, twin, before = {}) {
   state.simulation.tides = tidesFor(state.simulation, twin);
   state.simulation.discs = discsFor(state.simulation);
   showering = false;
+  state.simulation.moonClock = 0;
   setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
@@ -273,6 +277,7 @@ function loadScene(id) {
   select(null);
   state.ui.adding = Boolean(scene.adding);
   state.ui.zone = Boolean(scene.zone);
+  state.ui.sizes = Boolean(scene.sizes);
   state.ui.hint = scene.hint;
   begin(scene.bodies, Boolean(scene.twin));
   playSceneLife(scene);
@@ -302,6 +307,7 @@ function loadLink() {
   life = null;
   state.ui.adding = false;
   state.ui.zone = Boolean(rules?.zone);
+  state.ui.sizes = Boolean(rules?.sizes);
   state.ui.hint = "Opened from a link. Drag any body to a new place.";
   begin(bodies, match[1] === "twin");
   fitCamera();
@@ -386,13 +392,20 @@ function advance(steps) {
   const mergedBefore = state.simulation.waves?.merged;
   const eatenBefore = state.simulation.tides?.events;
   const joinedBefore = state.simulation.discs?.events;
+  let late = false;
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
       state.simulation.twin = integrateStep(state.simulation.twin, { dt: APP_CONFIG.physics.timeStep * state.simulation.pace }).bodies;
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
-    if (performance.now() > deadline) break;
+    late = performance.now() > deadline;
+    if (late) break;
+  }
+  lateFrames = late ? lateFrames + 1 : 0;
+  if (lateFrames > 40 && !warned) {
+    warned = true;
+    state.ui.hint = state.simulation.rocks ? "This device cannot keep up, so time runs slower. Fewer asteroids or a lower speed help." : "This device cannot keep up, so time runs slower than the speed says.";
   }
   const merged = state.simulation.waves?.merged;
   if (merged !== mergedBefore) {
@@ -553,6 +566,25 @@ const controls = initControls({
       ? "Green: water could be liquid on a planet like Earth. Drag a planet in or out."
       : "Nothing here shines like a star, so there is no habitable zone.";
   },
+  onToggleSizes() {
+    state.ui.sizes = !state.ui.sizes;
+    state.ui.hint = state.ui.sizes
+      ? "Sizes compared: a body a thousand times wider is drawn ten times wider. The largest one sets the scale."
+      : "Sizes made easy to see: small bodies are drawn much larger than they should be.";
+  },
+  onMoons(level) {
+    state.ui.moons = level;
+    if (level !== "off") state.ui.hint = `Zoom in on a planet${level === "all" ? ": small dots are moons of invented places" : ""}. Moons are drawn too close to it, and gravity of other bodies does not move them.`;
+  },
+  onMany(value) {
+    const { simulation } = state;
+    simulation.many = Number(value);
+    [lateFrames, warned] = [0, false];
+    start = { ...start, rocks: rocksFor({ ...simulation, bodies: start.bodies }) };
+    simulation.rocks = rocksFor(simulation);
+    showering = false;
+    state.ui.hint = simulation.many > 1 ? "Five times as many. If time slows down, this device needs fewer." : simulation.many ? "The usual number of asteroids." : "Without asteroids the page has far less to compute.";
+  },
   onToggleTwin() {
     begin(state.simulation.bodies, !state.simulation.twin);
   },
@@ -630,7 +662,13 @@ function frame(nowMs) {
   if (state.ui.paused || state.simulation.still || (gesture && gesture.kind !== "pan")) {
     tickClock.reset();
   } else {
-    owedSteps += tickClock.advance(nowMs) * stepsPerTick(clampSpeed(state.ui.speed));
+    const ticks = tickClock.advance(nowMs);
+    const perTick = stepsPerTick(clampSpeed(state.ui.speed));
+    owedSteps += ticks * perTick;
+    if (state.simulation.moony && state.simulation.daysPerUnit) {
+      const { ticksPerSecond } = APP_CONFIG.simulation;
+      state.simulation.moonClock += moonDays(ticks / ticksPerSecond, ticksPerSecond * perTick * APP_CONFIG.physics.timeStep * state.simulation.pace * state.simulation.daysPerUnit);
+    }
     const steps = Math.floor(owedSteps);
     owedSteps -= steps;
     if (steps > 0 && state.simulation.nebula) {

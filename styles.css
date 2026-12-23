@@ -39,7 +39,7 @@ button[aria-pressed="true"] { color: var(--accent); background: #24332f; border-
 .scene-groups button[aria-pressed="true"] { background: #2c2c2c; border-color: #4a4a4a; color: #ffffff; }
 .scene-source { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .scene-source a { color: var(--accent); }
-.edit-group select { height: 30px; background: #202020; color: var(--text); border: 1px solid #414141; border-radius: 4px; }
+.edit-group select, .show-group select { height: 30px; background: #202020; color: var(--text); border: 1px solid #414141; border-radius: 4px; }
 .command-bar { display: flex; flex-wrap: wrap; align-items: center; padding: 9px 12px; row-gap: 6px; background: #141414; border-bottom: 1px solid var(--border); min-width: 0; }
 .control-group { display: flex; align-items: center; gap: 7px; padding: 0 14px; height: 26px; border-right: 1px solid var(--border); }
 .control-group:last-child { border-right: 0; }
@@ -200,12 +200,14 @@ details[open] > summary::before { content: "▾"; }
   .edit-group { order: 1; }
   .zoom-group { order: 2; }
   .speed-group { order: 3; gap: 8px; }
-  .extra-group { order: 4; }
+  .show-group { order: 4; }
+  .extra-group { order: 5; }
   .run-button { width: 44px; padding: 0; }
   #toggle-run-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .run-button svg { width: 15px; height: 15px; }
   .zoom-value { display: none; }
-  .edit-group select { width: 118px; height: 40px; font-size: 16px; }
+  .edit-group select, .show-group select { width: 118px; height: 40px; font-size: 16px; }
+  .show-group select { width: 142px; }
   input[type="range"] { width: 110px; height: 44px; background: linear-gradient(#3f3f3f, #3f3f3f) center / 100% 4px no-repeat; touch-action: pan-y; }
   input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
   input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
@@ -249,7 +251,7 @@ details[open] > summary::before { content: "▾"; }
   .scene-tabs > *, .command-bar > * { flex: 0 0 auto; }
   button { height: 36px; }
   .icon-button { width: 36px; }
-  .edit-group select { height: 36px; }
+  .edit-group select, .show-group select { height: 36px; }
   .workspace { grid-template-columns: minmax(0, 1fr) 290px; }
   .inspector-section { padding: 10px 14px; }
   .object-identity { margin: 6px 0; }

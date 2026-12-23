@@ -69,10 +69,13 @@ const stream = (sun, { count, size, e, turn }, au) => Array.from({ length: count
 
 const heaviest = (bodies) => bodies.reduce((most, body) => (!most || body.mass > most.mass ? body : most), null);
 
+// Asteroids belong to the Sun, even when something heavier has joined.
+const sunOf = (bodies) => bodies.find((body) => body.object?.named === "the-sun") ?? heaviest(bodies);
+
 // config: { belt: how many } or { stream: { count, size, e, turn }, near: { id, reach } }.
 export function createRocks(bodies, config, au, before = null) {
   if (before) return { ...before, inside: 0, points: before.points.map((point) => ({ ...point })) };
-  const sun = heaviest(bodies);
+  const sun = sunOf(bodies);
   if (!sun) return { config, points: [], inside: 0 };
   const jupiter = bodies.find((body) => body.object?.named === "jupiter");
   return { config, inside: 0, points: config.stream ? stream(sun, config.stream, au) : belt(sun, jupiter, config.belt, au) };
@@ -82,18 +85,22 @@ export function createRocks(bodies, config, au, before = null) {
 // edgeOf: closer to a body than this a point is swallowed.
 export function stepRocks({ bodies, rocks }, dt, edgeOf) {
   const heavy = bodies.filter((body) => body.mass >= PULLS)
-    .map((body) => [body.position.x - 0.5 * dt * body.velocity.x, body.position.y - 0.5 * dt * body.velocity.y, body.mass, edgeOf(body)]);
+    .map((body) => ({ x: body.position.x - 0.5 * dt * body.velocity.x, y: body.position.y - 0.5 * dt * body.velocity.y, mass: body.mass * dt, edge: edgeOf(body) }));
   const { near } = rocks.config;
   const target = near && bodies.find((body) => body.id === near.id);
   let inside = 0;
   rocks.points = rocks.points.filter((point) => {
     point.x += 0.5 * dt * point.vx;
     point.y += 0.5 * dt * point.vy;
-    for (const [x, y, mass, edge] of heavy) {
-      const [dx, dy] = [x - point.x, y - point.y];
-      const away = Math.hypot(dx, dy);
+    // The busiest lines of the page, so they are written for speed.
+    for (let i = 0; i < heavy.length; i += 1) {
+      const { x, y, mass, edge } = heavy[i];
+      const dx = x - point.x;
+      const dy = y - point.y;
+      const away = Math.sqrt(dx * dx + dy * dy);
       if (away < edge) return false;
-      const pull = mass / Math.max(away, 1e-3) ** 3 * dt;
+      const near = away > 1e-3 ? away : 1e-3;
+      const pull = mass / (near * near * near);
       point.vx += pull * dx;
       point.vy += pull * dy;
     }
@@ -115,8 +122,8 @@ export function sizeOf({ x, y, vx, vy }, sun, mass = 0) {
   return 1 / (2 / away - speed2 / (sun.mass + mass));
 }
 
-// Sizes in AU around the heaviest body, for the chart.
+// Sizes in AU around the Sun, for the chart.
 export const sizesOf = ({ bodies, rocks }, au) => {
-  const sun = heaviest(bodies);
+  const sun = sunOf(bodies);
   return sun ? rocks.points.map((point) => au * sizeOf(point, sun)) : [];
 };

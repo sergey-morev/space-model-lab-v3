@@ -1,5 +1,6 @@
 import { stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
+import { hasMoons } from "../simulation/moons.js";
 
 export function initControls(options) {
   const {
@@ -20,6 +21,9 @@ export function initControls(options) {
     onDelete,
     onToggleTwin,
     onToggleZone,
+    onToggleSizes,
+    onMoons,
+    onMany,
     onShare,
     onSavePicture
   } = options;
@@ -92,10 +96,16 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
+      updateInspector();
+    });
+  }
+  for (const [id, handler] of [["moons-level", onMoons], ["rocks-level", onMany]]) {
+    element(id).addEventListener("change", () => {
+      handler(element(id).value);
       updateInspector();
     });
   }
@@ -134,6 +144,11 @@ export function initControls(options) {
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-zone").setAttribute("aria-pressed", String(Boolean(state.ui.zone)));
     element("toggle-zone").disabled = !simulation.lightAu;
+    // Switches appear where they have something to switch.
+    element("moons-level").hidden = !(simulation.moony && hasMoons(simulation.bodies));
+    element("rocks-level").hidden = !simulation.rocky;
+    element("toggle-sizes").hidden = !simulation.sizable;
+    element("toggle-sizes").setAttribute("aria-pressed", String(Boolean(state.ui.sizes)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     const fixed = Boolean(simulation.still || simulation.nebula);
     element("toggle-twin").disabled = Boolean(simulation.waves || simulation.galaxies || simulation.nearTides?.donor || fixed);

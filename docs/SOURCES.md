@@ -192,6 +192,18 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Figure eight | Exists for three equal masses | [Chenciner and Montgomery, A remarkable periodic solution of the three-body problem in the case of equal masses](https://arxiv.org/abs/math/0011268), 2000 | Search extract or abstract |
 | Three-body problem | No general formula | [Musielak and Quarles, The three-body problem](https://arxiv.org/abs/1508.02312), 2014 | Search extract or abstract |
 
+## Moons
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| How many are known | Saturn 293, Jupiter 115, Uranus 29, Neptune 16, Mars 2, Earth 1 | [NASA Space Place, How Many Moons Does Each Planet Have?](https://spaceplace.nasa.gov/how-many-moons/en/), 2026 | Search extract |
+| Mars: periods and distances | Phobos 0.31891 days, 9,378 km; Deimos 1.26244 days, 23,459 km | [NASA NSSDCA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | Search extract; radii of 11 and 6.2 km are means of the three axes given by ESA |
+| Saturn: periods and radii | Mimas 0.942 to Iapetus 79.33 days; 198.2 to 2,574.8 km | [NASA NSSDCA, Saturnian Satellite Fact Sheet; NASA JPL, Planetary Satellite Physical Parameters](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html) | Search extract; the period of Rhea, 4.518 days, was not seen in one |
+| Uranus: periods and radii | Miranda 1.4135 to Oberon 13.4632 days; 235.8 to 788.9 km | [NASA NSSDCA, Uranian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html) | Search extract; radii of Miranda and Ariel are means of the three axes |
+| Triton | 5.8769 days, backwards; 1,353.4 km | [NASA NSSDCA, Neptunian Satellite Fact Sheet; Wikipedia for the radius](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html) | Search extract |
+| Pluto: Charon and four small moons | 6.387 days, 606 km | [New Horizons, The Pluto System](https://www.pluto.jhuapl.edu/Pluto/The-Pluto-System.php) | Search extract |
+| Small distant moons were captured | Many move backwards | [Jewitt and Haghighipour, Irregular Satellites of the Planets](https://arxiv.org/abs/astro-ph/0703059), 2007 | Search extract or abstract |
+
 ## Bent light
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -235,6 +247,8 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Orbits after a heavy newcomer | New circular orbits for everything; a companion stays with its star within 0.7 of the Hill radius | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Asteroids and meteors | Number and places of the dots, width of the gaps and of the stream, shares of Hildas and Trojans | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Passing star | Invented red dwarf of 0.6 Suns | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Moons as a drawing | Distances squeezed by a logarithm, places of small moons, at most two days per second | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Sizes in proportion | Drawn width follows the cube root of the real one | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Slow speeds | From 10 down each notch is almost twice as slow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Bent light on other maps | The ring is 3.4 times the drawn size of the hole, far larger than in nature | None: chosen for the sandbox | Stated in the sandbox or its documents |

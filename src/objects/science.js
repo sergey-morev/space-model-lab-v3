@@ -14,6 +14,11 @@ export const SCIENCE = Object.freeze([
     ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
     ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]]
   ]],
+  ["Moons", [
+    ["How many there are", "More than 450 are known around the eight planets: 293 at Saturn, 115 at Jupiter, 29 at Uranus, 16 at Neptune. The number grows every year, because telescopes find ever smaller ones. About twenty are large enough to be round.", ["How many moons, NASA", "https://spaceplace.nasa.gov/how-many-moons/en/"]],
+    ["Captured moons", "Small moons far from their planet often move backwards or on steep paths. They cannot have formed there. Most likely they circled the Sun and were caught when the Solar System was young.", ["Jewitt and Haghighipour, 2007", arxiv("astro-ph/0703059")]],
+    ["Weighing a planet by its moons", "The period of a moon and its distance give the mass of its planet: Kepler's third law. This sandbox does it the other way round and gets the distances from periods and masses. Eight of them were compared with published ones and agree within 0.4%.", ["Uranian satellites, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html"]]
+  ]],
   ["Asteroids and meteors", [
     ["Gaps in the belt", "Asteroids that would circle the Sun three times while Jupiter does it once are tugged at the same places again and again. Their orbits stretch until they leave. Daniel Kirkwood noticed such gaps in the 19th century.", ["Main belt, NASA JPL", "https://ssd.jpl.nasa.gov/diagrams/mb_hist.html"]],
     ["Trojans", "Two places on the orbit of a planet, 60 degrees ahead of it and behind it, hold small bodies for ages. Almost 10,000 are known near Jupiter, and two near Earth.", ["Second Earth Trojan, ESA", "https://www.esa.int/Safety_Security/Planetary_Defence/Newly_discovered_asteroid_just_second_of_its_kind"]],

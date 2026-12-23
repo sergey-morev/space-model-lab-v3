@@ -49,7 +49,8 @@ check("age never runs backwards and mass never grows, at any mass", smooth);
 const samples = [...PALETTE.map((item) => item.object), ...masses.flatMap((mass) => [0.05, 0.15, 0.3, 0.7, 0.88, 0.97].map((life) => star(mass, life)))];
 check("every look has a drawing and a fact", samples.every((object) => GLYPHS.includes(describe(object).glyph) && FACTS[describe(object).about] && describe(object).label));
 const markup = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
-const options = [...markup.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)].map(([, id, name]) => `${id}:${name}`);
+const objectList = /<select id="object-kind"[^]*?<\/select>/.exec(markup)[0]; // other lists on the page are switches
+const options = [...objectList.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)].map(([, id, name]) => `${id}:${name}`);
 check("the page lists the whole palette, in order", options.join() === PALETTE.map((item) => `${item.id}:${item.name}`).join(), options.length);
 check("sliders round trip", samples.every((object) => Object.entries(sliders(object)).every(([name, { enabled, fraction }]) =>
   !enabled || Math.abs(sliders(setSlider(object, name, fraction))[name].fraction - fraction) < 1e-6)));
