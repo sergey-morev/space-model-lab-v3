@@ -5,7 +5,8 @@ import { AGING } from "../objects/aging.js";
 import { FACTS } from "../objects/facts.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
-import { mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
+import { LIFE, mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
+import { glowColor } from "../objects/color.js";
 import { GLYPHS } from "../render/glyphs.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { paceOf } from "../simulation/pace.js";
@@ -30,6 +31,32 @@ const masses = Array.from({ length: 40 }, (_, i) => 0.08 * 750 ** (i / 39));
 const prime = masses.map((mass) => starAt(mass, 0.4));
 check("in their prime, heavier stars are bigger, hotter and shorter-lived", prime.every((item, i) => i === 0
   || (item.radius > prime[i - 1].radius && item.temperature > prime[i - 1].temperature && mainSequenceYears(masses[i]) < mainSequenceYears(masses[i - 1]))));
+
+// Published numbers: Eker et al. 2018 (light, size, heat), Ekstrom et al. 2012 (years). Averages hold at the Sun's part of life, or at the Sun's age.
+const middle = (mass) => { const { radius, temperature } = starAt(mass, LIFE.protostar + Math.min(0.46, 4.6e9 / mainSequenceYears(mass)) * (LIFE.main - LIFE.protostar)); return { radius, temperature, light: radius ** 2 * (temperature / 5772) ** 4 }; };
+check("light of stars follows the published relation", [[0.3, 0.0092], [0.6, 0.0765], [1, 0.984], [1.5, 5.92], [4, 303], [15, 29800]].every(([mass, light]) => near(middle(mass).light, light, 0.1)));
+check("size and heat of stars follow the published relation", [[0.3, 0.258], [0.7, 0.625], [1, 0.992]].every(([mass, radius]) => near(middle(mass).radius, radius, 0.02))
+  && [[3, 11376], [10, 24491], [30, 40904]].every(([mass, kelvin]) => near(middle(mass).temperature, kelvin, 0.02)));
+check("lives of stars follow the published table", [[0.8, 2.155e10], [2, 1.009e9], [5, 8.82e7], [15, 1.1e7], [60, 3.53e6]].every(([mass, years]) => near(mainSequenceYears(mass), years, 0.01)));
+const swollen = starAt(1, 0.8499);
+check("the Sun swells to 256 times its size and cools to 2,602 K", near(swollen.radius, 256, 0.01) && near(swollen.temperature, 2602, 0.01));
+
+// The color of a glowing body, computed from the start. The eye: the fits of Wyman, Sloan and Shirley 2013 to CIE 1931.
+const bell = (x, center, left, right) => Math.exp(-0.5 * ((x - center) / (x < center ? left : right)) ** 2);
+function planckColor(kelvin) {
+  const eye = [0, 0, 0];
+  for (let nm = 380; nm <= 780; nm += 2) {
+    const power = nm ** -5 / Math.expm1(1.438777e7 / (nm * kelvin));
+    eye[0] += power * (1.056 * bell(nm, 599.8, 37.9, 31) + 0.362 * bell(nm, 442, 16, 26.7) - 0.065 * bell(nm, 501.1, 20.4, 26.2));
+    eye[1] += power * (0.821 * bell(nm, 568.8, 46.9, 40.5) + 0.286 * bell(nm, 530.9, 16.3, 31.1));
+    eye[2] += power * (1.217 * bell(nm, 437, 11.8, 36) + 0.681 * bell(nm, 459, 26, 13.8));
+  }
+  const screen = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.204, 1.057]].map((row) => Math.max(0, row.reduce((sum, part, i) => sum + part * eye[i], 0)));
+  return screen.map((value) => value / Math.max(...screen)).map((value) => 255 * (value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055));
+}
+const rgb = (color) => [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
+const off = Math.max(...Array.from({ length: 80 }, (_, i) => 1000 * 40 ** (i / 79)).flatMap((kelvin) => planckColor(kelvin).map((value, i) => Math.abs(value - rgb(glowColor(kelvin))[i]))));
+check("the color of a glowing body follows Planck's law", off < 4, off.toFixed(1));
 
 for (const [mass, stage, end] of [[1, "nebula", "white-dwarf"], [12, "supernova", "pulsar"], [40, "supernova", "black-hole"]]) {
   check(`${mass} Suns ends as ${stage}, then ${end}`, describe(star(mass, 0.88)).about === stage && describe(star(mass, 1)).about === end);
