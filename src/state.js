@@ -67,6 +67,7 @@ export function createAppState() {
       zone: false, // whether the habitable zone is drawn
       solver: "newton", // the way to compute gravity the user has chosen
       moons: "large", // off, large or all
+      beauty: true, // whether the graphics card draws what can glow
       sizes: false, // whether sizes are in proportion
       newObject: null,
       sceneGroup: "play",

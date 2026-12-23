@@ -1,5 +1,6 @@
 // The switches of the toolbar that change what is shown or how it is computed, each with a line that says what it means.
 import { SOLVERS } from "../physics/solvers/index.js";
+import { canGlow } from "../render/beauty.js";
 import { lampsOf } from "../simulation/starlight.js";
 
 // refillRocks gives the map its asteroids anew, restring the strings of stars that follow the orbits of one law; loadChanged tells that the work per step is different now.
@@ -17,6 +18,12 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, loa
       state.ui.hint = state.ui.sizes
         ? "Sizes compared: a body a thousand times wider is drawn ten times wider. The largest one sets the scale."
         : "Sizes made easy to see: small bodies are drawn much larger than they should be.";
+    },
+    onToggleBeauty() {
+      state.ui.beauty = !state.ui.beauty && canGlow();
+      state.ui.hint = state.ui.beauty
+        ? "Beauty: the disc and its colors are drawn, not computed. Only the bending of its light follows a published formula."
+        : canGlow() ? "Plain drawing: only the gas the simulation follows. Easier for a slow device." : "This browser cannot draw it, so the plain drawing stays.";
     },
     onToggleSpeedTest() {
       state.ui.speedTest = !state.ui.speedTest;

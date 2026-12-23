@@ -2564,6 +2564,33 @@ Boundaries:
 
 ---
 
+D-v3-077 - Beauty: a glowing disc, tried on one black hole
+
+Status:
+Accepted
+
+Date:
+2026-12-23
+
+Context:
+The owner finds the graphics plain and asks for a disc of many small glowing grains, drawn by the graphics card, first in one scene.
+
+Decision:
+
+* The scene Torn apart gets a switch, Beauty. It is on at first. With it off, the scene looks exactly as before.
+* src/render/beauty.js draws the disc and the torn-off gas with WebGL 2, without any library, and the result goes into the same canvas. The saved picture has it too.
+* The place of a grain on the screen follows the approximation of Beloborodov (2002) for bent light. The black shadow has the radius of capture of a black hole without spin, 2.6 horizon radii.
+* The page says that the disc is drawn and not computed: the grains, colors, tilt and size are chosen for the eye.
+* Without WebGL 2, or when most frames take longer than 45 ms, the page goes back to the plain drawing and says so.
+
+Boundaries:
+
+* This is a trial. Other scenes get it only if the owner likes it; until then rules.js names the reason.
+* The motion of bodies and gas, the physics and the tolerances do not change.
+* It is not a computed image of a black hole: no spin, no second image of the disc, and the thin ring is a plain circle.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2644,3 +2671,4 @@ Accepted:
 * D-v3-074 - Every claim has a source, and nothing is used without a license
 * D-v3-075 - Published numbers for stars, and our own color of glowing bodies
 * D-v3-076 - The page itself is checked in a browser
+* D-v3-077 - Beauty: a glowing disc, tried on one black hole

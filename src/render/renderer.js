@@ -1,6 +1,7 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawBeltChart } from "./belt-chart.js";
+import { SHADOW, drawBeauty, glowsNow, isHole, unitOf } from "./beauty.js";
 import { drawMoons } from "./moons-view.js";
 import { growth, largestOf, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
@@ -30,6 +31,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   }
 
   let crowded = []; // kinds drawn smaller: galaxies of a cluster and stars of a crowd, because there are many, and black holes before a far sky
+  let glowing = null; // the holes drawn with beauty, by id, with the radius of their shadow in pixels
   let relative = null; // { largest, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
     if (relative) return relativeRadius(body, relative.largest, relative.zoom) * pixelRatio();
@@ -72,6 +74,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     for (const body of state.simulation.bodies) {
       const points = trails.get(body.id);
+      if (state.ui.beauty && state.simulation.beautiful && isHole(body)) continue;
       if (!points || points.length < 2) {
         continue;
       }
@@ -163,13 +166,14 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (selected) {
       context.globalAlpha = 1;
       context.beginPath();
-      context.arc(screen.x, screen.y, radius * reachOf(body.glyph) + 7 * ratio, 0, Math.PI * 2);
+      context.arc(screen.x, screen.y, (glowing?.get(body.id) ?? radius) * reachOf(body.glyph) + 7 * ratio, 0, Math.PI * 2);
       context.strokeStyle = "#eaf6ff";
       context.lineWidth = 1.5 * ratio;
       context.stroke();
     }
 
     context.restore();
+    if (glowing?.has(body.id)) return;
     drawGlyph(context, camera.cores && body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
       x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
     });
@@ -251,14 +255,20 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const { barycenter } = state.diagnostics.current;
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
+    const beauty = state.ui.beauty && state.simulation.beautiful && glowsNow();
+    glowing = null;
     drawTrails(state, renderCamera);
     if (!picture) drawStopwatchMark(state.simulation, camera, ratio);
-    if (!picture && !nebula && !state.simulation.lens) drawBarycenterMarker(context, state.diagnostics?.current?.barycenter, renderCamera, ratio); // under the bodies, so it hides none
+    if (!picture && !nebula && !state.simulation.lens && !beauty) drawBarycenterMarker(context, state.diagnostics?.current?.barycenter, renderCamera, ratio); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(context, state.simulation, renderCamera, ratio);
     if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio);
     if (state.simulation.crowd) drawStars(context, state.simulation.crowd.points, renderCamera, ratio, 2);
     if (state.simulation.rocks) drawRocks(context, state.simulation.rocks, renderCamera, ratio);
-    if (state.simulation.tides) {
+    if (beauty) {
+      const holes = state.simulation.bodies.filter(isHole).map((body) => ({ body, radius: bodyScreenRadius(body) }));
+      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime() });
+      glowing = new Map(holes.map(({ body, radius }) => [body.id, SHADOW * unitOf(radius, state.simulation.tides?.config.inner ?? 0, camera.zoom)]));
+    } else if (state.simulation.tides) {
       drawGas(context, state.simulation.tides, renderCamera, ratio);
       for (const body of state.simulation.bodies) {
         const heat = state.simulation.tides.heat.get(body.id);
@@ -287,7 +297,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const { clusters, names } = state.simulation;
     const fewAdded = state.simulation.bodies.filter(({ id }) => id.startsWith("added-")).length <= 5;
     const named = ({ id, mass }) => id === state.ui.selectedBodyId || (fewAdded && id.startsWith("added-")) || (clusters ? mass >= 1e12 : !names || names.includes(id) || mass >= 1e5);
-    const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: bodyScreenRadius };
+    const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => !glowing?.has(body.id) };
     drawLabels(context, state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), marks);
     if (picture) return;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);

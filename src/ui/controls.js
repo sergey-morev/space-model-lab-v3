@@ -22,6 +22,7 @@ export function initControls(options) {
     onToggleTwin,
     onToggleZone,
     onToggleSizes,
+    onToggleBeauty,
     onToggleSpeedTest,
     onMoons,
     onMany,
@@ -98,7 +99,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-speed-test", onToggleSpeedTest]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
@@ -152,6 +153,8 @@ export function initControls(options) {
     element("rocks-level").hidden = !simulation.rocky;
     element("toggle-sizes").hidden = !simulation.sizable;
     element("toggle-sizes").setAttribute("aria-pressed", String(Boolean(state.ui.sizes)));
+    element("toggle-beauty").hidden = !simulation.beautiful;
+    element("toggle-beauty").setAttribute("aria-pressed", String(Boolean(state.ui.beauty)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     const fixed = Boolean(simulation.still || simulation.nebula);
     element("toggle-twin").disabled = Boolean(simulation.waves || simulation.galaxies || simulation.nearTides?.donor || fixed);

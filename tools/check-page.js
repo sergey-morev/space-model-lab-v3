@@ -56,7 +56,7 @@ function findBrowser() {
 async function startBrowser(folder) {
   const path = findBrowser();
   if (!path) throw new Error("No Chrome or Chromium found. Set CHROME_PATH.");
-  const child = spawn(path, ["--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--mute-audio", "--remote-debugging-port=0", `--user-data-dir=${join(folder, "profile")}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const child = spawn(path, ["--headless", "--no-sandbox", "--disable-gpu", "--enable-unsafe-swiftshader", "--no-first-run", "--mute-audio", "--remote-debugging-port=0", `--user-data-dir=${join(folder, "profile")}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const url = await new Promise((resolve, reject) => {
     let said = "";
     child.stderr.on("data", (part) => {
@@ -88,7 +88,7 @@ async function startBrowser(folder) {
   return { child, send, listeners, folder };
 }
 
-async function openPage(browser, { width, height, mobile = false }, address = "") {
+async function openPage(browser, { width, height, mobile = false }, address = "", before = null) {
   const { browserContextId } = await browser.send("Target.createBrowserContext");
   await browser.send("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: browser.folder, eventsEnabled: true, browserContextId });
   const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", browserContextId });
@@ -107,6 +107,7 @@ async function openPage(browser, { width, height, mobile = false }, address = ""
   await Promise.all(["Page.enable", "Runtime.enable", "Log.enable"].map((method) => send(method)));
   await send("Emulation.setDeviceMetricsOverride", { width, height, mobile, deviceScaleFactor: 1 });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `(${boot})()` });
+  if (before) await send("Page.addScriptToEvaluateOnNewDocument", { source: `(${before})()` });
 
   const run = async (code, ...values) => {
     const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: `(${code})(...${JSON.stringify(values)})`, awaitPromise: true, returnByValue: true });
@@ -292,6 +293,15 @@ async function checkControls(browser, screen, name, folder) {
     await open("inner-planets");
     await fromMenu("toggle-zone", "picture");
 
+    await open("feeding");
+    await press("toggle-beauty", "picture");
+    await press("toggle-beauty", "picture");
+    const beauty = () => page.run(() => document.getElementById("toggle-beauty").getAttribute("aria-pressed"));
+    await page.run(() => window.pump(200, 1000 / 30));
+    if (await beauty() !== "true") failed.push("Beauty turns itself off at 30 frames per second");
+    await page.run(() => window.pump(200, 60));
+    if (await beauty() !== "false") failed.push("Beauty stays on although the device is too slow");
+
     await open("figure-eight");
     const bodies = await count();
     await press("toggle-adding");
@@ -345,6 +355,19 @@ async function checkControls(browser, screen, name, folder) {
   check(`${name}: no control is missing in this check`, forgotten.length === 0, forgotten.join(", "));
 }
 
+// Without the graphics card the scene has to look as it did before Beauty.
+async function checkPlain(browser) {
+  const page = await openPage(browser, COMPUTER, "", () => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function plainOnly(kind, ...rest) { return kind === "2d" ? getContext.call(this, kind, ...rest) : null; };
+  });
+  await page.run(() => document.getElementById("scene-feeding").click());
+  await page.pump(5);
+  const [pressed, hint] = await page.run(() => [document.getElementById("toggle-beauty").getAttribute("aria-pressed"), document.getElementById("scene-hint").textContent]);
+  check("Without WebGL the plain drawing is used, and the page says so", pressed === "false" && hint.includes("plain drawing") && !page.errors.length, [pressed, hint, ...page.errors].join("; "));
+  await page.close();
+}
+
 async function checkBadLinks(browser) {
   const failed = [];
   for (const address of ["#start=%E0%A4%A", "#start=nothing", "#unknown=1", "?speed"]) {
@@ -367,7 +390,8 @@ try {
     Promise.all(Array.from({ length: LANES }, (_, lane) => checkScenes(browser, lane, LANES))),
     checkControls(browser, COMPUTER, "Computer", folder),
     checkControls(browser, PHONE, "Phone", folder),
-    checkBadLinks(browser)
+    checkBadLinks(browser),
+    checkPlain(browser)
   ]);
   const failed = scenes.flatMap((lane) => lane.failed);
   check("Every scene opens, moves and shows no error", failed.length === 0 && scenes[0].count > 0, failed.join("; ") || `${scenes[0].count} scenes`);
