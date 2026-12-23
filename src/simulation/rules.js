@@ -32,6 +32,8 @@ export const EXCEPTIONS = Object.freeze({
   moons: (scene) => (scene?.galaxies || scene?.clusters || scene?.nebula ? "no planets on this map" : scene?.still ? "nothing moves" : scene?.sunlit ? "its moons are real bodies and move by gravity" : scene?.waves || scene?.lens?.sky === "galaxy" ? "a planet does not fit the size of this map" : null),
   // Sizes in proportion to each other.
   sizes: (scene) => (scene?.still ? "each drawing fills its frame" : scene?.nebula ? "one star and a cloud" : scene?.galaxies || scene?.clusters ? "galaxies have a scale of their own" : null),
+  // Other ways to compute gravity than the simple one, see physics/solvers.
+  solvers: (scene) => (scene?.still || scene?.nebula ? "nothing moves" : scene?.galaxies || scene?.clusters ? "galaxies are soft clouds with a force of their own" : null),
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // A far picture seen through a lens.
@@ -51,7 +53,7 @@ export function rulesOf(scene) {
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
-    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), names: scene?.names ?? null,
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), solvable: !EXCEPTIONS.solvers(scene), names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }

@@ -124,6 +124,7 @@
         <div class="control-group show-group">
           <select id="moons-level" aria-label="Moons" title="Moons of the planets"><option value="off">No moons</option><option value="large" selected>Large moons</option><option value="all">All moons</option></select>
           <select id="rocks-level" aria-label="Asteroids" title="Fewer asteroids make the page faster"><option value="0">No asteroids</option><option value="1" selected>Asteroids</option><option value="5">Many asteroids</option></select>
+          <select id="gravity-solver" aria-label="How gravity is computed" title="How gravity is computed"></select>
           <button id="toggle-sizes" type="button" aria-pressed="false" title="Draw bodies in proportion to each other">Sizes</button>
         </div>
         <div class="control-group extra-group">
@@ -207,6 +208,9 @@
               <div><dt>Camera scale</dt><dd id="simulation-zoom">180</dd></div>
               <div><dt>Selected body</dt><dd id="simulation-selected">none</dd></div>
             </dl>
+          </section>
+          <section class="inspector-section" aria-label="How gravity is computed">
+            <details class="field-guide"><summary>How gravity is computed</summary><div id="solver-guide"></div></details>
           </section>
           <section class="inspector-section note-section" aria-label="Model note">
             <p class="units-note">Normalized educational units; one mass unit is one Sun.<br>Object data are textbook approximations, not real ephemeris data.</p>

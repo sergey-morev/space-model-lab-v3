@@ -204,6 +204,12 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Pluto: Charon and four small moons | 6.387 days, 606 km | [New Horizons, The Pluto System](https://www.pluto.jhuapl.edu/Pluto/The-Pluto-System.php) | Search extract |
 | Small distant moons were captured | Many move backwards | [Jewitt and Haghighipour, Irregular Satellites of the Planets](https://arxiv.org/abs/astro-ph/0703059), 2007 | Search extract or abstract |
 
+## Precise gravity
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Composition of order 8 from 17 leapfrog steps | Constants of the 17-stage scheme | [Kahan and Li, Composition constants for raising the orders of unconventional schemes for ordinary differential equations, Math. Comp. 66, 1089](https://www.ams.org/mcom/1997-66-219/S0025-5718-97-00873-9/), 1997 | Paper found by search; its table was not seen. The constants pass a measurement: half the step, 240 times smaller error |
+
 ## Bent light
 
 | Used for | Value or claim | Reference | How it was checked |

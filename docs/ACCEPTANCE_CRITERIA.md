@@ -150,7 +150,6 @@ Required src tree:
 * src/main.js
 * src/config.js
 * src/state.js
-* src/physics/vector.js
 * src/physics/gravity.js
 * src/physics/integrator.js
 * src/simulation/presets.js

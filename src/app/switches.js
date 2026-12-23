@@ -1,0 +1,40 @@
+// The switches of the toolbar that change what is shown or how it is computed, each with a line that says what it means.
+import { SOLVERS } from "../physics/solvers/index.js";
+import { lampsOf } from "../simulation/starlight.js";
+
+// refillRocks gives the map its asteroids anew; loadChanged tells that the work per step is different now.
+export function createSwitches(state, { restartDrift, refillRocks, loadChanged }) {
+  return {
+    onToggleZone() {
+      state.ui.zone = !state.ui.zone;
+      if (!state.ui.zone) return;
+      state.ui.hint = lampsOf(state.simulation.bodies).some((lamp) => lamp.inner)
+        ? "Green: water could be liquid on a planet like Earth. Drag a planet in or out."
+        : "Nothing here shines like a star, so there is no habitable zone.";
+    },
+    onToggleSizes() {
+      state.ui.sizes = !state.ui.sizes;
+      state.ui.hint = state.ui.sizes
+        ? "Sizes compared: a body a thousand times wider is drawn ten times wider. The largest one sets the scale."
+        : "Sizes made easy to see: small bodies are drawn much larger than they should be.";
+    },
+    onMoons(level) {
+      state.ui.moons = level;
+      if (level !== "off") state.ui.hint = `Zoom in on a planet${level === "all" ? ": small dots are moons of invented places" : ""}. Moons are drawn too close to it, and gravity of other bodies does not move them.`;
+    },
+    onMany(value) {
+      const { simulation } = state;
+      simulation.many = Number(value);
+      loadChanged();
+      refillRocks();
+      state.ui.hint = simulation.many > 1 ? "Five times as many. If time slows down, this device needs fewer." : simulation.many ? "The usual number of asteroids." : "Without asteroids the page has far less to compute.";
+    },
+    onSolver(id) {
+      state.simulation.solver = id;
+      loadChanged();
+      restartDrift();
+      const { name, price } = SOLVERS.find((solver) => solver.id === id);
+      state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. More in the panel: How gravity is computed.`;
+    }
+  };
+}

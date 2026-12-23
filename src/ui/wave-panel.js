@@ -1,3 +1,5 @@
+import { solverOf } from "../physics/solvers/index.js";
+
 const WINDOW = 8; // time units shown
 
 // The strip at the bottom of the map: how the waves stretch space, as a detector would record it.
@@ -14,9 +16,10 @@ export function initWavePanel(document, sound) {
   const newtonian = physics.textContent;
   const canvas = document.getElementById("wave-trace");
 
-  return function update({ waves, time }, secondsPerUnit) {
+  return function update(simulation, secondsPerUnit) {
+    const { waves, time } = simulation;
     panel.hidden = !waves;
-    const label = waves ? "Newtonian + gravitational waves" : newtonian;
+    const label = waves ? "Newtonian + gravitational waves" : solverOf(simulation).id === "newton" ? newtonian : solverOf(simulation).name;
     if (physics.textContent !== label) physics.textContent = label;
     if (!waves) return;
     const parts = [];

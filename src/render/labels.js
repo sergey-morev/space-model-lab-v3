@@ -1,0 +1,119 @@
+// Names of bodies, arrows to bodies outside the view and the mark of the center of mass.
+import { worldToScreen } from "./camera.js";
+import { reachOf } from "./glyphs.js";
+
+export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiusOf }) {
+  const { canvas } = context;
+  const padding = 3 * ratio;
+  const margin = 6 * ratio;
+  const projected = bodies.map((body) => ({ body, screen: screenOf(body), radius: radiusOf(body) * reachOf(body.glyph) }));
+  const occupied = projected.map(({ screen, radius }) => ({
+    x: screen.x - radius - padding, y: screen.y - radius - padding,
+    width: 2 * (radius + padding), height: 2 * (radius + padding)
+  }));
+  const overlap = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
+    * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+  context.save();
+  context.textBaseline = "top";
+  // Selected labels get first choice. Placement uses screen rectangles only;
+  // it never changes world state, hit targets, or body projection.
+  projected.sort((a, b) => Number(b.body.id === selectedId) - Number(a.body.id === selectedId));
+  for (const { body, screen, radius } of projected) {
+    if (screen.x < 0 || screen.x > canvas.width || screen.y < 0 || screen.y > canvas.height) continue;
+    const selected = body.id === selectedId;
+    const label = body.name ?? body.id ?? "body";
+    context.font = `${(selected ? 13 : 12) * ratio}px system-ui, sans-serif`;
+    const width = Math.min(canvas.width - 2 * margin, context.measureText(label).width + 2 * padding);
+    const height = 18 * ratio;
+    let placement;
+    let leastOverlap = Infinity;
+    for (const offset of [0, -1, 1, -2, 2, -3, 3]) {
+      for (const side of [1, -1]) {
+        const candidate = {
+          x: Math.max(margin, Math.min(canvas.width - margin - width,
+            side > 0 ? screen.x + radius + 7 * ratio : screen.x - radius - 7 * ratio - width)),
+          y: Math.max(margin, Math.min(canvas.height - margin - height, screen.y - height / 2 + offset * height)),
+          width, height
+        };
+        const area = occupied.reduce((sum, box) => sum + overlap(candidate, box), 0);
+        if (area < leastOverlap) {
+          placement = candidate;
+          leastOverlap = area;
+        }
+        if (area === 0) break;
+      }
+      if (leastOverlap === 0) break;
+    }
+    occupied.push(placement);
+    const anchor = {
+      x: Math.max(placement.x, Math.min(placement.x + width, screen.x)),
+      y: Math.max(placement.y, Math.min(placement.y + height, screen.y))
+    };
+    context.globalAlpha = 0.45;
+    context.strokeStyle = body.color ?? "#c7d3e1";
+    context.lineWidth = ratio;
+    context.beginPath();
+    context.moveTo(screen.x, screen.y);
+    context.lineTo(anchor.x, anchor.y);
+    context.stroke();
+    context.globalAlpha = selected ? 1 : 0.85;
+    context.lineWidth = 3 * ratio;
+    context.strokeStyle = "#090909";
+    context.fillStyle = "#d3dce8";
+    context.strokeText(label, placement.x + padding, placement.y + padding, width - 2 * padding);
+    context.fillText(label, placement.x + padding, placement.y + padding, width - 2 * padding);
+  }
+  context.restore();
+}
+
+// Small arrows at the edge point to bodies outside the view.
+export function drawOffscreenMarkers(context, bodies, { ratio, screenOf }) {
+  const { canvas } = context;
+  const inset = 14 * ratio;
+  const middle = { x: canvas.width / 2, y: canvas.height / 2 };
+  context.save();
+  for (const body of bodies) {
+    const screen = screenOf(body);
+    if (screen.x >= 0 && screen.x <= canvas.width && screen.y >= 0 && screen.y <= canvas.height) continue;
+    const dx = screen.x - middle.x;
+    const dy = screen.y - middle.y;
+    const scale = Math.min((middle.x - inset) / Math.abs(dx || 1e-9), (middle.y - inset) / Math.abs(dy || 1e-9));
+    context.setTransform(1, 0, 0, 1, middle.x + dx * scale, middle.y + dy * scale);
+    context.rotate(Math.atan2(dy, dx));
+    context.beginPath();
+    context.moveTo(8 * ratio, 0);
+    context.lineTo(-5 * ratio, 6 * ratio);
+    context.lineTo(-5 * ratio, -6 * ratio);
+    context.fillStyle = body.color ?? "#e6edf5";
+    context.fill();
+  }
+  context.restore();
+}
+
+export function drawBarycenterMarker(context, barycenter, camera, ratio) {
+  if (!barycenter?.finite) {
+    return;
+  }
+
+  const screen = worldToScreen(barycenter, camera, context.canvas);
+  const radius = 6 * ratio;
+  const arm = 10 * ratio;
+
+  context.save();
+  context.globalAlpha = 0.86;
+  context.strokeStyle = "#8fe3ff";
+  context.lineWidth = Math.max(1, ratio);
+  context.beginPath();
+  context.arc(screen.x, screen.y, radius, 0, Math.PI * 2);
+  context.moveTo(screen.x - arm, screen.y);
+  context.lineTo(screen.x - radius * 0.45, screen.y);
+  context.moveTo(screen.x + radius * 0.45, screen.y);
+  context.lineTo(screen.x + arm, screen.y);
+  context.moveTo(screen.x, screen.y - arm);
+  context.lineTo(screen.x, screen.y - radius * 0.45);
+  context.moveTo(screen.x, screen.y + radius * 0.45);
+  context.lineTo(screen.x, screen.y + arm);
+  context.stroke();
+  context.restore();
+}
