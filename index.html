@@ -34,7 +34,7 @@
       </header>
 
       <nav class="scene-tabs" aria-label="Scenes">
-        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button><button id="group-galaxies" type="button" aria-pressed="false">Galaxies</button><button id="group-clusters" type="button" aria-pressed="false">Clusters</button></span>
+        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-light" type="button" aria-pressed="false">Bent light</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button><button id="group-galaxies" type="button" aria-pressed="false">Galaxies</button><button id="group-clusters" type="button" aria-pressed="false">Clusters</button></span>
         <span class="scene-list" role="group" aria-label="Scenes of this kind">
         <button id="scene-normalized-educational-nbody" type="button" aria-pressed="false">Five planets</button>
         <button id="scene-normalized-star-planet-moon" type="button" aria-pressed="false">Moon</button>
@@ -66,6 +66,9 @@
         <button id="scene-hole-and-star" type="button" aria-pressed="false" hidden>Hole and neutron star</button>
         <button id="scene-galactic-center" type="button" aria-pressed="false" hidden>Center of the Galaxy</button>
         <button id="scene-star-crowd" type="button" aria-pressed="false" hidden>Crowd of stars</button>
+        <button id="scene-einstein-ring" type="button" aria-pressed="false" hidden>Einstein ring</button>
+        <button id="scene-lone-hole" type="button" aria-pressed="false" hidden>Lone black hole</button>
+        <button id="scene-two-lenses" type="button" aria-pressed="false" hidden>Two black holes</button>
         <button id="scene-crab" type="button" aria-pressed="false" hidden>Crab Nebula</button>
         <button id="scene-ring" type="button" aria-pressed="false" hidden>Ring Nebula</button>
         <button id="scene-known-galaxies" type="button" aria-pressed="false" hidden>Known galaxies</button>
@@ -126,7 +129,7 @@
 
       <main class="workspace">
         <section class="sim-area" aria-label="Simulation viewport">
-          <div class="canvas-wrap"><canvas id="space-canvas" width="960" height="640" aria-label="N-body simulation. Drag a body to move it, click it to inspect it."></canvas><p id="scene-hint" class="scene-hint"></p><p id="accuracy-warning" class="accuracy-warning" hidden>Too close an encounter: this run is no longer accurate.</p><div id="nebula-panel" class="wave-panel nebula-panel" hidden><div class="wave-head"><span id="nebula-readout"></span><button id="nebula-today" type="button">Today</button></div><input id="nebula-years" type="range" min="0" step="1" value="0" aria-label="Year"></div><div id="wave-panel" class="wave-panel" hidden><div class="wave-head"><span id="wave-readout"></span><button id="wave-sound" type="button" aria-pressed="false">Sound off</button></div><canvas id="wave-trace" aria-label="Gravitational waves over time"></canvas></div></div>
+          <div class="canvas-wrap"><canvas id="space-canvas" width="960" height="640" aria-label="N-body simulation. Drag a body to move it, click it to inspect it."></canvas><p id="scene-hint" class="scene-hint"></p><p id="accuracy-warning" class="accuracy-warning" hidden>Too close an encounter: this run is no longer accurate.</p><div id="nebula-panel" class="wave-panel nebula-panel" hidden><div class="wave-head"><span id="nebula-readout"></span><button id="nebula-today" type="button">Today</button></div><input id="nebula-years" type="range" min="0" step="1" value="0" aria-label="Year"></div><div id="lens-panel" class="wave-panel" hidden><div class="wave-head"><span id="lens-readout"></span></div><canvas id="lens-trace" aria-label="Brightness of the star over time"></canvas></div><div id="wave-panel" class="wave-panel" hidden><div class="wave-head"><span id="wave-readout"></span><button id="wave-sound" type="button" aria-pressed="false">Sound off</button></div><canvas id="wave-trace" aria-label="Gravitational waves over time"></canvas></div></div>
           <div class="viewport-footer"><span><span class="barycenter-symbol" aria-hidden="true">+</span>Center of mass</span><span>Camera projection only</span></div>
         </section>
 

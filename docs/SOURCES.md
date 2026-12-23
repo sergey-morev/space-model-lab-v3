@@ -145,6 +145,16 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Masses and ages of the young stars | 8 to 14 Suns; S2 is 6.6 million years old | [Habibi et al., Twelve years of spectroscopic monitoring in the Galactic Center](https://arxiv.org/abs/1708.06353), 2017 | Search extract or abstract |
 | Faint old stars | Density falls as distance to the power of 1.43 | [Gallego-Cano et al., The distribution of stars around the Milky Way's central black hole I](https://arxiv.org/abs/1701.03816), 2018 | Search extract or abstract |
 
+## Bent light
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Lone black hole OGLE-2011-BLG-0462 | 7.15 Suns, 1,520 parsecs away, 51.1 km/s; the star behind it at 7,100 parsecs | [Sahu et al., OGLE-2011-BLG-0462: An Isolated Stellar-Mass Black Hole Confirmed](https://arxiv.org/abs/2503.07820), 2025 | Search extracts. Another team first found 1.6 to 4.4 Suns |
+| How long the star flared | About 270 days to cross the ring; ours takes 283 | [Sahu et al., An Isolated Stellar-mass Black Hole Detected through Astrometric Microlensing](https://www.research.ed.ac.uk/en/publications/an-isolated-stellar-mass-black-hole-detected-through-astrometric-/), 2022 | Search extract or abstract |
+| Light at the edge of the Sun | 1.75 arcseconds, twice the Newtonian value; the eclipse of 1919 | [Review of the 1919 light deflection measurement](https://arxiv.org/abs/1912.05587), 2019 | Search extract, and recomputed in lens-check |
+| Ring around NGC 6505 | Lens 590 million, source 4.42 billion light-years away | [ESA, Euclid discovers a stunning Einstein ring](https://www.esa.int/Science_Exploration/Space_Science/Euclid/Euclid_discovers_a_stunning_Einstein_ring), 2025 | Search extract |
+| Two masses as a lens | Planets are found by the light they bend beside their star | [Finding planets via gravitational microlensing](https://arxiv.org/abs/2407.06689), 2024 | Search extract, title only |
+
 ## Clusters
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -175,6 +185,8 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Bent light on other maps | The ring is 3.4 times the drawn size of the hole, far larger than in nature | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Sky behind a lens | The galaxy, the star and their sizes are painted by hand; both giant pairs and how closely the lone hole passes are invented | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Faint stars in the crowd | 320 points; their number, places and directions, and where the sixteen named stars start | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Hot gas in clusters | One cloud for each invisible mass; how strongly gas brakes gas is chosen for the picture | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Invisible mass | A Plummer sphere; real halos have a different profile | None: chosen for the sandbox | Stated in the sandbox or its documents |

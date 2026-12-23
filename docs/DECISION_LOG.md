@@ -2032,6 +2032,33 @@ Boundaries
 
 ---
 
+D-v3-055 - Light bent by a black hole
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner chose bent light from the list of ideas: stars behind a black hole should stretch into arcs.
+
+Decision
+
+* A new tab, Bent light, holds three scenes: a black hole before a galaxy, the lone black hole OGLE-2011-BLG-0462 before a star, and two black holes before a galaxy.
+* The picture behind is painted once. Every point of the map then asks which point of that picture it shows, by the lens equation for weak bending (lens.js, sky.js). Arcs, double pictures and rings are results of it, not drawings.
+* The size of the ring follows from the masses and two distances. For the lone black hole these and its speed are published, and its passage takes 283 days against the published 270.
+* On all other maps with moving bodies the stars of the backdrop bend around black holes. Exceptions and their reasons are in rules.js.
+* lens-check.js compares the bending at the edge of the Sun, the places of pictures and the brightness with independent sums.
+
+Boundaries
+
+* The physics files, the time step and the tolerances are unchanged. Light does not act on bodies.
+* Weak bending only: no shadow of the hole, no light circling it. Space between us and the far sky is treated as flat.
+* All bodies of a lens map are at one distance, so they are not bent themselves.
+* On the other maps the ring is tied to the drawn size of the hole and is far too large. This is a drawing, not a measurement.
+* The two pairs of a hole and a galaxy are invented. How closely the lone hole passes the star, and the size of the star, are choices.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2090,3 +2117,4 @@ Accepted:
 * D-v3-052 - Galaxies as a world of their own
 * D-v3-053 - Clusters of galaxies and invisible mass
 * D-v3-054 - A crowd of stars around the giant black hole
+* D-v3-055 - Light bent by a black hole

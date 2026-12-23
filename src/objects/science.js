@@ -39,6 +39,11 @@ export const SCIENCE = Object.freeze([
     ["Too young to be there", "Many of these stars have 8 to 14 Suns and live only for millions of years. S2 is about 7 million years old. How such young stars came so close to a giant black hole is still debated.", ["Habibi et al., 2017", arxiv("1708.06353")]],
     ["Old stars crowd inwards", "Faint old stars get denser toward the hole, about as distance to the power of minus 1.4. The brighter giants do not follow.", ["Gallego-Cano et al., 2018", arxiv("1701.03816")]]
   ]],
+  ["Bent light", [
+    ["Light bends too", "A mass bends light that passes by. At the edge of the Sun it is only 1.75 arcseconds, twice what Newton's gravity would give. The eclipse of 1919 let Dyson and Eddington measure it, and made Einstein famous.", ["The 1919 light deflection, a review", arxiv("1912.05587")]],
+    ["Rings and arcs", "If something bright lies exactly behind a mass, its light arrives from all sides and forms a ring. The Euclid telescope found one around the galaxy NGC 6505, 590 million light-years away. The light in it comes from a galaxy 4.42 billion light-years away.", ["Euclid, ESA, 2025", "https://www.esa.int/Science_Exploration/Space_Science/Euclid/Euclid_discovers_a_stunning_Einstein_ring"]],
+    ["A black hole all alone", "Most known black holes betray themselves by a neighbour or by hot gas. One of about 7 Suns was found only because it passed in front of a star in 2011: the star flared up for months and its place on the sky shifted.", ["Sahu et al., 2025", arxiv("2503.07820")]]
+  ]],
   ["Galaxies", [
     ["Bridges and tails", "Two galaxies that pass each other raise tides. The near side of a disc is drawn into a bridge, the far side is flung into a long tail. The brothers Toomre showed it in 1972 with a few hundred weightless points, the method used here.", ["Toomre and Toomre, 1972", "https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract"]],
     ["The direction matters", "Tails grow long when a disc turns the same way as the other galaxy passes. If it turns against the flyby, the pulls cancel and little happens.", ["Simulating tidal interactions, a student project, 2018", arxiv("1812.00779")]],

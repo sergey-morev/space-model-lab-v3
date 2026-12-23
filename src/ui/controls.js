@@ -152,7 +152,7 @@ export function initControls(options) {
     text("body-reference-distance", hasReference ? formatValue(relative.distance) : "n/a");
     text("body-reference-speed", hasReference ? formatValue(relative.speed) : "n/a");
     const mode = state.ui.paused ? "Paused" : "Running";
-    const slowed = simulation.pace < 1 && !simulation.galaxies ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
+    const slowed = simulation.pace < 1 && !simulation.galaxies && simulation.lens?.sky !== "galaxy" ? `, slowed ${Number((1 / simulation.pace).toPrecision(2)).toLocaleString("en-US")} times` : "";
     const time = simulation.pace < 1 ? String(Number(simulation.time.toPrecision(3))) : formatValue(simulation.time, 3);
     const zoom = formatValue(state.camera.zoom, 0);
 

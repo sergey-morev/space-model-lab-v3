@@ -1,5 +1,6 @@
 import { createCrowd } from "./crowd.js";
 import { createCluster } from "./clusters.js";
+import { createLens } from "./lens.js";
 import { NEBULAE } from "./nebulae.js";
 import { calmMassOf } from "./pace.js";
 import { daysPerUnit } from "./real-systems.js";
@@ -15,7 +16,7 @@ export const EXCEPTIONS = Object.freeze({
   // Planets take their temperature from the stars around them.
   light: (scene) => (scene?.galaxies || scene?.clusters ? "one planet is far too small for this map" : scene?.still ? "objects side by side have no distances" : scene?.nebula ? "one star and a cloud, no planets" : null),
   // Bodies are torn apart near black holes and neutron stars, and compact ones merge when they touch.
-  tearing: (scene) => (scene?.clusters ? "a map of whole galaxies" : scene?.galaxies ? "galaxies have their own rule: tides on their stars, and mergers" : scene?.still ? "nothing moves" : scene?.nebula ? "nothing moves" : scene?.waves ? "a map of a few hundred kilometers has its own rule for mergers" : null),
+  tearing: (scene) => (scene?.lens?.sky === "galaxy" ? "a map thousands of light-years wide" : scene?.clusters ? "a map of whole galaxies" : scene?.galaxies ? "galaxies have their own rule: tides on their stars, and mergers" : scene?.still ? "nothing moves" : scene?.nebula ? "nothing moves" : scene?.waves ? "a map of a few hundred kilometers has its own rule for mergers" : null),
   // Galaxies can be added. The other way round, everything smaller than a galaxy is left out where galaxies are.
   galaxies: (scene) => (scene?.galaxies || scene?.clusters ? null : "a galaxy is millions of times larger than this map"),
   // Galaxies show their stars, slow each other down and merge.
@@ -23,7 +24,11 @@ export const EXCEPTIONS = Object.freeze({
   // Invisible mass, hot gas and small galaxies.
   clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map"),
   // A swarm of faint old stars.
-  crowd: (scene) => (scene?.crowd ? null : "the swarm belongs to the middle of our Galaxy, and the other scene there takes a close look at three stars")
+  crowd: (scene) => (scene?.crowd ? null : "the swarm belongs to the middle of our Galaxy, and the other scene there takes a close look at three stars"),
+  // The stars of the backdrop bend around black holes.
+  bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
+  // A far picture seen through a lens.
+  lens: (scene) => (scene?.lens ? null : "a ring of true size needs something far behind the map")
 });
 
 // Special rules of a scene, for the simulation state. Works without a scene, for shared links.
@@ -38,6 +43,7 @@ export function rulesOf(scene) {
     clusters: !EXCEPTIONS.clusters(scene), merging: !EXCEPTIONS.merging(scene),
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
+    bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
     crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };

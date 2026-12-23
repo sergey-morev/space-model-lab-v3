@@ -25,6 +25,7 @@ import { initPointer } from "./ui/pointer.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
+import { initLensPanel } from "./ui/lens-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 
 const MIN_STEPS_PER_TICK = 1;
@@ -168,6 +169,7 @@ function begin(given, twin, before = {}) {
   const bodies = prepare(given, state.simulation);
   state.simulation.bodies = bodies;
   start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd) };
+  if (state.simulation.lens) state.simulation.lens.history = [];
   state.simulation.cluster = clusterFor(state.simulation, start.cluster);
   state.simulation.crowd = crowdFor(state.simulation, start.crowd);
   state.simulation.twin = twin ? makeTwin(bodies) : null;
@@ -223,7 +225,8 @@ function fitCamera(view) {
   }
   const { bodies } = state.simulation;
   const center = state.diagnostics.current?.barycenter;
-  state.camera.center = center?.finite ? { x: center.x, y: center.y } : { x: 0, y: 0 };
+  // With a lens the middle of the map is the thing behind it, wherever the masses are.
+  state.camera.center = center?.finite && !state.simulation.lens ? { x: center.x, y: center.y } : { x: 0, y: 0 };
   const reach = Math.max(0.5, ...bodies.map((body) =>
     Math.hypot(body.position.x - state.camera.center.x, body.position.y - state.camera.center.y)));
   state.camera.zoom = clampZoom(CAMERA_FIT_MARGIN * Math.min(
@@ -563,6 +566,7 @@ const controls = initControls({
 
 const sound = createSound();
 const updateWavePanel = initWavePanel(document, sound);
+const updateLensPanel = initLensPanel(document);
 
 const updateNebulaPanel = initNebulaPanel(document, setNebulaYears);
 
@@ -637,6 +641,7 @@ function frame(nowMs) {
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
+  updateLensPanel(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
   objectPanel.offer(state.simulation);
