@@ -11,7 +11,7 @@ import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { paceOf } from "../simulation/pace.js";
 import { getPreset } from "../simulation/presets.js";
 import { APP_CONFIG } from "../config.js";
-import { addBody, decodeBodies, encodeBodies, setObject } from "../simulation/edit.js";
+import { addBody, decodeBodies, encodeBodies, moveBody, placeBody, setObject } from "../simulation/edit.js";
 import { getScene } from "../simulation/scenes.js";
 
 const results = [];
@@ -163,6 +163,42 @@ for (const [id, place] of [["black-hole", { x: 5, y: 3 }], ["blue-star", { x: 5,
 }
 check("a light newcomer changes nothing for the others", addBody(sunny.bodies, pickObject("gas"), { x: 3, y: 0 }).slice(0, -1).every((body, i) => body === sunny.bodies[i]));
 check("a thrown black hole changes no speeds", addBody(sunny.bodies, pickObject("black-hole"), { x: 3, y: 0 }, { x: 1, y: 0 }).slice(0, -1).every((body, i) => body === sunny.bodies[i]));
+
+// A system that lost its star: planets fly apart, and a new body must not fly along (before D-v3-073 it did, at 0.5 on average).
+const against = (body, bodies) => { const [x, y] = speedOf(bodies); return Math.hypot(body.velocity.x - x, body.velocity.y - y); };
+for (const id of ["solar-system", "inner-planets"]) {
+  let orphans = getScene(id).bodies.filter((body) => body.mass < 0.01);
+  for (let i = 0; i < 3000; i += 1) orphans = integrateStep(orphans).bodies;
+  const places = orphans.flatMap(({ position: { x, y } }) => [{ x: x + 0.3, y }, { x, y: y - 1 }]);
+  const put = places.map((place) => placeBody({ bodies: orphans }, pickObject("mars"), place));
+  const fastest = Math.max(...put.map(({ bodies }) => against(bodies.at(-1), orphans)));
+  const flying = orphans.reduce((sum, body) => sum + against(body, orphans), 0) / orphans.length;
+  check(`${id} without its star: a new body does not fly along`, fastest < 0.1 * flying && put.every(({ adrift }) => adrift), `${fastest.toFixed(3)} at most, the old ones ${flying.toFixed(2)}`);
+  const moved = moveBody(orphans, orphans[0].id, places[1]).find((body) => body.id === orphans[0].id);
+  check(`${id} without its star: a planet put elsewhere stops flying`, against(moved, orphans) < 0.1 * flying);
+  const { bodies: held, adrift } = placeBody({ bodies: orphans }, pickObject("the-sun"), { x: 0, y: 0 });
+  const total = held.at(-1);
+  check(`${id} without its star: a new Sun holds every planet again`, !adrift && held.slice(0, -1).every((body) => 0.5 * ((body.velocity.x - total.velocity.x) ** 2 + (body.velocity.y - total.velocity.y) ** 2) < total.mass / Math.hypot(body.position.x - total.position.x, body.position.y - total.position.y)));
+}
+const pull = (body, host) => 0.5 * ((body.velocity.x - host.velocity.x) ** 2 + (body.velocity.y - host.velocity.y) ** 2) * Math.hypot(body.position.x - host.position.x, body.position.y - host.position.y) / host.mass;
+const [sunHere, jupiterHere] = ["Sun", "Jupiter"].map((name) => sunny.bodies.find((body) => body.name === name));
+const around = (host, far) => addBody(sunny.bodies, pickObject("moon"), { x: host.position.x + far, y: host.position.y }).at(-1);
+check("in a whole system a new body circles the Sun, or a planet right next to it", near(pull(around(sunHere, 2), sunHere), 0.5, 0.01) && near(pull(around(jupiterHere, 0.02), jupiterHere), 0.5, 0.01));
+const hill = Math.hypot(jupiterHere.position.x - sunHere.position.x, jupiterHere.position.y - sunHere.position.y) * Math.cbrt(jupiterHere.mass / (3 * sunHere.mass));
+const kept = [0, 1, 2, 3].every((turn) => {
+  const [dx, dy] = [Math.cos(turn * Math.PI / 2), Math.sin(turn * Math.PI / 2)].map((share) => 0.34 * hill * share);
+  let trio = addBody([sunHere, jupiterHere], pickObject("moon"), { x: jupiterHere.position.x + dx, y: jupiterHere.position.y + dy });
+  for (let i = 0; i < 70000; i += 1) trio = integrateStep(trio, APP_CONFIG.physics).bodies;
+  return Math.hypot(trio[2].position.x - trio[1].position.x, trio[2].position.y - trio[1].position.y) < hill;
+});
+check("Jupiter keeps a new moon for years, and a body too far from it circles the Sun", kept && near(pull(around(sunHere, 2), sunHere), 0.5, 0.01) && near(pull(around(jupiterHere, 0.4 * hill), sunHere), 0.5, 0.01));
+const fleeing = [{ id: "s", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 3, y: 0 } }, { id: "t", mass: 1, position: { x: 40, y: 0 }, velocity: { x: -3, y: 0 } }];
+check("a star on its way out still takes a planet that is close", near(pull(addBody(fleeing, pickObject("mars"), { x: 0, y: 1 }).at(-1), fleeing[0]), 0.5, 0.01));
+const pairOfSuns = [-0.5, 0.5].map((x) => ({ id: `p${x}`, mass: 1, position: { x, y: 0 }, velocity: { x: 0, y: Math.sign(x) * Math.sqrt(0.5) } }));
+const both = { mass: 2, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+check("far from a pair of stars a planet circles both", near(pull(addBody(pairOfSuns, pickObject("mars"), { x: 4, y: 0 }).at(-1), both), 0.5, 0.01));
+const third = placeBody({ bodies: pairOfSuns }, pickObject("the-sun"), { x: 4, y: 0 });
+check("a third star brings a warning, a second one does not", third.crowded && !placeBody({ bodies: sunny.bodies }, pickObject("the-sun"), { x: 4, y: 0 }).crowded);
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name} ${detail}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;

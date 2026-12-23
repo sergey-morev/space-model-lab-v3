@@ -94,7 +94,9 @@ export function initGestures({ canvas, state, view, findBody, edit, select }) {
         if (kind === "add") {
           // One at a time, so dragging empty space moves the map again right away.
           state.ui.adding = false;
-          state.ui.hint = newOrbits ? "So heavy that everything got a new orbit. Throw it in instead, and the orbits break."
+          state.ui.hint = placed?.adrift ? "There is no star here to hold it, so it hardly moves. Place a star with a tap: everything gets an orbit around it."
+            : placed?.crowded ? "Three or more heavy bodies rarely stay together: some will be thrown out, in nature too."
+            : newOrbits ? "So heavy that everything got a new orbit. Throw it in instead, and the orbits break."
             : "Its sliders are in the panel. Press Add body for another one.";
         }
       } else if (kind === "add") {

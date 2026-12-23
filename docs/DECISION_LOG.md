@@ -2470,6 +2470,30 @@ Boundaries:
 
 ---
 
+D-v3-073 - What a new body circles
+
+Status: ACCEPTED
+
+Date: 2026-12-23
+
+Context:
+The owner reported that after a system breaks up, new bodies fly along with the old ones and nothing seems to attract anything. The force was right: every body feels every other one. The start was not. A new body took an orbit around whatever pulled hardest at its place, and with it the speed of a planet that was only flying past. Once the star is gone, planets are too light to move each other visibly.
+
+Decision:
+
+* A light body placed with a tap, or a planet dragged to a new place, circles the body that really holds the place: against everything of similar weight or heavier, and not on its way out of the system, unless the orbit would be fast. Far from a close pair it circles both stars.
+* A planet holds a place within 0.35 of its Hill radius. In our runs Jupiter keeps all 8 of 8 moons up to 0.37, 4 at 0.4 and none from 0.45 on; Shen and Tremaine (2008) find about 0.5 for the best orbits in the same direction. The pair rule, 2.5 times the distance of the two stars, fits circular pairs (Holman and Wiegert 1999: up to about 2.4); long ellipses need more.
+* If nothing holds the place, it moves with the center of mass, so it rests on the map.
+* The page says so when there is no star to hold a new body, and warns when a third heavy body joins.
+
+Boundaries:
+
+* Force, integrator, time step and tolerances are unchanged. Orbits after a heavy newcomer stay as in D-v3-058, with its limit of 0.7.
+* Systems with three or more heavy bodies still lose some, as in nature. A thrown body keeps the speed of the throw.
+* Galaxies and clusters keep their own rule.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2546,3 +2570,4 @@ Accepted:
 * D-v3-070 - The swarm of faint stars by Einstein
 * D-v3-071 - The date of the page under the speed test
 * D-v3-072 - A ring galaxy, hit from above
+* D-v3-073 - What a new body circles

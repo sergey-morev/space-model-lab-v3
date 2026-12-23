@@ -8,7 +8,11 @@ export const MAX_BODIES = 30;
 export const TWIN_OFFSET = 1e-3;
 const ORBIT_MASS_RATIO = 10;
 const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass changes the orbits of everything else
+const CLOSE = 0.35; // share of the Hill radius within which a planet keeps a body placed next to it
 const HELD = 0.7; // share of the Hill radius within which a companion is safe
+const SEEN = 0.2; // a body on its way out keeps company only where an orbit around it is at least this share of its own speed
+const STAR = 0.05; // Suns; lighter bodies move each other too slowly to see on most maps
+const PATIENCE = 60000; // steps for one turn, some 100 seconds at the usual speed
 const WIDE = 2.5; // so many times wider than a pair, an orbit goes around both
 const COLORS = ["#8edbc8", "#8fb7ff", "#ff9d8a", "#d3a6ff", "#b7e07a", "#f5a3cf", "#9ce3f5", "#ffd27a"];
 
@@ -35,6 +39,54 @@ export function circularOrbitVelocity(host, position, mass) {
   const dy = position.y - host.position.y;
   const omega = Math.sqrt(G * (host.mass + mass) / (dx * dx + dy * dy + eps * eps) ** 1.5);
   return { x: host.velocity.x - omega * dy, y: host.velocity.y + omega * dx };
+}
+
+// All bodies as one: their mass in their center of mass.
+function togetherOf(bodies) {
+  const mass = bodies.reduce((sum, body) => sum + body.mass, 0);
+  const middle = (key, axis) => bodies.reduce((sum, body) => sum + body.mass * body[key][axis], 0) / mass;
+  return { mass, position: { x: middle("position", "x"), y: middle("position", "y") }, velocity: { x: middle("velocity", "x"), y: middle("velocity", "y") } };
+}
+
+const apartOf = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// What a light body circles at a place. The strongest pull there is not enough: a planet may just be passing by.
+// It must also hold the place against everything of similar weight or heavier, and must not be on its way out
+// of the system itself, unless the place is so close that the orbit is fast. Two stars close together may hold
+// it as a pair. If nothing holds the place, all bodies together do.
+function holderOf(bodies, position) {
+  if (bodies.length < 2 || bodies.some(isSpread)) return strongestPull(bodies, position);
+  const all = togetherOf(bodies);
+  const holds = (holder, members) => {
+    const far = apartOf(holder.position, position);
+    const others = bodies.filter((body) => !members.includes(body));
+    if (others.some((other) => other.mass >= HEAVY_SHARE * holder.mass && far > CLOSE * apartOf(holder.position, other.position) * Math.cbrt(holder.mass / (3 * other.mass)))) return false;
+    const speed = apartOf(holder.velocity, all.velocity);
+    const pull = others.reduce((sum, other) => sum + other.mass / Math.max(1e-9, apartOf(holder.position, other.position)), 0);
+    return speed * speed / 2 <= pull || Math.sqrt(holder.mass / Math.max(1e-9, far)) >= SEEN * speed;
+  };
+  const strength = (body) => body.mass / Math.max(1e-9, apartOf(body.position, position)) ** 2;
+  const sorted = [...bodies].sort((a, b) => strength(b) - strength(a));
+  const single = sorted.find((body) => holds(body, [body]));
+  if (single) return single;
+  const pair = [...bodies].sort((a, b) => b.mass - a.mass).flatMap((body) => {
+    const inside = bodies.filter((other) => apartOf(other.position, body.position) < apartOf(position, body.position) / WIDE);
+    return inside.length > 1 && holds(togetherOf(inside), inside) ? [togetherOf(inside)] : [];
+  })[0];
+  return pair ?? all;
+}
+
+// Whether a body placed here will hardly be seen to move, because there is no star and everything else is too light or too far.
+function isAdrift(bodies, position, pace) {
+  if (!bodies.length || bodies.some((body) => body.mass >= STAR)) return false;
+  const holder = holderOf(bodies, position);
+  return 2 * Math.PI * Math.sqrt(apartOf(holder.position, position) ** 3 / holder.mass) > PATIENCE * APP_CONFIG.physics.timeStep * pace;
+}
+
+// Whether there are three or more bodies of similar weight: such groups rarely last, on the map and in nature.
+function isCrowded(bodies) {
+  const most = Math.max(...bodies.map((body) => body.mass));
+  return !bodies.some(isSpread) && bodies.filter((body) => body.mass >= HEAVY_SHARE * most).length > 2;
 }
 
 // Gives a body the mass and look of a catalogue object. Position and velocity stay as they are.
@@ -128,7 +180,7 @@ export function addBody(bodies, what, position, velocity = null) {
   const mass = massOf(what);
   // Invisible mass put into a crowd of galaxies holds them as they are.
   if (!velocity && what.kind === "halo" && !bodies.some((item) => item.core)) return [...bodies, createBody(bodies, what, position, { x: 0, y: 0 })];
-  const host = strongestPull(bodies, position);
+  const host = resettles(bodies, what, position) ? strongestPull(bodies, position) : holderOf(bodies, position);
   const added = createBody(bodies, what, position, velocity ?? (host ? circularOrbitVelocity(host, position, mass) : { x: 0, y: 0 }));
   if (velocity || !host || !resettles(bodies, what, position)) return [...bodies, added];
   const drift = driftOf(bodies, [...settle(bodies, host, added), added]);
@@ -140,13 +192,16 @@ export function placeBody(simulation, what, position) {
   const { bodies, crowd, rocks } = simulation;
   const newOrbits = resettles(bodies, what, position);
   const settled = (swarm) => swarm && { ...swarm, points: settlePoints(swarm.points, bodies, what, position) };
-  return { bodies: addBody(bodies, what, position), newOrbits, before: newOrbits ? { ...simulation, crowd: settled(crowd), rocks: settled(rocks) } : simulation };
+  const placed = addBody(bodies, what, position);
+  const light = massOf(what) < STAR;
+  return { bodies: placed, newOrbits, adrift: light && isAdrift(bodies, position, simulation.pace ?? 1), crowded: newOrbits && isCrowded(placed), before: newOrbits ? { ...simulation, crowd: settled(crowd), rocks: settled(rocks) } : simulation };
 }
 
 // A light body dropped near a much heavier one gets a circular orbit there.
 // Bodies of comparable mass keep their velocity.
 export function moveBody(bodies, id, position) {
-  const host = strongestPull(bodies.filter((item) => item.id !== id), position);
+  const others = bodies.filter((item) => item.id !== id);
+  const host = others.length ? holderOf(others, position) : null;
   return bodies.map((item) => {
     if (item.id !== id) return item;
     const orbits = host && host.mass >= ORBIT_MASS_RATIO * item.mass;
