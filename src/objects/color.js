@@ -1,15 +1,14 @@
 const clamp = (value) => Math.round(Math.max(0, Math.min(255, value)));
 const hex = (rgb) => `#${rgb.map((value) => clamp(value).toString(16).padStart(2, "0")).join("")}`;
 
-// Approximate color of a glowing black body (Tanner Helland's fit, 1000-40000 K).
-export function glowColor(kelvin) {
-  const t = Math.max(1000, Math.min(40000, kelvin)) / 100;
-  return hex([
-    t <= 66 ? 255 : 329.7 * (t - 60) ** -0.1332,
-    t <= 66 ? 99.47 * Math.log(t) - 161.12 : 288.12 * (t - 60) ** -0.0755,
-    t >= 66 ? 255 : t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04
-  ]);
-}
+// Color of a glowing black body, computed for this project: Planck's law, seen by the standard eye (CIE 1931),
+// on an sRGB screen, with the brightest channel full. object-check computes it again and compares.
+const GLOW = [
+  [1000, "#ff2f00"], [1150, "#ff4600"], [1350, "#ff5d00"], [1900, "#ff8700"], [2000, "#ff8d15"], [2200, "#ff982f"], [2850, "#ffb463"],
+  [3600, "#ffcb91"], [4500, "#ffdebc"], [5500, "#ffeee1"], [6550, "#fff9ff"], [7850, "#e5e9ff"], [9650, "#d0dbff"], [11900, "#c1d1ff"],
+  [14950, "#b5c9ff"], [24300, "#a6beff"], [40000, "#9fb8ff"]
+];
+export const glowColor = (kelvin) => stopColor(GLOW, kelvin);
 
 // Color between [kelvin, "#rrggbb"] stops.
 export function stopColor(stops, kelvin) {

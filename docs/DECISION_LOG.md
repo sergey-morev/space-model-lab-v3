@@ -2517,6 +2517,30 @@ Boundaries:
 
 ---
 
+D-v3-075 - Published numbers for stars, and our own color of glowing bodies
+
+Status: ACCEPTED
+
+Date: 2026-12-23
+
+Context:
+D-v3-074 named the differences between the star model and published numbers: lives up to 1.5 times too long, heavy stars too small and faint, light ones too large and bright, a red giant too small and hot. The color formula came from a page with an unclear license. The owner asked to take the published numbers and to compute the color ourselves.
+
+Decision:
+
+* Light, size and heat of stars in their prime follow Eker et al. 2018, lives follow Ekstrom et al. 2012, the Sun as a red giant follows Schroder and Smith 2008. TRAPPIST-1 (Agol et al. 2021) guides stars lighter than the published range.
+* Our own steps are named in the code and in docs/SOURCES.md: the published pieces are joined smoothly, the Sun is kept exact, and beyond the published ranges the lines go on.
+* Published values are averages over stars we see. They hold at the Sun's part of life, or at the Sun's age for stars that live longer.
+* The color of a glowing body is a table of 17 colors computed from Planck's law and the standard eye. object-check computes it again.
+
+Boundaries:
+
+* Physics, scenes and tolerances of the checks do not change.
+* The inner heat of Jupiter stays as it is until the paper of Li et al. 2018 itself has been read.
+* Supergiants, remnants and young planets stay as they are. This is still not a stellar evolution code.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2595,3 +2619,4 @@ Accepted:
 * D-v3-072 - A ring galaxy, hit from above
 * D-v3-073 - What a new body circles
 * D-v3-074 - Every claim has a source, and nothing is used without a license
+* D-v3-075 - Published numbers for stars, and our own color of glowing bodies
