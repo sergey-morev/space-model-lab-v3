@@ -218,7 +218,8 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Whole turn of Mercury's orbit | 575.31 arcseconds per century, about 532 of them from the planets | [Park et al., Precession of Mercury's Perihelion from Ranging to the MESSENGER Spacecraft](https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1), 2017 | Search extract or abstract |
 | Turn of the orbit of S2 | About 12 arcminutes each time around; 1.10 +- 0.19 of the value of the theory | [GRAVITY Collaboration, Detection of the Schwarzschild precession in the orbit of the star S2](https://arxiv.org/abs/2004.07187), 2020 | Search extract, and recomputed in einstein-check |
 | Turn of the orbit of the pulsar of Hulse and Taylor | 4.226598 degrees per year | [Kramer, Probing gravitation with pulsars, quoting Weisberg et al. 2010](https://arxiv.org/abs/1211.2457), 2012 | Search extract, and recomputed in einstein-check |
-| Equations of motion for many bodies | First correction between all bodies, Einstein, Infeld and Hoffmann 1938 | [Portegies Zwart et al., Chaos in self-gravitating many-body systems](https://arxiv.org/abs/2109.11012), 2021 | Search extract names the equations. Coefficients checked by conservation of energy and by three published orbits, not line by line |
+| Equations of motion for many bodies | Equation 3.1, energy 3.2a and momentum 3.2b | [Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043](https://arxiv.org/abs/1312.1289), 2014 | Equations read in the arXiv version 3 and compared term by term in einstein-check |
+| The same equations written with accelerations | The form with 7/2 times the acceleration of the other body | [Wikipedia, Einstein-Infeld-Hoffmann equations](https://en.wikipedia.org/wiki/Einstein%E2%80%93Infeld%E2%80%93Hoffmann_equations) | Read and compared term by term in einstein-check |
 
 ## Bent light
 
