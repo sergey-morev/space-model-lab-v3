@@ -3,9 +3,10 @@
 //   da/dt = -(64/5) G^3 m1 m2 (m1 + m2) / (c^5 a^3)
 // Good while they are far apart. The last orbits, the contact distance and the ringing are approximate.
 
+import { HEAVIEST_NEUTRON_STAR } from "../objects/stellar.js";
+
 const HALF_HORIZON_KM = 1.47663; // G M / c^2 for one Sun; the horizon is twice as large
 const NEUTRON_STAR_KM = 12;
-const HEAVIEST_NEUTRON_STAR = 2.2;
 const THROWN_OUT = 0.04; // Suns of glowing debris from two neutron stars; 0.03 to 0.05 were measured in 2017
 const COMPACT = new Set(["black-hole", "neutron", "pulsar", "magnetar"]);
 const SAMPLE_STEPS = 4;

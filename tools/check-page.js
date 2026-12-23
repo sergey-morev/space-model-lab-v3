@@ -335,6 +335,19 @@ async function checkControls(browser, screen, name, folder) {
     const shared = await openPage(browser, screen, address);
     const [there, id] = await shared.run(() => [document.getElementById("footer-bodies").textContent, document.querySelector("button[id^=scene-][aria-pressed=true]")?.id]);
     if (!address.startsWith("#start=") || Number(there) !== bodies || id) failed.push(`a copied link does not open the same start: ${address.slice(0, 20)}, ${there} bodies instead of ${bodies}, tab ${id}`);
+    // The speed test opens other scenes. After it a shared start and a speed chosen by hand come back.
+    const [speed, back] = await shared.run(() => {
+      const slider = document.getElementById("speed-control");
+      slider.value = 4;
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      document.getElementById("speed-test-all").click();
+      window.pump(5);
+      const during = document.getElementById("speed-value").textContent;
+      document.getElementById("speed-close").click();
+      window.pump(2);
+      return [`${during}, ${document.getElementById("speed-value").textContent}`, document.getElementById("footer-bodies").textContent];
+    });
+    if (speed !== "10, 4" || Number(back) !== bodies) failed.push(`after the speed test a shared start is not back: speed ${speed} instead of 10, 4; ${back} bodies`);
     failed.push(...shared.errors);
     await shared.close();
 

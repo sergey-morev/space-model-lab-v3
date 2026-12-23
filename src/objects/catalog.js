@@ -4,7 +4,7 @@ import { FACTS } from "./facts.js";
 import { GALAXIES } from "./galaxies.js";
 import { knownAs } from "./known.js";
 import { SOLAR_SYSTEM } from "./solar-system.js";
-import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
+import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
 // Everything else (current mass, look, texts) is derived by describe().
@@ -40,7 +40,7 @@ const HOT = [[1e5, "#5f74c9"], [1e6, "#bcd6ff"], [1e7, "#f2f8ff"]];
 const HOT_MAGNETAR = [[1e6, "#7c55b8"], [5e6, "#d08bff"], [1e7, "#f0ccff"]];
 
 const compact = (label, stops = HOT) => ({
-  label, mass: [1.2, 2.2], temperature: [1e5, 1e7], sizeOf: () => NEUTRON_STAR_KM / SUN_KM, colorOf: (t) => stopColor(stops, t)
+  label, mass: [1.2, HEAVIEST_NEUTRON_STAR], temperature: [1e5, 1e7], sizeOf: () => NEUTRON_STAR_KM / SUN_KM, colorOf: (t) => stopColor(stops, t)
 });
 
 export const KINDS = Object.freeze({

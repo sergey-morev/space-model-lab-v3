@@ -12,6 +12,7 @@ import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
 import { timePerTick } from "../simulation/clock.js";
+import { recordTrails } from "./trails.js";
 import { shown } from "../simulation/ahead.js";
 import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
@@ -19,14 +20,11 @@ import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
-const TRAIL_LIMIT = 150;
-
 export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio = null, trails = new Map(), picture = false } = {}) {
   const context = canvas.getContext("2d");
   const drawSky = createSky();
   const clear = createBackdrop();
-  let lastTrailStep = -1;
-  let leftBehind = 0; // trails without a body so far
+  const record = recordTrails(trails);
   function pixelRatio() {
     if (fixedRatio) return fixedRatio;
     const cssWidth = canvas.clientWidth || canvas.width || 1;
@@ -48,43 +46,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     });
   }
 
-  function updateTrails(state) {
-    if (state.simulation.stepCount === lastTrailStep) {
-      return;
-    }
-
-    lastTrailStep = state.simulation.stepCount;
-    const limit = state.simulation.trail ?? TRAIL_LIMIT;
-    leaveBehind(state.simulation.bodies);
-
-    for (const body of state.simulation.bodies) {
-      const trail = trails.get(body.id) ?? { points: [] };
-      Object.assign(trail, { color: body.trail ?? body.color ?? "#e6edf5", hole: isHole(body) });
-      trail.points.push({ x: body.position.x, y: body.position.y });
-      if (trail.points.length > limit) trail.points.splice(0, trail.points.length - limit);
-      trails.set(body.id, trail);
-    }
-    // What was left behind goes out from its far end.
-    for (const [id, trail] of trails) {
-      if (!trail.past) continue;
-      trail.points.shift();
-      if (trail.points.length < 2) trails.delete(id);
-    }
-  }
-
-  // Trails of bodies that are gone or were put elsewhere stay on the map until they have gone out.
-  function leaveBehind(bodies) {
-    const places = new Map(bodies.map(({ id, position }) => [id, position]));
-    for (const [id, trail] of [...trails]) {
-      if (trail.past || (places.has(id) && !trail.cut)) continue;
-      trails.delete(id);
-      leftBehind += 1;
-      trails.set(`past ${leftBehind}`, { ...trail, past: true });
-    }
-  }
-
   function drawTrails(state, camera) {
-
     context.save();
     context.lineCap = "round";
     context.lineJoin = "round";
@@ -239,7 +201,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
   function draw(given, camera, overlay = null) {
-    if (!picture && !given.simulation.still) updateTrails(given);
+    if (!picture && !given.simulation.still) record.update(given.simulation);
     const state = { ...given, simulation: shown(given.simulation) };
     const { ahead } = state.simulation;
     const ratio = pixelRatio();
@@ -320,16 +282,5 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, ratio);
   }
 
-  // bodies: those of a map that goes on after an edit, or null for a new one.
-  function resetPresentation(bodies = null) {
-    if (!bodies) trails.clear();
-    for (const { id, position } of bodies ?? []) {
-      const trail = trails.get(id);
-      const last = trail?.points.at(-1);
-      if (last && (last.x !== position.x || last.y !== position.y)) trail.cut = true; // it was put elsewhere
-    }
-    lastTrailStep = -1;
-  }
-
-  return { draw, findBodyAtPoint, resetPresentation, trails };
+  return { draw, findBodyAtPoint, resetPresentation: record.reset, trails };
 }

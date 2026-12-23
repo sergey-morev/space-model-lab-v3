@@ -1,5 +1,6 @@
 import { KINDS, createObject, withMass } from "../objects/catalog.js";
 import { setObject } from "./edit.js";
+import { HEAVIEST_NEUTRON_STAR } from "../objects/stellar.js";
 import { mergedMass, outcome } from "./waves.js";
 
 // What happens to things that come too close to a black hole or a neutron star, in every scene where bodies move (see rules.js).
@@ -11,7 +12,6 @@ const PIECES = 160;
 const MAX_PIECES = 900;
 const FADING = 0.4; // units of time, at the usual clock, in which gas goes out
 const STREAM_STEPS = 9;
-const HEAVIEST_NEUTRON_STAR = 2.2;
 const GIANT = 1e5; // Suns
 const CRUMB = 1e-3; // a giant also swallows compact objects lighter than this share of itself
 

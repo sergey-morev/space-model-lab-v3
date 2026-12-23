@@ -1,3 +1,5 @@
+import { drawChart } from "./chart.js";
+
 // The strip at the bottom of the map: the size of the ring, and how the light of a star behind the lens changes.
 export function initLensPanel(document) {
   const panel = document.getElementById("lens-panel");
@@ -17,19 +19,10 @@ export function initLensPanel(document) {
     if (readout.textContent !== text) readout.textContent = text;
     canvas.hidden = !star;
     if (!star) return;
-    const ratio = window.devicePixelRatio || 1;
-    const [width, height] = [canvas.clientWidth, canvas.clientHeight].map((size) => Math.max(1, Math.round(size * ratio)));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-    const context = canvas.getContext("2d");
-    context.clearRect(0, 0, width, height);
     const last = Math.max(3, lens.history.at(-1)?.time ?? 0);
     const top = lens.history.reduce((most, { light }) => Math.max(most, light), 4);
-    context.beginPath();
-    for (const { time, light } of lens.history) context.lineTo(time / last * width, height * (1 - 0.94 * light / top));
-    context.strokeStyle = "#ffd59a";
-    context.lineWidth = 1.5 * ratio;
-    context.lineJoin = "round";
-    context.stroke();
+    drawChart(canvas, { color: "#ffd59a", line: 1.5 }, (context, width, height) => {
+      for (const { time, light } of lens.history) context.lineTo(time / last * width, height * (1 - 0.94 * light / top));
+    });
   };
 }
