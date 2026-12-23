@@ -181,6 +181,7 @@ export function initControls(options) {
     element("play-icon").toggleAttribute("hidden", !state.ui.paused);
     element("pause-icon").toggleAttribute("hidden", state.ui.paused);
     text("speed-value", state.ui.speed);
+    for (const [id, value] of [["speed-control", state.ui.speed], ["rocks-level", simulation.many]]) if (element(id).value !== String(value)) element(id).value = String(value);
     text("zoom-value", zoom);
 
     text("metric-energy", formatScientific(diagnostics.current?.totalEnergy, 10));

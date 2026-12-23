@@ -27,13 +27,15 @@ import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
-import { initSpeedPanel } from "./ui/speed-panel.js";
+import { countText, initSpeedPanel } from "./ui/speed-panel.js";
+import { initSpeedTable } from "./ui/speed-table.js";
 import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
 import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
+import { SPEED, createSpeedSeries } from "./app/speed-series.js";
 import { createSpeedometer } from "./app/speedometer.js";
 import { createSwitches } from "./app/switches.js";
 import { createView } from "./app/view.js";
@@ -392,6 +394,39 @@ initMoreMenu(document);
 
 const speedometer = createSpeedometer(APP_CONFIG.simulation);
 const updateSpeedPanel = initSpeedPanel(document);
+let beforeTests = null; // what to bring back after the tests
+const speedSeries = createSpeedSeries({
+  apply(test) {
+    [lateFrames, warned] = [0, false];
+    Object.assign(state.ui, { solver: test.solver, speed: SPEED, paused: false });
+    state.simulation.many = test.many;
+    loadScene(test.scene);
+    speedometer.clear();
+  },
+  holds: (test) => state.simulation.presetId === test.scene && state.simulation.solver === test.solver && state.simulation.many === test.many
+    && state.ui.speed === SPEED && !state.ui.paused && !state.simulation.edited && !state.simulation.twin && !gestures.holdsBody(),
+  describe: () => countText(state.simulation),
+  restore() {
+    const { ui, many, scene, edited, own } = beforeTests;
+    state.simulation.many = many;
+    Object.assign(state.ui, ui);
+    if (scene !== "shared-link" || !loadLink()) loadScene(scene);
+    if (edited && scene !== "shared-link") {
+      state.simulation.edited = true;
+      begin(own.bodies, own.twin, own);
+      view.fit();
+    }
+  }
+});
+const updateSpeedTable = initSpeedTable(document, {
+  onRun() {
+    const { solver, speed, paused } = state.ui;
+    const { many, presetId, edited } = state.simulation;
+    beforeTests = { ui: { solver, speed, paused }, many, scene: presetId, edited, own: start };
+    speedSeries.start();
+  },
+  onClose: speedSeries.close
+});
 
 const sound = createSound();
 const updateSolverGuide = initSolverGuide(document, SOLVERS);
@@ -487,8 +522,12 @@ function frame(nowMs) {
   measuring.follow();
   updateMeasurePanel();
   updateSolverGuide(state.simulation);
-  if (!state.ui.speedTest) speedometer.clear();
-  updateSpeedPanel(state, state.ui.speedTest ? speedometer.frame(nowMs, { ticks: kept, physics: computed - begun, drawing: drawn - computed }) : null, sceneName());
+  const testing = speedSeries.state().running;
+  if (!state.ui.speedTest && !testing) speedometer.clear();
+  const reading = state.ui.speedTest || testing ? speedometer.frame(nowMs, { ticks: kept, physics: computed - begun, drawing: drawn - computed }) : null;
+  updateSpeedPanel(state, reading, sceneName());
+  speedSeries.frame(nowMs, reading);
+  updateSpeedTable(speedSeries.state());
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
   objectPanel.offer(state.simulation);
@@ -503,10 +542,12 @@ function frame(nowMs) {
 }
 
 state.ui.paused = reducedMotion;
-state.ui.speedTest = new URLSearchParams(location.search).has("speed");
+const askedTest = new URLSearchParams(location.search).get("speed"); // ?speed shows the numbers, ?speed=all runs all tests
+state.ui.speedTest = askedTest !== null && askedTest !== "all";
 view.resize();
 if (!loadLink()) {
   loadScene(SCENES[0].id);
 }
+if (askedTest === "all") document.getElementById("speed-test-all").click();
 window.addEventListener("hashchange", loadLink);
 requestAnimationFrame(frame);
