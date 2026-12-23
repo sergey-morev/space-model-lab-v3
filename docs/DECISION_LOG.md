@@ -2394,6 +2394,33 @@ Boundaries
 
 ---
 
+D-v3-070 - The swarm of faint stars by Einstein
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+Einstein's correction left out all weightless points (D-v3-065). The owner wanted the swarm around the black hole of our Galaxy to follow it, provided that speed is measured on a phone first. It was: in all five cases of D-v3-069 a recent iPhone showed 60 frames per second and was busy for less than a fifth of the time.
+
+Decision
+
+* Where Einstein's correction is chosen, the faint stars around a giant black hole feel it. The law for a weightless point is a second function in einstein.js, compared in einstein-check.js with the one for bodies.
+* In the crowd of stars this cannot be seen: an orbit there turns by less than one degree each time around. The page says so.
+* In Rosette 192 faint stars are strung along four orbits that point the same way at first. The inner ones turn faster, so the four fan out. By Newton they keep their direction.
+* The stars of a string are placed along the orbit that the chosen law gives, found by following one star around once. Placed by Newton's ellipse, the strings would dissolve. A change of the law strings them anew.
+* The swarm is computed without making new lists at every step, which halves its cost by Newton.
+* The speed test has a sixth case, the crowd of stars by Einstein.
+
+Boundaries
+
+* The four orbits and their stars are invented. No star is known so close to the hole.
+* Asteroids, stars of galaxies, gas and debris follow Newton as before. The swarm feels only bodies of at least 100,000 Suns and pulls nothing.
+* The strings turn 1 to 2 percent faster than the formula of 1915 gives, because that formula is itself a first approximation.
+* The accepted core, its presets and all tolerances are unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2467,3 +2494,4 @@ Accepted:
 * D-v3-067 - Measuring by hand, and a menu for rarer buttons
 * D-v3-068 - Speed test on the map
 * D-v3-069 - All speed tests in one go
+* D-v3-070 - The swarm of faint stars by Einstein

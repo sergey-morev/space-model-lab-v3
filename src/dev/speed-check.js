@@ -66,9 +66,9 @@ function series({ gap = 20, disturb = () => ({}) } = {}) {
 }
 {
   const { log, now, rows, stopped } = series();
-  check("five cases in order, then the page is brought back", `${log}` === `${[...CASES.map(({ name }) => name), "restored"]}` && !stopped && rows.length === CASES.length);
+  check("all cases in order, then the page is brought back", `${log}` === `${[...CASES.map(({ name }) => name), "restored"]}` && !stopped && rows.length === CASES.length);
   check("every row holds the numbers of its own case", rows.every((row, i) => row.name === CASES[i].name && near(row.physics, i + 1) && near(row.rate, 50)));
-  check("it takes about half a minute", now > 24000 && now < 32000, `${(now / 1000).toFixed(0)} s`);
+  check("it takes about half a minute", now > 24000 && now < 36000, `${(now / 1000).toFixed(0)} s`);
   const hidden = series({ disturb: (frame) => (frame === 400 ? { hidden: 60000 } : {}) });
   check("a tab hidden for a minute does not spoil a row", hidden.rows.length === CASES.length && hidden.rows.every(({ longest }) => near(longest, 20)));
   const touched = series({ disturb: (frame) => ({ touched: frame === 400 }) });

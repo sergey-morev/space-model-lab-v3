@@ -263,10 +263,11 @@ export const REAL_SYSTEMS = [
   {
     id: "rosette", group: "core", au: 0.3, watch: "star", solver: "einstein", trail: 4000, calm: 1e6,
     tides: { radius: 5, inner: 2.4, sink: 0.012 },
-    hint: "An orbit that never closes. Choose Newton, precise and it becomes a plain ellipse.",
-    about: "What Einstein does to an orbit, seen with the eye. An invented star circles the black hole of our Galaxy 70 times closer than S2, at up to 13% of the speed of light. Each time around, its orbit turns by about six degrees. The speed of light is the real one, nothing is exaggerated but the place of the star. This close the first correction is itself off by a few percent. The hole is drawn much larger than it is. No star is known on such an orbit.",
+    crowd: { rings: [8, 11, 14.5, 18].map((size) => ({ count: 48, size: size / 0.3, e: 0.55, turn: 0.5 })) },
+    hint: "Orbits that never close. Choose Newton, precise and they become plain ellipses.",
+    about: "What Einstein does to an orbit, seen with the eye. An invented star circles the black hole of our Galaxy 70 times closer than S2, at up to 13% of the speed of light. Each time around, its orbit turns by about six degrees. The faint stars are strung along four more orbits, all pointing the same way at first. The closer to the hole, the faster an orbit turns, so the four fan out; by Newton they would point the same way for ever. The speed of light is the real one, nothing is exaggerated but the places of the stars. This close the first correction is itself off by a few percent. The hole is drawn much larger than it is. No star is known on such an orbit.",
     source: ["GRAVITY Collaboration 2020, the orbit of S2 turns", arxiv("2004.07187")],
-    note: "The black hole has its published mass. The star and its orbit are invented.",
+    note: "The black hole has its published mass. The stars and their orbits are invented.",
     bodies: orbit(0.3, body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }), body("star", "Invented star", "star", { mass: 1, life: 0.4 }), { days: periodDays(0.3, 15 / 0.3, 4.3e6), e: 0.7, angle: 0.5 })
   },
   {
@@ -275,7 +276,7 @@ export const REAL_SYSTEMS = [
     tides: { radius: 2.2, inner: 0.9, sink: 0.012 }, // S14 has to get through
     crowd: { count: 320, reach: 420 }, names: ["hole", "s2", "s14"],
     hint: "Sixteen real stars and a swarm of faint ones. Delete the black hole and see who stays.",
-    about: "The stars with names follow their published orbits. S14 dives to about 57 times the distance from the Earth to the Sun and rushes past at almost 4% of the speed of light. Most of the bright ones are young and blue, S21, S24 and S38 are old and red. The small points stand for old faint stars, which crowd toward the hole. Real orbits are tilted in all directions; here they lie flat, and where each star starts, which way it goes and the number of points are invented.",
+    about: "The stars with names follow their published orbits. S14 dives to about 57 times the distance from the Earth to the Sun and rushes past at almost 4% of the speed of light. Most of the bright ones are young and blue, S21, S24 and S38 are old and red. The small points stand for old faint stars, which crowd toward the hole. Real orbits are tilted in all directions; here they lie flat, and where each star starts, which way it goes and the number of points are invented. With Einstein's correction every orbit turns, but here by less than one degree each time around, too little for the eye: Rosette shows it.",
     source: ["Gillessen et al., 2017", arxiv("1611.09144")],
     bodies: crowdOfStars()
   }

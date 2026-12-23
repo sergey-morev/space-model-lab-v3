@@ -362,6 +362,11 @@ const controls = initControls({
       state.simulation.rocks = rocksFor(state.simulation);
       news.forgetShower();
     },
+    restring() {
+      if (!state.simulation.crowded?.rings) return;
+      start = { ...start, crowd: crowdFor({ ...state.simulation, bodies: start.bodies }) };
+      state.simulation.crowd = crowdFor(state.simulation);
+    },
     loadChanged() {
       [lateFrames, warned] = [0, false];
     }
