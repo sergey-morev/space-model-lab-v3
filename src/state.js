@@ -27,6 +27,8 @@ export function createAppState() {
       crowded: null, // number and reach of faint stars around the giant black hole
       crowd: null, // these stars, see crowd.js
       names: null, // ids of the bodies with a name on the map; null means all
+      solver: "newton", // how gravity is computed, see physics/solvers
+      solvable: true, // whether this map lets one choose
       many: 1, // how many times the usual number of asteroids; 0 for none
       moony: false, // whether moons may be drawn on this map
       moonClock: 0, // days the moons have moved

@@ -2207,6 +2207,32 @@ Boundaries
 
 ---
 
+D-v3-062 - Ways to compute gravity, first stage: precise Newton
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked for Einstein's physics in stages, on switches, in modules that can be taken out again. In the Solar System scene the accepted core turns the orbit of Mercury by about 133 degrees per century; Einstein's effect is 43 arcseconds. A more exact Newton has to come first.
+
+Decision
+
+* Each way to compute gravity is one file in src/physics/solvers with the same fields. Taking it out of the list in index.js takes it out of the sandbox.
+* The accepted core stays the default and is not changed; the check compares it bit for bit.
+* The second way is Newton without softening, with the composition of order eight by Kahan and Li (1997) and shorter steps in close encounters. Mercury then turns by less than 0.01 arcseconds per century.
+* The page says for each way what it does, what it is for, what it cannot do and what it costs. The words live in the file of the solver.
+* solvers-check.js is the sixteenth check.
+
+Boundaries
+
+* No relativity yet: D-v3-008 stays in force. The next stage needs a decision of its own.
+* Asteroids and other dots, galaxies and clusters keep their simple force. Waves and tides act as before, on top.
+* Direct hits stay beyond both ways. A step is cut into 64 pieces at most.
+* A shared link does not carry the choice.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2272,3 +2298,4 @@ Accepted:
 * D-v3-059 - Every scene has its own reason
 * D-v3-060 - Asteroids and meteors
 * D-v3-061 - Switches for moons, asteroids and sizes
+* D-v3-062 - Ways to compute gravity, first stage: precise Newton

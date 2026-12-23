@@ -1,5 +1,5 @@
 import { APP_CONFIG } from "./config.js";
-import { integrateStep } from "./physics/integrator.js";
+import { SOLVERS, solverOf } from "./physics/solvers/index.js";
 import { resetSimulation } from "./simulation/reset.js";
 import { stepSimulation } from "./simulation/step.js";
 import { createTickClock, stepsPerTick } from "./simulation/clock.js";
@@ -27,6 +27,7 @@ import { drawPicture, savePicture } from "./ui/picture.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
+import { initSolverGuide } from "./ui/solver-guide.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 
 const MIN_SPEED = 1;
@@ -66,7 +67,7 @@ const viewport = () => ({ width: canvas.width, height: canvas.height });
 const clampZoom = (zoom) => Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, zoom));
 
 function snapshotOf(bodies) {
-  const snapshot = createInvariantSnapshot(bodies);
+  const snapshot = createInvariantSnapshot(bodies, { softeningLength: solverOf(state.simulation).softeningLength });
   if (state.simulation.clusters) snapshot.totalEnergy = clusterEnergy(bodies);
   snapshot.relativeMotionByBodyId = computeRelativeMotion(bodies);
   return snapshot;
@@ -368,7 +369,7 @@ function forecast(bodies, id) {
   let future = bodies;
   const dt = APP_CONFIG.physics.timeStep * (state.simulation.waves ? 1 : paceOf(bodies, state.simulation.calm, state.simulation.heavy, state.simulation.quick));
   for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-    future = state.simulation.clusters ? moveCluster(future, dt) : integrateStep(future, { dt }).bodies;
+    future = state.simulation.clusters ? moveCluster(future, dt) : solverOf(state.simulation).step(future, dt);
     if (state.simulation.waves) future = radiate(future, dt, state.simulation.waves.config).bodies;
     if (step % 10 === 0) {
       path.push(future[index].position);
@@ -396,7 +397,7 @@ function advance(steps) {
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
-      state.simulation.twin = integrateStep(state.simulation.twin, { dt: APP_CONFIG.physics.timeStep * state.simulation.pace }).bodies;
+      state.simulation.twin = solverOf(state.simulation).step(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace);
     }
     // A slow device runs slower instead of freezing; physics steps are never enlarged.
     late = performance.now() > deadline;
@@ -405,7 +406,7 @@ function advance(steps) {
   lateFrames = late ? lateFrames + 1 : 0;
   if (lateFrames > 40 && !warned) {
     warned = true;
-    state.ui.hint = state.simulation.rocks ? "This device cannot keep up, so time runs slower. Fewer asteroids or a lower speed help." : "This device cannot keep up, so time runs slower than the speed says.";
+    state.ui.hint = state.simulation.rocks ? "This device cannot keep up, so time runs slower. Fewer asteroids, a simpler gravity or a lower speed help." : "This device cannot keep up, so time runs slower than the speed says.";
   }
   const merged = state.simulation.waves?.merged;
   if (merged !== mergedBefore) {
@@ -585,6 +586,13 @@ const controls = initControls({
     showering = false;
     state.ui.hint = simulation.many > 1 ? "Five times as many. If time slows down, this device needs fewer." : simulation.many ? "The usual number of asteroids." : "Without asteroids the page has far less to compute.";
   },
+  onSolver(id) {
+    state.simulation.solver = id;
+    [lateFrames, warned] = [0, false];
+    restartDrift();
+    const { name, price } = SOLVERS.find((solver) => solver.id === id);
+    state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. More in the panel: How gravity is computed.`;
+  },
   onToggleTwin() {
     begin(state.simulation.bodies, !state.simulation.twin);
   },
@@ -608,6 +616,7 @@ const controls = initControls({
 });
 
 const sound = createSound();
+initSolverGuide(document, SOLVERS);
 const updateWavePanel = initWavePanel(document, sound);
 const updateLensPanel = initLensPanel(document);
 

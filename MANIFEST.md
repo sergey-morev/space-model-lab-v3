@@ -247,6 +247,11 @@ Simulation
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
+* src/physics/solvers/index.js - list of the ways to compute gravity authorized by D-v3-062.
+* src/physics/solvers/newton.js - the accepted core as one of them authorized by D-v3-062.
+* src/physics/solvers/precise.js - precise Newtonian solver authorized by D-v3-062.
+* src/ui/solver-guide.js - explanation of the ways on the page authorized by D-v3-062.
+* src/dev/solvers-check.js - headless check of the ways to compute gravity authorized by D-v3-062.
 * src/simulation/moons.js - drawn moons of the planets authorized by D-v3-061.
 * src/render/moons-view.js - where moons are drawn authorized by D-v3-061.
 * src/render/proportions.js - sizes in proportion authorized by D-v3-061.

@@ -61,6 +61,9 @@ jobs:
       - name: Moons, sizes and switches
         if: ${{ !cancelled() }}
         run: node src/dev/moons-check.js
+      - name: Ways to compute gravity
+        if: ${{ !cancelled() }}
+        run: node src/dev/solvers-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js

@@ -24,6 +24,7 @@ export function initControls(options) {
     onToggleSizes,
     onMoons,
     onMany,
+    onSolver,
     onShare,
     onSavePicture
   } = options;
@@ -103,7 +104,7 @@ export function initControls(options) {
       updateInspector();
     });
   }
-  for (const [id, handler] of [["moons-level", onMoons], ["rocks-level", onMany]]) {
+  for (const [id, handler] of [["moons-level", onMoons], ["rocks-level", onMany], ["gravity-solver", onSolver]]) {
     element(id).addEventListener("change", () => {
       handler(element(id).value);
       updateInspector();
@@ -146,6 +147,7 @@ export function initControls(options) {
     element("toggle-zone").disabled = !simulation.lightAu;
     // Switches appear where they have something to switch.
     element("moons-level").hidden = !(simulation.moony && hasMoons(simulation.bodies));
+    element("gravity-solver").hidden = !simulation.solvable;
     element("rocks-level").hidden = !simulation.rocky;
     element("toggle-sizes").hidden = !simulation.sizable;
     element("toggle-sizes").setAttribute("aria-pressed", String(Boolean(state.ui.sizes)));
