@@ -107,6 +107,18 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Crab expansion | Speed over 25 years of Hubble pictures | [NASA, Hubble revisits the Crab Nebula](https://science.nasa.gov/missions/hubble/nasas-hubble-revisits-crab-nebula-to-track-25-years-of-expansion/) | Search extract or abstract |
 | Crab by Webb | Pulsar inside the wreck | [ESA, Webb sees Crab Nebula in new light](https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light), 2023 | Search extract or abstract |
 | Ring Nebula | About 6,000 years, 20 to 30 km/s | [The Structure of the Molecular Envelope of the Ring Nebula (NGC 6720)](https://arxiv.org/abs/2501.12223), 2025 | Search extract or abstract |
+| Orion Nebula, its bubble | About 4 parsecs wide, 13 km/s, a shell of 2,600 Suns | [Pabst et al., Disruption of the Orion molecular core 1 by wind from the massive star Theta-1 Orionis C](https://arxiv.org/abs/1901.04221), 2019 | Search extract; the age of 90,000 years is computed here |
+| Theta-1 Orionis C | 38 and 9 Suns | [Max Planck Society, In the heart of the Orion Nebula](https://www.mpg.de/594617/pressRelease200904021), 2009 | Search extract |
+| Discs in the Orion Nebula | 178 bright and 36 dark discs | [Ricci et al., The HST/ACS Atlas of Protoplanetary Disks in the Great Orion Nebula](https://arxiv.org/abs/0808.3336), 2008 | Search extract or abstract |
+| Distance of the Orion Nebula | About 1,300 light-years | [NASA, Hubble images of discs in the Orion Nebula](https://science.nasa.gov/?p=891066) | Search extract |
+| Pillars of Creation, loss of gas | 70 of about 200 Suns in a million years, gone in 3 million years | [McLeod et al., The Pillars of Creation revisited with MUSE](https://arxiv.org/abs/1504.03323), 2015 | Search extract or abstract |
+| Pillars of Creation, slower loss | About 20 Suns in a million years | [McLeod et al., second study of pillars](https://arxiv.org/abs/1608.00005), 2016 | Search extract |
+| Pillars of Creation, height and distance | About 5 light-years, 6,500 light-years away | [NASA, Pillars in the Eagle Nebula from Hubble](https://svs.gsfc.nasa.gov/cgi-bin/details.cgi?aid=30774), 2014 | Search extract |
+| Tarantula, distance and rank | 161,000 light-years, largest birthplace of stars in the Local Group | [ESA, Webb captures a cosmic tarantula](https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula), 2022 | Search extract |
+| Tarantula, width | About 650 light-years; other sources give 600 to more than 1,000 | [NASA, Hubble Probes Interior of Tarantula Nebula](https://science.nasa.gov/missions/hubble/hubble-probes-interior-of-tarantula-nebula/) | Search extract |
+| Tarantula, speed | The halo grows at about 50 km/s | [Redman et al., High speed outflows driven by the 30 Doradus starburst](https://arxiv.org/abs/astro-ph/0308213), 2003 | Search extract, which cites older work |
+| Cluster R136 | 1.5 (+0.3, -0.7) million years old | [Crowther et al., The R136 star cluster dissected with Hubble Space Telescope/STIS](https://arxiv.org/abs/1603.04994), 2016 | Search extract or abstract |
+| Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Search extract |
 
 ## Telescopes
 
@@ -185,6 +197,8 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Slow speeds | From 10 down each notch is almost twice as slow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Bent light on other maps | The ring is 3.4 times the drawn size of the hole, far larger than in nature | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Sky behind a lens | The galaxy, the star and their sizes are painted by hand; both giant pairs and how closely the lone hole passes are invented | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Faint stars in the crowd | 320 points; their number, places and directions, and where the sixteen named stars start | None: chosen for the sandbox | Stated in the sandbox or its documents |

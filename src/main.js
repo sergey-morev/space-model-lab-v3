@@ -226,8 +226,8 @@ function fitCamera(view) {
   }
   const { bodies } = state.simulation;
   const center = state.diagnostics.current?.barycenter;
-  // With a lens the middle of the map is the thing behind it, wherever the masses are.
-  state.camera.center = center?.finite && !state.simulation.lens ? { x: center.x, y: center.y } : { x: 0, y: 0 };
+  // With a lens or a nebula the middle of the map is the thing behind it, wherever the masses are.
+  state.camera.center = center?.finite && !state.simulation.lens && !state.simulation.nebula ? { x: center.x, y: center.y } : { x: 0, y: 0 };
   const reach = Math.max(0.5, ...bodies.map((body) =>
     Math.hypot(body.position.x - state.camera.center.x, body.position.y - state.camera.center.y)));
   state.camera.zoom = clampZoom(CAMERA_FIT_MARGIN * Math.min(
@@ -581,8 +581,9 @@ const objectPanel = initObjectPanel({
   onSlide(name, fraction) {
     const id = state.ui.selectedBodyId;
     if (name === "life") life = null;
-    if (name === "life" && id && state.simulation.nebula) {
-      setNebulaYears(yearsOf(objectOf(id), fraction)); // the dead star and its cloud have one age
+    const years = name === "life" && id && state.simulation.nebula ? yearsOf(objectOf(id), fraction) : null;
+    if (years !== null) {
+      setNebulaYears(years); // a dead star and its cloud have one age
       return;
     }
     changeObject(id, setSlider(objectOf(id), name, fraction));

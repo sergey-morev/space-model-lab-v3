@@ -24,6 +24,10 @@ export const SCIENCE = Object.freeze([
   ["Nebulae", [
     ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1140 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
     ["Ring Nebula", "Gas that a dying star like the Sun let go of about 6,000 years ago. It moves at 20 to 30 km/s and glows in the ultraviolet light of the hot core.", ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")]],
+    ["Orion Nebula", "The wind of one heavy star has blown a bubble about 13 light-years wide into the cloud. It moves 2,600 Suns of gas at 13 km/s and keeps new stars from forming there.", ["Pabst et al., 2019", arxiv("1901.04221")]],
+    ["Planets being born", "Hubble has found more than 200 discs of gas and dust around young stars in the Orion Nebula. Planets may form in them, if the light of the heavy stars does not boil the discs away first.", ["Ricci et al., 2008", arxiv("0808.3336")]],
+    ["Pillars of Creation", "Towers of cold gas in the Eagle Nebula, 6,500 light-years away. Stars form inside, while the light of others boils the gas away. Two estimates of the same team differ: 3 or 10 million years are left.", ["McLeod et al., 2016", arxiv("1608.00005")]],
+    ["Tarantula Nebula", "The largest birthplace of stars in our group of galaxies lies in the Large Magellanic Cloud. The cluster in its middle is only about 1.5 million years old and holds nine stars of more than 100 Suns.", ["Crowther et al., 2016", arxiv("1603.04994")]],
     ["Two ways to go", "A supernova throws gas out at thousands of kilometers per second. A star like the Sun lets it go at tens. Both return new elements to space, for the next stars and planets.", ["Hubble revisits the Crab, NASA", "https://science.nasa.gov/missions/hubble/nasas-hubble-revisits-crab-nebula-to-track-25-years-of-expansion/"]]
   ]],
   ["Giants", [

@@ -1,5 +1,6 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
+import { drawBirthplace } from "./gas.js";
 import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
 import { drawZone } from "./zone.js";
@@ -577,7 +578,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const { nebula, time } = state.simulation;
     if (nebula) {
       const center = worldToScreen({ x: 0, y: 0 }, renderCamera, { width: canvas.width, height: canvas.height });
-      drawNebula(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
+      (NEBULAE[nebula].gas ? drawBirthplace : drawNebula)(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
     }
     if (state.ui.zone && state.simulation.lightAu) {
       drawZone(context, state.simulation.bodies, state.simulation.lightAu, renderCamera, { width: canvas.width, height: canvas.height }, pixelRatio());

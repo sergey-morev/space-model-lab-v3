@@ -2084,6 +2084,31 @@ Boundaries
 
 ---
 
+D-v3-057 - Three nebulae where stars are born
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The Nebulae tab held two clouds left by dying stars. The owner chose clouds where stars are born, and one of another galaxy.
+
+Decision
+
+* Orion Nebula and Tarantula are bubbles blown by a steady wind, which grow as time to the power 0.6. Their size and speed today are published; their ages are results: about 90,000 years and 1.2 million years. The second fits the published age of the cluster inside.
+* The Pillars of Creation start today and wear away by the published loss of gas, in about 3 million years.
+* The pictures are computed from noise (gas.js) and hold no parts of real photographs.
+* A living star in the middle keeps its age while the cloud changes; a dead one ages with its cloud as before.
+
+Boundaries
+
+* All threads and small stars are invented, and young stars do not move.
+* The Pillars sink evenly from their tips. A later study of the same team gives a rate three times slower; the scene says so.
+* One star of 60 Suns stands for the cluster R136, because the slider for stars ends there. Theta-1 Orionis C is a pair, drawn as one star.
+* Published widths of the Tarantula differ from 600 to more than 1,000 light-years; 650 is used.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2144,3 +2169,4 @@ Accepted:
 * D-v3-054 - A crowd of stars around the giant black hole
 * D-v3-055 - Light bent by a black hole
 * D-v3-056 - Slow speeds and separate sliders
+* D-v3-057 - Three nebulae where stars are born

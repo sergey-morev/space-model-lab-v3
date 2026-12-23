@@ -170,8 +170,13 @@ const meet = 2026 - NEBULAE.crab.radius(NEBULAE.crab.today) * 299792.458 / crabS
 check("Crab: threads traced back meet in about 1140", Math.abs(meet - 1140) < 2, meet.toFixed(0));
 const ringLength = 2 * NEBULAE.ring.radius(NEBULAE.ring.today);
 check("Ring: about one light-year long today", ringLength > 0.8 && ringLength < 2, ringLength.toFixed(2));
-check("nebulae grow all the time and always have a story", Object.entries(NEBULAE).every(([kind, { end, radius }]) =>
-  Array.from({ length: 100 }, (_, i) => i / 99 * end).every((years) => storyAt(kind, years) && radius(years + 1) > radius(years))));
+check("nebulae grow all the time, the Pillars shrink, and all have a story", Object.entries(NEBULAE).every(([kind, { end, radius, shrinks }]) =>
+  Array.from({ length: 100 }, (_, i) => i / 99 * end).every((years) => storyAt(kind, years) && (shrinks ? radius(years) > radius(years + 1) || years + 1 > end : radius(years + 1) > radius(years)))));
+// Size and speed of these two are inputs, their ages are results.
+check("Orion: 13 km/s today, and the wind needs 80,000 to 100,000 years", Math.abs(speedKmS("orion", NEBULAE.orion.today) - 13) < 0.01 && NEBULAE.orion.today > 8e4 && NEBULAE.orion.today < 1e5, NEBULAE.orion.today.toFixed(0));
+check("Tarantula: its age fits the 1.5 (+0.3, -0.7) million years of its cluster", Math.abs(speedKmS("tarantula", NEBULAE.tarantula.today) - 50) < 0.01 && NEBULAE.tarantula.today > 0.8e6 && NEBULAE.tarantula.today < 1.8e6, `${(NEBULAE.tarantula.today / 1e6).toFixed(2)} million years`);
+check("Pillars: gone in about 3 million years", Math.abs(NEBULAE.pillars.end / 3e6 - 1) < 0.1 && NEBULAE.pillars.radius(NEBULAE.pillars.end) === 0, (NEBULAE.pillars.end / 1e6).toFixed(2));
+check("living stars in a nebula stay as they are", ageCenter(scene("orion").bodies, 1e5) === scene("orion").bodies);
 const aged = ageCenter(scene("crab").bodies, 972)[0];
 check("the Crab pulsar is as old as its cloud", /97\d years old|970 years old/.test(describe(aged.object).ageText), describe(aged.object).ageText);
 

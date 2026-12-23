@@ -244,6 +244,7 @@ Simulation
 * src/render/zone.js - drawing of the habitable zone authorized by D-v3-048.
 * src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
+* src/render/gas.js - drawings of clouds where stars are born authorized by D-v3-057.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
 * src/simulation/discs.js - stars, slowing and merging of galaxies authorized by D-v3-052.
 * src/simulation/lens.js - light bent by masses authorized by D-v3-055.
