@@ -1909,6 +1909,75 @@ Boundaries
 
 ---
 
+D-v3-050 - Comets with tails that follow starlight
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner chose comets as the next step, with 67P/Churyumov-Gerasimenko and 3I/ATLAS.
+
+Decision
+
+* A comet is a catalogue object like any other: it can be added in every scene where bodies move, has sliders, a card in the field guide and a place among all objects.
+* Starlight sets its temperature, as for planets, with a surface as dark as coal. Temperature decides how much ice turns into gas, and so the length of the tails. Gas points straight away from the light, dust lags behind the motion.
+* The scene Comets shows 67P on its ellipse and 3I/ATLAS on its open path. Scene-check compares the size and period of the orbit, the closest distances and the speed far from the Sun with the published values.
+
+Boundaries
+
+* Gravity stays Newtonian. The push of escaping gas and the loss of mass are left out.
+* The length of the tails is drawn, not to scale. The mass of 3I/ATLAS is a guess from its size and the density of 67P.
+* Orbits are drawn flat and positions do not match any date.
+
+---
+
+D-v3-051 - The Solar System and its bodies as objects
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked for our own Solar System, for its bodies in Add body on every tab where they fit, and for a record of all sources.
+
+Decision
+
+* Fourteen known bodies join the catalogue: the Sun, eight planets, the Moon, Ceres, Pluto, Halley's comet and 67P. They are ordinary objects with sliders that also keep their name, color and story, on the map and in shared links.
+* The scene Solar System shows the planets, Ceres, Pluto and Halley's comet on orbits of published size and shape. Scene-check compares sizes and periods with the published ones. The gallery Sun and planets shows all fourteen side by side.
+* docs/SOURCES.md lists where numbers and claims come from, how each was checked, and which values are our own choices. A new number with a source adds its row there.
+
+Boundaries
+
+* The Moon has no orbit of its own in a scene: at these scales it is too close to Earth for the softened force.
+* Orbits are drawn flat, bodies far too big, and positions do not match any date.
+
+---
+
+D-v3-052 - Galaxies as a world of their own
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner chose galaxies as the next direction, in a place of their own, because planets make no sense at that scale.
+
+Decision
+
+* The last group of tabs holds galaxies. One unit is 50,000 light-years. The list of Add body offers only galaxies there, and no galaxies elsewhere. The rule and its reason are in rules.js.
+* The method is that of Toomre and Toomre (1972): each galaxy is a heavy center under the usual force and integrator, and its stars are weightless points that feel all centers but not each other.
+* Overlapping galaxies slow each other down, and two that are close and bound become one. The energy taken away is counted, so the accuracy readout stays meaningful.
+* galaxies-check.js tests that a lone galaxy keeps its shape, that a disc turning along with a flyby loses more stars than one turning against it, that energy and momentum add up, and that mergers follow a first pass.
+
+Boundaries
+
+* The physics files, the time step and the tolerances are unchanged. Galaxies use the slower clock of D-v3-046.
+* No gas, no dark matter halo, no tilt: everything is flat. The strength of the slowing, the moment of merging, the paths and some masses are our choices and are marked so.
+* Head-on rings such as the Cartwheel and clusters of galaxies are not included.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -1962,3 +2031,6 @@ Accepted:
 * D-v3-047 - Nebulae that grow with the years
 * D-v3-048 - Starlight warms planets; the habitable zone
 * D-v3-049 - The same rules in every scene; tabs ordered by scale
+* D-v3-050 - Comets with tails that follow starlight
+* D-v3-051 - The Solar System and its bodies as objects
+* D-v3-052 - Galaxies as a world of their own

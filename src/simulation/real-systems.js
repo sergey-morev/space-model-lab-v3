@@ -1,4 +1,6 @@
-import { KINDS, createObject } from "../objects/catalog.js";
+import { KINDS, PALETTE, createObject } from "../objects/catalog.js";
+import { AGING, settledLife } from "../objects/aging.js";
+import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
 
@@ -52,19 +54,60 @@ export function orbit(au, inner, outer, { days, e = 0, angle = 0 }) {
 const planets = (au, center, list) => list.reduce((bodies, [name, kind, mass, days, angle, e]) =>
   orbit(au, bodies, body(name, name, kind, { mass, temperature: 288 }), { days, angle, e }), center);
 
+const known = (id) => body(SOLAR_SYSTEM[id].name, SOLAR_SYSTEM[id].name, SOLAR_SYSTEM[id].kind, PALETTE.find((item) => item.id === id).object);
+const sun = () => body("sun", "Sun", "star", PALETTE.find((item) => item.id === "the-sun").object);
+// Planets of the Sun by name, each with the direction in which it starts.
+const aroundSun = (au, angles) => Object.entries(angles).reduce((bodies, [id, angle]) =>
+  orbit(au, bodies, known(id), { days: SOLAR_SYSTEM[id].days, e: SOLAR_SYSTEM[id].e, angle }), sun());
+
+// A comet on its way in: q is the closest distance in AU, from the distance where it starts,
+// angle the direction of the closest point, turn -1 for a path against the planets. Works for e above 1 too.
+export function incoming(au, bodies, comet, { q, e, from, angle, turn }) {
+  const [sun] = bodies;
+  const { x, y, vx, vy } = pathAt(sun.mass, { q: q / au, e, from: from / au, angle, turn });
+  return [...bodies, ...shift(comet, 1, { x: sun.position.x + x, y: sun.position.y + y, vx: sun.velocity.x + vx, vy: sun.velocity.y + vy })];
+}
+
+// The same in scene units: place and speed relative to a mass, while coming closer.
+export function pathAt(mass, { q, e, from, angle, turn = 1 }) {
+  const width = q * (1 + e);
+  const anomaly = -Math.acos((width / from - 1) / e);
+  const swing = Math.sqrt(mass / width);
+  const [out, along] = [swing * e * Math.sin(anomaly), turn * swing * (1 + e * Math.cos(anomaly))];
+  const [cos, sin] = [Math.cos(angle + turn * anomaly), Math.sin(angle + turn * anomaly)];
+  return { x: from * cos, y: from * sin, vx: out * cos - along * sin, vy: out * sin + along * cos };
+}
+const comet = (id, tonnes, radiusKm, years) => body(id, id, "comet", {
+  mass: tonnes * KINDS.comet.unit.mass, radius: radiusKm / 695700, temperature: 100, life: settledLife(AGING.comet.years, years)
+});
+
 const NOTE = "Published masses, periods and shapes, drawn flat. Real orbits are tilted. Not an ephemeris: positions do not match any date.";
 const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
 export const REAL_SYSTEMS = [
   {
+    id: "solar-system", group: "planets", au: 5, view: { x: 9.6, y: 8 },
+    hint: "From Mercury to Pluto. Zoom in for the inner planets. Halley's comet is on its way in.",
+    about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. Bodies are drawn far too big, or none would be seen. The Moon is left out, because it would hide inside the dot of Earth.",
+    source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    bodies: incoming(5, aroundSun(5, {
+      mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8, ceres: 1.7, jupiter: 3.6, saturn: 0.2, uranus: 2.2, neptune: 5.2, pluto: 3.3
+    }), known("halley"), { q: 0.587, e: 0.967, from: 20, angle: 1.2, turn: -1 })
+  },
+  {
     id: "inner-planets", group: "planets", au: 1, zone: true,
     hint: "Green: water could be liquid. Drag a planet in or out, or tap the Sun and play its life.",
     about: "Mercury, Venus, Earth and Mars. The green belt is where a planet with the right air could keep liquid water: from 0.95 to 1.68 times the distance of Earth. Temperatures assume air like Earth's. Real Venus is about 465 °C hot because of its thick carbon dioxide, and Mars has almost no air. As the Sun brightens, the belt moves outwards.",
     source: ["Kopparapu et al. 2013", arxiv("1301.6674")],
-    bodies: planets(1, body("sun", "Sun", "star", { mass: 1, life: 0.395 }), [
-      ["Mercury", 0.0553, 87.969, 0.6, 0.2056], ["Venus", 0.815, 224.701, 2.6, 0.0068],
-      ["Earth", 1, 365.256, 4.6, 0.0167], ["Mars", 0.1074, 686.98, 5.8, 0.0934]
-    ].map(([name, mass, days, angle, e]) => [name, "rocky", mass * EARTH, days, angle, e]))
+    bodies: aroundSun(1, { mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8 })
+  },
+  {
+    id: "comets", group: "planets", au: 1, view: { x: 6.2, y: 5.6 },
+    hint: "67P will be back in six years. 3I/ATLAS never will. Watch the tails near the Sun.",
+    about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Tails always point away from the Sun: blue gas straight, pale dust bent. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
+    source: ["Orbit of 3I/ATLAS, 2025", arxiv("2507.15755")],
+    bodies: incoming(1, incoming(1, aroundSun(1, { earth: 1.2, mars: 3.4, jupiter: 5.3 }), known("comet-67p"), { q: 1.243, e: 0.641, from: 3.6, angle: 0.5 }),
+    comet("3I/ATLAS", 5, 1.3, 7e9), { q: 1.356, e: 6.14, from: 6, angle: 2.2, turn: -1 })
   },
   {
     id: "sirius", au: 15,

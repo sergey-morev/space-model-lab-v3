@@ -2,6 +2,7 @@ import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawNebula } from "./nebula.js";
 import { drawZone } from "./zone.js";
+import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
 const TRAIL_LIMIT = 150;
@@ -236,6 +237,21 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.restore();
   }
 
+  // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
+  function drawStars({ stars }, camera) {
+    const size = { width: canvas.width, height: canvas.height };
+    const width = 1.7 * pixelRatio();
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    context.globalAlpha = 0.75;
+    for (const { x, y, color, inner } of stars) {
+      const at = worldToScreen({ x, y }, camera, size);
+      context.fillStyle = inner ? "#ffe9c9" : color;
+      context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+    }
+    context.restore();
+  }
+
   // The inner disc flares up when gas falls in.
   function drawFlare(body, heat, camera) {
     const screen = projectBody(body, camera);
@@ -263,7 +279,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     for (const body of bodies) {
       const at = projectBody(body, camera);
       const y = at.y - 0.07 * cell;
-      const scale = unit * ({ supernova: 0.45, nebula: 0.6, protostar: 1.2, magnetar: 1.05, quasar: 1 }[body.glyph] ?? 1.25);
+      const scale = unit * ({ supernova: 0.45, nebula: 0.6, protostar: 1.2, comet: 0.6, magnetar: 1.05, quasar: 1 }[body.glyph] ?? 1.25);
       if (body.id === camera.selectedBodyId && !picture) {
         context.beginPath();
         context.roundRect(at.x - 0.48 * cell, at.y - 0.54 * cell, 0.96 * cell, 1.08 * cell, 0.06 * cell);
@@ -282,6 +298,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       }
     }
     context.restore();
+  }
+
+  function tailsOn(body, camera) {
+    const found = body.glyph === "comet" && camera.lamps && tailOf(camera.lamps, body);
+    return found ? { angle: Math.atan2(found.away.y, found.away.x), lean: found.lean } : undefined;
   }
 
   function drawBody(body, camera) {
@@ -316,8 +337,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
 
     context.restore();
-    drawGlyph(context, body.glyph ?? (central ? "star" : "rocky"), {
-      x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime()
+    drawGlyph(context, body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
+      x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
     });
   }
 
@@ -497,6 +518,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       ...camera,
       selectedBodyId: state.ui.selectedBodyId
     };
+    if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera);
       return;
@@ -515,6 +537,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     drawTrails(state, renderCamera);
     if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
+    if (state.simulation.discs) drawStars(state.simulation.discs, renderCamera);
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
       for (const body of state.simulation.bodies) {

@@ -52,6 +52,7 @@ export const discFading = (years) => Math.max(0, Math.min(1, Math.log(years / 1e
 // years: range of the age slider. usual: the age if none is given. heat: temperature from the object's own heat.
 // lit: starlight also warms it. puff: how much bigger it is than when settled.
 export const AGING = Object.freeze({
+  comet: { years: [1e5, UNIVERSE_AGE], lit: true, heat: () => 0 },
   rocky: { years: [1e5, UNIVERSE_AGE], lit: true, heat: (mass, years) => curve(ROCK, years) },
   ice: {
     years: [1e6, UNIVERSE_AGE], lit: true, puff: (years) => curve(PUFFY_GIANT, years),
@@ -68,6 +69,7 @@ export const AGING = Object.freeze({
   magnetar: { years: [1, 1e5], heat: (mass, years) => curve(MAGNETAR, years) },
   "black-hole": { years: [1e3, UNIVERSE_AGE], usual: 1e6 },
   supermassive: { years: [1e6, UNIVERSE_AGE], usual: 1e10 },
+  galaxy: { years: [1e9, UNIVERSE_AGE], usual: 6e9 },
   quasar: { years: [1e6, UNIVERSE_AGE], usual: 5e7, growth: quasarGrowth }
 });
 

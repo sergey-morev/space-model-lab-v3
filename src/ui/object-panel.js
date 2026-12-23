@@ -1,4 +1,6 @@
 import { FACTS } from "../objects/facts.js";
+import { GALAXIES } from "../objects/galaxies.js";
+import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { AGING } from "../objects/aging.js";
 import { SCIENCE, SOURCES } from "../objects/science.js";
 import { PALETTE, describe, sliders } from "../objects/catalog.js";
@@ -8,17 +10,18 @@ import { drawGlyph } from "../render/glyphs.js";
 const SLIDERS = ["mass", "size", "temperature", "life"];
 const RESOLUTION = 1000;
 const GUIDE = [
+  ["Small bodies", ["comet"]],
   ["Planets", ["rocky", "ice", "gas"]],
   ["Between planets and stars", ["brown"]],
   ["Life of a star", ["cloud", "protostar", "main", "red-giant", "red-supergiant", "blue-supergiant", "blue-dwarf", "nebula", "fading", "supernova"]],
   ["What stars leave behind", ["white-dwarf", "neutron", "pulsar", "magnetar", "black-hole"]],
-  ["Galaxy cores", ["supermassive", "quasar"]]
+  ["Galaxy cores", ["supermassive", "quasar", "galaxy"]]
 ];
 const GUIDE_NAMES = {
-  rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
+  comet: "Comet", rocky: "Rocky planet", ice: "Ice giant", gas: "Gas giant", brown: "Brown dwarf", cloud: "Gas cloud", protostar: "Protostar",
   main: "Star in its prime", "red-giant": "Red giant", "red-supergiant": "Red supergiant", "blue-supergiant": "Blue supergiant",
   "blue-dwarf": "Blue dwarf (predicted)", nebula: "Planetary nebula", fading: "Fading small star", supernova: "Supernova",
-  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar"
+  "white-dwarf": "White dwarf", neutron: "Neutron star", pulsar: "Pulsar", magnetar: "Magnetar", "black-hole": "Black hole", supermassive: "Giant black hole", quasar: "Quasar", galaxy: "Galaxy"
 };
 
 const VERDICTS = {
@@ -28,7 +31,14 @@ const VERDICTS = {
   cold: "Too far for liquid water: everything freezes."
 };
 
+function cometNote(object, light) {
+  const share = Number(light.flux.toPrecision(2)).toLocaleString("en-US");
+  const { progress } = describe(object);
+  return `Starlight: ${share} times what Earth gets. ${progress === 0 ? "Deep frozen: no tail so far from a star." : progress < 0.35 ? "Its ice is waking up." : "Ice turns into gas and feeds the tails."} Age only darkens the surface.`;
+}
+
 function lightNote(object, light) {
+  if (object.kind === "comet") return cometNote(object, light);
   const place = placeOf(light);
   const verdict = VERDICTS[place] ?? (object.kind !== "rocky" ? "In the habitable zone: a large moon here could have liquid water."
     : describe(object).temperature > 400 ? "In the habitable zone, but the young planet is still hot from its birth."
@@ -40,6 +50,8 @@ function lightNote(object, light) {
 function noteFor(object, rows, light, waiting) {
   if (isLit(object) && waiting) return "Once placed, it takes the temperature that the stars around it give.";
   if (isLit(object) && light) return lightNote(object, light);
+  if (object.kind === "galaxy") return "Only the visible part: with dark matter it weighs several times more. A new mass or size sets its stars up again. Age is that of most of its stars: young ones are blue, old ones yellow. ly: light-years.";
+  if (object.kind === "comet") return "Temperature decides how much ice turns into gas, and so how long the tails are. Age only darkens the surface.";
   if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. The hole itself does not age, but its disc fades when no new gas arrives. How fast depends on the surroundings; the pace here is made up.";
   if (object.kind === "quasar") return "Mass sets the size and the temperature of the disc. With age it first grows, then runs out of gas and fades. Around giants the clock of the sandbox runs slower, or everything would move too fast to see.";
   if (AGING[object.kind]?.lit) return "Born hot, it cools with age until starlight sets the temperature. Its mass hardly changes.";
@@ -83,7 +95,8 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
   element("play-life").addEventListener("click", onPlayLife);
 
   const objects = GUIDE.map(([heading, names]) => [heading, names.map((name) => [GUIDE_NAMES[name], FACTS[name], SOURCES[name]])]);
-  for (const [heading, entries] of [...objects, ...SCIENCE]) {
+  const known = (heading, list) => [heading, Object.values(list).map(({ name, fact, source }) => [name, fact, source])];
+  for (const [heading, entries] of [known("Solar System", SOLAR_SYSTEM), ...objects, known("Kinds of galaxies and famous ones", GALAXIES), ...SCIENCE]) {
     const title = document.createElement("h3");
     title.textContent = heading;
     element("field-guide").append(title);
@@ -106,6 +119,16 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     }
   }
 
+  // The list offers only what fits the map: galaxies among galaxies, everything else elsewhere.
+  const lists = [...picker.children];
+  const galaxyList = lists.find((list) => list.label === "Galaxies");
+  function offer(galaxies) {
+    if (picker.contains(galaxyList) === galaxies && picker.children.length === (galaxies ? 1 : lists.length - 1)) return;
+    picker.replaceChildren(...lists.filter((list) => (list === galaxyList) === galaxies));
+    picker.value = galaxies ? "milky-way" : "rocky";
+    onPick(PALETTE.find((item) => item.id === picker.value), true);
+  }
+
   function drawPreview(view, time) {
     const canvas = element("object-preview");
     const ratio = window.devicePixelRatio || 1;
@@ -113,7 +136,7 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     if (canvas.width !== size) canvas.width = canvas.height = size;
     const context = canvas.getContext("2d");
     context.clearRect(0, 0, size, size);
-    const scale = { supernova: 0.45, nebula: 0.6, protostar: 1.3, "black-hole": 0.85, quasar: 0.85 }[view.glyph] ?? 1.25;
+    const scale = { supernova: 0.45, nebula: 0.6, protostar: 1.3, comet: 0.5, "black-hole": 0.85, quasar: 0.85, ringed: 0.95 }[view.glyph] ?? 1.25;
     drawGlyph(context, view.glyph, {
       x: size / 2, y: size / 2, r: view.drawn * scale * ratio, ratio: scale * ratio, color: view.color, progress: view.progress, time
     });
@@ -152,5 +175,5 @@ export function initObjectPanel({ document, onPick, onSlide, onPlayLife }) {
     text("object-fact", view.fact);
   }
 
-  return { update };
+  return { offer, update };
 }

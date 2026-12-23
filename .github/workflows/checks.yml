@@ -46,3 +46,6 @@ jobs:
       - name: Same rules in every scene
         if: ${{ !cancelled() }}
         run: node src/dev/parity-check.js
+      - name: Galaxies, tidal tails and mergers
+        if: ${{ !cancelled() }}
+        run: node src/dev/galaxies-check.js

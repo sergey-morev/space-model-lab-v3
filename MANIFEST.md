@@ -186,6 +186,7 @@ Documents
 * docs/PHYSICS_CONTRACT.md
 * docs/ARCHITECTURE.md
 * docs/ACCEPTANCE_CRITERIA.md
+* docs/SOURCES.md - where numbers and claims come from, authorized by D-v3-051.
 * prompts/codex_scaffold.md - completed, history only.
 
 Repository settings
@@ -244,6 +245,8 @@ Simulation
 * src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
+* src/simulation/discs.js - stars, slowing and merging of galaxies authorized by D-v3-052.
+* src/simulation/galaxies.js - scenes with galaxies authorized by D-v3-052.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
@@ -261,6 +264,9 @@ Space objects, authorized by D-v3-038
 * src/objects/stellar.js
 * src/objects/color.js
 * src/objects/facts.js
+* src/objects/solar-system.js - bodies of the Solar System authorized by D-v3-051.
+* src/objects/galaxies.js - known galaxies authorized by D-v3-052.
+* src/objects/known.js - look-up of known objects by name.
 * src/objects/science.js - field guide entries on waves and telescopes, with sources.
 
 UI
@@ -281,6 +287,7 @@ Development verification
 * src/dev/scene-check.js - dependency-free check of scenes, body edits and shared links authorized by D-v3-037.
 * src/dev/object-check.js - dependency-free check of objects and star lives authorized by D-v3-038.
 * src/dev/waves-check.js - dependency-free check of the mergers authorized by D-v3-043 and D-v3-045.
+* src/dev/galaxies-check.js - dependency-free check of galaxies authorized by D-v3-052.
 * src/dev/parity-check.js - dependency-free check that every scene follows the same rules authorized by D-v3-049.
 * src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
 

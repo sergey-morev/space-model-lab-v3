@@ -7,7 +7,8 @@ import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotio
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "./simulation/edit.js";
-import { prepare, rulesOf, tidesFor } from "./simulation/rules.js";
+import { discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
+import { refreshDiscs } from "./simulation/discs.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera, screenToWorld } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
@@ -44,7 +45,7 @@ const glyphTime = () => (reducedMotion ? 0 : performance.now() / 1000);
 const renderer = createRenderer(canvas, { glyphTime });
 const state = resetSimulation();
 state.camera = createCamera(state.camera);
-state.ui.newObject = PALETTE[0].object;
+state.ui.newObject = PALETTE.find((item) => item.id === document.getElementById("object-kind").value).object;
 const tickClock = createTickClock();
 
 let start = { bodies: [], twin: false };
@@ -68,8 +69,8 @@ function updateDiagnosticsCurrent() {
   state.diagnostics.current = current;
   const { reference } = state.diagnostics;
   const comparison = compareInvariantSnapshot(reference, current);
-  // Energy carried away by waves is not an error of the simulation.
-  const radiated = state.simulation.waves?.radiated;
+  // Energy carried away by waves or by the stars of merging galaxies is not an error of the simulation.
+  const radiated = state.simulation.waves?.radiated ?? state.simulation.discs?.lost;
   state.diagnostics.comparison = radiated
     ? { ...comparison, relativeEnergyDrift: Math.abs((current.totalEnergy + radiated - reference.totalEnergy) / reference.totalEnergy) }
     : comparison;
@@ -110,7 +111,9 @@ function changeObject(id, object, { played = false } = {}) {
     return;
   }
   const { simulation } = state;
+  const before = bodyById(id);
   simulation.bodies = setObject(simulation.bodies, id, object);
+  refreshDiscs(simulation.discs, before, bodyById(id));
   if (simulation.twin) simulation.twin = setObject(simulation.twin, id, object);
   // A played life is not an edit: Restart brings the star back as it was.
   if (!played) {
@@ -124,6 +127,7 @@ function changeObject(id, object, { played = false } = {}) {
 
 function restartDrift() {
   if (state.simulation.waves) state.simulation.waves.radiated = 0;
+  if (state.simulation.discs) state.simulation.discs.lost = 0;
   state.diagnostics.reference = snapshotOf(state.simulation.bodies);
   updateDiagnosticsCurrent();
 }
@@ -166,6 +170,7 @@ function begin(given, twin) {
   state.simulation.stepCount = 0;
   if (state.simulation.waves) state.simulation.waves = createWaves(state.simulation.waves.config);
   state.simulation.tides = tidesFor(state.simulation, twin);
+  state.simulation.discs = discsFor(state.simulation);
   setPace();
   if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
     select(null);
@@ -276,7 +281,7 @@ function loadLink() {
   }
   const plain = match && ["start", "twin"].includes(match[1]);
   const rules = match && SCENES.find((scene) => scene.id === (match[1] === "waves" ? "merger" : match[1]) && rulesOf(scene).rules);
-  if (!bodies || (!plain && !rules)) {
+  if (!bodies || (!plain && !rules) || !bodies.every((body) => fits(body.object ?? {}, rulesOf(rules)))) {
     return false;
   }
   Object.assign(state.simulation, { presetId: "shared-link", note: rules?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(rules) });
@@ -370,6 +375,7 @@ function advance(steps) {
   const deadline = performance.now() + MAX_STEPPING_MS;
   const mergedBefore = state.simulation.waves?.merged;
   const eatenBefore = state.simulation.tides?.events;
+  const joinedBefore = state.simulation.discs?.events;
   for (let step = 0; step < steps; step += 1) {
     stepSimulation(state);
     if (state.simulation.twin) {
@@ -383,12 +389,14 @@ function advance(steps) {
     state.ui.hint = `Merged into a ${merged.kind === "neutron" ? "neutron star" : "black hole"} of ${Number(merged.mass.toPrecision(2))} Suns. Press Restart to watch it again.`;
   }
   state.simulation.bodies = warmPlanets(state.simulation.bodies, state.simulation.lightAu);
-  const { tides } = state.simulation;
+  const { tides, discs } = state.simulation;
+  const joined = discs?.events !== joinedBefore;
+  if (joined) state.ui.hint = `${discs.last} have become one galaxy. Press Restart to watch it again.`;
   if (tides?.events !== eatenBefore) {
     state.ui.hint = tides.last.merged ? `${tides.last.name} and ${tides.last.eater} merged into one body of ${Number(tides.last.merged.toPrecision(3)).toLocaleString("en-US")} Suns. The rest left as gravitational waves.` : tides.last.whole ? `${tides.last.name} was swallowed whole.` : `${tides.last.name} was torn apart. Part of the gas escapes, the rest feeds the disc.`
       + (tides.last.collapsed ? " The neutron star grew too heavy and became a black hole." : "");
   }
-  if (merged !== mergedBefore || tides?.events !== eatenBefore) {
+  if (joined || merged !== mergedBefore || tides?.events !== eatenBefore) {
     if (state.ui.selectedBodyId && !bodyById(state.ui.selectedBodyId)) select(null);
     restartDrift();
   }
@@ -555,9 +563,10 @@ const updateNebulaPanel = initNebulaPanel(document, setNebulaYears);
 
 const objectPanel = initObjectPanel({
   document,
-  onPick(item) {
-    select(null);
+  onPick(item, silent = false) {
     state.ui.newObject = item.object;
+    if (silent) return;
+    select(null);
     state.ui.adding = true;
     state.ui.hint = `${item.name}: tap to put it in orbit, or drag to throw it.`;
   },
@@ -611,7 +620,7 @@ function frame(nowMs) {
   let shown = null;
   if (result) {
     const id = gesture.kind === "add" ? result[result.length - 1].id : gesture.bodyId;
-    const preview = { ...state, simulation: { ...state.simulation, bodies: result, twin: null }, ui: { ...state.ui, selectedBodyId: id } };
+    const preview = { ...state, simulation: { ...state.simulation, bodies: result, twin: null, discs: discsFor({ ...state.simulation, bodies: result }) }, ui: { ...state.ui, selectedBodyId: id } };
     const arrow = gesture.kind === "add" && gesture.dragged ? [gesture.from, gesture.to] : null;
     shown = result.find((body) => body.id === id);
     renderer.draw(preview, state.camera, { path: forecast(result, id), arrow });
@@ -625,6 +634,7 @@ function frame(nowMs) {
   updateNebulaPanel(state.simulation);
   sound.update(waves && !state.ui.paused ? waves.frequency / secondsPerUnit * waves.config.pitch : 0, waves?.strength ?? 0);
   // While a planet is dragged, the panel shows what it would be at the new place.
+  objectPanel.offer(state.simulation.galaxies);
   const selected = shown?.object ? shown : bodyById(state.ui.selectedBodyId);
   objectPanel.update({
     waiting: !selected && Boolean(state.simulation.lightAu),

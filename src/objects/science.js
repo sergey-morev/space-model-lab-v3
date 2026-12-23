@@ -14,6 +14,13 @@ export const SCIENCE = Object.freeze([
     ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
     ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]]
   ]],
+  ["Comets", [
+    ["Two tails", "Gas is swept straight away from the Sun by the solar wind. Dust is pushed more gently by sunlight, lags behind and curves. So a comet that flies away from the Sun travels tail first.", ["Comets, an overview, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Comets_an_overview"]],
+    ["When a comet wakes up", "Water ice turns into gas well inside about 2.5 to 3 times the distance of Earth. Frozen carbon dioxide and carbon monoxide start much farther out, so some comets shine early.", ["Harrington Pinto et al., 2022", arxiv("2209.09985")]],
+    ["67P/Churyumov-Gerasimenko", "The comet that Rosetta orbited and Philae landed on in November 2014. In February 1959 it passed Jupiter, which pulled the nearest point of its orbit from 2.7 to 1.3 times the distance of Earth.", ["Maquet, 2015", arxiv("1412.1983")]],
+    ["3I/ATLAS", "The third visitor from another star, found in July 2025. It came at 58 km/s, too fast for the Sun to hold, and will never return. Its speed suggests an age of 3 to 11 billion years, so it may be older than the Sun.", ["Taylor and Seligman, 2025", arxiv("2507.08111")]],
+    ["How big is 3I/ATLAS", "Hubble pictures suggest a nucleus about 1.3 km in radius. An estimate from its tiny rocket-like push gives about half of that. Both rest on assumptions.", ["Hubble, 2026", arxiv("2601.21569")]]
+  ]],
   ["Nebulae", [
     ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1140 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
     ["Ring Nebula", "Gas that a dying star like the Sun let go of about 6,000 years ago. It moves at 20 to 30 km/s and glows in the ultraviolet light of the hot core.", ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")]],
@@ -28,6 +35,13 @@ export const SCIENCE = Object.freeze([
     ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
     ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],
     ["The center of our Galaxy", "The star S2 circles something dark of 4.3 million Suns in 16 years. In 2018 it came within 120 Earth-Sun distances, at almost 3% of the speed of light.", ["ESO", "https://eso.org/public/blog/centre-of-the-milky-way-3/"]]
+  ]],
+  ["Galaxies", [
+    ["Bridges and tails", "Two galaxies that pass each other raise tides. The near side of a disc is drawn into a bridge, the far side is flung into a long tail. The brothers Toomre showed it in 1972 with a few hundred weightless points, the method used here.", ["Toomre and Toomre, 1972", "https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract"]],
+    ["The direction matters", "Tails grow long when a disc turns the same way as the other galaxy passes. If it turns against the flyby, the pulls cancel and little happens.", ["Simulating tidal interactions, a student project, 2018", arxiv("1812.00779")]],
+    ["Our meeting with Andromeda", "It is no longer certain. With data from Hubble and Gaia the chance of a merger within 10 billion years is about one half. The Large Magellanic Cloud makes it less likely, the Triangulum galaxy more likely.", ["Hubble and Gaia, ESA, 2025", "https://www.esa.int/Science_Exploration/Space_Science/Hubble_and_Gaia_revisit_fate_of_our_galaxy"]],
+    ["Stars do not collide", "The Sun is ten million times smaller than the distance to the next star. Two galaxies pass through each other and their stars miss. Gas clouds do collide, and new stars are born there. Slow meetings can turn two spirals into one elliptical galaxy.", ["Galaxy mergers, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/28-2-galaxy-mergers-and-active-galactic-nuclei"]],
+    ["Rings", "In the Cartwheel galaxy a smaller one went straight through the middle, some 400 million years ago. A ring of new stars still spreads like a wave in a pond. This map is flat, so it cannot show such a hit from above.", ["Webb and the Cartwheel, NASA, 2022", "https://science.nasa.gov/missions/webb/webb-captures-stellar-gymnastics-in-the-cartwheel-galaxy/"]]
   ]],
   ["Telescopes and detectors", [
     ["LISA", "Three spacecraft, 2.5 million km apart, that will feel slow gravitational waves from space. Planned for launch in 2035.", ["ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"]],

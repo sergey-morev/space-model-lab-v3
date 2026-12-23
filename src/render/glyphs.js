@@ -71,7 +71,36 @@ function shine(c, x, y, r, color) {
   disc(c, x, y, r, gradient);
 }
 
+// A tail that starts at the coma and widens; bend moves its far end to the side.
+function tail(c, x, y, angle, bend, length, start, end, color, alpha) {
+  const at = (along, side) => {
+    const turn = bend * (along / length) ** 1.5 * length;
+    return [x + along * Math.cos(angle) - (side + turn) * Math.sin(angle), y + along * Math.sin(angle) + (side + turn) * Math.cos(angle)];
+  };
+  const gradient = c.createRadialGradient(x, y, 0, x, y, length);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, `${color}00`);
+  c.globalAlpha = alpha;
+  c.fillStyle = gradient;
+  c.beginPath();
+  const parts = Array.from({ length: 9 }, (_, i) => i / 8);
+  for (const part of parts) c.lineTo(...at(part * length, start + (end - start) * part));
+  for (const part of parts.toReversed()) c.lineTo(...at(part * length, -start - (end - start) * part));
+  c.fill();
+}
+
 const DRAW = {
+  // progress: how much ice turns into gas. tail: direction on the screen and lean of the dust.
+  comet(c, { x, y, r, ratio, color, progress = 0, tail: { angle, lean } = { angle: -0.6, lean: 0.8 } }) {
+    if (progress > 0) {
+      const length = 95 * ratio * progress;
+      tail(c, x, y, angle, 0.55 * lean, 0.8 * length, r * 0.7, r * 2.6, "#ffe9c4", 0.5);
+      tail(c, x, y, angle, 0, length, r * 0.5, r * 0.9, "#7fb9ff", 0.75);
+      glow(c, x, y, r * (1.2 + 2 * progress), "#bfeee0", 0.3 + 0.5 * progress);
+    }
+    disc(c, x, y, r * 0.75, color);
+    shade(c, x, y, r * 0.75);
+  },
   rocky(c, { x, y, r, color }) {
     disc(c, x, y, r, color);
     shade(c, x, y, r);
@@ -85,6 +114,16 @@ const DRAW = {
     disc(c, x, y, r, color);
     bands(c, x, y, r, 0.22);
     shade(c, x, y, r);
+  },
+  // Rings: the far half behind the planet, the near half in front.
+  ringed(c, { x, y, r, color }) {
+    const ring = (from, to) => {
+      ellipse(c, x, y, r * 1.62, r * 0.5, -0.35, "#d8c49a", r * 0.3, 0.75, from, to);
+      ellipse(c, x, y, r * 2.05, r * 0.63, -0.35, "#b7a27c", r * 0.24, 0.65, from, to);
+    };
+    ring(Math.PI, TAU);
+    DRAW.gas(c, { x, y, r, color });
+    ring(0, Math.PI);
   },
   brown(c, { x, y, r, color }) {
     glow(c, x, y, r * 1.9, color, 0.4);
@@ -174,6 +213,27 @@ const DRAW = {
     // The near half of the disc passes in front.
     ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.95 * light, 0.15, Math.PI - 0.15);
   },
+  // progress 1: turns the other way.
+  galaxy(c, { x, y, r, color, progress }) {
+    const side = progress > 0.5 ? -1 : 1;
+    glow(c, x, y, r * 1.35, color, 0.3);
+    for (let i = 0; i < 90; i += 1) {
+      const reach = 0.2 + 1.05 * (i >> 1) / 44;
+      const angle = side * (-3.6 * Math.log(reach) + 0.35 * Math.sin(i * 2.4) / (1 + reach)) + (i % 2) * Math.PI;
+      disc(c, x + r * reach * Math.cos(angle), y + r * reach * 0.8 * Math.sin(angle), r * (0.13 - 0.06 * reach), i % 5 ? color : "#ffffff", 0.75 - 0.35 * reach);
+    }
+    glow(c, x, y, r * 0.5, "#fff0d2", 1);
+  },
+  elliptical(c, { x, y, r, color }) {
+    glow(c, x, y, r * 1.35, color, 0.55);
+    glow(c, x, y, r * 0.8, color, 0.7);
+    glow(c, x, y, r * 0.4, "#fff6e4", 1);
+  },
+  // The middle of a galaxy on a map where its stars are drawn one by one.
+  core(c, { x, y, r, color }) {
+    glow(c, x, y, r * 0.9, color, 0.7);
+    glow(c, x, y, r * 0.4, "#fff6e4", 1);
+  },
   quasar(c, { x, y, r, color, progress = 0, time }) {
     const light = 1 - 0.75 * progress;
     beams(c, x, y, r * 7, 0.09, -Math.PI / 2 - 0.3, "#a9c8ff", (0.85 + 0.1 * Math.sin(time * 2)) * (1 - progress));
@@ -185,7 +245,7 @@ const DRAW = {
 };
 
 // How far a drawing reaches, in radii: marks and labels stay outside of a disc.
-const REACH = { "black-hole": 2.35, quasar: 2.7 };
+const REACH = { ringed: 2.2, "black-hole": 2.35, quasar: 2.7 };
 export const REACH_NAMES = Object.freeze(Object.keys(REACH));
 export const reachOf = (name) => REACH[name] ?? 1;
 

@@ -6,7 +6,7 @@ import { integrateStep } from "../physics/integrator.js";
 import { REACH_NAMES, GLYPHS } from "../render/glyphs.js";
 import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../simulation/edit.js";
 import { paceOf } from "../simulation/pace.js";
-import { EXCEPTIONS, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
+import { EXCEPTIONS, discsFor, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { GROUPS, SCENES } from "../simulation/scenes.js";
 import { placeOf, lampsOf, lightAt } from "../simulation/starlight.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -23,6 +23,7 @@ const open = (scene, extra = []) => {
   Object.assign(state.simulation, rulesOf(scene));
   state.simulation.bodies = prepare([...scene.bodies, ...extra], state.simulation);
   state.simulation.tides = tidesFor(state.simulation, false);
+  state.simulation.discs = discsFor(state.simulation);
   state.simulation.pace = state.simulation.waves ? 1 : paceOf(state.simulation.bodies, state.simulation.calm);
   return state;
 };

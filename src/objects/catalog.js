@@ -1,6 +1,9 @@
 import { AGING, QUIET, discFading, lifeAtTemperature, quasarLight, quasarOutput, settledLife, yearsAt } from "./aging.js";
 import { glowColor, stopColor } from "./color.js";
 import { FACTS } from "./facts.js";
+import { GALAXIES } from "./galaxies.js";
+import { knownAs } from "./known.js";
+import { SOLAR_SYSTEM } from "./solar-system.js";
 import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
@@ -8,6 +11,7 @@ import { LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequenc
 // lightest: a black hole made in a merger may lie below the slider.
 // The mass of a quasar is the one it grows to; describe() gives the mass at its age.
 // life runs from 0 to 1: through the stages of a star, or over the age range of anything else that ages.
+// named: who it is, for known bodies and galaxies (see known.js); most objects have none.
 // For planets, temperature is what starlight alone would give; their own heat comes on top.
 // Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
 
@@ -20,7 +24,13 @@ const HORIZON_KM = 2.953;
 const NEUTRON_STAR_KM = 12;
 const EARTH = { mass: EARTH_MASS, massName: "Earth", radius: EARTH_RADIUS, radiusName: "Earth" };
 const JUPITER = { mass: JUPITER_MASS, massName: "Jupiter", radius: JUPITER_RADIUS, radiusName: "Jupiter" };
+const LIGHT_YEAR = 1.35988e7; // in radii of the Sun
 const scaled = ([low, high], unit) => [low * unit, high * unit];
+
+const TONNES = 1e12 / 1.989e30; // a billion tonnes
+const COMET_DENSITY = 0.533; // g/cm³, measured for 67P by Rosetta
+// Ice starts to turn into gas near 150 K, about three times farther than Earth, and other ices a little earlier.
+const cometActivity = (kelvin) => clamp((kelvin - 120) / 160, [0, 1]);
 
 const HOT = [[1e5, "#5f74c9"], [1e6, "#bcd6ff"], [1e7, "#f2f8ff"]];
 const HOT_MAGNETAR = [[1e6, "#7c55b8"], [5e6, "#d08bff"], [1e7, "#f0ccff"]];
@@ -30,8 +40,13 @@ const compact = (label, stops = HOT) => ({
 });
 
 export const KINDS = Object.freeze({
+  comet: {
+    label: "Comet", unit: { mass: TONNES, massName: "billion tonne" }, mass: scaled([0.1, 1e4], TONNES),
+    radius: [0.1 / SUN_KM, 30 / SUN_KM], temperature: [30, 1000],
+    typicalRadius: (mass) => Math.cbrt(1.408 * mass / COMET_DENSITY)
+  },
   rocky: {
-    label: "Rocky planet", unit: EARTH, mass: scaled([0.01, 10], EARTH_MASS), radius: scaled([0.2, 2.5], EARTH_RADIUS), temperature: [40, 2500],
+    label: "Rocky planet", unit: EARTH, mass: scaled([1e-4, 10], EARTH_MASS), radius: scaled([0.05, 2.5], EARTH_RADIUS), temperature: [40, 2500],
     typicalRadius: (mass) => EARTH_RADIUS * (mass / EARTH_MASS) ** 0.27,
     colorOf: (t) => stopColor([[90, "#cfe6f2"], [230, "#a9cfe0"], [288, "#4f97d1"], [350, "#c79a62"], [800, "#a0623f"], [1500, "#ff6a2b"], [2500, "#ffb35c"]], t)
   },
@@ -56,6 +71,12 @@ export const KINDS = Object.freeze({
   magnetar: compact("Magnetar", HOT_MAGNETAR),
   "black-hole": { label: "Black hole", mass: [3, 1e5], lightest: 2, hole: true, sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#ff9d4d" },
   supermassive: { label: "Giant black hole", mass: [1e5, 5e10], hole: true, sizeOf: (mass) => HORIZON_KM * mass / SUN_KM, colorOf: () => "#ff9d4d" },
+  // Mass and size of the visible part. The size follows the mass roughly, as in real discs.
+  galaxy: {
+    label: "Galaxy", mass: [1e8, 5e12], radius: scaled([1000, 200000], LIGHT_YEAR), galaxy: true,
+    typicalRadius: (mass) => 50000 * LIGHT_YEAR * (mass / 1.7e11) ** 0.4,
+    colorOf: (years) => stopColor([[1e9, "#6fa4ff"], [5e9, "#a9c4ff"], [8e9, "#ffe2b8"], [1.38e10, "#ffb865"]], years)
+  },
   quasar: {
     label: "Quasar", mass: [1e6, 5e10], temperature: [1e4, 1e6], hole: true, sizeOf: (mass) => HORIZON_KM * mass / SUN_KM,
     // Exaggerated: a real disc is bluish at any of these temperatures.
@@ -67,10 +88,11 @@ export const isKind = (kind) => Object.hasOwn(KINDS, kind);
 
 const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
 
-export function createObject(kind, { mass, radius, temperature, life } = {}) {
+export function createObject(kind, { mass, radius, temperature, life, named } = {}) {
   const spec = KINDS[kind];
   const at = (value, range) => clamp(Number.isFinite(value) ? value : Math.sqrt(range[0] * range[1]), range);
   const object = { kind, mass: at(mass, [spec.lightest ?? spec.mass[0], spec.mass[1]]), radius: null, temperature: null, life: null };
+  if (knownAs(named, kind)) object.named = named;
   if (spec.life) return Object.freeze({ ...object, life: clamp(Number.isFinite(life) ? life : 0.4, [0, 1]) });
   const aging = AGING[kind];
   if (aging?.lit) {
@@ -89,6 +111,7 @@ export function createObject(kind, { mass, radius, temperature, life } = {}) {
 
 // The palette: ready-made starting points, all adjustable afterwards.
 export const PALETTE = Object.freeze([
+  ["comet", "Comet", "comet", { mass: 10 * TONNES, temperature: 270 }],
   ["rocky", "Rocky planet", "rocky", { mass: EARTH_MASS, temperature: 288 }],
   ["ice", "Ice giant", "ice", { mass: 17 * EARTH_MASS, temperature: 47 }],
   ["gas", "Gas giant", "gas", { mass: JUPITER_MASS, temperature: 110 }],
@@ -105,7 +128,14 @@ export const PALETTE = Object.freeze([
   ["magnetar", "Magnetar", "magnetar", { mass: 1.5, temperature: 5e6 }],
   ["black-hole", "Black hole", "black-hole", { mass: 10 }],
   ["supermassive", "Giant black hole", "supermassive", { mass: 4.3e6 }],
-  ["quasar", "Quasar", "quasar", { mass: 1e9 }]
+  ["quasar", "Quasar", "quasar", { mass: 1e9 }],
+  ...Object.entries(SOLAR_SYSTEM).map(([id, { name, kind, suns, earths, tonnes, km, life }]) => [id, name, kind, {
+    named: id, mass: suns ?? (earths ? earths * EARTH_MASS : tonnes * TONNES), radius: km && km / SUN_KM, life,
+    temperature: { comet: 200, rocky: 288, gas: 110, ice: 47 }[kind]
+  }]),
+  ...Object.entries(GALAXIES).map(([id, { name, suns, lightYears, years }]) => [id, name, "galaxy", {
+    named: id, mass: suns, radius: lightYears * LIGHT_YEAR, life: settledLife(AGING.galaxy.years, years)
+  }])
 ].map(([id, name, kind, values]) => Object.freeze({ id, name, object: createObject(kind, values) })));
 
 // Bodies from the ready-made scenes have only a mass. This guesses what they could be.
@@ -116,6 +146,7 @@ export function inferObject(mass) {
   if (mass >= KINDS.gas.mass[1]) return createObject("brown", { mass });
   if (mass >= 50 * EARTH_MASS) return createObject("gas", { mass, temperature: 110 });
   if (mass >= 10 * EARTH_MASS) return createObject("ice", { mass, temperature: 47 });
+  if (mass <= KINDS.comet.mass[1]) return createObject("comet", { mass, temperature: 270 });
   return createObject("rocky", { mass, temperature: 288 });
 }
 
@@ -147,7 +178,7 @@ function spectralClass(temperature) {
 }
 
 // Real sizes differ a billion times, so the drawing compresses them. Order is kept.
-const DRAWN = [[-3, 3.6], [-2.74, 4], [-2.04, 6], [-1.64, 8], [-1, 11], [-0.7, 13], [0, 15], [1, 20], [3.2, 31]];
+const DRAWN = [[-6.85, 3], [-4.35, 3.5], [-3, 3.6], [-2.74, 4], [-2.04, 6], [-1.64, 8], [-1, 11], [-0.7, 13], [0, 15], [1, 20], [3.2, 31]];
 function drawnRadius(radius) {
   const size = Math.log10(radius);
   const i = Math.max(1, Math.min(DRAWN.length - 1, DRAWN.findIndex(([limit]) => limit >= size) >>> 0));
@@ -162,7 +193,8 @@ const STAGE_LABELS = {
 };
 
 function sizeText(radius, unit) {
-  if (unit) return amount(radius / unit.radius, `${unit.radiusName} radius`, `${unit.radiusName} radii`);
+  if (unit?.radius) return amount(radius / unit.radius, `${unit.radiusName} radius`, `${unit.radiusName} radii`);
+  if (radius > 100 * LIGHT_YEAR) return `${short(radius / LIGHT_YEAR)} ly radius`;
   const km = radius * SUN_KM;
   return km < 1e5 ? `${short(km)} km radius` : amount(radius, "Sun radius", "Sun radii");
 }
@@ -229,7 +261,22 @@ function describeHole(object) {
   };
 }
 
+// Only the visible part is described. Its stars turn as fast as the mass inside their orbits asks for.
+function describeGalaxy(object) {
+  const { mass, radius } = object;
+  const years = yearsAt(AGING.galaxy.years, object.life);
+  const known = knownAs(object.named, "galaxy");
+  const speed = 436.8 * Math.sqrt(mass / radius); // km/s; 436.8 is the orbital speed at the surface of the Sun
+  return {
+    label: known?.round ? "Elliptical galaxy" : "Spiral galaxy", about: "galaxy", glyph: known?.round ? "elliptical" : "galaxy", progress: known?.spin === -1 ? 1 : 0,
+    mass, radius, temperature: null, color: KINDS.galaxy.colorOf(years), drawn: 8 + 6 * Math.log10(radius / (1000 * LIGHT_YEAR)),
+    sizeText: sizeText(radius), ageText: `${yearsText(years)} old`,
+    details: [["Speed of stars at the edge", `${short(speed)} km/s`], ["One turn at the edge", yearsText(2 * Math.PI * radius * SUN_KM / speed / 3.156e7)]]
+  };
+}
+
 const cache = new WeakMap();
+const OWN_COLOR_UP_TO = { rocky: 500, ice: 200, gas: 200 }; // K; hotter, the color of any such planet takes over
 
 export function describe(object) {
   if (cache.has(object)) return cache.get(object);
@@ -237,9 +284,12 @@ export function describe(object) {
   let view;
   if (spec.life) {
     view = describeStar(object);
+  } else if (spec.galaxy) {
+    view = describeGalaxy(object);
   } else if (spec.hole) {
     view = describeHole(object);
   } else {
+    const comet = object.kind === "comet";
     const aging = AGING[object.kind];
     const years = aging ? yearsAt(aging.years, object.life) : null;
     const temperature = aging?.lit ? warmed(object, years) : object.temperature;
@@ -247,14 +297,22 @@ export function describe(object) {
     const radius = spec.radius ? clamp(settled * puff(object), spec.radius) : settled * puff(object);
     const density = 1.408 * object.mass / radius ** 3;
     view = {
-      label: spec.label, about: object.kind, glyph: object.kind, progress: 0, mass: object.mass, radius, temperature,
-      color: spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
+      label: spec.label, about: object.kind, glyph: object.kind, progress: comet ? cometActivity(temperature) : 0, mass: object.mass, radius, temperature,
+      // Radiation slowly bakes the surface of a comet darker.
+      color: comet ? stopColor([[1e5, "#cfe3ea"], [1e8, "#a9a59d"], [1.38e10, "#7d695a"]], years) : spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
       sizeText: sizeText(radius, spec.unit),
       ageText: years ? `${yearsText(years)} old` : "",
       details: [["Density", `${short(density)} g/cm³`]]
     };
   }
-  view = Object.freeze({ ...view, fact: FACTS[view.about] });
+  const known = knownAs(object.named, object.kind);
+  // Known bodies keep their own color and look until they glow with heat, and their story while they are themselves.
+  if (known?.color) {
+    const limit = OWN_COLOR_UP_TO[object.kind];
+    view.color = stopColor([[limit, known.color], [1.6 * limit, view.color]], view.temperature);
+  }
+  if (known?.glyph) view.glyph = known.glyph;
+  view = Object.freeze({ ...view, name: known?.name ?? null, fact: known && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });
   cache.set(object, view);
   return view;
 }

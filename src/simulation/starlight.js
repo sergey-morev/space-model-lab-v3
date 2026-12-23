@@ -10,6 +10,7 @@ import { setObject } from "./edit.js";
 const SUN_RADIUS_AU = 0.00465;
 const BALANCE = 278.6; // K, for a black ball at 1 AU from the Sun
 const REFLECTED = 0.3; // share of the light sent back, as for Earth; Jupiter and Neptune are close to it
+const DARK = 0.04; // a comet nucleus is as dark as coal
 const AIR = 1.13; // rocky planets are given air like Earth's, which makes 255 K into 288 K
 const CHANGE = 0.003; // smaller changes of temperature are not worth a redraw
 
@@ -41,7 +42,7 @@ function lampOf(body) {
     : about === "quasar" ? quasarOutput(mass, yearsAt(AGING.quasar.years, object.life)) : luminosityOf(radius, temperature);
   if (!(luminosity > 0)) return null;
   return {
-    id: body.id, position: body.position, luminosity, radius: Math.max(1e-4, (radius ?? 1) * SUN_RADIUS_AU),
+    id: body.id, position: body.position, velocity: body.velocity, luminosity, radius: Math.max(1e-4, (radius ?? 1) * SUN_RADIUS_AU),
     inner: HARSH.has(about) ? null : limit(INNER, temperature), outer: HARSH.has(about) ? null : limit(OUTER, temperature)
   };
 }
@@ -66,7 +67,7 @@ export function lightAt(lamps, au, { x, y }) {
 }
 
 export const balanceTemperature = (flux, reflected = REFLECTED) => BALANCE * (flux * (1 - reflected)) ** 0.25;
-export const temperatureIn = (kind, flux) => balanceTemperature(flux) * (kind === "rocky" ? AIR : 1);
+export const temperatureIn = (kind, flux) => balanceTemperature(flux, kind === "comet" ? DARK : REFLECTED) * (kind === "rocky" ? AIR : 1);
 
 export function placeOf({ flux, hot, warm }) {
   if (flux < 1e-6) return "dark";
@@ -91,6 +92,27 @@ export function warmPlanets(bodies, au) {
     const object = warm(body.object, lightAt(lamps, au, body.position).flux);
     return object === body.object ? all : setObject(all, body.id, object);
   }, bodies);
+}
+
+// Where the tails of a comet point: gas straight away from the light, dust lagging behind the motion.
+// away is a unit vector; lean runs from -1 to 1 and tells how far and to which side the dust falls back.
+export function tailOf(lamps, { position, velocity }) {
+  const away = { x: 0, y: 0 };
+  let main = null;
+  let most = 0;
+  for (const lamp of lamps) {
+    const [dx, dy] = [position.x - lamp.position.x, position.y - lamp.position.y];
+    const distance = Math.hypot(dx, dy) || 1e-9;
+    const flux = lamp.luminosity / distance ** 2;
+    away.x += flux * dx / distance;
+    away.y += flux * dy / distance;
+    if (flux > most) [main, most] = [lamp, flux];
+  }
+  const size = Math.hypot(away.x, away.y);
+  if (!size) return null;
+  const unit = { x: away.x / size, y: away.y / size };
+  const [vx, vy] = [velocity.x - (main.velocity?.x ?? 0), velocity.y - (main.velocity?.y ?? 0)];
+  return { away: unit, lean: (unit.y * vx - unit.x * vy) / (Math.hypot(vx, vy) || 1) };
 }
 
 // Radii of the zone around a single star, in length units of the scene.

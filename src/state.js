@@ -16,6 +16,8 @@ export function createAppState() {
       nearTides: null, // distances at which bodies are torn apart; null where the rule does not apply
       waves: null,
       tides: null,
+      galaxies: false, // whether this is a map of galaxies
+      discs: null, // their stars, see discs.js
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
       lightAu: null, // astronomical units per length unit for starlight; null where no light falls

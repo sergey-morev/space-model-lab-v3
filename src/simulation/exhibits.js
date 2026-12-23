@@ -1,4 +1,5 @@
 import { PALETTE, createObject } from "../objects/catalog.js";
+import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { setObject } from "./edit.js";
 import { arrange } from "./still.js";
 
@@ -6,7 +7,7 @@ import { arrange } from "./still.js";
 const pick = (id) => PALETTE.find((item) => item.id === id).object;
 const star = (mass, life) => createObject("star", { mass, life });
 
-const line = (objects) => arrange(objects.map(([object, caption], i) => setObject([{
+export const line = (objects) => arrange(objects.map(([object, caption], i) => setObject([{
   id: `show-${i + 1}`, name: "", caption, role: "exhibit", position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }
 }], `show-${i + 1}`, object)[0]), { width: 1.6, height: 1 }).bodies;
 
@@ -17,12 +18,19 @@ export const EXHIBITS = [
     id: "all-objects", still: true, note: NOTE,
     hint: "Tap any object to read about it and move its sliders.",
     bodies: line([
-      [pick("rocky")], [pick("ice")], [pick("gas")], [pick("brown")],
+      [pick("comet")], [pick("rocky")], [pick("ice")], [pick("gas")], [pick("brown")],
       [pick("cloud")], [star(1, 0.16)], [pick("red-dwarf")], [pick("sun")], [pick("blue-star")],
       [star(1.5, 0.82)], [star(15, 0.83)], [star(40, 0.8)], [star(1, 0.89)], [star(12, 0.875)],
       [pick("white-dwarf")], [pick("neutron")], [pick("pulsar")], [pick("magnetar")], [pick("black-hole")],
       [pick("supermassive")], [pick("quasar")]
     ])
+  },
+  {
+    id: "solar-objects", still: true, note: NOTE,
+    hint: "The Sun and what circles it. Add them to any map with Add body.",
+    about: "Our own system, with real masses and radii. Real distances between them are left out here: see Solar System in Planets.",
+    source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    bodies: line(Object.keys(SOLAR_SYSTEM).map((id) => [pick(id)]))
   },
   {
     id: "endings", still: true, note: NOTE, life: ["show-1", "show-2", "show-3"],
