@@ -137,6 +137,14 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | M87 | Several trillion stars, 54 million light-years away, 132,000 light-years across | [NASA, Hubble Messier catalog, Messier 87](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87) | Search extract; the diameter comes from Wikipedia |
 | Stars miss each other | Stars do not collide, gas does; two spirals can become one elliptical galaxy | [OpenStax Astronomy, 28.2 Galaxy Mergers and Active Galactic Nuclei](https://openstax.org/books/astronomy/pages/28-2-galaxy-mergers-and-active-galactic-nuclei) | Search extract or abstract |
 
+## Galaxy center
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Orbits of sixteen stars | Sizes, shapes and periods of S1, S2, S4, S6, S8, S9, S12, S14, S21, S24, S29, S31, S38, S39, S55, S60; which stars are old | [Gillessen et al., An Update on Monitoring Stellar Orbits in the Galactic Center](https://arxiv.org/abs/1611.09144), 2017 | Search extracts, some without column headings, and periods recomputed in crowd-check |
+| Masses and ages of the young stars | 8 to 14 Suns; S2 is 6.6 million years old | [Habibi et al., Twelve years of spectroscopic monitoring in the Galactic Center](https://arxiv.org/abs/1708.06353), 2017 | Search extract or abstract |
+| Faint old stars | Density falls as distance to the power of 1.43 | [Gallego-Cano et al., The distribution of stars around the Milky Way's central black hole I](https://arxiv.org/abs/1701.03816), 2018 | Search extract or abstract |
+
 ## Clusters
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -167,6 +175,7 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Age and stage of real stars | Set by hand to look right | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Threads and shapes of nebulae | Invented; size and speed follow the papers | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Galaxies | Masses, sizes and paths are chosen to show the shapes, not fitted to pictures | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Faint stars in the crowd | 320 points; their number, places and directions, and where the sixteen named stars start | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Hot gas in clusters | One cloud for each invisible mass; how strongly gas brakes gas is chosen for the picture | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Invisible mass | A Plummer sphere; real halos have a different profile | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Slowing and merging of galaxies | A drag while discs overlap; two become one when close and bound to each other | None: chosen for the sandbox | Stated in the sandbox or its documents |

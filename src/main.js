@@ -7,7 +7,7 @@ import { compareInvariantSnapshot, createInvariantSnapshot, computeRelativeMotio
 import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "./simulation/edit.js";
-import { clusterFor, discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
+import { clusterFor, crowdFor, discsFor, fits, prepare, rulesOf, tidesFor } from "./simulation/rules.js";
 import { clusterEnergy, moveCluster } from "./simulation/clusters.js";
 import { refreshDiscs } from "./simulation/discs.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
@@ -163,12 +163,13 @@ function setPace() {
 }
 
 // Every edit starts a new experiment: time, trails, twin and drift reference restart together.
-// The gas and small galaxies of a cluster stay where they were.
-function begin(given, twin, cluster = null) {
+// "before": weightless things that stay where they were, the gas and small galaxies of a cluster and the faint stars of a crowd.
+function begin(given, twin, before = {}) {
   const bodies = prepare(given, state.simulation);
   state.simulation.bodies = bodies;
-  start = { bodies, twin, cluster: clusterFor(state.simulation, cluster) };
+  start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd) };
   state.simulation.cluster = clusterFor(state.simulation, start.cluster);
+  state.simulation.crowd = crowdFor(state.simulation, start.crowd);
   state.simulation.twin = twin ? makeTwin(bodies) : null;
   state.simulation.time = 0;
   state.simulation.stepCount = 0;
@@ -187,7 +188,7 @@ function begin(given, twin, cluster = null) {
 
 function edit(bodies) {
   state.simulation.edited = true;
-  begin(bodies, Boolean(state.simulation.twin), state.simulation.cluster);
+  begin(bodies, Boolean(state.simulation.twin), state.simulation);
 }
 
 function resizeCanvas() {
@@ -492,7 +493,7 @@ const controls = initControls({
   },
   onReset() {
     if (state.simulation.rules && !state.ui.adding) state.ui.hint = getScene(state.simulation.rules).hint;
-    begin(start.bodies, start.twin, start.cluster);
+    begin(start.bodies, start.twin, start);
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
     if (!cameraAdjusted || state.simulation.still) fitCamera(state.simulation.edited ? null : getScene(state.simulation.presetId).view);
   },

@@ -2,6 +2,7 @@ import { APP_CONFIG, STATUS } from "../config.js";
 import { createObject } from "../objects/catalog.js";
 import { integrateStep } from "../physics/integrator.js";
 import { moveCluster, stepCluster } from "./clusters.js";
+import { stepCrowd } from "./crowd.js";
 import { stepDiscs } from "./discs.js";
 import { setObject } from "./edit.js";
 import { stepTides } from "./tides.js";
@@ -36,6 +37,7 @@ export function stepSimulation(state) {
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
   if (state.simulation.waves) stepWaves(state.simulation, dt);
+  if (state.simulation.crowd) stepCrowd(state.simulation, dt);
   if (state.simulation.cluster) stepCluster(state.simulation, dt);
   if (state.simulation.discs) stepDiscs(state.simulation, dt);
   if (state.simulation.tides) stepTides(state.simulation, dt);

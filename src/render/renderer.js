@@ -25,9 +25,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     return Math.max(1, canvas.width / cssWidth);
   }
 
-  let galaxyScale = 1; // galaxies of a cluster are drawn smaller, because there are many
+  let crowded = null; // galaxies of a cluster and stars of a crowd are drawn smaller, because there are many
   function bodyScreenRadius(body) {
-    return Math.max(3, (body.visualRadius ?? 4) * (body.object?.kind === "galaxy" ? galaxyScale : 1)) * pixelRatio();
+    return Math.max(3, (body.visualRadius ?? 4) * (body.object?.kind === crowded ? 0.45 : 1)) * pixelRatio();
   }
 
   function projectBody(body, camera) {
@@ -267,9 +267,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   }
 
   // Stars of galaxies: the inner ones are old and yellow, the others have the color of their galaxy.
-  function drawStars({ stars }, camera) {
+  function drawStars(stars, camera, breadth = 1.7) {
     const size = { width: canvas.width, height: canvas.height };
-    const width = 1.7 * pixelRatio();
+    const width = breadth * pixelRatio();
     context.save();
     context.globalCompositeOperation = "lighter";
     context.globalAlpha = 0.75;
@@ -547,7 +547,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       ...camera,
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
-    galaxyScale = state.simulation.clusters ? 0.45 : 1;
+    crowded = state.simulation.clusters ? "galaxy" : state.simulation.crowded ? "star" : null;
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera);
@@ -568,7 +568,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     drawTrails(state, renderCamera);
     if (!picture && !nebula) drawBarycenterMarker(state, renderCamera); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(state.simulation, renderCamera);
-    if (state.simulation.discs) drawStars(state.simulation.discs, renderCamera);
+    if (state.simulation.discs) drawStars(state.simulation.discs.stars, renderCamera);
+    if (state.simulation.crowd) drawStars(state.simulation.crowd.points, renderCamera, 2);
     if (state.simulation.tides) {
       drawGas(state.simulation.tides, renderCamera);
       for (const body of state.simulation.bodies) {
@@ -589,8 +590,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         drawLine(overlay.arrow, "#8edbc8", 2);
       }
     }
-    // In a cluster only the heaviest galaxies are named, and the one that is selected.
-    drawLabels(state.simulation.bodies.filter((body) => !state.simulation.clusters || body.mass >= 1e12 || body.id === state.ui.selectedBodyId), renderCamera);
+    // Where there are many bodies, only a few are named, and the one that is selected. In a shared link every body counts as added.
+    const { clusters, names } = state.simulation;
+    const fewAdded = state.simulation.bodies.filter(({ id }) => id.startsWith("added-")).length <= 5;
+    const named = ({ id, mass }) => id === state.ui.selectedBodyId || (fewAdded && id.startsWith("added-")) || (clusters ? mass >= 1e12 : !names || names.includes(id) || mass >= 1e5);
+    drawLabels(state.simulation.bodies.filter(named), renderCamera);
     if (picture) return;
     drawOffscreenMarkers(state.simulation.bodies, renderCamera);
   }

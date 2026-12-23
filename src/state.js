@@ -22,6 +22,9 @@ export function createAppState() {
       discs: null, // their stars, see discs.js
       clusters: false, // whether this is a map of a cluster of galaxies
       cluster: null, // its gas and small galaxies, see clusters.js
+      crowded: null, // number and reach of faint stars around the giant black hole
+      crowd: null, // these stars, see crowd.js
+      names: null, // ids of the bodies with a name on the map; null means all
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
       lightAu: null, // astronomical units per length unit for starlight; null where no light falls

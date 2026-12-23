@@ -1,3 +1,4 @@
+import { createCrowd } from "./crowd.js";
 import { createCluster } from "./clusters.js";
 import { NEBULAE } from "./nebulae.js";
 import { calmMassOf } from "./pace.js";
@@ -20,7 +21,9 @@ export const EXCEPTIONS = Object.freeze({
   // Galaxies show their stars, slow each other down and merge.
   merging: (scene) => (scene?.clusters ? "galaxies in a cluster rush past each other too fast to merge, and their stars are too small to see" : scene?.still ? "nothing moves" : scene?.galaxies ? null : "no galaxies here"),
   // Invisible mass, hot gas and small galaxies.
-  clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map")
+  clusters: (scene) => (scene?.clusters ? null : "a cluster is far larger than this map"),
+  // A swarm of faint old stars.
+  crowd: (scene) => (scene?.crowd ? null : "the swarm belongs to the middle of our Galaxy, and the other scene there takes a close look at three stars")
 });
 
 // Special rules of a scene, for the simulation state. Works without a scene, for shared links.
@@ -33,8 +36,9 @@ export function rulesOf(scene) {
     nearTides: EXCEPTIONS.tearing(scene) ? null : scene?.tides ?? NEAR_TIDES,
     galaxies: !EXCEPTIONS.galaxies(scene),
     clusters: !EXCEPTIONS.clusters(scene), merging: !EXCEPTIONS.merging(scene),
-    heavy: scene?.clusters ? 1.4e15 : 0, // so clusters run at one speed, with invisible mass and without
-    calm: scene?.galaxies || scene?.clusters ? 1 : calmMassOf(scene?.bodies), still: Boolean(scene?.still),
+    heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
+    calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }
@@ -48,6 +52,8 @@ export const fits = (object, { galaxies, clusters }) => (object.kind === "halo" 
 export const discsFor = ({ merging, bodies }) => (merging ? createDiscs(bodies) : null);
 
 export const clusterFor = ({ clusters, bodies }, before) => (clusters ? createCluster(bodies, before) : null);
+
+export const crowdFor = ({ crowded, bodies }, before) => (crowded ? createCrowd(bodies, crowded, before) : null);
 
 // The twin compares two runs body by body, so nothing may disappear from it.
 export const tidesFor = ({ nearTides }, twin) => (nearTides && !twin ? createTides(nearTides) : null);

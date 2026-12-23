@@ -2005,6 +2005,33 @@ Boundaries
 
 ---
 
+D-v3-054 - A crowd of stars around the giant black hole
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The owner asked for a crowd of different stars around the black hole in the Galaxy center tab. One scene with three stars existed.
+
+Decision
+
+* A second scene in that tab holds sixteen named stars: thirteen young blue ones and three old red ones. The sizes and shapes of their orbits are those of Gillessen et al. 2017. Stars whose numbers could not be confirmed were left out.
+* Around them move 320 weightless points for faint old stars. They get denser toward the hole as published, feel giants only, and are swallowed when they come too close (crowd.js).
+* The periods are not typed in. They follow from the mass of the hole, and crowd-check.js compares all sixteen with the published ones: within 2%.
+* The clock of this scene runs slower, so that S14 passes the hole in small enough steps.
+* On maps with many bodies only a few are named, also after opening a shared link.
+* S38 in the older scene was a blue star. It is an old red one, and is now drawn so.
+
+Boundaries
+
+* The physics files, the time step and the tolerances are unchanged.
+* Orbits lie flat although the real ones are tilted in all directions. Starting places, directions around the hole, the number of points and most masses are invented; the masses of young stars stay within the published range.
+* Einstein's corrections are left out, although for S2 they have been measured.
+* A shared link keeps all bodies, but the faint stars start anew.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2062,3 +2089,4 @@ Accepted:
 * D-v3-051 - The Solar System and its bodies as objects
 * D-v3-052 - Galaxies as a world of their own
 * D-v3-053 - Clusters of galaxies and invisible mass
+* D-v3-054 - A crowd of stars around the giant black hole

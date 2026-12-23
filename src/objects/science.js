@@ -34,7 +34,10 @@ export const SCIENCE = Object.freeze([
   ["Close to a black hole", [
     ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
     ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],
-    ["The center of our Galaxy", "The star S2 circles something dark of 4.3 million Suns in 16 years. In 2018 it came within 120 Earth-Sun distances, at almost 3% of the speed of light.", ["ESO", "https://eso.org/public/blog/centre-of-the-milky-way-3/"]]
+    ["The center of our Galaxy", "The star S2 circles something dark of 4.3 million Suns in 16 years. In 2018 it came within 120 Earth-Sun distances, at almost 3% of the speed of light.", ["ESO", "https://eso.org/public/blog/centre-of-the-milky-way-3/"]],
+    ["A crowd around the giant", "Orbits of about 40 stars have been measured there. Their directions look random, and long narrow orbits are common.", ["Gillessen et al., 2017", arxiv("1611.09144")]],
+    ["Too young to be there", "Many of these stars have 8 to 14 Suns and live only for millions of years. S2 is about 7 million years old. How such young stars came so close to a giant black hole is still debated.", ["Habibi et al., 2017", arxiv("1708.06353")]],
+    ["Old stars crowd inwards", "Faint old stars get denser toward the hole, about as distance to the power of minus 1.4. The brighter giants do not follow.", ["Gallego-Cano et al., 2018", arxiv("1701.03816")]]
   ]],
   ["Galaxies", [
     ["Bridges and tails", "Two galaxies that pass each other raise tides. The near side of a disc is drawn into a bridge, the far side is flung into a long tail. The brothers Toomre showed it in 1972 with a few hundred weightless points, the method used here.", ["Toomre and Toomre, 1972", "https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract"]],

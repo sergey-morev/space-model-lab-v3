@@ -31,7 +31,7 @@ const tabs = [...markup.matchAll(/id="scene-([^"]+)" type="button"/g)].map((matc
 check("the page has one tab per scene, in order", tabs.join() === SCENES.map((scene) => scene.id).join(), tabs.length);
 
 // Clusters have a force of their own: clusters-check.js. The feeding scene loses bodies on purpose: tides-check.js runs it with its own rules.
-for (const { id, bodies: first, twin: hasTwin, galaxies } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && !scene.clusters && scene.id !== "feeding")) {
+for (const { id, bodies: first, twin: hasTwin, galaxies, calm } of SCENES.filter((scene) => scene.bodies.length && !scene.still && !scene.nebula && !scene.clusters && scene.id !== "feeding")) {
   const energy = computeTotalEnergy(first);
   let peak = 0;
   let twin = makeTwin(first);
@@ -43,7 +43,7 @@ for (const { id, bodies: first, twin: hasTwin, galaxies } of SCENES.filter((scen
       const miss = largestSeparation(bodies, first);
       check("figure-eight returns to its start after one period", miss < 0.01, miss.toExponential(2));
     }
-  }, galaxies ? { dt: dt * paceOf(first, 1) } : undefined); // galaxies run on the slow clock of the app; their mergers are in galaxies-check.js
+  }, galaxies || calm ? { dt: dt * paceOf(first, calm ?? 1) } : undefined); // galaxies and the crowd of stars run on the slow clock of the app; their mergers are in galaxies-check.js
   check(`${id}: energy drift to t=12`, peak <= APP_CONFIG.tolerances.relativeEnergyDrift, peak.toExponential(2));
   if (hasTwin) check(`${id}: twins separate`, largestSeparation(last, twin) > 0.4, largestSeparation(last, twin).toFixed(3));
   if (id === "two-suns") {
