@@ -48,7 +48,7 @@ Forbidden:
 
 gravity.js and integrator.js are the accepted core: softened Newtonian gravity, one fixed step, kick-drift-kick. They change only by a decision that says so, together with baseline.js.
 
-Every way to compute gravity is one file in src/physics/solvers with the same fields: id, name, what, why, limits, price, softeningLength and step(bodies, dt). Taking its line out of index.js takes it out of the sandbox. The core stays the default (D-v3-062).
+Every way to compute gravity is one file in src/physics/solvers with the same fields: id, name, what, why, limits, price, softeningLength and step(bodies, dt, map), where map.lightSpeed is the speed of light in units of the map. Optional fields: notice, trouble, needsLight, and invariants for a law that keeps another energy than Newton's. Taking its line out of index.js takes it out of the sandbox; the scenes that ask for it fall back to the core. The core stays the default (D-v3-062).
 
 src/physics/collisions.js must not be created without an accepted decision.
 
@@ -103,7 +103,9 @@ Every edit starts a new experiment: time, trails, twin and drift reference resta
 
 8. Checks
 
-Each file in src/dev runs with Node alone and ends with an error if something fails. .github/workflows/checks.yml runs all of them. baseline.js guards the accepted core; its tolerances are not changed to make something pass. A new feature that applies to scenes adds its line to parity-check.js.
+Each file in src/dev runs with Node alone and ends with an error if something fails. .github/workflows/checks.yml runs all of them. baseline.js guards the accepted core; its tolerances are not changed to make something pass. A new feature that applies to scenes adds its line to parity-check.js. layers-check.js reads the table of section 2 and compares every import with it, so the table has to stay true.
+
+tools/compare-versions.cjs replays the page of two versions with an artificial clock and compares pictures and texts. It needs Playwright on the machine and is not part of the automatic run. Use it when tidying up, where nothing may change, and to see what a new feature has touched.
 
 ---
 
@@ -114,9 +116,3 @@ Each file in src/dev runs with Node alone and ends with an error if something fa
 * Local preview: node tools/serve-local.js, http://127.0.0.1:4173/. Opening index.html as a file is not supported.
 * GitHub Pages serves branch main as it is: https://sergey-morev.github.io/space-model-lab-v3/
 * The page is made for computers and phones.
-
----
-
-10. Known debts
-
-* The boundaries of section 2 are checked by reading, not by an automatic check.

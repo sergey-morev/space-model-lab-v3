@@ -48,13 +48,14 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
 
     lastTrailStep = state.simulation.stepCount;
+    const limit = state.simulation.trail ?? TRAIL_LIMIT;
 
     for (const body of state.simulation.bodies) {
       const points = trails.get(body.id) ?? [];
       points.push({ x: body.position.x, y: body.position.y });
 
-      if (points.length > TRAIL_LIMIT) {
-        points.splice(0, points.length - TRAIL_LIMIT);
+      if (points.length > limit) {
+        points.splice(0, points.length - limit);
       }
 
       trails.set(body.id, points);

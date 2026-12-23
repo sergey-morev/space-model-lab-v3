@@ -2254,6 +2254,54 @@ Boundaries
 
 ---
 
+D-v3-064 - Boundaries checked by a program, versions compared, shorter acceptance criteria
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+The architecture document had fallen behind because nothing compared it with the code, and the acceptance criteria still described the milestones of July. The owner asked to do what the last tidy-up had only proposed.
+
+Decision
+
+* layers-check.js reads the table of layers in docs/ARCHITECTURE.md and compares every import with it. It is the seventeenth check.
+* tools/compare-versions.cjs replays two versions of the page and lists every picture and text that differ. It needs Playwright, which stays outside the project, so it is a tool and not a check.
+* docs/ACCEPTANCE_CRITERIA.md is rewritten: what is true for every change, with the frozen numbers of the two accepted presets. The records of finished milestones stay in the git history.
+
+Boundaries
+
+* No tolerance is changed. Nothing changes for the user.
+
+---
+
+D-v3-065 - Einstein's correction as a third way to compute gravity
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+Second stage of the owner's request for Einstein's physics in modules that can be taken out again. The first stage (D-v3-062) removed the false turn of orbits, so the true one can now be seen.
+
+Decision
+
+* This lifts D-v3-008 for one thing: the first correction of general relativity between all bodies, in src/physics/solvers/einstein.js. The accepted core, its presets and tolerances are unchanged, and it stays the default.
+* The speed of light follows from the scale of each map. Nothing is exaggerated. Scenes without a true scale have a written reason in rules.js; invented scenes count one unit as 1 AU, as for starlight.
+* The page compares energy with the energy that this law keeps, not with Newton's.
+* A line at the bottom of the map shows how far the orbit of the selected body has turned and what the formula of 1915 gives. It works with every kind of gravity, so the false turn of the simple way is shown too.
+* Two scenes. Mercury holds the planet alone with the Sun. Rosette holds an invented star close to the black hole of our Galaxy, where the turn can be seen. Both start with the correction switched on; the choice of the user returns in the other scenes.
+* einstein-check.js is the eighteenth check: Mercury, S2 and the neutron stars of Hulse and Taylor against published numbers, and three bodies of similar weight against the conserved quantities of the theory, which come from a separate formula.
+
+Boundaries
+
+* It is a first correction. It is not used where gravity or squared speed exceeds a tenth in units of light, and the page says when that happens.
+* The coefficients were not compared with a printed source line by line. The conserved quantities and the three published orbits stand for that until it is done.
+* Weightless points, such as asteroids and the swarm of faint stars, follow Newton. Light, clocks, rotation and loss of energy to waves are not part of it.
+* A black hole by the full theory, with its shadow, is a later stage and needs a decision of its own.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2321,3 +2369,5 @@ Accepted:
 * D-v3-061 - Switches for moons, asteroids and sizes
 * D-v3-062 - Ways to compute gravity, first stage: precise Newton
 * D-v3-063 - Tidying up: main.js, the renderer and the architecture document
+* D-v3-064 - Boundaries checked by a program, versions compared, shorter acceptance criteria
+* D-v3-065 - Einstein's correction as a third way to compute gravity

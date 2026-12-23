@@ -63,6 +63,14 @@ export function advance(masses, q, v, dt, pieces = piecesFor(masses, q, v, dt)) 
   }
 }
 
+// Bodies as plain numbers, and back.
+export const asNumbers = (bodies) => ({
+  masses: Float64Array.from(bodies, (body) => body.mass),
+  q: Float64Array.from(bodies.flatMap(({ position }) => [position.x, position.y])),
+  v: Float64Array.from(bodies.flatMap(({ velocity }) => [velocity.x, velocity.y]))
+});
+export const asBodies = (bodies, { q, v }) => bodies.map((body, i) => ({ ...body, position: { x: q[2 * i], y: q[2 * i + 1] }, velocity: { x: v[2 * i], y: v[2 * i + 1] } }));
+
 export const precise = Object.freeze({
   id: "precise",
   name: "Newton, precise",
@@ -72,10 +80,8 @@ export const precise = Object.freeze({
   price: "Two to four times more work for the bodies, more in close encounters. No problem for a computer or a recent phone in most scenes; with dozens of bodies at a high speed time may run slower.",
   softeningLength: SOFTENING,
   step(bodies, dt) {
-    const masses = Float64Array.from(bodies, (body) => body.mass);
-    const q = Float64Array.from(bodies.flatMap(({ position }) => [position.x, position.y]));
-    const v = Float64Array.from(bodies.flatMap(({ velocity }) => [velocity.x, velocity.y]));
-    advance(masses, q, v, dt);
-    return bodies.map((body, i) => ({ ...body, position: { x: q[2 * i], y: q[2 * i + 1] }, velocity: { x: v[2 * i], y: v[2 * i + 1] } }));
+    const numbers = asNumbers(bodies);
+    advance(numbers.masses, numbers.q, numbers.v, dt);
+    return asBodies(bodies, numbers);
   }
 });

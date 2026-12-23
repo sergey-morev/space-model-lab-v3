@@ -210,6 +210,16 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | --- | --- | --- | --- |
 | Composition of order 8 from 17 leapfrog steps | Constants of the 17-stage scheme | [Kahan and Li, Composition constants for raising the orders of unconventional schemes for ordinary differential equations, Math. Comp. 66, 1089](https://www.ams.org/mcom/1997-66-219/S0025-5718-97-00873-9/), 1997 | Paper found by search; its table was not seen. The constants pass a measurement: half the step, 240 times smaller error |
 
+## Einstein's correction
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Turn of Mercury's orbit | 42.98 arcseconds per century from relativity; formula 6 pi G M / (c^2 a (1 - e^2)) | [Will, New General Relativistic Contribution to Mercury's Perihelion Advance](https://arxiv.org/abs/1802.05304), 2018 | Search extract, and recomputed in einstein-check |
+| Whole turn of Mercury's orbit | 575.31 arcseconds per century, about 532 of them from the planets | [Park et al., Precession of Mercury's Perihelion from Ranging to the MESSENGER Spacecraft](https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1), 2017 | Search extract or abstract |
+| Turn of the orbit of S2 | About 12 arcminutes each time around; 1.10 +- 0.19 of the value of the theory | [GRAVITY Collaboration, Detection of the Schwarzschild precession in the orbit of the star S2](https://arxiv.org/abs/2004.07187), 2020 | Search extract, and recomputed in einstein-check |
+| Turn of the orbit of the pulsar of Hulse and Taylor | 4.226598 degrees per year | [Kramer, Probing gravitation with pulsars, quoting Weisberg et al. 2010](https://arxiv.org/abs/1211.2457), 2012 | Search extract, and recomputed in einstein-check |
+| Equations of motion for many bodies | First correction between all bodies, Einstein, Infeld and Hoffmann 1938 | [Portegies Zwart et al., Chaos in self-gravitating many-body systems](https://arxiv.org/abs/2109.11012), 2021 | Search extract names the equations. Coefficients checked by conservation of energy and by three published orbits, not line by line |
+
 ## Bent light
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -255,6 +265,8 @@ Papers were read as abstracts and search extracts, not in full. "Recomputed in s
 | Passing star | Invented red dwarf of 0.6 Suns | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Moons as a drawing | Distances squeezed by a logarithm, places of small moons, at most two days per second | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Sizes in proportion | Drawn width follows the cube root of the real one | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Rosette | An invented star of 1 Sun, 15 AU from the black hole of our Galaxy on average, eccentricity 0.7 | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Limit of Einstein's correction | Not used where gravity or squared speed exceeds 0.1 in units of light | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Slow speeds | From 10 down each notch is almost twice as slow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Bent light on other maps | The ring is 3.4 times the drawn size of the hole, far larger than in nature | None: chosen for the sandbox | Stated in the sandbox or its documents |

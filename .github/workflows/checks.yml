@@ -61,9 +61,15 @@ jobs:
       - name: Moons, sizes and switches
         if: ${{ !cancelled() }}
         run: node src/dev/moons-check.js
+      - name: Boundaries between layers
+        if: ${{ !cancelled() }}
+        run: node src/dev/layers-check.js
       - name: Ways to compute gravity
         if: ${{ !cancelled() }}
         run: node src/dev/solvers-check.js
+      - name: Einstein's correction
+        if: ${{ !cancelled() }}
+        run: node src/dev/einstein-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js

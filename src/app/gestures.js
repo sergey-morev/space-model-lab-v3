@@ -45,7 +45,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select }) {
     const dt = APP_CONFIG.physics.timeStep * (waves ? 1 : paceOf(bodies, calm, heavy, quick));
     let future = bodies;
     for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-      future = clusters ? moveCluster(future, dt) : solverOf(state.simulation).step(future, dt);
+      future = clusters ? moveCluster(future, dt) : solverOf(state.simulation).step(future, dt, state.simulation);
       if (waves) future = radiate(future, dt, waves.config).bodies;
       if (step % 10 === 0) path.push(future[index].position);
     }

@@ -13,6 +13,9 @@ import { setObject } from "./edit.js";
 const YEAR = 365.2569; // days a massless body needs for one orbit at 1 AU around one solar mass
 export const daysPerUnit = (au) => YEAR * au ** 1.5 / (2 * Math.PI);
 
+// Speed of light in units of the map: light needs 499.005 seconds for one AU.
+export const lightSpeed = (au) => daysPerUnit(au) * 86400 / (499.005 * au);
+
 const EARTH = KINDS.rocky.unit.mass;
 const JUPITER = KINDS.gas.unit.mass;
 
@@ -164,6 +167,13 @@ export const REAL_SYSTEMS = [
     bodies: incoming(1, aroundSun(1, { venus: 2.6, earth: 4.6 }), known("phaethon"), { q: 0.14, e: 0.89, from: 2.2, angle: PHAETHON_TURN })
   },
   {
+    id: "mercury", group: "planets", au: 1, watch: "Mercury", solver: "einstein", view: { x: 0.52, y: 0.5 },
+    hint: "The turn is far too small to see. Read it at the bottom, then try the other two kinds of gravity.",
+    about: "Every century the orbit of Mercury turns by 575 arcseconds, less than a sixth of a degree. The pull of the other planets explains 532 of them. The missing 43 puzzled astronomers for half a century, until Einstein's new theory gave exactly this number in 1915. Here Mercury is alone with the Sun, so only Einstein's part is left. Newton, precise gives zero. The simple Newton of this sandbox turns the orbit too, but by an error of its own, more than a hundred times larger and the wrong way.",
+    source: ["Park et al. 2017, ranging to MESSENGER", "https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1"],
+    bodies: inRestFrame(aroundSun(1, { mercury: 0.6 }))
+  },
+  {
     id: "comets", group: "planets", au: 1, sizes: true, view: { x: 6.2, y: 5.6 },
     hint: "67P will be back in six years. 3I/ATLAS never will. Watch the tails near the Sun.",
     about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Tails always point away from the Sun: blue gas straight, pale dust bent. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
@@ -232,23 +242,32 @@ export const REAL_SYSTEMS = [
     bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27 }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
   },
   {
-    id: "hulse-taylor", au: 0.01,
+    id: "hulse-taylor", au: 0.01, watch: "companion",
     hint: "Two neutron stars, one orbit every 7.75 hours.",
-    about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. This page has Newton's gravity only, so here the orbit never shrinks.",
+    about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. Here it never shrinks, because nothing on this map carries energy away. But choose Einstein's correction in the toolbar and the orbit turns by 4.2 degrees per year, as observed: 35,000 times faster than Mercury's.",
     source: ["Weisberg & Huang 2016", arxiv("1606.02744")],
     bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438 }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
   },
   {
-    id: "galactic-center", group: "core", au: 5,
+    id: "galactic-center", group: "core", au: 5, watch: "s2",
     // Wider than usual: closer in, one step of the clock would jump over the edge.
     tides: { radius: 12, inner: 4.4, sink: 0.012 },
     hint: "Stars racing around the giant black hole in the middle of our Galaxy.",
-    about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough, and Einstein's small corrections are left out.",
+    about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough. Choose Einstein's correction in the toolbar, and the orbit of S2 turns by 12 arcminutes each time, as the GRAVITY telescope measured in 2020.",
     source: ["GRAVITY Collaboration 2022", arxiv("2112.07478")],
     // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
     bodies: [["S2", YOUNG(14), 1034.2, 0.884, 0.5], ["S38", OLD, 1179.8, 0.818, 2.7], ["S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(
       (bodies, [name, star, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", star), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
       body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }))
+  },
+  {
+    id: "rosette", group: "core", au: 0.3, watch: "star", solver: "einstein", trail: 4000, calm: 1e6,
+    tides: { radius: 5, inner: 2.4, sink: 0.012 },
+    hint: "An orbit that never closes. Choose Newton, precise and it becomes a plain ellipse.",
+    about: "What Einstein does to an orbit, seen with the eye. An invented star circles the black hole of our Galaxy 70 times closer than S2, at up to 13% of the speed of light. Each time around, its orbit turns by about six degrees. The speed of light is the real one, nothing is exaggerated but the place of the star. This close the first correction is itself off by a few percent. The hole is drawn much larger than it is. No star is known on such an orbit.",
+    source: ["GRAVITY Collaboration 2020, the orbit of S2 turns", arxiv("2004.07187")],
+    note: "The black hole has its published mass. The star and its orbit are invented.",
+    bodies: orbit(0.3, body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }), body("star", "Invented star", "star", { mass: 1, life: 0.4 }), { days: periodDays(0.3, 15 / 0.3, 4.3e6), e: 0.7, angle: 0.5 })
   },
   {
     id: "star-crowd", group: "core", au: CROWD_AU, view: { x: 480, y: 380 },

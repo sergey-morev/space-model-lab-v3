@@ -8,6 +8,7 @@ import { stepLens } from "./lens.js";
 import { setObject } from "./edit.js";
 import { stepRocks } from "./rocks.js";
 import { isEater, stepTides } from "./tides.js";
+import { stepTurning } from "./turning.js";
 import { mergeTouching, radiate, recordWaves } from "./waves.js";
 
 const reshape = (body, kind, mass) => setObject([body], body.id, createObject(kind, { mass, temperature: 1e7, life: kind === "black-hole" ? 0 : undefined }))[0];
@@ -29,9 +30,10 @@ export function stepSimulation(state) {
   }
 
   const dt = APP_CONFIG.physics.timeStep * (state.simulation.pace ?? 1);
-  state.simulation.bodies = state.simulation.clusters ? moveCluster(state.simulation.bodies, dt) : solverOf(state.simulation).step(state.simulation.bodies, dt);
+  state.simulation.bodies = state.simulation.clusters ? moveCluster(state.simulation.bodies, dt) : solverOf(state.simulation).step(state.simulation.bodies, dt, state.simulation);
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
+  if (state.simulation.turning) stepTurning(state.simulation);
   if (state.simulation.waves) stepWaves(state.simulation, dt);
   if (state.simulation.lens) stepLens(state.simulation);
   if (state.simulation.crowd) stepCrowd(state.simulation, dt);
