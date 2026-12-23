@@ -2421,6 +2421,28 @@ Boundaries
 
 ---
 
+D-v3-071 - The date of the page under the speed test
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+Twice a screenshot of the speed test, taken minutes after an update, showed the page of before. Browsers keep files for a while, and nothing on the picture told the two pages apart.
+
+Decision
+
+* Under the table stands when the running copy of the page was put on the site, in the time zone of the reader. The date is the one the server sent with the file, so nobody has to keep a version number.
+* At the start of the test the page also asks the site for the date of its latest copy. If that is newer, it says so.
+* Without a connection, or where a server sends no date, nothing is claimed.
+
+Boundaries
+
+* The date is read from one file, src/main.js. That all files of the site carry the time of the update is how GitHub Pages works, not something the page checks.
+* Nothing is sent anywhere but to the site of the page itself.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2495,3 +2517,4 @@ Accepted:
 * D-v3-068 - Speed test on the map
 * D-v3-069 - All speed tests in one go
 * D-v3-070 - The swarm of faint stars by Einstein
+* D-v3-071 - The date of the page under the speed test
