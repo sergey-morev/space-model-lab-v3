@@ -14,6 +14,13 @@ export const SCIENCE = Object.freeze([
     ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
     ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]]
   ]],
+  ["Comets", [
+    ["Two tails", "Gas is swept straight away from the Sun by the solar wind. Dust is pushed more gently by sunlight, lags behind and curves. So a comet that flies away from the Sun travels tail first.", ["Comets, an overview, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Comets_an_overview"]],
+    ["When a comet wakes up", "Water ice turns into gas well inside about 2.5 to 3 times the distance of Earth. Frozen carbon dioxide and carbon monoxide start much farther out, so some comets shine early.", ["Harrington Pinto et al., 2022", arxiv("2209.09985")]],
+    ["67P/Churyumov-Gerasimenko", "The comet that Rosetta orbited and Philae landed on in November 2014. In February 1959 it passed Jupiter, which pulled the nearest point of its orbit from 2.7 to 1.3 times the distance of Earth.", ["Maquet, 2015", arxiv("1412.1983")]],
+    ["3I/ATLAS", "The third visitor from another star, found in July 2025. It came at 58 km/s, too fast for the Sun to hold, and will never return. Its speed suggests an age of 3 to 11 billion years, so it may be older than the Sun.", ["Taylor and Seligman, 2025", arxiv("2507.08111")]],
+    ["How big is 3I/ATLAS", "Hubble pictures suggest a nucleus about 1.3 km in radius. An estimate from its tiny rocket-like push gives about half of that. Both rest on assumptions.", ["Hubble, 2026", arxiv("2601.21569")]]
+  ]],
   ["Nebulae", [
     ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1140 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
     ["Ring Nebula", "Gas that a dying star like the Sun let go of about 6,000 years ago. It moves at 20 to 30 km/s and glows in the ultraviolet light of the hot core.", ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")]],

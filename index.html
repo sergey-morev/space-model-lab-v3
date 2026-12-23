@@ -46,6 +46,7 @@
         <button id="scene-all-objects" type="button" aria-pressed="false" hidden>All objects</button>
         <button id="scene-endings" type="button" aria-pressed="false" hidden>Three endings</button>
         <button id="scene-inner-planets" type="button" aria-pressed="false" hidden>Sun and planets</button>
+        <button id="scene-comets" type="button" aria-pressed="false" hidden>Comets</button>
         <button id="scene-kepler-16" type="button" aria-pressed="false" hidden>Kepler-16</button>
         <button id="scene-trappist-1" type="button" aria-pressed="false" hidden>TRAPPIST-1</button>
         <button id="scene-pulsar-planets" type="button" aria-pressed="false" hidden>Pulsar planets</button>
@@ -90,7 +91,8 @@
         <div class="control-group edit-group">
           <button id="toggle-adding" type="button" aria-pressed="false">Add body</button>
           <select id="object-kind" aria-label="Object to add">
-            <optgroup label="Planets"><option value="rocky">Rocky planet</option><option value="ice">Ice giant</option><option value="gas">Gas giant</option><option value="brown">Brown dwarf</option></optgroup>
+            <optgroup label="Small bodies"><option value="comet">Comet</option></optgroup>
+            <optgroup label="Planets"><option value="rocky" selected>Rocky planet</option><option value="ice">Ice giant</option><option value="gas">Gas giant</option><option value="brown">Brown dwarf</option></optgroup>
             <optgroup label="Stars"><option value="cloud">Gas cloud</option><option value="red-dwarf">Red dwarf</option><option value="sun">Sun-like star</option><option value="blue-star">Blue star</option><option value="huge-star">Huge star</option><option value="red-giant">Red giant</option></optgroup>
             <optgroup label="Remnants"><option value="white-dwarf">White dwarf</option><option value="neutron">Neutron star</option><option value="pulsar">Pulsar</option><option value="magnetar">Magnetar</option><option value="black-hole">Black hole</option></optgroup>
             <optgroup label="Galaxy cores"><option value="supermassive">Giant black hole</option><option value="quasar">Quasar</option></optgroup>

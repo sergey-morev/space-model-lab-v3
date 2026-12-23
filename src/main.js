@@ -44,7 +44,7 @@ const glyphTime = () => (reducedMotion ? 0 : performance.now() / 1000);
 const renderer = createRenderer(canvas, { glyphTime });
 const state = resetSimulation();
 state.camera = createCamera(state.camera);
-state.ui.newObject = PALETTE[0].object;
+state.ui.newObject = PALETTE.find((item) => item.id === document.getElementById("object-kind").value).object;
 const tickClock = createTickClock();
 
 let start = { bodies: [], twin: false };

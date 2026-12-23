@@ -1,4 +1,5 @@
 import { KINDS, createObject } from "../objects/catalog.js";
+import { AGING, settledLife } from "../objects/aging.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
 
@@ -52,6 +53,24 @@ export function orbit(au, inner, outer, { days, e = 0, angle = 0 }) {
 const planets = (au, center, list) => list.reduce((bodies, [name, kind, mass, days, angle, e]) =>
   orbit(au, bodies, body(name, name, kind, { mass, temperature: 288 }), { days, angle, e }), center);
 
+// A comet on its way in: q is the closest distance in AU, from the distance where it starts,
+// angle the direction of the closest point, turn -1 for a path against the planets. Works for e above 1 too.
+export function incoming(au, bodies, comet, { q, e, from, angle, turn = 1 }) {
+  const [sun] = bodies;
+  const width = q * (1 + e) / au;
+  const anomaly = -Math.acos((width * au / from - 1) / e);
+  const swing = Math.sqrt(sun.mass / width);
+  const [out, along] = [swing * e * Math.sin(anomaly), turn * swing * (1 + e * Math.cos(anomaly))];
+  const [cos, sin] = [Math.cos(angle + turn * anomaly), Math.sin(angle + turn * anomaly)];
+  return [...bodies, ...shift(comet, 1, {
+    x: sun.position.x + from / au * cos, y: sun.position.y + from / au * sin,
+    vx: sun.velocity.x + out * cos - along * sin, vy: sun.velocity.y + out * sin + along * cos
+  })];
+}
+const comet = (id, tonnes, radiusKm, years) => body(id, id, "comet", {
+  mass: tonnes * KINDS.comet.unit.mass, radius: radiusKm / 695700, temperature: 100, life: settledLife(AGING.comet.years, years)
+});
+
 const NOTE = "Published masses, periods and shapes, drawn flat. Real orbits are tilted. Not an ephemeris: positions do not match any date.";
 const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
@@ -65,6 +84,16 @@ export const REAL_SYSTEMS = [
       ["Mercury", 0.0553, 87.969, 0.6, 0.2056], ["Venus", 0.815, 224.701, 2.6, 0.0068],
       ["Earth", 1, 365.256, 4.6, 0.0167], ["Mars", 0.1074, 686.98, 5.8, 0.0934]
     ].map(([name, mass, days, angle, e]) => [name, "rocky", mass * EARTH, days, angle, e]))
+  },
+  {
+    id: "comets", group: "planets", au: 1, view: { x: 6.2, y: 5.6 },
+    hint: "67P will be back in six years. 3I/ATLAS never will. Watch the tails near the Sun.",
+    about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Tails always point away from the Sun: blue gas straight, pale dust bent. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
+    source: ["Orbit of 3I/ATLAS, 2025", arxiv("2507.15755")],
+    bodies: incoming(1, incoming(1, planets(1, body("sun", "Sun", "star", { mass: 1, life: 0.395 }), [
+      ["Earth", "rocky", EARTH, 365.256, 1.2, 0.0167], ["Mars", "rocky", 0.1074 * EARTH, 686.98, 3.4, 0.0934], ["Jupiter", "gas", JUPITER, 4332.6, 5.3, 0.0489]
+    ]), comet("67P", 9.98, 1.65, 4.5e9), { q: 1.243, e: 0.641, from: 3.6, angle: 0.5 }),
+    comet("3I/ATLAS", 5, 1.3, 7e9), { q: 1.356, e: 6.14, from: 6, angle: 2.2, turn: -1 })
   },
   {
     id: "sirius", au: 15,

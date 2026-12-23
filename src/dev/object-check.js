@@ -46,7 +46,7 @@ check("age never runs backwards and mass never grows, at any mass", smooth);
 const samples = [...PALETTE.map((item) => item.object), ...masses.flatMap((mass) => [0.05, 0.15, 0.3, 0.7, 0.88, 0.97].map((life) => star(mass, life)))];
 check("every look has a drawing and a fact", samples.every((object) => GLYPHS.includes(describe(object).glyph) && FACTS[describe(object).about] && describe(object).label));
 const markup = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
-const options = [...markup.matchAll(/<option value="([^"]+)">([^<]+)</g)].map(([, id, name]) => `${id}:${name}`);
+const options = [...markup.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)].map(([, id, name]) => `${id}:${name}`);
 check("the page lists the whole palette, in order", options.join() === PALETTE.map((item) => `${item.id}:${item.name}`).join(), options.length);
 check("sliders round trip", samples.every((object) => Object.entries(sliders(object)).every(([name, { enabled, fraction }]) =>
   !enabled || Math.abs(sliders(setSlider(object, name, fraction))[name].fraction - fraction) < 1e-6)));
@@ -109,7 +109,7 @@ check("everything in the palette has an age", PALETTE.every(({ object }) => slid
 const quasarAt = (years) => describe(setSlider(createObject("quasar", { mass: 1e9 }), "life", Math.log(years / 1e6) / Math.log(1.38e10 / 1e6)));
 check("a quasar grows 2.7 times in 45 million years, then fades to a quiet hole", near(quasarAt(9e7).mass / quasarAt(4.5e7).mass, Math.E, 0.01)
   && quasarAt(1.2e8).label === "Fading quasar" && quasarAt(1e9).glyph === "black-hole" && near(quasarAt(1e9).mass, 1e9, 1e-9));
-check("bigger objects are drawn bigger", ["rocky", "ice", "gas", "sun"].map((id) => describe(PALETTE.find((item) => item.id === id).object).drawn).every((size, i, list) => i === 0 || size > list[i - 1]));
+check("bigger objects are drawn bigger", ["comet", "rocky", "ice", "gas", "sun"].map((id) => describe(PALETTE.find((item) => item.id === id).object).drawn).every((size, i, list) => i === 0 || size > list[i - 1]));
 
 // Giants: the slower clock must not change a path, and a system must stay stable around one.
 const giant = (mass) => createObject("supermassive", { mass });

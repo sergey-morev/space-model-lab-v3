@@ -22,6 +22,11 @@ const EARTH = { mass: EARTH_MASS, massName: "Earth", radius: EARTH_RADIUS, radiu
 const JUPITER = { mass: JUPITER_MASS, massName: "Jupiter", radius: JUPITER_RADIUS, radiusName: "Jupiter" };
 const scaled = ([low, high], unit) => [low * unit, high * unit];
 
+const TONNES = 1e12 / 1.989e30; // a billion tonnes
+const COMET_DENSITY = 0.533; // g/cm³, measured for 67P by Rosetta
+// Ice starts to turn into gas near 150 K, about three times farther than Earth, and other ices a little earlier.
+const cometActivity = (kelvin) => clamp((kelvin - 120) / 160, [0, 1]);
+
 const HOT = [[1e5, "#5f74c9"], [1e6, "#bcd6ff"], [1e7, "#f2f8ff"]];
 const HOT_MAGNETAR = [[1e6, "#7c55b8"], [5e6, "#d08bff"], [1e7, "#f0ccff"]];
 
@@ -30,6 +35,11 @@ const compact = (label, stops = HOT) => ({
 });
 
 export const KINDS = Object.freeze({
+  comet: {
+    label: "Comet", unit: { mass: TONNES, massName: "billion tonne" }, mass: scaled([0.1, 1e4], TONNES),
+    radius: [0.1 / SUN_KM, 30 / SUN_KM], temperature: [30, 1000],
+    typicalRadius: (mass) => Math.cbrt(1.408 * mass / COMET_DENSITY)
+  },
   rocky: {
     label: "Rocky planet", unit: EARTH, mass: scaled([0.01, 10], EARTH_MASS), radius: scaled([0.2, 2.5], EARTH_RADIUS), temperature: [40, 2500],
     typicalRadius: (mass) => EARTH_RADIUS * (mass / EARTH_MASS) ** 0.27,
@@ -89,6 +99,7 @@ export function createObject(kind, { mass, radius, temperature, life } = {}) {
 
 // The palette: ready-made starting points, all adjustable afterwards.
 export const PALETTE = Object.freeze([
+  ["comet", "Comet", "comet", { mass: 10 * TONNES, temperature: 270 }],
   ["rocky", "Rocky planet", "rocky", { mass: EARTH_MASS, temperature: 288 }],
   ["ice", "Ice giant", "ice", { mass: 17 * EARTH_MASS, temperature: 47 }],
   ["gas", "Gas giant", "gas", { mass: JUPITER_MASS, temperature: 110 }],
@@ -116,6 +127,7 @@ export function inferObject(mass) {
   if (mass >= KINDS.gas.mass[1]) return createObject("brown", { mass });
   if (mass >= 50 * EARTH_MASS) return createObject("gas", { mass, temperature: 110 });
   if (mass >= 10 * EARTH_MASS) return createObject("ice", { mass, temperature: 47 });
+  if (mass <= KINDS.comet.mass[1]) return createObject("comet", { mass, temperature: 270 });
   return createObject("rocky", { mass, temperature: 288 });
 }
 
@@ -147,7 +159,7 @@ function spectralClass(temperature) {
 }
 
 // Real sizes differ a billion times, so the drawing compresses them. Order is kept.
-const DRAWN = [[-3, 3.6], [-2.74, 4], [-2.04, 6], [-1.64, 8], [-1, 11], [-0.7, 13], [0, 15], [1, 20], [3.2, 31]];
+const DRAWN = [[-6.85, 3], [-4.35, 3.5], [-3, 3.6], [-2.74, 4], [-2.04, 6], [-1.64, 8], [-1, 11], [-0.7, 13], [0, 15], [1, 20], [3.2, 31]];
 function drawnRadius(radius) {
   const size = Math.log10(radius);
   const i = Math.max(1, Math.min(DRAWN.length - 1, DRAWN.findIndex(([limit]) => limit >= size) >>> 0));
@@ -162,7 +174,7 @@ const STAGE_LABELS = {
 };
 
 function sizeText(radius, unit) {
-  if (unit) return amount(radius / unit.radius, `${unit.radiusName} radius`, `${unit.radiusName} radii`);
+  if (unit?.radius) return amount(radius / unit.radius, `${unit.radiusName} radius`, `${unit.radiusName} radii`);
   const km = radius * SUN_KM;
   return km < 1e5 ? `${short(km)} km radius` : amount(radius, "Sun radius", "Sun radii");
 }
@@ -240,6 +252,7 @@ export function describe(object) {
   } else if (spec.hole) {
     view = describeHole(object);
   } else {
+    const comet = object.kind === "comet";
     const aging = AGING[object.kind];
     const years = aging ? yearsAt(aging.years, object.life) : null;
     const temperature = aging?.lit ? warmed(object, years) : object.temperature;
@@ -247,8 +260,9 @@ export function describe(object) {
     const radius = spec.radius ? clamp(settled * puff(object), spec.radius) : settled * puff(object);
     const density = 1.408 * object.mass / radius ** 3;
     view = {
-      label: spec.label, about: object.kind, glyph: object.kind, progress: 0, mass: object.mass, radius, temperature,
-      color: spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
+      label: spec.label, about: object.kind, glyph: object.kind, progress: comet ? cometActivity(temperature) : 0, mass: object.mass, radius, temperature,
+      // Radiation slowly bakes the surface of a comet darker.
+      color: comet ? stopColor([[1e5, "#cfe3ea"], [1e8, "#a9a59d"], [1.38e10, "#7d695a"]], years) : spec.colorOf(temperature), drawn: spec.unit || object.kind === "white-dwarf" ? drawnRadius(radius) : 5,
       sizeText: sizeText(radius, spec.unit),
       ageText: years ? `${yearsText(years)} old` : "",
       details: [["Density", `${short(density)} g/cm³`]]

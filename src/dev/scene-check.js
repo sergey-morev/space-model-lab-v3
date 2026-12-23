@@ -9,7 +9,7 @@ import {
 } from "../simulation/edit.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
-import { lampsOf, lightAt, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
+import { lampsOf, lightAt, tailOf, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
 import { SCENES } from "../simulation/scenes.js";
 
 const results = [];
@@ -121,6 +121,33 @@ check("three times farther: colder by the square root of three", Math.abs(earths
 check("light never changes masses or motion", scene("inner-planets").bodies.every((body, i) => ["mass", "position", "velocity"].every((key) => home.warmed[i][key] === body[key])));
 const oldSun = setObject(scene("inner-planets").bodies, "sun", createObject("star", { mass: 1, life: 0.8 }));
 check("a red giant pushes its zone past Mars", zoneOf(lampsOf(oldSun)[0], 1)[0] > 1.7, zoneOf(lampsOf(oldSun)[0], 1).map((r) => r.toFixed(1)).join(" to "));
+// Comets against published orbits: 67P (3.46 AU, 6.45 years) and 3I/ATLAS (58 km/s far from the Sun).
+const comets = scene("comets");
+const aroundSun = (bodies, id) => {
+  const [sun, item] = [bodies[0], bodies.find((other) => other.id === id)];
+  const speed2 = (item.velocity.x - sun.velocity.x) ** 2 + (item.velocity.y - sun.velocity.y) ** 2;
+  return { away: distance(sun, item), energy: speed2 / 2 - sun.mass / distance(sun, item) };
+};
+const size67 = -1 / (2 * aroundSun(comets.bodies, "67P").energy);
+check("67P: orbit of 3.46 AU and 6.45 years", Math.abs(size67 - 3.46) < 0.02 && Math.abs(size67 ** 1.5 - 6.45) < 0.03, `${size67.toFixed(3)} AU, ${(size67 ** 1.5).toFixed(2)} years`);
+const excess = Math.sqrt(2 * aroundSun(comets.bodies, "3I/ATLAS").energy) * 29.785;
+check("3I/ATLAS: 58 km/s left far from the Sun", Math.abs(excess - 58) < 0.3, excess.toFixed(2));
+const nearest = { "67P": Infinity, "3I/ATLAS": Infinity };
+const tailAt = {};
+run(comets.bodies, 14000, (bodies) => {
+  for (const id of Object.keys(nearest)) {
+    const { away } = aroundSun(bodies, id);
+    if (away < nearest[id]) {
+      nearest[id] = away;
+      tailAt[id] = describe(warmPlanets([bodies[0], bodies.find((item) => item.id === id)], 1)[1].object).progress;
+    }
+  }
+});
+check("both comets pass the Sun at the published distance", Math.abs(nearest["67P"] - 1.243) < 0.02 && Math.abs(nearest["3I/ATLAS"] - 1.356) < 0.01, `${nearest["67P"].toFixed(3)} and ${nearest["3I/ATLAS"].toFixed(3)} AU`);
+const asleep = describe(warmPlanets([comets.bodies[0], { ...comets.bodies.at(-1), position: { x: 6, y: 0 } }], 1)[1].object);
+check("tails grow near the Sun and are gone at 6 AU", Object.values(tailAt).every((value) => value > 0.6) && asleep.progress === 0, `${asleep.temperature.toFixed(0)} K at 6 AU`);
+const pointing = tailOf(lampsOf([comets.bodies[0]]), { position: { x: 2, y: 0 }, velocity: { x: 0, y: 1 } });
+check("tails point away from the Sun and dust lags behind", pointing.away.x > 0.99 && pointing.lean < 0, `lean ${pointing.lean.toFixed(2)}`);
 check("no star, no light", placeOf(lightAt([], 1, { x: 0, y: 0 })) === "dark");
 
 // Nebulae against published sizes and speeds. The size of the Crab and the speed of the Ring are inputs;

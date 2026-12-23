@@ -71,7 +71,36 @@ function shine(c, x, y, r, color) {
   disc(c, x, y, r, gradient);
 }
 
+// A tail that starts at the coma and widens; bend moves its far end to the side.
+function tail(c, x, y, angle, bend, length, start, end, color, alpha) {
+  const at = (along, side) => {
+    const turn = bend * (along / length) ** 1.5 * length;
+    return [x + along * Math.cos(angle) - (side + turn) * Math.sin(angle), y + along * Math.sin(angle) + (side + turn) * Math.cos(angle)];
+  };
+  const gradient = c.createRadialGradient(x, y, 0, x, y, length);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, `${color}00`);
+  c.globalAlpha = alpha;
+  c.fillStyle = gradient;
+  c.beginPath();
+  const parts = Array.from({ length: 9 }, (_, i) => i / 8);
+  for (const part of parts) c.lineTo(...at(part * length, start + (end - start) * part));
+  for (const part of parts.toReversed()) c.lineTo(...at(part * length, -start - (end - start) * part));
+  c.fill();
+}
+
 const DRAW = {
+  // progress: how much ice turns into gas. tail: direction on the screen and lean of the dust.
+  comet(c, { x, y, r, ratio, color, progress = 0, tail: { angle, lean } = { angle: -0.6, lean: 0.8 } }) {
+    if (progress > 0) {
+      const length = 95 * ratio * progress;
+      tail(c, x, y, angle, 0.55 * lean, 0.8 * length, r * 0.7, r * 2.6, "#ffe9c4", 0.5);
+      tail(c, x, y, angle, 0, length, r * 0.5, r * 0.9, "#7fb9ff", 0.75);
+      glow(c, x, y, r * (1.2 + 2 * progress), "#bfeee0", 0.3 + 0.5 * progress);
+    }
+    disc(c, x, y, r * 0.75, color);
+    shade(c, x, y, r * 0.75);
+  },
   rocky(c, { x, y, r, color }) {
     disc(c, x, y, r, color);
     shade(c, x, y, r);
