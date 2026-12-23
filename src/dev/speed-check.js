@@ -1,4 +1,5 @@
 // Headless check of the speed test: known frames in, known numbers out, in every scene. Run: node src/dev/speed-check.js
+import { readVersion, versionText } from "../app/page-version.js";
 import { CASES, SPEED, createSpeedSeries } from "../app/speed-series.js";
 import { createSpeedometer } from "../app/speedometer.js";
 import { SOLVERS, solverOf } from "../physics/solvers/index.js";
@@ -81,6 +82,21 @@ function series({ gap = 20, disturb = () => ({}) } = {}) {
 }
 check("the busy share does not depend on the frames", near(busyShare({ physics: 2, drawing: 2, rate: 30 }), busyShare({ physics: 1, drawing: 1, rate: 60 })) && cellsOf({ rate: 30, longest: 36, physics: 2.3, drawing: 1.3, kept: 1 }).join(" ") === "30 36 2.3 1.3 11% 100%");
 check("every case exists, and its scene takes the way to compute that is named", CASES.every(({ scene, solver }) => getScene(scene).id === scene && SOLVERS.some(({ id }) => id === solver) && !getScene(scene).solver && solverOf({ ...rulesOf(getScene(scene)), solver }).id === solver) && SPEED === 10);
+
+// The date of the page. The browser answers from its memory with one date, the site with another.
+{
+  const answers = (kept, site) => async (_, { cache }) => {
+    const date = cache === "no-store" ? site : kept;
+    if (date === "offline") throw new TypeError("offline");
+    return { headers: new Headers(date ? { "last-modified": date } : {}) };
+  };
+  const [before, after] = ["Wed, 23 Dec 2026 12:22:11 GMT", "Wed, 23 Dec 2026 14:08:05 GMT"];
+  const say = async (kept, site) => versionText(await readVersion(answers(kept, site)), "UTC");
+  const [fresh, old, offline, unknown] = [await say(after, after), await say(before, after), await say(before, "offline"), await say(null, null)];
+  check("the page tells its date", fresh === "Page of 23 December 2026 at 14:08.", fresh);
+  check("an old copy from the memory of the browser says that there is a newer one", old.startsWith("Page of 23 December 2026 at 12:22.") && old.includes("newer"), old);
+  check("without the site or without a date it claims nothing", offline === "Page of 23 December 2026 at 12:22." && unknown === "");
+}
 
 for (const { name, ok, detail } of results) console.log(`${ok ? "PASS" : "FAIL"}: ${name}${detail ? ` (${detail})` : ""}`);
 if (results.some(({ ok }) => !ok)) process.exitCode = 1;

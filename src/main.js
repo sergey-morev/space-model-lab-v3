@@ -35,6 +35,7 @@ import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
 import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
+import { readVersion, versionText } from "./app/page-version.js";
 import { SPEED, createSpeedSeries } from "./app/speed-series.js";
 import { createSpeedometer } from "./app/speedometer.js";
 import { createSwitches } from "./app/switches.js";
@@ -429,6 +430,7 @@ const updateSpeedTable = initSpeedTable(document, {
     const { many, presetId, edited } = state.simulation;
     beforeTests = { ui: { solver, speed, paused }, many, scene: presetId, edited, own: start };
     speedSeries.start();
+    readVersion().then((version) => { document.getElementById("speed-version").textContent = versionText(version); });
   },
   onClose: speedSeries.close
 });

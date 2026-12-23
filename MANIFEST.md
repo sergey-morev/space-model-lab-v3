@@ -298,6 +298,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/lives.js
 * src/app/news.js
 * src/app/switches.js
+* src/app/page-version.js - date of the running copy of the page, authorized by D-v3-071.
 * src/app/speed-series.js - speed tests one after another, authorized by D-v3-069.
 * src/app/speedometer.js - frames and work per frame, authorized by D-v3-068.
 * src/app/measuring.js - what the Measure panel does, authorized by D-v3-067.
