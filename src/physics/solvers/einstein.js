@@ -1,5 +1,5 @@
 // Einstein's first correction to Newton's gravity, for any number of bodies: the equations of Einstein, Infeld and
-// Hoffmann (1938). On top of precise.js and independent of the accepted core: remove this file and its line in index.js,
+// Hoffmann (1938), as printed by Will, Phys. Rev. D 89, 044043 (2014), equation 3.1. On top of precise.js and independent of the accepted core: remove this file and its line in index.js,
 // and the sandbox is as before.
 //
 // Newton's part is moved by precise.js. The correction is a small push before and after each piece of a step. It depends
@@ -83,6 +83,14 @@ function strengthOf({ masses, v }, { depth }, light) {
   return most / light ** 2;
 }
 
+// The correction alone, for each body. Used by the check that compares it with the published equation.
+export function extraPull(bodies, { lightSpeed }) {
+  const { masses, q, v } = asNumbers(bodies);
+  const extra = new Float64Array(q.length);
+  correction(masses, q, v, lightSpeed, fieldOf(masses, q), extra);
+  return bodies.map((_, i) => ({ x: extra[2 * i], y: extra[2 * i + 1] }));
+}
+
 // Whether something is so close to a heavy body, or so fast, that the correction cannot be used.
 export function isTooStrong(bodies, { lightSpeed }) {
   const numbers = asNumbers(bodies);
@@ -126,7 +134,7 @@ export const einstein = Object.freeze({
   name: "Einstein's correction",
   what: "Newton, precise, with the first and largest correction of general relativity: fast bodies and strong gravity pull a little differently, and gravity itself has weight. Every body acts on every other one this way.",
   why: "Orbits turn. Mercury's does so by 43 arcseconds per century more than Newton allows, which in 1915 was the first success of the theory. The star S2 turns by 12 arcminutes each time around the black hole of our Galaxy.",
-  limits: "It is the first correction, not the whole theory. Close to a black hole it is off by some percent, and closer than about ten times half the width of the hole it is switched off, with a warning. No orbit shrinks by gravitational waves, no time slows down, holes do not rotate. Asteroids and other dots follow Newton.",
+  limits: "It is the first correction, not the whole theory. Close to a black hole it is off by some percent, and still closer it is switched off, with a warning: at about five radii of the hole on a round orbit, at about ten in a fall. No orbit shrinks by gravitational waves, no time slows down, holes do not rotate. Asteroids and other dots follow Newton.",
   price: "A little more work than Newton, precise: two to six times that of the simple way. No problem for a computer or a recent phone in most scenes; with dozens of bodies at a high speed time may run slower.",
   notice: "For planets the effect is far too small to see: select one and read the line at the bottom of the map. To see it, open Rosette in Galaxy center.",
   needsLight: true, // only where the map has a scale, and so a speed of light

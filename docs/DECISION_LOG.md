@@ -2302,6 +2302,28 @@ Boundaries
 
 ---
 
+D-v3-066 - The first correction compared with print
+
+Status: ACCEPTED
+Date: 2026-12-23
+
+Context
+
+D-v3-065 left one thing open: the coefficients of Einstein's correction had not been compared with a printed source. The owner made this a condition for any publication.
+
+Decision
+
+* The source is Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043 (2014), equation (3.1), read in the author's version arXiv:1312.1289v3.
+* einstein-check.js holds that equation as printed, and the other common form with accelerations in it, as the article on the Einstein-Infeld-Hoffmann equations in Wikipedia gives it. Both agree with the solver for random groups of 2 to 5 bodies to the precision of the numbers. Changing any one coefficient by 1 percent is noticed.
+* The conserved energy and momentum agree with equations (3.2a) and (3.2b) of the same paper.
+* No number in the solver changed. The page now says where the correction is switched off: at about five radii of the hole on a round orbit, at about ten in a fall.
+
+Boundaries
+
+* The journal printed an erratum to this paper, Phys. Rev. D 91, 029902 (2015). Its text was not available. An error in equation (3.1) is unlikely, because the second form agrees with it and the energy is conserved, but the erratum has to be read before publication.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2371,3 +2393,4 @@ Accepted:
 * D-v3-063 - Tidying up: main.js, the renderer and the architecture document
 * D-v3-064 - Boundaries checked by a program, versions compared, shorter acceptance criteria
 * D-v3-065 - Einstein's correction as a third way to compute gravity
+* D-v3-066 - The first correction compared with print

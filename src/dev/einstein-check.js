@@ -1,5 +1,5 @@
 // Headless check of Einstein's correction and of the measuring of turning orbits. Run: node src/dev/einstein-check.js
-import { einstein, isTooStrong } from "../physics/solvers/einstein.js";
+import { einstein, extraPull, isTooStrong } from "../physics/solvers/einstein.js";
 import { solverOf } from "../physics/solvers/index.js";
 import { precise } from "../physics/solvers/precise.js";
 import { PALETTE } from "../objects/catalog.js";
@@ -48,6 +48,77 @@ check("two neutron stars of equal weight: 4.2266 degrees per year, as measured",
 const rosette = measure(getScene("rosette"), "einstein", 5);
 check("Rosette: about six degrees each time, a few percent from the formula of 1915", Math.abs(rosette.angle / rosette.expected - 1) < 0.05 && Math.abs(rosette.angle * 180 / Math.PI - 6) < 0.6, `${(rosette.angle * 180 / Math.PI).toFixed(2)}, formula ${(rosette.expected * 180 / Math.PI).toFixed(2)}`);
 
+// Line by line against print. The correction is written down here a second and a third time, as published, term after term,
+// and compared for random bodies. G = 1; x_ab points from b to a.
+const minus = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+const total = (list) => list.reduce((sum, value) => sum + value, 0);
+const others = (bodies, ...without) => bodies.filter((body) => !without.includes(body));
+const gap = (a, b) => Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
+const between = (a, b) => minus(a.position, b.position);
+const unit = (a, b) => ({ x: between(a, b).x / gap(a, b), y: between(a, b).y / gap(a, b) });
+const adding = (pairs) => ({ x: total(pairs.map(([factor, vector]) => factor * vector.x)), y: total(pairs.map(([factor, vector]) => factor * vector.y)) });
+
+// Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043 (2014), equation (3.1), arXiv:1312.1289v3.
+// k: the eleven coefficients in the order of print.
+const WILL = [4, 5, 1, 4, -1 / 2, -1, 4, -2, 3 / 2, -7 / 2, 1];
+const will = (bodies, k = WILL) => bodies.map((a) => adding(others(bodies, a).flatMap((b) => {
+  const [x, r, third] = [between(a, b), gap(a, b), others(bodies, a, b)];
+  const [va, vb] = [a.velocity, b.velocity];
+  const bracket = k[0] * b.mass / r + k[1] * a.mass / r + k[2] * total(third.map((c) => c.mass / gap(b, c))) + k[3] * total(third.map((c) => c.mass / gap(a, c)))
+    + k[4] * total(third.map((c) => c.mass / gap(b, c) ** 3 * dot(x, between(b, c)))) + k[5] * dot(va, va) + k[6] * dot(va, vb) + k[7] * dot(vb, vb) + k[8] * dot(vb, unit(a, b)) ** 2;
+  return [
+    [b.mass / r ** 3 * bracket, x],
+    ...third.map((c) => [k[9] * b.mass / r * c.mass / gap(b, c) ** 3, between(b, c)]),
+    [k[10] * b.mass / r ** 3 * dot(x, adding([[4, va], [-3, vb]])), minus(va, vb)]
+  ];
+})));
+
+// The other common form, with the accelerations of the other bodies in it, as in the article on the
+// Einstein-Infeld-Hoffmann equations in Wikipedia; Newton's accelerations are put in, as that article advises.
+const BOOK = [1, 2, -4, -3 / 2, -4, -1, 1 / 2, 4, -3, 7 / 2];
+const book = (bodies, k = BOOK) => bodies.map((a) => adding(others(bodies, a).flatMap((b) => {
+  const [va, vb, r] = [a.velocity, b.velocity, gap(a, b)];
+  const pull = adding(others(bodies, b).map((c) => [c.mass / gap(b, c) ** 3, between(c, b)]));
+  const bracket = k[0] * dot(va, va) + k[1] * dot(vb, vb) + k[2] * dot(va, vb) + k[3] * dot(unit(a, b), vb) ** 2
+    + k[4] * total(others(bodies, a).map((c) => c.mass / gap(a, c))) + k[5] * total(others(bodies, b).map((c) => c.mass / gap(b, c))) + k[6] * dot(between(b, a), pull);
+  return [[b.mass / r ** 2 * bracket, unit(b, a)], [b.mass / r ** 2 * dot(unit(a, b), adding([[k[7], va], [k[8], vb]])), minus(va, vb)], [k[9] * b.mass / r, pull]];
+})));
+
+let seed = 11;
+const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const crowds = Array.from({ length: 60 }, (_, i) => Array.from({ length: 2 + (i % 4) }, (__, id) => ({
+  id: `${id}`, mass: 0.1 + chance(), position: { x: 4 * chance() - 2, y: 4 * chance() - 2 }, velocity: { x: 2 * chance() - 1, y: 2 * chance() - 1 }
+})));
+// The largest difference, as a share of the largest correction among the bodies.
+const apart = (printed, k) => Math.max(...crowds.map((bodies) => {
+  const [ours, theirs] = [extraPull(bodies, { lightSpeed: 1 }), printed(bodies, k)];
+  return Math.max(...ours.map((pull, i) => Math.hypot(pull.x - theirs[i].x, pull.y - theirs[i].y))) / Math.max(...theirs.map((pull) => Math.hypot(pull.x, pull.y)));
+}));
+for (const [name, printed, list] of [["Will 2014, equation 3.1", will, WILL], ["the form with accelerations", book, BOOK]]) {
+  check(`every term agrees with print: ${name}`, apart(printed) < 1e-11, `${apart(printed).toExponential(1)} at most, ${crowds.length} groups of 2 to 5 bodies`);
+  const seen = list.map((_, i) => apart(printed, list.map((value, n) => (n === i ? 1.01 * value : value))));
+  check("a coefficient wrong by 1 percent would be noticed, each of them", seen.every((value) => value > 1e-4), `${list.length} coefficients, the faintest gives ${Math.min(...seen).toExponential(1)}`);
+}
+
+// Energy and momentum as printed in the same paper, equations (3.2a) and (3.2b).
+const printedEnergy = (bodies, light) => total(bodies.map((a) => {
+  const near = total(others(bodies, a).map((b) => b.mass / gap(a, b)));
+  const square = dot(a.velocity, a.velocity);
+  const pairs = total(others(bodies, a).map((b) => b.mass / gap(a, b) * (7 * dot(a.velocity, b.velocity) + dot(a.velocity, unit(a, b)) * dot(b.velocity, unit(a, b)))));
+  return a.mass * ((square - near) / 2 + (3 / 8 * square ** 2 + 3 / 2 * square * near + near ** 2 / 2 - pairs / 4) / light ** 2);
+}));
+const printedMomentum = (bodies, light) => adding(bodies.flatMap((a) => [
+  [a.mass * (1 + (dot(a.velocity, a.velocity) - total(others(bodies, a).map((b) => b.mass / gap(a, b)))) / (2 * light ** 2)), a.velocity],
+  ...others(bodies, a).map((b) => [-a.mass * b.mass / gap(a, b) * dot(a.velocity, unit(a, b)) / (2 * light ** 2), unit(a, b)])
+]));
+const off = crowds.map((bodies) => {
+  if (isTooStrong(bodies, { lightSpeed: 40 })) return 0;
+  const [ours, energy, momentum] = [einstein.invariants(bodies, { lightSpeed: 40 }), printedEnergy(bodies, 40), printedMomentum(bodies, 40)];
+  return Math.max(Math.abs(ours.totalEnergy - energy), Math.hypot(ours.totalMomentum.x - momentum.x, ours.totalMomentum.y - momentum.y));
+});
+check("energy and momentum agree with print: Will 2014, equations 3.2a and 3.2b", Math.max(...off) < 1e-11 && off.filter(Boolean).length > 40, Math.max(...off).toExponential(1));
+
 // Its own conserved quantities come from another formula than the motion. What is left must shrink as the fourth power of
 // the speed of light: then every term of the first correction is right, also between three bodies of similar weight.
 const three = [[1, 0.5, 0, 0, 0.5], [0.6, -0.7, 0.2, -0.1, -0.7], [0.3, 0.1, 1.6, -0.8, 0.1]]
@@ -89,6 +160,10 @@ const hole = PALETTE.find((item) => item.id === "supermassive").object;
 const crowded = addBody(getScene("mercury").bodies, hole, { x: 0.5, y: 0.4 });
 const light = rulesOf(getScene("mercury"));
 check("too close to a giant hole it steps back and says so", isTooStrong(crowded, light) && same(einstein.step(crowded, 0.001, light), precise.step(crowded, 0.001), 0) && einstein.invariants(crowded, light) === null);
+// Radius of a hole: 2 G M / c^2. A light body on a round orbit, and one falling from rest far away.
+const at = (radii, square) => [{ id: "hole", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }, { id: "light", mass: 0, position: { x: radii * 2 / 1e4, y: 0 }, velocity: { x: 0, y: Math.sqrt(square / (radii * 2 / 1e4)) } }];
+const switched = (square) => [4.9, 5.1, 9.9, 10.1].map((radii) => isTooStrong(at(radii, square), { lightSpeed: 100 }));
+check("it is switched off inside 5 radii of the hole on a round orbit and 10 in a fall, as the page says", `${switched(1)}` === "true,false,false,false" && `${switched(2)}` === "true,true,true,false");
 const allowed = SCENES.filter((scene) => !EXCEPTIONS.einstein(scene));
 check("no scene starts there", allowed.every((scene) => !isTooStrong(open(scene).simulation.bodies, rulesOf(scene))));
 check("it runs in every scene with a true scale", allowed.every((scene) => {
