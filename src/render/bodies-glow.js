@@ -3,6 +3,7 @@
 // the side its light comes from, how active a comet is, and where its two tails point.
 import { worldToScreen } from "./camera.js";
 import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
+import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
 const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6 };
@@ -17,7 +18,22 @@ float chance(uint n) {
   return float(n & 0xffffffu) / 16777216.0;
 }`;
 
-const QUAD = `#version 300 es
+const PATTERNS = `${NOISE}
+float cell(ivec3 p) { return chance(uint(p.x) * 73856093u ^ uint(p.y) * 19349663u ^ uint(p.z) * 83492791u); }
+float noise(vec3 p) {
+  ivec3 i = ivec3(floor(p));
+  vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  vec4 a = vec4(cell(i), cell(i + ivec3(0, 1, 0)), cell(i + ivec3(0, 0, 1)), cell(i + ivec3(0, 1, 1)));
+  vec4 b = vec4(cell(i + ivec3(1, 0, 0)), cell(i + ivec3(1, 1, 0)), cell(i + ivec3(1, 0, 1)), cell(i + ivec3(1, 1, 1)));
+  vec4 x = mix(a, b, f.x);
+  vec2 y = mix(x.xz, x.yw, f.y);
+  return mix(y.x, y.y, f.z);
+}
+float rough(vec3 p) { return 0.5 * noise(p) + 0.26 * noise(2.1 * p + 7.0) + 0.15 * noise(4.3 * p + 3.0) + 0.09 * noise(8.7 * p + 1.0); }
+
+vec2 turned(vec2 p, float angle) { return mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * p; }`;
+
+const quad = (reach) => `#version 300 es
 precision highp float;
 layout(location = 0) in vec4 place; // middle and radius in pixels, kind
 layout(location = 1) in vec4 look;  // color, number of the body
@@ -27,7 +43,7 @@ out vec2 at;
 flat out vec4 body;
 flat out vec4 own;
 flat out vec4 sun;
-const float reach[7] = float[7](${REACH.map((value) => value.toFixed(2)).join(", ")});
+const float reach[${reach.length}] = float[${reach.length}](${reach.map((value) => value.toFixed(2)).join(", ")});
 void main() {
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
   float far = reach[int(place.w)] + 1.5 / place.z;
@@ -48,20 +64,7 @@ uniform float time;
 uniform float ratio;
 uniform float detail; // 0 for the simple drawing
 out vec4 color;
-${NOISE}
-float cell(ivec3 p) { return chance(uint(p.x) * 73856093u ^ uint(p.y) * 19349663u ^ uint(p.z) * 83492791u); }
-float noise(vec3 p) {
-  ivec3 i = ivec3(floor(p));
-  vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  vec4 a = vec4(cell(i), cell(i + ivec3(0, 1, 0)), cell(i + ivec3(0, 0, 1)), cell(i + ivec3(0, 1, 1)));
-  vec4 b = vec4(cell(i + ivec3(1, 0, 0)), cell(i + ivec3(1, 1, 0)), cell(i + ivec3(1, 0, 1)), cell(i + ivec3(1, 1, 1)));
-  vec4 x = mix(a, b, f.x);
-  vec2 y = mix(x.xz, x.yw, f.y);
-  return mix(y.x, y.y, f.z);
-}
-float rough(vec3 p) { return 0.5 * noise(p) + 0.26 * noise(2.1 * p + 7.0) + 0.15 * noise(4.3 * p + 3.0) + 0.09 * noise(8.7 * p + 1.0); }
-
-vec2 turned(vec2 p, float angle) { return mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * p; }
+${PATTERNS}
 
 // Rings: how dense they are at a distance from the middle.
 float ringAt(float r) {
@@ -269,24 +272,48 @@ void main() {
 }`;
 
 register("bodies", (gl) => {
-  const made = { faces: build(gl, QUAD, SURFACE), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray() };
+  const made = { faces: build(gl, quad(REACH), SURFACE), gas: build(gl, quad([1, 1, 1, 1]), cloudsShader(PATTERNS)), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray() };
   return { ...made, list: listOf(gl, [4, 4, 4]) };
 });
 
 const numberOf = (id) => [...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7);
 
 const glyphOf = (body) => body.glyph ?? (body.mass >= 0.1 ? "star" : "rocky");
-export const glows = (body) => glyphOf(body) in KINDS;
+export const glows = (body) => glyphOf(body) in KINDS || isCloud(body);
 
 // Grains of a comet: which tail, how many, how wide in pixels of the page, and how bright. The wide ones are a soft glow.
 const GRAINS = [[0, 9000, 1.6, 0.22], [0, 700, 13, 0.05], [1, 4200, 1.4, 0.34], [1, 420, 9, 0.055], [2, 2600, 1.8, 0.13], [2, 90, 12, 0.11], [2, 14, 26, 0.10]];
 const FEWER = 4; // times fewer grains in the simple drawing, each twice as wide
 
+// Clouds and shells of gas, in rows of numbers.
+function drawGas(gl, { gas, list }, rows, values) {
+  if (!rows.length) return;
+  gl.bindVertexArray(list.array);
+  gl.bindBuffer(gl.ARRAY_BUFFER, list.buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rows.flat()), gl.STREAM_DRAW);
+  gas.use(values);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rows.length);
+}
+
+// Gas that a star threw off before it became a black hole. It lies under the hole, so it is drawn before it.
+const underHole = (body) => body.shell && body.glyph === "black-hole";
+export function drawShells(context, bodies, camera, { ratio, time, simple = false }) {
+  const shells = bodies.filter(underHole);
+  if (!shells.length) return;
+  const { gl, size, show, tools } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  drawGas(gl, tools, shells.map((body) => shellRow(body, worldToScreen(body.position, camera, size), ratio, numberOf(body.id) / 10)), { size: [size.width, size.height], time, ratio, detail: simple ? 0 : 1 });
+  show(context);
+}
+
 // simple: for a slow device, with fewer pixels, fewer grains and without patterns.
 export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, simple = false }) {
-  const mine = bodies.filter(glows);
-  if (!mine.length) return;
-  const { gl, share, size, show, tools: { faces, tails, empty, list } } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
+  const clouds = bodies.filter(isCloud);
+  const mine = bodies.filter((body) => glows(body) && !isCloud(body));
+  const shells = bodies.filter((body) => body.shell && !underHole(body));
+  if (!mine.length && !clouds.length && !shells.length) return;
+  const { gl, share, size, show, tools } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
+  const { faces, tails, empty, list } = tools;
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const area = [size.width, size.height];
   const lamps = lampsOf(bodies);
@@ -315,10 +342,15 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sim
       gl.drawArrays(gl.POINTS, 0, thin ? count / FEWER : count);
     }
   });
+  const values = { size: area, time, ratio, detail: simple ? 0 : 1 };
+  drawGas(gl, tools, [
+    ...shells.map((body) => shellRow(body, worldToScreen(body.position, camera, size), ratio, numberOf(body.id) / 10)),
+    ...clouds.map((body) => rowOf(body, worldToScreen(body.position, camera, size), radiusOf(body), ratio, rgb(body.color), numberOf(body.id) / 10))
+  ], values);
   gl.bindVertexArray(list.array);
   gl.bindBuffer(gl.ARRAY_BUFFER, list.buffer);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
-  faces.use({ size: area, time, ratio, detail: simple ? 0 : 1 });
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mine.length);
+  faces.use(values);
+  if (mine.length) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mine.length);
   show(context);
 }

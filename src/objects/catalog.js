@@ -224,11 +224,20 @@ function sizeText(radius, unit) {
   return km < 1e5 ? `${short(km)} km radius` : amount(radius, "Sun radius", "Sun radii");
 }
 
+// The gas a star threw off goes on glowing around what is left of it, weaker with every year: from 1 to 0.
+const GLOWS = 21000; // years. Published for stars like the Sun; taken for supernovae too, where the Veil Nebula is still bright after 8,000
+function shellOf({ threw, remnant, progress }) {
+  if (!threw) return null;
+  const { years } = AGING[remnant.kind];
+  const left = 1 - Math.log(yearsAt(years, progress) / years[0]) / Math.log(GLOWS / years[0]);
+  return left > 0 ? { glyph: threw, left } : null;
+}
+
 function describeStar(object) {
   const star = starAt(object.mass, object.life);
   if (star.stage === "remnant") {
     const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, life: star.progress, own: object.own }));
-    return { ...remnant, label: `${remnant.label} (remnant)`, mass: object.own?.mass ?? star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
+    return { ...remnant, shell: shellOf(star), label: `${remnant.label} (remnant)`, mass: object.own?.mass ?? star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
   }
   const { stage, progress } = star;
   const mass = object.own?.mass ?? star.mass;

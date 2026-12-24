@@ -154,7 +154,7 @@ export function starAt(mass, life) {
   const remnant = remnantOf(mass);
   const years = old + 0.1 * lifetime;
   if (life >= LIFE.death) {
-    return { stage: "remnant", progress: (life - LIFE.death) / (1 - LIFE.death), mass: remnant.mass, remnant, radius: null, temperature: null, years };
+    return { stage: "remnant", progress: (life - LIFE.death) / (1 - LIFE.death), mass: remnant.mass, remnant, threw: mass >= SUPERNOVA_MASS ? "supernova" : mass >= RED_GIANT_MASS ? "nebula" : null, radius: null, temperature: null, years };
   }
   const progress = (life - LIFE.giant) / (LIFE.death - LIFE.giant);
   if (mass >= SUPERNOVA_MASS) {

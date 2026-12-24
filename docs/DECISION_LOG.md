@@ -2732,6 +2732,26 @@ Boundaries:
 
 ---
 
+D-v3-085 - Gas around young and dead stars
+
+Status: accepted by the owner as a task; the look is judged with the pull request
+Date: 2026-12-24
+
+Context:
+The cloud before a star, the protostar, the shell of a dying star and the explosion kept their simple drawing. The shell vanished at once when the star became a white dwarf, a pulsar or a black hole.
+
+Decision:
+* With Beauty on, these four are drawn by the graphics card, as large as the plain drawing.
+* Gas that was thrown off goes on glowing around what is left, also with Beauty off and in the Objects tab. How much light is left follows from the years since the death of the star, so it fits the age slider in both directions.
+* It is gone after 21,000 years. Published for stars like the Sun (Jacob et al., 2013); for supernovae the same time is our choice.
+* Threads, knots and swirls are made up, and the page says so.
+
+Boundaries:
+* The gas is a drawing: it has no mass and pulls nothing. Forces, orbits and ages are the same.
+* The Objects tab keeps its plain drawings; Beauty there is a separate task.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2820,3 +2840,4 @@ Accepted:
 * D-v3-082 - Stars, planets and comets drawn by the graphics card
 * D-v3-083 - The glowing disc for all black holes
 * D-v3-084 - Stones instead of dots in the asteroid belt
+* D-v3-085 - Gas around young and dead stars

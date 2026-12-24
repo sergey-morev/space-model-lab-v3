@@ -54,6 +54,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | TESS and the triple star | How it was found | [NASA Scientific Visualization Studio 14677](https://svs.gsfc.nasa.gov/14677), 2024 | Search extract or abstract |
 | Cygnus X-1 | 21.2 and 40.6 Suns, 5.6 days, e = 0.0189 | [Miller-Jones et al., Cygnus X-1 contains a 21-solar mass black hole](https://arxiv.org/abs/2102.09091), 2021 | Search extract, and recomputed in scene-check |
 | Gaia BH1 orbit | 9.27 and 0.93 Suns, 185.387 days, e = 0.4323 | [Nagarajan et al., ESPRESSO observations of Gaia BH1](https://arxiv.org/abs/2312.05313), 2024 | Search extract, and recomputed in scene-check |
+| How long a planetary nebula is seen | 21,000 +/- 5,000 years | [Jacob, Schoenberner and Steffen, The evolution of planetary nebulae. VIII. True expansion rates and visibility times](https://arxiv.org/abs/1307.6189), 2013 | Search extract or abstract |
+| Age of the Veil Nebula | About 8,000 years, and still bright | [ESA/Hubble, Revisiting the Veil Nebula](https://esahubble.org/news/heic1520/), 2015 | Page read |
 | Gaia BH1 is quiet | No X-rays with Chandra and no radio waves with the VLA | [Rodriguez et al., No X-Rays or Radio from the Nearest Black Holes and Implications for Future Searches](https://arxiv.org/abs/2311.05685), 2024 | Search extract or abstract |
 | Gaia BH1 discovery | A star wobbling around nothing visible | [El-Badry et al., A Sun-like star orbiting a black hole](https://arxiv.org/abs/2209.06833), 2022 | Search extract or abstract |
 | Hulse-Taylor pulsar | 1.438 and 1.390 Suns, 7.75 hours, e = 0.617; decay agrees within 0.2% | [Weisberg and Huang, 2016](https://arxiv.org/abs/1606.02744), 2016 | Search extract, and recomputed in scene-check |
@@ -308,6 +310,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Stars, planets and comets with Beauty on | Surfaces, clouds, flames and the grains of tails are invented; a comet at its most active has a tail of 175 pixels; colors of stars are deeper than real ones | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Black holes and quasars with Beauty on | Holes drawn 1.7 times larger; grains, colors, jets and how much a quiet disc fades are invented; Gaia BH1 is given an age of about 5 billion years | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Asteroids and meteor streams with Beauty on | Shapes, sizes and turning of the stones, and the haze around them | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Gas around young and dead stars | Threads, knots, swirls and size of the drawing; gas of a supernova fades within 21,000 years like that of a light star | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Licenses
 
