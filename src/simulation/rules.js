@@ -43,10 +43,8 @@ export const EXCEPTIONS = Object.freeze({
   measuring: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "two bodies in their last second, with a line of their own for the distance" : scene?.lens ? "bodies pass in front of a far picture and circle nothing" : !scene?.au ? "an invented scene without a true scale" : null),
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
-  // Stars, planets and comets drawn by the graphics card, with light from the stars of the map.
-  beauty: (scene) => (scene?.still ? "small drawings side by side, each in a frame" : scene?.nebula ? "the cloud is the picture" : scene?.lens ? "the glow of a star would cover the bent picture behind it" : scene?.galaxies || scene?.clusters ? "no single stars or planets on this map" : scene?.waves ? "a map of a few hundred kilometers, far too small for a star or a planet" : null),
-  // Black holes with a disc of glowing grains.
-  grains: (scene) => (scene?.id === "feeding" ? null : "a trial in one scene, until the owner has chosen the others (D-v3-077)"),
+  // Stars, planets, comets, black holes and torn-off gas drawn by the graphics card, with light from the stars of the map.
+  beauty: (scene) => (scene?.still ? "small drawings side by side, each in a frame" : scene?.nebula ? "the cloud is the picture" : scene?.lens ? "the glow of a star would cover the bent picture behind it" : scene?.galaxies || scene?.clusters ? "no single stars or planets on this map" : scene?.waves ? "a map of a few hundred kilometers, far too small for a star or a planet, and glowing discs would cover the waves" : null),
   // What is already on the map stays there after an edit and goes out by itself: gas, stars, waves, trails.
   // The light curve of a lens and the stopwatch start anew everywhere: they are measurements of one experiment.
   staying: (scene) => (scene?.still ? "nothing moves, so nothing is left behind" : scene?.nebula ? "the cloud follows from its age alone, and no bodies are added" : null),
@@ -67,7 +65,7 @@ export function rulesOf(scene) {
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
-    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), grainy: !EXCEPTIONS.grains(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
     measurable: !EXCEPTIONS.measuring(scene), au: scene?.au ?? null,
     watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null

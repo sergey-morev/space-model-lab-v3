@@ -1,5 +1,4 @@
 // Where bodies have been, for the lines behind them. Drawing only: the simulation knows nothing of it.
-import { isHole } from "./beauty.js";
 
 const LIMIT = 150; // points
 
@@ -26,7 +25,7 @@ export function recordTrails(trails) {
       leaveBehind(bodies);
       for (const body of bodies) {
         const trail = trails.get(body.id) ?? { points: [] };
-        Object.assign(trail, { color: body.trail ?? body.color ?? "#e6edf5", hole: isHole(body) });
+        Object.assign(trail, { color: body.trail ?? body.color ?? "#e6edf5" });
         trail.points.push({ x: body.position.x, y: body.position.y });
         if (trail.points.length > (limit ?? LIMIT)) trail.points.splice(0, trail.points.length - (limit ?? LIMIT));
         trails.set(body.id, trail);

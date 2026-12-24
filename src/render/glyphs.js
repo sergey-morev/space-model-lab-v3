@@ -42,6 +42,13 @@ function beams(c, x, y, length, spread, angle, color, alpha) {
   }
 }
 
+// The jets of a quasar whose disc is seen from the side. light: 1 at its brightest.
+export function drawJets(context, { x, y, length, light, time }) {
+  context.save();
+  for (const spread of [0.02, 0.035, 0.05, 0.065, 0.08]) beams(context, x, y, length, spread, -Math.PI / 2, "#a9c8ff", (0.22 + 0.03 * Math.sin(time * 2)) * light); // soft at the sides
+  context.restore();
+}
+
 function shade(c, x, y, r) {
   const gradient = c.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.2, x, y, r * 1.05);
   gradient.addColorStop(0, "#ffffff38");

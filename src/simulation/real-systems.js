@@ -237,9 +237,9 @@ export const REAL_SYSTEMS = [
   {
     id: "gaia-bh1", au: 1,
     hint: "A Sun-like star circling something dark.",
-    about: "Reported in 2022: the Gaia telescope saw a star wobble around nothing visible. The black hole swallows almost no gas, so it does not shine in X-rays. It is about 1,600 light-years away.",
+    about: "Reported in 2022: the Gaia telescope saw a star wobble around nothing visible. The black hole swallows almost no gas: neither X-rays nor radio waves were found. Here its disc is drawn faintly, so that you can find it. It is about 1,600 light-years away.",
     source: ["Nagarajan et al. 2024", arxiv("2312.05313")],
-    bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27 }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
+    bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27, life: 0.94 }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
   },
   {
     id: "hulse-taylor", au: 0.01, watch: "companion",

@@ -23,9 +23,7 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, loa
       state.ui.beauty = !state.ui.beauty && canGlow();
       state.ui.simple = false; // tried anew
       state.ui.hint = state.ui.beauty
-        ? state.simulation.grainy
-          ? "Beauty: surfaces, flames and the disc are drawn, not computed. Only the bending of its light follows a published formula."
-          : "Beauty: surfaces, flames and tails are drawn, not computed. Where light comes from and where tails point follows from the map."
+        ? "Beauty: surfaces, flames, tails and discs are drawn. Computed are the side light comes from, where tails point, and how light bends around a black hole."
         : canGlow() ? "Plain drawing: only what the simulation follows. Easier for a slow device." : "This browser cannot draw it, so the plain drawing stays.";
     },
     onToggleSpeedTest() {

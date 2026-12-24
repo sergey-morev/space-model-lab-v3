@@ -1,7 +1,7 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawBeltChart } from "./belt-chart.js";
-import { SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
+import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, glows } from "./bodies-glow.js";
 import { drawMoons } from "./moons-view.js";
 import { growth, largestOf, relativeRadius } from "./proportions.js";
@@ -35,7 +35,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   let crowded = []; // kinds drawn smaller: galaxies of a cluster and stars of a crowd, because there are many, and black holes before a far sky
   let glowing = null; // the holes drawn with beauty, by id, with the radius of their shadow in pixels
-  let painted = false; // whether the graphics card has drawn stars, planets and comets already
+  let painted = false; // whether the graphics card draws what can glow in this frame
   let relative = null; // { largest, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
     if (relative) return relativeRadius(body, relative.largest, relative.zoom) * pixelRatio();
@@ -54,8 +54,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.lineCap = "round";
     context.lineJoin = "round";
 
-    for (const { points, color, hole } of trails.values()) {
-      if (points.length < 2 || (hole && state.ui.beauty && state.simulation.grainy)) continue;
+    for (const [id, { points, color }] of trails) {
+      if (points.length < 2) continue;
+      const disc = glowing?.has(id) ? DISC_REACH * glowing.get(id) : 0; // the trail of a hole ends at its disc
+      const middle = disc && projectBody(state.simulation.bodies.find((body) => body.id === id), camera);
 
       const ratio = pixelRatio();
       context.strokeStyle = color;
@@ -70,6 +72,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
           width: canvas.width,
           height: canvas.height
         });
+        if (disc && Math.hypot(previous.x - middle.x, previous.y - middle.y) < disc) continue;
         const fade = i / points.length;
 
         context.globalAlpha = 0.04 + fade * 0.28;
@@ -237,24 +240,28 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
     painted = state.ui.beauty && state.simulation.beautiful && glowsNow();
-    const beauty = painted && state.simulation.grainy; // the disc of a black hole
-    glowing = null;
+    const holes = !painted ? [] : state.simulation.bodies.filter(isHole).map((body) => ({ body, unit: unitOf(body, bodyScreenRadius(body), { inner: state.simulation.tides?.config.inner ?? 0, zoom: camera.zoom, inProportion: Boolean(relative) }) }));
+    glowing = painted ? new Map(holes.map(({ body, unit }) => [body.id, SHADOW * unit])) : null;
+    const { barycenter } = state.diagnostics?.current ?? {};
+    const center = barycenter && worldToScreen(barycenter, renderCamera, { width: canvas.width, height: canvas.height });
+    const covered = center && holes.some(({ body, unit }) => Math.hypot(center.x - projectBody(body, renderCamera).x, center.y - projectBody(body, renderCamera).y) < DISC_REACH * SHADOW * unit);
     drawTrails(state, renderCamera);
     if (!picture) drawStopwatchMark(state.simulation, camera, ratio);
-    if (!picture && !nebula && !state.simulation.lens && !beauty) drawBarycenterMarker(context, state.diagnostics?.current?.barycenter, renderCamera, ratio); // under the bodies, so it hides none
+    if (!picture && !nebula && !state.simulation.lens && !covered) drawBarycenterMarker(context, barycenter, renderCamera, ratio); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(context, state.simulation, renderCamera, ratio);
     if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio, undefined, ahead);
     if (state.simulation.crowd) drawStars(context, state.simulation.crowd.points, renderCamera, ratio, 2, ahead);
     if (state.simulation.rocks) drawRocks(context, state.simulation.rocks, renderCamera, ratio, ahead);
-    if (beauty) {
-      const holes = state.simulation.bodies.filter(isHole).map((body) => ({ body, radius: bodyScreenRadius(body) }));
+    if (painted) {
       drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
-      glowing = new Map(holes.map(({ body, radius }) => [body.id, SHADOW * unitOf(radius, state.simulation.tides?.config.inner ?? 0, camera.zoom)]));
     } else if (state.simulation.tides) {
       drawGas(context, state.simulation.tides, renderCamera, ratio, ahead);
+    }
+    if (state.simulation.tides) {
       for (const body of state.simulation.bodies) {
+        if (glowing?.has(body.id)) continue; // its disc lights up by itself
         const heat = state.simulation.tides.heat.get(body.id);
-        if (heat > 0.02) drawFlare(context, projectBody(body, renderCamera), bodyScreenRadius(body), heat);
+        if (heat > 0.02) drawFlare(context, projectBody(body, renderCamera), bodyScreenRadius(body), painted ? 0.4 * heat : heat); // glowing gas brings much of the light itself
       }
     }
     if (state.simulation.moony && state.ui.moons !== "off") {
