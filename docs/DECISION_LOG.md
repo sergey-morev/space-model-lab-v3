@@ -2693,6 +2693,27 @@ Boundaries:
 
 ---
 
+D-v3-083 - The glowing disc for all black holes
+
+Status: accepted by the owner as a task; the look is judged with the pull request
+Date: 2026-12-24
+
+Context:
+The glowing disc was a trial in Torn apart (D-v3-077). Beside the new stars (D-v3-082) the black holes of other scenes looked out of place.
+
+Decision:
+* With Beauty on, black holes and torn-off gas are drawn by the graphics card in every scene where stars and planets are. One rule, "beauty", covers all of it; the separate rule "grains" is gone.
+* How bright a disc is follows from its age, as in the plain drawing, but it fades further. A quiet hole keeps a faint disc only so that it can be found; the page says so.
+* Gaia BH1 is quiet now, also in the plain drawing: neither X-rays nor radio waves were found from it (Rodriguez et al., 2024). Its age is set to about 5 billion years.
+* A quasar gets a brighter disc and jets, in the size of its plain drawing. Gas around a neutron star glows too, flat on the map as it is computed.
+* With Sizes on, a hole keeps its proportion to the other bodies and is not enlarged.
+
+Boundaries:
+* Torn apart looks as before. Forces and orbits are the same; with Beauty off only Gaia BH1 looks different.
+* Scenes of merging holes keep their waves and the plain holes. Holes in front of a far picture and the Objects tab keep their drawing.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2779,3 +2800,4 @@ Accepted:
 * D-v3-080 - Tidying up after the second revision
 * D-v3-081 - An interrupted speed test leaves nothing behind
 * D-v3-082 - Stars, planets and comets drawn by the graphics card
+* D-v3-083 - The glowing disc for all black holes

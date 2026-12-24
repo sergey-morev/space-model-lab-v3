@@ -1,8 +1,9 @@
-// A black hole with a disc of many small glowing grains, drawn by the graphics card (D-v3-077).
+// A black hole with a disc of many small glowing grains, drawn by the graphics card, in every scene (D-v3-077, D-v3-083).
 // A drawing: where the grains are is made up, and so are their colors. How they look from the side is not:
 // light bends by the approximation of Beloborodov (2002), and the side that comes toward us is brighter.
 // All lengths below are in Schwarzschild radii of the drawn hole, unless they are called pixels.
 import { worldToScreen } from "./camera.js";
+import { drawJets } from "./glyphs.js";
 import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
 
 export const INNER = 3; // the disc ends here, at the last stable orbit of a hole that does not spin
@@ -145,12 +146,20 @@ register("holes", (gl) => {
   return { ...made, pieces: listOf(gl, [4, 4, 3]) };
 });
 
-export const isHole = (body) => body.glyph === "black-hole";
+const QUASAR = 2.2; // how much brighter its disc is drawn
+export const isHole = (body) => body.glyph === "black-hole" || body.glyph === "quasar";
 
 // Pixels in one Schwarzschild radius: gas disappears at the edge of the disc, and a hole is never smaller than its plain drawing.
-export const unitOf = (radius, inner, zoom) => LARGER * Math.max(radius / SHADOW, inner * zoom / INNER);
+// A quasar is drawn large already, with the dark middle of its plain drawing. inProportion: all bodies are, so the hole keeps its size.
+export function unitOf(body, radius, { inner, zoom, inProportion }) {
+  const plain = radius / SHADOW;
+  if (body.glyph === "quasar") return 0.75 * plain;
+  return inProportion ? plain : LARGER * Math.max(plain, inner * zoom / INNER);
+}
+// How far the disc reaches, compared with the shadow.
+export const DISC_REACH = OUTER / SHADOW;
 
-// holes: { body, radius } with the radius of the plain drawing in pixels.
+// holes: { body, unit }, see unitOf.
 let settledBefore = new Map(); // by the number of a piece
 const hosts = new Map(); // what held gas last, by id
 
@@ -158,7 +167,7 @@ const hosts = new Map(); // what held gas last, by id
 export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, simple = false }) {
   const { gl, share, size, show, tools: { disc, gas, empty, pieces } } = surfaceFor(context.canvas, "holes", { cover: 1, simple });
   gl.blendFunc(gl.ONE, gl.ONE);
-  const units = new Map(holes.map(({ body, radius }) => [body.id, unitOf(radius, tides?.config.inner ?? 0, camera.zoom)]));
+  const units = new Map(holes.map(({ body, unit }) => [body.id, unit]));
   const common = (body) => {
     const { x, y } = worldToScreen(body.position, camera, size);
     return { size: [size.width, size.height], hole: [x, y], unit: units.get(body.id) ?? 0, ratio, share };
@@ -167,7 +176,8 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
   for (const { body } of holes) {
     const base = common(body);
     const area = 12 * OUTER * base.unit ** 2; // about what the disc covers, in pixels
-    const light = (1 - 0.7 * (body.progress ?? 0)) * (0.8 + 0.8 * Math.min(1, tides?.heat.get(body.id) ?? 0));
+    // progress: how far the disc has faded. A quiet hole keeps a faint one, so that it can be found.
+    const light = (body.glyph === "quasar" ? QUASAR : 1) * (1 - 0.85 * (body.progress ?? 0)) * (0.8 + 0.8 * Math.min(1, tides?.heat.get(body.id) ?? 0));
     gl.bindVertexArray(empty);
     // Fine grains, and over them fewer and wider ones as a soft glow.
     const fine = Math.min(GRAINS, Math.ceil(1.6 * area / ratio ** 2 / 40) * 40);
@@ -202,8 +212,8 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
     for (const [count, grain, strength] of [[PER_PIECE, 2.6 * ratio, 0.4], [5, 13 * ratio, 0.24]]) {
       const base = { ...common(host), unit: unit ?? 0 };
-      // On a small disc the same grains lie closer together.
-      const crowd = base.unit ? Math.min(1, (base.unit / (16 * ratio)) ** 1.2) : 1;
+      // On a small disc the same grains lie closer together, and most of all around a neutron star.
+      const crowd = base.unit ? Math.min(1, (base.unit / (16 * ratio)) ** 1.2) : 0.3;
       gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * camera.zoom ** 3, trail: 0.025, time, frame: frameTime });
       gl.drawArraysInstanced(gl.POINTS, 0, count, list.length);
     }
@@ -220,6 +230,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     halo.addColorStop(1, "#ff5a1000");
     context.fillStyle = halo;
     context.fillRect(x - 5.5 * radius, y - 5.5 * radius, 11 * radius, 11 * radius);
+    if (body.glyph === "quasar") drawJets(context, { x, y, length: 8 * radius, light: 1 - (body.progress ?? 0), time });
     const dark = context.createRadialGradient(x, y, 0.9 * radius, x, y, 1.12 * radius);
     dark.addColorStop(0, "#000000");
     dark.addColorStop(1, "#00000000");
