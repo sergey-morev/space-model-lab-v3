@@ -12,7 +12,8 @@ export const SCIENCE = Object.freeze([
   ["Light and life", [
     ["Habitable zone", "The belt around a star where a rocky planet with the right air could keep liquid water. Around the Sun it runs from about 0.95 to 1.7 times the distance of Earth. It says that water is possible, not that there is life.", ["Kopparapu et al., 2013", arxiv("1301.6674")]],
     ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
-    ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]]
+    ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]],
+    ["Neutron star or black hole?", "There is no sharp border. In detailed models stars below 15 Suns explode easily and leave neutron stars. Between 15 and 22 Suns small differences decide, from 22 to 25 few explode, and around 25 to 27 many do again. This page draws a simple line at 20 Suns.", ["Sukhbold et al., 2016", arxiv("1510.04643")]]
   ]],
   ["Moons", [
     ["How many there are", "More than 450 are known around the eight planets: 293 at Saturn, 115 at Jupiter, 29 at Uranus, 16 at Neptune. The number grows every year, because telescopes find ever smaller ones. About twenty are large enough to be round.", ["How many moons, NASA", "https://spaceplace.nasa.gov/how-many-moons/en/"]],

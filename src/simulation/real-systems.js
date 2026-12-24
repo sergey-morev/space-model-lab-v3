@@ -8,7 +8,7 @@ import { setObject } from "./edit.js";
 // Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
 // one time unit lasts daysPerUnit(au) days. Orbit sizes are not typed in: they follow
 // from Kepler's third law, and scene-check compares them with the published ones.
-// Orbits are drawn flat and start at their widest point.
+// Orbits are drawn flat and start at their widest point, or where a paper puts them.
 
 const YEAR = 365.2569; // days a massless body needs for one orbit at 1 AU around one solar mass
 export const daysPerUnit = (au) => YEAR * au ** 1.5 / (2 * Math.PI);
@@ -44,13 +44,27 @@ const shift = (bodies, part, { x, y, vx, vy }) => bodies.map((item) => ({
   velocity: { x: item.velocity.x + part * vx, y: item.velocity.y + part * vy }
 }));
 
-// Puts two groups on an orbit around their common center of mass.
-export function orbit(au, inner, outer, { days, e = 0, angle = 0 }) {
+// Place and speed on an orbit from its published numbers, by Kepler's equation.
+function placeOn(mass, size, e, nearest, place) {
+  let swept = place - nearest;
+  for (let i = 0; i < 30; i += 1) swept -= (swept - e * Math.sin(swept) - (place - nearest)) / (1 - e * Math.cos(swept));
+  const [far, wide] = [size * (Math.cos(swept) - e), size * Math.sqrt(1 - e * e) * Math.sin(swept)];
+  const pace = Math.sqrt(mass / size) / (1 - e * Math.cos(swept));
+  const [vFar, vWide] = [-pace * Math.sin(swept), pace * Math.sqrt(1 - e * e) * Math.cos(swept)];
+  const [cos, sin] = [Math.cos(nearest), Math.sin(nearest)];
+  return { x: far * cos - wide * sin, y: far * sin + wide * cos, vx: vFar * cos - vWide * sin, vy: vFar * sin + vWide * cos };
+}
+
+// Puts two groups on an orbit around their common center of mass. It starts at the widest point, seen in the direction "angle".
+// With a published place it starts there: nearest is the direction of the closest point, place the mean longitude, both in degrees.
+export function orbit(au, inner, outer, { days, e = 0, angle = 0, nearest = null, place = 0 }) {
   const mass = massOf(inner) + massOf(outer);
   const size = (mass * (days / daysPerUnit(au) / (2 * Math.PI)) ** 2) ** (1 / 3);
   const distance = size * (1 + e);
   const speed = Math.sqrt(mass / size * (1 - e) / (1 + e));
-  const step = { x: distance * Math.cos(angle), y: distance * Math.sin(angle), vx: -speed * Math.sin(angle), vy: speed * Math.cos(angle) };
+  const step = nearest === null
+    ? { x: distance * Math.cos(angle), y: distance * Math.sin(angle), vx: -speed * Math.sin(angle), vy: speed * Math.cos(angle) }
+    : placeOn(mass, size, e, nearest * Math.PI / 180, place * Math.PI / 180);
   return [...shift(inner, -massOf(outer) / mass, step), ...shift(outer, massOf(inner) / mass, step)];
 }
 
@@ -191,11 +205,13 @@ export const REAL_SYSTEMS = [
   {
     id: "kepler-16", group: "planets", au: 1, zone: true,
     hint: "A planet with two suns, like Tatooine. Drag it closer in.",
-    about: "In 2011 the Kepler telescope confirmed a planet about the size of Saturn that circles two stars at once. If the two suns were one, its year here would be the published 229 days. The uneven pull of a pair shortens it to 220.",
+    about: "In 2011 the Kepler telescope confirmed a planet about the size of Saturn that circles two stars at once. Its year lasts about 226 days. The 229 days that are often quoted hold only for one moment: the pull of two moving suns changes the orbit all the time.",
     source: ["Doyle et al. 2011, Kepler", arxiv("1109.3432")],
+    // Published for one moment, 15 January 2010. With the stars elsewhere on their orbit the same numbers give a year of 220 to 227 days.
+    note: "Published masses, periods and shapes, drawn flat. Real orbits are tilted. The scene starts where the paper puts the stars and the planet on 15 January 2010.",
     bodies: orbit(1,
-      orbit(1, body("a", "Kepler-16 A", "star", { mass: 0.6897, life: 0.25 }), body("b", "Kepler-16 B", "star", { mass: 0.2026, life: 0.25 }), { days: 41.0792, e: 0.1594 }),
-      body("planet", "Kepler-16 b", "gas", { mass: 0.333 * JUPITER, temperature: 188 }), { days: 228.776, e: 0.0069, angle: 1 })
+      orbit(1, body("a", "Kepler-16 A", "star", { mass: 0.6897, life: 0.25 }), body("b", "Kepler-16 B", "star", { mass: 0.2026, life: 0.25 }), { days: 41.0792, e: 0.1594, nearest: 263.464, place: 92.352 }),
+      body("planet", "Kepler-16 b", "gas", { mass: 0.333 * JUPITER, temperature: 188 }), { days: 228.776, e: 0.0069, nearest: 318, place: 106.51 })
   },
   {
     id: "trappist-1", group: "planets", au: 0.1, zone: true,

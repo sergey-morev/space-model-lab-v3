@@ -2798,6 +2798,28 @@ Boundaries:
 
 ---
 
+D-v3-088 - Repairs after a check of scientific claims
+
+Status: accepted by the owner as a task
+Date: 2026-12-24
+
+Context:
+Four claims were compared with their papers. The year of Kepler-16 b was 220 days here, and the page explained the difference from the published 228.776 days by the pull of two suns. That was wrong: the published number holds for one moment and belongs to certain places of the stars and the planet, and the scene began at others.
+
+Decision:
+* Kepler-16 starts where Table 1 of Doyle et al. (2011) puts its bodies. Its average year is then 225.7 days. Three things agree: a separate program with another integrator, the theory of Leung and Lee (2012), and the average gap between the first transits.
+* The check of the planet's temperature now averages over three turns, as the paper does (170 to 200 K). Before it looked at one moment. Its tolerance is the same.
+* From 15 Suns the panel says what a star will "probably" leave, and the field guide says why. The simple border at 20 Suns stays.
+* The description of the quasar says that 100 million years of light are our choice.
+* The description of the black hole no longer says that this page has no bent light.
+
+Boundaries:
+* The physics core, the time step and all tolerances are unchanged. The expected year in the check changed with its reason written beside it.
+* Links shared before keep the places and speeds they were saved with.
+* The inner heat of Jupiter stays at 99 K until Li et al. (2018) has been read.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2889,3 +2911,4 @@ Accepted:
 * D-v3-085 - Gas around young and dead stars
 * D-v3-086 - Objects that move and glow
 * D-v3-087 - Nebulae that glow
+* D-v3-088 - Repairs after a check of scientific claims
