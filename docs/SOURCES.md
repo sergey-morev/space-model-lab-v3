@@ -329,11 +329,12 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Example for white dwarfs | 35 hours on average for 0.51 to 0.73 Suns, with a spread of 28 hours | [Hermes et al., White Dwarf Rotation as a Function of Mass](https://arxiv.org/abs/1709.07004), 2017 | Search extract or abstract |
 | Example for neutron stars without beams | 7.055 seconds for RX J1856.5-3754 | [Tiengo and Mereghetti, XMM-Newton discovery of 7 s pulsations in the isolated neutron star RX J1856.5-3754](https://arxiv.org/abs/astro-ph/0612501), 2007 | Search extract or abstract |
 | Example for pulsars | Most have periods near 0.5 seconds | [Lorimer, Binary and Millisecond Pulsars, Living Reviews in Relativity](https://arxiv.org/abs/0811.0762), 2008 | Search extract or abstract |
-| Example for magnetars | Known from 2 to 12 seconds; the sandbox uses 5 | [Olausen and Kaspi, The McGill Magnetar Catalog](https://arxiv.org/abs/1309.4167), 2014 | Upper end read in the text of the paper |
+| Example for magnetars | Up to 12 seconds; the sandbox uses 5 | [Olausen and Kaspi, The McGill Magnetar Catalog](https://arxiv.org/abs/1309.4167), 2014 | Upper end read in the text of the paper |
 | Hot spots of neutron stars | Two hot regions on PSR J0030+0451, one small, one a narrow arc, on the same half | [Riley et al., A NICER View of PSR J0030+0451](https://arxiv.org/abs/1912.05702), 2019 | Search extract or abstract |
 | Speed of the surface of heavy stars | A peak around 80 km/s among 216 single O stars | [Ramirez-Agudelo et al., The VLT-FLAMES Tarantula Survey XII](https://arxiv.org/abs/1309.2929), 2013 | Search extract or abstract |
 | Speed of the surface of cool giants | 5.47 km/s and about 36 years for one turn of Betelgeuse, both times or divided by the unknown slant | [Kervella et al., The close circumstellar environment of Betelgeuse V](https://arxiv.org/abs/1711.07983), 2018 | Search extract or abstract |
 | Giants swell and shrink | Betelgeuse in about 400 days, and its radius of 764 Suns | [Joyce et al., Standing on the shoulders of giants](https://arxiv.org/abs/2006.09837), 2020 | Search extract or abstract |
+| The fast end of magnetars | 1.36 seconds for Swift J1818.0-1607, found in March 2020 | [Esposito et al., A very young radio-loud magnetar](https://arxiv.org/abs/2004.04083), 2020 | Search extract or abstract |
 
 ## Licenses
 

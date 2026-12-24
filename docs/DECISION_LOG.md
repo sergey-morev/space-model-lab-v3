@@ -2764,7 +2764,7 @@ Decision:
 * Beauty works in the Objects tab. All objects are drawn by the graphics card, with the same drawings as on the maps, each fitted into its cell. The exception in the rule book is gone.
 * The six kinds that were missing are drawn by the graphics card, in every tab.
 * Bodies turn. Known bodies of the Solar System use their published time for one turn, the others that of one measured body of their kind. The time stands in the panel, and for an example it says so.
-* The pace on the screen is compressed: ten times longer looks 1.6 times slower. The order from fast to slow and the direction are kept.
+* The pace on the screen is compressed: ten times longer looks 1.6 times slower. The order from fast to slow and the direction are kept. A body whose size or age changes turns on from where it is. Bodies of invented scenes turn like the object the panel names for them.
 * Cool and hot giants swell and shrink by 3.5%. That Betelgeuse does so is published, the amount is our choice.
 * A drawing program is put together when it is first needed, so a map opens as fast as before although there are more of them.
 * Surfaces, craters, spots, beams and field lines are made up, and the page says so. A pulsar never flashes more than twice a second.

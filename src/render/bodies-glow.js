@@ -1,10 +1,11 @@
 // Stars, planets, asteroids and comets drawn by the graphics card, the same in every scene (D-v3-082, D-v3-086).
 // A drawing: surfaces, clouds, flares and the grains of tails are made up. Computed are only the color of a body,
 // the side its light comes from, how active a comet is, and where its two tails point. How fast bodies turn follows
-// from measured times, see secondsPerTurn.
+// from measured times, see spin.js.
 import { worldToScreen } from "./camera.js";
 import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
 import { COMPACT, COMPACT_REACH, compactShader } from "./compact-glow.js";
+import { createSpin } from "./spin.js";
 import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
@@ -357,12 +358,8 @@ const glyphOf = (body) => body.glyph ?? (body.mass >= 0.1 ? "star" : "rocky");
 const isCompact = (body) => glyphOf(body) in COMPACT;
 export const glows = (body) => glyphOf(body) in KINDS || isCompact(body) || isCloud(body);
 
-// Real turns take from half a second to dozens of years. Here ten times longer looks 1.6 times slower, so that one can
-// see at a glance that Jupiter turns faster than Earth. hours: below 0 for a body that turns backwards.
-const DAY = 14; // seconds for one turn of Earth
-export const secondsPerTurn = (hours) => Math.sign(hours) * DAY * (Math.abs(hours) / 24) ** 0.2;
-const angleOf = ({ turn }, time) => (turn ? 2 * Math.PI * ((time / secondsPerTurn(turn)) % 1) : 0);
-// Red giants swell and shrink, Betelgeuse in a little over a year. Here by a few percent.
+const spin = createSpin();
+// Red giants swell and shrink, Betelgeuse in about 400 days. Here by a few percent.
 const swell = (body, time) => (glyphOf(body) === "giant" ? 1 + 0.035 * Math.sin(0.7 * time + numberOf(body.id)) : 1);
 
 // Grains of a comet: which tail, how many, how wide in pixels of the page, and how bright. The wide ones are a soft glow.
@@ -402,6 +399,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
   const { faces, rare, gas, compact: remnants, tails, empty, list } = tools;
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const area = [size.width, size.height];
+  const angleOf = spin([...mine, ...compact], time);
   const lamps = lit ? lampsOf(bodies) : [];
 
   const rows = mine.map((body) => {
@@ -413,7 +411,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     const radius = radiusOf(body) * swell(body, time);
     // Without a star on the map the light comes from the upper left, as in the plain drawing.
     const light = found ? [-found.away.x, -found.away.y, HEIGHT] : [-0.6, -0.6, 0.7];
-    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...light, angleOf(body, time)];
+    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...light, angleOf(body)];
     if (glyph !== "comet" || !(body.progress > 0)) return row;
     const { away, lean } = found ?? { away: { x: 0.83, y: -0.56 }, lean: 0.8 };
     const base = {
@@ -438,7 +436,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
   drawRows(gl, rare, list, rows.filter((row) => row[3] >= KINDS.asteroid), values);
   drawRows(gl, remnants, list, compact.map((body) => {
     const { x, y } = at(body);
-    return [x, y, radiusOf(body), COMPACT[glyphOf(body)], ...rgb(body.color), numberOf(body.id) / 10, 0, 0, 1, angleOf(body, time)];
+    return [x, y, radiusOf(body), COMPACT[glyphOf(body)], ...rgb(body.color), numberOf(body.id) / 10, 0, 0, 1, angleOf(body)];
   }), values);
   show(context);
 }
