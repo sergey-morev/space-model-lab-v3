@@ -2673,7 +2673,7 @@ Boundaries:
 
 D-v3-082 - Stars, planets and comets drawn by the graphics card
 
-Status: accepted by the owner as a task; the look is judged with the pull request
+Status: accepted by the owner, who has seen the look on 2026-12-24
 Date: 2026-12-24
 
 Context:

@@ -13,10 +13,11 @@ const PHONE = { width: 390, height: 800, mobile: true };
 const PATIENCE = 20000; // ms for one answer of the browser
 const PORTION = 20; // frames in one request
 
+const begun = Date.now();
 const results = [];
 const check = (name, passed, note = "") => {
   results.push(passed);
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${note ? `: ${note}` : ""}`);
+  console.log(`${passed ? "PASS" : "FAIL"} ${name}${note ? `: ${note}` : ""} (after ${Math.round((Date.now() - begun) / 1000)} s)`);
 };
 
 // Runs in the page before anything else: time moves only when told to, and chance repeats.
@@ -317,13 +318,15 @@ async function checkControls(browser, screen, name, folder) {
     await open("feeding");
     await press("toggle-beauty", "picture");
     await press("toggle-beauty", "picture");
-    const beauty = () => page.run(() => document.getElementById("toggle-beauty").getAttribute("aria-pressed"));
-    await page.pump(200, 1000 / 30);
-    if (await beauty() !== "true") failed.push("Beauty turns itself off at 30 frames per second");
-    await page.pump(100, 60);
-    if (await beauty() !== "true" || !await page.run(() => document.getElementById("scene-hint").textContent.includes("less detail"))) failed.push("a slow device does not get the simple drawing first");
-    await page.pump(200, 60);
-    if (await beauty() !== "false") failed.push("Beauty stays on although the device is too slow");
+    // The page judges after every 90 frames, so each stretch holds one verdict. In a calm scene no news replaces the hint.
+    await open("inner-planets");
+    const beauty = () => page.run(() => [document.getElementById("toggle-beauty").getAttribute("aria-pressed"), document.getElementById("scene-hint").textContent.includes("less detail")].join());
+    await page.pump(95, 1000 / 30);
+    if (await beauty() !== "true,false") failed.push("Beauty does not stay as it is at 30 frames per second");
+    await page.pump(90, 60);
+    if (await beauty() !== "true,true") failed.push("a slow device does not get the simple drawing first");
+    await page.pump(90, 60);
+    if (!(await beauty()).startsWith("false")) failed.push("Beauty stays on although the device is too slow");
     await open("comets");
     const facts = () => page.run(() => [...document.querySelectorAll("footer *[id], dd")].map((item) => item.textContent).join("|"));
     const plain = await facts();
@@ -408,6 +411,10 @@ async function checkControls(browser, screen, name, folder) {
     await open("merger");
     await press("wave-sound");
 
+    // The whole series is 30 seconds of the page. What glows was looked at above; here only the table counts,
+    // and without a graphics card a glowing series would take minutes.
+    await open("figure-eight");
+    await press("toggle-beauty", "picture");
     await fromMenu("speed-test-all");
     const rows = () => page.run(() => document.querySelectorAll("#speed-rows tr").length);
     for (let i = 0; i < 40 && await page.run(() => document.getElementById("speed-again").hidden); i += 1) await page.pump(100);
