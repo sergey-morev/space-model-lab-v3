@@ -363,32 +363,35 @@ async function checkControls(browser, screen, name, folder) {
     });
     if (speed !== "10, 4" || Number(back) !== bodies) failed.push(`after the speed test a shared start is not back: speed ${speed} instead of 10, 4; ${back} bodies`);
     // Someone takes over during the speed test: another scene or Pause. What only the test has set must not stay.
-    const left = await shared.run(() => {
-      const byId = (id) => document.getElementById(id);
-      const set = (id, value, event) => {
-        byId(id).value = value;
-        byId(id).dispatchEvent(new Event(event, { bubbles: true }));
-      };
-      const interrupted = (touch) => {
-        set("gravity-solver", "einstein", "change");
-        set("rocks-level", "0", "change");
-        set("speed-control", 4, "input");
-        byId("speed-test-all").click();
-        window.pump(20);
-        const during = byId("gravity-solver").value;
-        touch();
-        window.pump(20);
-        const found = [during, byId("gravity-solver").value, byId("rocks-level").value, byId("speed-value").textContent, byId("speed-note").textContent.startsWith("Stopped")].join(" ");
-        byId("speed-close").click();
-        return found;
-      };
-      const results = [interrupted(() => byId("scene-feeding").click()), interrupted(() => byId("scene-mercury").click())];
-      byId("scene-chaos").click();
-      window.pump(20);
-      results.push(byId("gravity-solver").value, interrupted(() => byId("toggle-run").click()));
-      results.push(interrupted(() => set("gravity-solver", "precise", "change")));
-      return results.join("; ");
-    });
+    // Each part is a request of its own: without a graphics card one for everything takes longer than the browser may think.
+    const click = (id) => shared.run((key) => document.getElementById(key).click(), id);
+    const change = (id, value, event = "change") => shared.run((key, to, name) => {
+      document.getElementById(key).value = to;
+      document.getElementById(key).dispatchEvent(new Event(name, { bubbles: true }));
+    }, id, value, event);
+    const solver = () => shared.run(() => document.getElementById("gravity-solver").value);
+    const interrupted = async (touch) => {
+      await change("gravity-solver", "einstein");
+      await change("rocks-level", "0");
+      await change("speed-control", 4, "input");
+      await click("speed-test-all");
+      await shared.pump(20);
+      const during = await solver();
+      await touch();
+      await shared.pump(20);
+      const found = await shared.run(() => {
+        const byId = (id) => document.getElementById(id);
+        return [byId("gravity-solver").value, byId("rocks-level").value, byId("speed-value").textContent, byId("speed-note").textContent.startsWith("Stopped")].join(" ");
+      });
+      await click("speed-close");
+      return `${during} ${found}`;
+    };
+    const results = [await interrupted(() => click("scene-feeding")), await interrupted(() => click("scene-mercury"))];
+    await click("scene-chaos");
+    await shared.pump(20);
+    results.push(await solver(), await interrupted(() => click("toggle-run")));
+    results.push(await interrupted(() => change("gravity-solver", "precise")));
+    const left = results.join("; ");
     const right = "newton einstein 0 10 true; newton einstein 0 1 true; einstein; newton einstein 0 4 true; newton precise 0 4 true";
     if (left !== right) failed.push(`an interrupted speed test leaves "${left}" instead of "${right}"`);
     failed.push(...shared.errors);

@@ -1,9 +1,9 @@
 import { worldToScreen } from "./camera.js";
-import { drawGlyph, reachOf } from "./glyphs.js";
+import { drawGlyph, drawShell, reachOf } from "./glyphs.js";
 import { drawBeltChart } from "./belt-chart.js";
 import { drawRockLight } from "./rocks-glow.js";
 import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
-import { drawBodies, glows } from "./bodies-glow.js";
+import { drawBodies, drawShells, glows } from "./bodies-glow.js";
 import { drawMoons } from "./moons-view.js";
 import { growth, largestOf, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
@@ -105,6 +105,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         context.lineWidth = 1.5 * pixelRatio();
         context.stroke();
       }
+      if (body.shell) drawShell(context, body.shell, { x: at.x, y, ratio: 0.5 * unit });
       drawGlyph(context, body.glyph, { x: at.x, y, r: body.visualRadius * scale, ratio: scale, color: body.color, progress: body.progress ?? 0, time: glyphTime() });
       const font = Math.min(0.105 * cell, 15 * pixelRatio());
       context.font = `${font}px system-ui, sans-serif`;
@@ -256,6 +257,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       if (painted) drawRockLight(context, state.simulation, renderCamera, { ratio, radiusOf: bodyScreenRadius, time: glyphTime(), ahead, simple: state.ui.simple });
       drawRocks(context, state.simulation.rocks, renderCamera, { ratio, ahead, dots: !painted });
     }
+    if (painted) drawShells(context, state.simulation.bodies, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple }); // under the holes
     if (painted) {
       drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
     } else if (state.simulation.tides) {
@@ -274,6 +276,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       });
     }
     if (painted) drawBodies(context, state.simulation.bodies, renderCamera, { ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });
+    if (!painted) {
+      for (const body of state.simulation.bodies.filter(({ shell }) => shell)) drawShell(context, body.shell, { ...projectBody(body, renderCamera), ratio });
+    }
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);
     }

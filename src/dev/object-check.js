@@ -227,5 +227,16 @@ check("far from a pair of stars a planet circles both", near(pull(addBody(pairOf
 const third = placeBody({ bodies: pairOfSuns }, pickObject("the-sun"), { x: 4, y: 0 });
 check("a third star brings a warning, a second one does not", third.crowded && !placeBody({ bodies: sunny.bodies }, pickObject("the-sun"), { x: 4, y: 0 }).crowded);
 
+// Gas thrown off by a dying star.
+const shellAt = (mass, life) => describe(createObject("star", { mass, life })).shell ?? null;
+for (const [mass, glyph] of [[1, "nebula"], [12, "supernova"], [40, "supernova"]]) {
+  const [first, later] = [shellAt(mass, LIFE.death + 0.001), shellAt(mass, LIFE.death + 0.008)];
+  check(`the gas a star of ${mass} Suns threw off fades slowly`, first?.glyph === glyph && first.left > 0.9 && later.left < first.left && later.left > 0);
+  check(`long after the death of a star of ${mass} Suns its gas is gone`, shellAt(mass, 0.98) === null);
+}
+check("a star too light to throw off gas leaves none, and a pulsar added by hand has none", !shellAt(0.2, LIFE.death + 0.001) && !describe(createObject("pulsar", { life: 0 })).shell);
+const dying = setObject([{ id: "a", mass: 12, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }], "a", createObject("star", { mass: 12, life: LIFE.death + 0.001 }));
+check("gas on the map goes away when the star is made young again", dying[0].shell && !setObject(dying, "a", createObject("star", { mass: 12, life: 0.5 }))[0].shell);
+
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name} ${detail}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;

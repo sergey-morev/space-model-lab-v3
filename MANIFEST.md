@@ -302,6 +302,7 @@ Application, taken out of main.js by D-v3-063
 
 * src/render/beauty.js - glowing disc and gas drawn by the graphics card, authorized by D-v3-077 and D-v3-083.
 * src/render/bodies-glow.js - stars, planets and comets drawn by the graphics card, authorized by D-v3-082.
+* src/render/clouds-glow.js - gas around stars that are being born or have died, drawn by the graphics card, authorized by D-v3-085.
 * src/render/rocks-glow.js - asteroids and meteor streams drawn by the graphics card, authorized by D-v3-084.
 * src/render/surface.js - the one drawing surface of the graphics card, authorized by D-v3-082.
 * src/app/smoothness.js - draws simpler, then plainly, on a slow device, authorized by D-v3-077 and D-v3-082.

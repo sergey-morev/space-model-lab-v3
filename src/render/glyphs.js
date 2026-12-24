@@ -181,7 +181,8 @@ const DRAW = {
     for (const size of [3, 2.4, 1.8]) ellipse(c, x, y, r * size, r * size * 0.28, 0.35, "#e0905a", r * 0.22, 0.15 + 0.5 * fade);
     shine(c, x, y, r, color);
   },
-  nebula(c, { x, y, r, ratio, color, progress }) {
+  // left: only the gas is drawn, around what the star has become, and how much of its light there still is.
+  nebula(c, { x, y, r, ratio, color, progress, left }) {
     const size = (14 + 34 * progress) * ratio;
     const alpha = 0.75 * (1 - 0.7 * progress);
     const gradient = c.createRadialGradient(x, y, size * 0.3, x, y, size);
@@ -189,19 +190,19 @@ const DRAW = {
     gradient.addColorStop(0.65, "#58d6c4");
     gradient.addColorStop(0.85, "#e0657e");
     gradient.addColorStop(1, "#e0657e00");
-    disc(c, x, y, size, gradient, alpha);
-    shine(c, x, y, r, color);
+    disc(c, x, y, size, gradient, alpha * (left ?? 1));
+    if (left === undefined) shine(c, x, y, r, color);
   },
-  supernova(c, { x, y, r, ratio, color, progress }) {
+  supernova(c, { x, y, r, ratio, color, progress, left }) {
     const size = r + 70 * ratio * Math.sqrt(progress);
     const fade = 1 - progress;
-    glow(c, x, y, size * 1.2, color, 0.9 * fade + 0.05);
+    glow(c, x, y, size * 1.2, color, (0.9 * fade + 0.05) * (left ?? 1));
     const gradient = c.createRadialGradient(x, y, size * 0.55, x, y, size);
     gradient.addColorStop(0, "#ff8a5000");
     gradient.addColorStop(0.8, "#ff8a50");
     gradient.addColorStop(1, "#7db8ff00");
-    disc(c, x, y, size, gradient, 0.2 + 0.7 * fade);
-    disc(c, x, y, Math.max(3 * ratio, r * fade), "#ffffff");
+    disc(c, x, y, size, gradient, (0.2 + 0.7 * fade) * (left ?? 1));
+    if (left === undefined) disc(c, x, y, Math.max(3 * ratio, r * fade), "#ffffff");
   },
   "white-dwarf"(c, { x, y, r, color }) {
     glow(c, x, y, r * 2.4, color, 0.7);
@@ -278,6 +279,12 @@ export const REACH_NAMES = Object.freeze(Object.keys(REACH));
 export const reachOf = (name) => REACH[name] ?? 1;
 
 export const GLYPHS = Object.freeze(Object.keys(DRAW));
+
+export const EXPLODED = 16; // radius of an explosion, for its shell
+// Gas thrown off earlier, under the drawing of the body itself.
+export function drawShell(context, { glyph, left }, options) {
+  drawGlyph(context, glyph, { ...options, r: glyph === "supernova" ? EXPLODED * options.ratio : 0, color: "#ff8a50", progress: 1, left });
+}
 
 export function drawGlyph(context, name, options) {
   context.save();
