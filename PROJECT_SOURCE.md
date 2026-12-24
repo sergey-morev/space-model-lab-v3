@@ -372,7 +372,8 @@ Constraints that still hold:
 
 * normalized Newtonian 2D gravity with G=1, dt=0.001 and softening=0.001
 * Velocity Verlet / Kick-Drift-Kick integration with fixed integer steps per 60 Hz tick (D-v3-032)
-* no collisions, real ephemerides, relativity or lensing
+* no real ephemerides, and no collisions of ordinary bodies; compact bodies tear others apart and merge (D-v3-049)
+* Newton's law is the default; Einstein's first correction can be chosen (D-v3-065), and the tab Bent light shows lensing
 * a black hole or quasar on the page is a heavy Newtonian body with a drawing (D-v3-038)
 * no framework, dependencies, build system or packaging
 * the working root is the checked-out repository root
