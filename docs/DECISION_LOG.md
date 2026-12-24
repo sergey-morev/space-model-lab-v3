@@ -2714,6 +2714,24 @@ Boundaries:
 
 ---
 
+D-v3-084 - Stones instead of dots in the asteroid belt
+
+Status: accepted by the owner as a task; the look is judged with the pull request
+Date: 2026-12-24
+
+Context:
+Beside the new stars and planets the asteroids were still square dots.
+
+Decision:
+* With Beauty on, asteroids are uneven stones of different sizes that turn slowly and are lit from the side of the Sun. Grains of a meteor stream are too small for that and only shine.
+* No stone is drawn as wide as Ceres, the largest body of the belt, at any zoom and with Sizes on.
+* Shapes, sizes, turning and haze are made up, and the page says so.
+
+Boundaries:
+* Orbits, gaps, groups and the number of asteroids are the same. With Beauty off nothing changes.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2801,3 +2819,4 @@ Accepted:
 * D-v3-081 - An interrupted speed test leaves nothing behind
 * D-v3-082 - Stars, planets and comets drawn by the graphics card
 * D-v3-083 - The glowing disc for all black holes
+* D-v3-084 - Stones instead of dots in the asteroid belt

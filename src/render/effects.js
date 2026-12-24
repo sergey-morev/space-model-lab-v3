@@ -145,8 +145,9 @@ export function drawStars(context, stars, camera, ratio, breadth = 1.7, ahead = 
 }
 
 // Asteroids are dots. Grains close to Earth burn up in its air: drawn as streaks along their path.
-export function drawRocks(context, { points }, camera, ratio, ahead = 0) {
-  drawStars(context, points, camera, ratio, camera.zoom > 55 * ratio ? 1.6 : 1, ahead); // finer dots on wide maps
+// dots: false when the graphics card draws them.
+export function drawRocks(context, { points }, camera, { ratio, ahead = 0, dots = true }) {
+  if (dots) drawStars(context, points, camera, ratio, camera.zoom > 55 * ratio ? 1.6 : 1, ahead); // finer dots on wide maps
   const size = { width: context.canvas.width, height: context.canvas.height };
   for (const point of points) {
     if (!point.lit) continue;

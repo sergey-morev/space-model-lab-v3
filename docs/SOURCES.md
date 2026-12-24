@@ -185,6 +185,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | All asteroids together | Lighter than the Moon | [NASA, Asteroids: Facts](https://science.nasa.gov/solar-system/asteroids/facts) | Search extract |
 | Vesta, mass and shape of orbit | 2.59076e20 kg, e = 0.0988 | [NASA Planetary Data System, 4 Vesta](https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta) | Search extract |
 | Vesta, radius and period | 262.7 km; 1,325 days | [Russell et al. 2012, quoted by later papers; Wikipedia for the period](https://en.wikipedia.org/wiki/4_Vesta) | Search extract |
+| Emptiness of the belt | Mostly empty space; encounters are rare | [NASA, Dawn, questions and answers](https://science.nasa.gov/mission/dawn/faq/) | Page read |
 | Darkening with age | Solar wind and small impacts darken and redden rock | [Jin and Ishiguro, Estimation of the space weathering timescale on (25143) Itokawa](https://arxiv.org/abs/2209.00747), 2022 | Search extract or abstract |
 
 ## Meteors
@@ -306,6 +307,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Colors of the planets | Drawn by hand after photographs | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Stars, planets and comets with Beauty on | Surfaces, clouds, flames and the grains of tails are invented; a comet at its most active has a tail of 175 pixels; colors of stars are deeper than real ones | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Black holes and quasars with Beauty on | Holes drawn 1.7 times larger; grains, colors, jets and how much a quiet disc fades are invented; Gaia BH1 is given an age of about 5 billion years | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Asteroids and meteor streams with Beauty on | Shapes, sizes and turning of the stones, and the haze around them | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Licenses
 

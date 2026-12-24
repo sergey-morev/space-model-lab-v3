@@ -27,7 +27,8 @@ export function build(gl, vertex, fragment) {
 export const rgb = (color) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
 
 // A buffer of rows, one for each thing to draw. widths: how many numbers go into each input of the program.
-export function listOf(gl, widths) {
+// each: 1 if a row stands for a whole shape, 0 if it is one point.
+export function listOf(gl, widths, each = 1) {
   const array = gl.createVertexArray();
   const buffer = gl.createBuffer();
   gl.bindVertexArray(array);
@@ -37,7 +38,7 @@ export function listOf(gl, widths) {
   widths.forEach((width, at) => {
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, width, gl.FLOAT, false, row, from);
-    gl.vertexAttribDivisor(at, 1);
+    gl.vertexAttribDivisor(at, each);
     from += 4 * width;
   });
   return { array, buffer };

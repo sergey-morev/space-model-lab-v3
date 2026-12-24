@@ -70,7 +70,7 @@ const stream = (sun, { count, size, e, turn }, au) => Array.from({ length: count
 const heaviest = (bodies) => bodies.reduce((most, body) => (!most || body.mass > most.mass ? body : most), null);
 
 // Asteroids belong to the Sun, even when something heavier has joined.
-const sunOf = (bodies) => bodies.find((body) => body.object?.named === "the-sun") ?? heaviest(bodies);
+export const sunOf = (bodies) => bodies.find((body) => body.object?.named === "the-sun") ?? heaviest(bodies);
 
 // config: { belt: how many } or { stream: { count, size, e, turn }, near: { id, reach } }.
 export function createRocks(bodies, config, au, before = null) {
@@ -78,7 +78,7 @@ export function createRocks(bodies, config, au, before = null) {
   const sun = sunOf(bodies);
   if (!sun) return { config, points: [], inside: 0 };
   const jupiter = bodies.find((body) => body.object?.named === "jupiter");
-  return { config, inside: 0, points: config.stream ? stream(sun, config.stream, au) : belt(sun, jupiter, config.belt, au) };
+  return { config, inside: 0, points: (config.stream ? stream(sun, config.stream, au) : belt(sun, jupiter, config.belt, au)).map((point, number) => ({ ...point, number })) };
 }
 
 // Half a step of drift, the pull of the heavy bodies in the middle of the step, half a step of drift.

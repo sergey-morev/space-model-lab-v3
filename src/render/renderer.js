@@ -1,6 +1,7 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawBeltChart } from "./belt-chart.js";
+import { drawRockLight } from "./rocks-glow.js";
 import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, glows } from "./bodies-glow.js";
 import { drawMoons } from "./moons-view.js";
@@ -251,7 +252,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.cluster) drawCluster(context, state.simulation, renderCamera, ratio);
     if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio, undefined, ahead);
     if (state.simulation.crowd) drawStars(context, state.simulation.crowd.points, renderCamera, ratio, 2, ahead);
-    if (state.simulation.rocks) drawRocks(context, state.simulation.rocks, renderCamera, ratio, ahead);
+    if (state.simulation.rocks) {
+      if (painted) drawRockLight(context, state.simulation, renderCamera, { ratio, radiusOf: bodyScreenRadius, time: glyphTime(), ahead, simple: state.ui.simple });
+      drawRocks(context, state.simulation.rocks, renderCamera, { ratio, ahead, dots: !painted });
+    }
     if (painted) {
       drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
     } else if (state.simulation.tides) {
