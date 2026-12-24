@@ -41,9 +41,10 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
-| Kepler-16 | 0.6897 and 0.2026 Suns, 41.08 and 228.776 days, e = 0.1594 | [Doyle et al., Kepler-16: A Transiting Circumbinary Planet](https://arxiv.org/abs/1109.3432), 2011 | Search extract, and recomputed in scene-check |
+| Kepler-16 | 0.6897 and 0.2026 Suns, 41.08 and 228.776 days, e = 0.1594, and the places on 15 January 2010; the periods hold for that moment only | [Doyle et al., Kepler-16: A Transiting Circumbinary Planet](https://arxiv.org/abs/1109.3432), 2011 | Search extract, and recomputed in scene-check |
 | TRAPPIST-1 | 0.0898 Suns, seven masses and periods | [Agol et al., 2021](https://arxiv.org/abs/2010.01074), 2021 | Search extract, and recomputed in scene-check |
 | Planets of PSR B1257+12 | 0.02, 4.3 and 3.9 Earths; 25.26, 66.54 and 98.21 days | [Konacki and Wolszczan, Masses and Orbital Inclinations of Planets in the PSR B1257+12 System](https://arxiv.org/abs/astro-ph/0305536), 2003 | Search extract, and recomputed in scene-check |
+| Average year of Kepler-16 b | 226.0 days by their theory; 225.7 in the sandbox | [Leung and Lee, An Analytic Theory for the Orbits of Circumbinary Planets](https://arxiv.org/abs/1212.2545), 2012 | Section on Kepler-16 and Tables 1 and 2 read, and recomputed |
 
 ## Stars
 

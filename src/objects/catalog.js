@@ -5,7 +5,7 @@ import { GALAXIES } from "./galaxies.js";
 import { knownAs } from "./known.js";
 import { SOLAR_SYSTEM } from "./solar-system.js";
 import { turnOf, turnRow } from "./turning.js";
-import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
+import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, UNSURE_MASS, whiteDwarfRadius } from "./stellar.js";
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
 // Everything else (current mass, look, texts) is derived by describe().
@@ -259,7 +259,7 @@ function describeStar(object) {
     details: [
       ["Brightness", luminosity === null ? stage === "supernova" ? "rivals a galaxy" : "dark" : suns(luminosity)],
       ["Hydrogen lasts", yearsText(mainSequenceYears(object.mass))],
-      ["Will leave", { "white-dwarf": "a white dwarf", pulsar: "a neutron star", "black-hole": "a black hole" }[remnantOf(object.mass).kind]]
+      ["Will leave", `${object.mass >= UNSURE_MASS ? "probably " : ""}${{ "white-dwarf": "a white dwarf", pulsar: "a neutron star", "black-hole": "a black hole" }[remnantOf(object.mass).kind]}`]
     ]
   };
 }

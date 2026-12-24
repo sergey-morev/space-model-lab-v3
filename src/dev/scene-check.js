@@ -53,8 +53,9 @@ for (const { id, bodies: first, twin: hasTwin, galaxies, calm } of SCENES.filter
 
 // Orbit sizes follow from published masses and periods. Compare them with published sizes in AU,
 // and the simulated time of one turn with the published period in days.
-// Kepler-16 b is the exception: the published 228.776 days hold when its two suns are merged into one (last flag).
-// Two separate suns pull harder and shorten the turn to 220.1 days; a four times smaller time step gives the same.
+// Kepler-16 b is the exception: the published 228.776 days are not its average year but hold for one moment, as if its two
+// suns were one (last flag). From the published places the year is 225.7 days. The first transits came 230.3 and 221.5 days
+// apart, 225.9 on average, and the theory of Leung and Lee (2012) gives 226.0.
 // Size in AU and period in years of an orbit around the first body.
 function aroundCenter({ bodies, au }, id) {
   const [sun, item] = [bodies[0], bodies.find((other) => other.id === id)];
@@ -74,7 +75,7 @@ for (const [id, inner, outer, days, au, merged] of [
   ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7], [8], 30685, 19.2], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8], [9], 60189, 30.18], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10], 90560, 39.48],
   ["jupiter-moons", [0], [1], 1.769, 0.00282], ["jupiter-moons", [0, 1], [2], 3.551, 0.00449], ["jupiter-moons", [0, 1, 2], [3], 7.155, 0.00716], ["jupiter-moons", [0, 1, 2, 3], [4], 16.69, 0.01259],
   ["asteroids", [0, 1, 2], [3], 1325, 2.362],
-  ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 220.1, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
+  ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 225.7, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
   ["pulsar-planets", [0], [1], 25.262, 0.19], ["pulsar-planets", [0, 1, 2], [3], 98.2114, 0.46],
   ["triple-star", [0], [1], 1.8, null], ["triple-star", [0, 1], [2], 24.5, null], ["cygnus-x1", [0], [1], 5.6, 0.244],
@@ -101,6 +102,19 @@ for (const [id, inner, outer, days, au, merged] of [
   });
   check(`${id}${merged ? " with merged suns" : ""}: one simulated turn takes ${Number(days.toPrecision(5))} days`, period && Math.abs(period / days - 1) < 0.01, period?.toPrecision(5));
 }
+{
+  const { bodies } = scene("kepler-16");
+  const heading = ([a, b, planet]) => Math.atan2(planet.position.y - center([a, b]).position.y, planet.position.x - center([a, b]).position.x);
+  let [turned, last, steps] = [0, heading(bodies), 0];
+  run(bodies, Math.round(10.2 * 225.7 / daysPerUnit(1) / dt), (now) => {
+    if (turned >= 20 * Math.PI) return;
+    const next = heading(now);
+    turned += Math.atan2(Math.sin(next - last), Math.cos(next - last));
+    [last, steps] = [next, steps + 1];
+  });
+  const year = steps * dt * daysPerUnit(1) / (turned / (2 * Math.PI));
+  check("Kepler-16 b: ten years take 225.7 days each on average", Math.abs(year / 225.7 - 1) < 0.002, year.toFixed(2));
+}
 check("real scenes name a source", SCENES.filter((item) => ["planets", "stars", "core"].includes(item.group)).every((item) => item.about && item.source[1].startsWith("https://")));
 
 // Starlight against published temperatures and zones. The brightness of the stars comes from the star model.
@@ -114,7 +128,13 @@ const kelvin = (name) => describe(home.warmed.find((body) => body.id === name).o
 check("Earth is at about 288 K", Math.abs(kelvin("Earth") - 288) < 4, kelvin("Earth").toFixed(0));
 const k16 = lit("kepler-16");
 const planet = describe(k16.warmed[2].object);
-check("Kepler-16 b: about 190 K from its two suns, as published", Math.abs(balanceTemperature(k16.at("planet").flux) - 189.8) < 8, `${balanceTemperature(k16.at("planet").flux).toFixed(0)} K, ${planet.temperature.toFixed(0)} K with its own heat, ${placeOf(k16.at("planet"))}`);
+// The paper averages over several orbits, because both suns and the planet move: here it swings between 180 and 196 K.
+const k16Light = [];
+run(scene("kepler-16").bodies, Math.round(3 * 225.7 / daysPerUnit(1) / dt), (now, step) => {
+  if (step % 20 === 0) k16Light.push(lightAt(lampsOf(now), 1, now[2].position).flux);
+});
+const k16Mean = balanceTemperature(k16Light.reduce((sum, flux) => sum + flux, 0) / k16Light.length);
+check("Kepler-16 b: about 190 K from its two suns on average, as published", Math.abs(k16Mean - 189.8) < 8, `${k16Mean.toFixed(0)} K, ${planet.temperature.toFixed(0)} K with its own heat, ${placeOf(k16.at("planet"))}`);
 const [zoneIn, zoneOut] = zoneOf(home.lamps[0], 1);
 check("zone of the Sun: 0.95 to 1.68 AU", Math.abs(zoneIn - 0.95) < 0.02 && Math.abs(zoneOut - 1.676) < 0.03, `${zoneIn.toFixed(3)} to ${zoneOut.toFixed(3)}`);
 check("Mercury and Venus too hot, Earth and Mars in the zone", ["Mercury", "Venus", "Earth", "Mars"].map((name) => placeOf(home.at(name))).join() === "hot,hot,zone,zone");
