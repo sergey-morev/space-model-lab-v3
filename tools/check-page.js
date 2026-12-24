@@ -162,7 +162,7 @@ async function openPage(browser, { width, height, mobile = false }, address = ""
 }
 
 // Scenes where nothing moves by itself: exhibits in rows, and maps that wait for the first body.
-const STILL = ["empty", "solar-objects", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
+const STILL = ["empty", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
 // Words that show up when a number is missing or broken.
 const BROKEN = /\b(NaN|undefined|Infinity|null)\b|\[object/;
 

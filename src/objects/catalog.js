@@ -4,6 +4,7 @@ import { FACTS } from "./facts.js";
 import { GALAXIES } from "./galaxies.js";
 import { knownAs } from "./known.js";
 import { SOLAR_SYSTEM } from "./solar-system.js";
+import { turnOf, turnRow } from "./turning.js";
 import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, whiteDwarfRadius } from "./stellar.js";
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
@@ -362,6 +363,8 @@ export function describe(object) {
     view.color = stopColor([[limit, known.color], [1.6 * limit, view.color]], view.temperature);
   }
   if (known?.glyph) view.glyph = known.glyph;
+  const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
+  if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
   view = Object.freeze({ ...view, name: known?.name ?? null, fact: known && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });
   cache.set(object, view);
   return view;

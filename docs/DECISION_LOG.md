@@ -2752,6 +2752,29 @@ Boundaries:
 
 ---
 
+D-v3-086 - Objects that move and glow
+
+Status: accepted by the owner as a task; the look is judged with the pull request
+Date: 2026-12-24
+
+Context:
+In the Objects tab only the pulsar moved, and Beauty was left out there. Asteroids, brown dwarfs, white dwarfs, neutron stars, pulsars and magnetars kept their simple drawing in every tab.
+
+Decision:
+* Beauty works in the Objects tab. All objects are drawn by the graphics card, with the same drawings as on the maps, each fitted into its cell. The exception in the rule book is gone.
+* The six kinds that were missing are drawn by the graphics card, in every tab.
+* Bodies turn. Known bodies of the Solar System use their published time for one turn, the others that of one measured body of their kind. The time stands in the panel, and for an example it says so.
+* The pace on the screen is compressed: ten times longer looks 1.6 times slower. The order from fast to slow and the direction are kept.
+* Cool and hot giants swell and shrink by 3.5%. That Betelgeuse does so is published, the amount is our choice.
+* Surfaces, craters, spots, beams and field lines are made up, and the page says so. A pulsar never flashes more than twice a second.
+
+Boundaries:
+* Nothing in the Objects tab pulls on anything, and physics is unchanged. The turning is drawn and changes no number on a map.
+* With Beauty off the picture is the same as before.
+* The Known tab of the galaxies keeps its plain drawing: no single stars or planets there.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2841,3 +2864,4 @@ Accepted:
 * D-v3-083 - The glowing disc for all black holes
 * D-v3-084 - Stones instead of dots in the asteroid belt
 * D-v3-085 - Gas around young and dead stars
+* D-v3-086 - Objects that move and glow

@@ -163,8 +163,8 @@ export const DISC_REACH = OUTER / SHADOW;
 let settledBefore = new Map(); // by the number of a piece
 const hosts = new Map(); // what held gas last, by id
 
-// frameTime: time of the simulation that passes in one frame.
-export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, simple = false }) {
+// frameTime: time of the simulation that passes in one frame. jets: how far those of a quasar reach, in radii of its shadow.
+export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, jets = 8, simple = false }) {
   if (!holes.length && !tides?.debris.length) {
     settledBefore = new Map();
     return; // nothing glows here, and laying an empty surface over the map takes time
@@ -234,7 +234,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     halo.addColorStop(1, "#ff5a1000");
     context.fillStyle = halo;
     context.fillRect(x - 5.5 * radius, y - 5.5 * radius, 11 * radius, 11 * radius);
-    if (body.glyph === "quasar") drawJets(context, { x, y, length: 8 * radius, light: 1 - (body.progress ?? 0), time });
+    if (body.glyph === "quasar") drawJets(context, { x, y, length: jets * radius, light: 1 - (body.progress ?? 0), time });
     const dark = context.createRadialGradient(x, y, 0.9 * radius, x, y, 1.12 * radius);
     dark.addColorStop(0, "#000000");
     dark.addColorStop(1, "#00000000");
