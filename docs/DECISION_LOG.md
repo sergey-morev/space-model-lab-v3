@@ -2652,6 +2652,25 @@ Boundaries:
 
 ---
 
+D-v3-081 - An interrupted speed test leaves nothing behind
+
+Status: accepted by the owner
+Date: 2026-12-23
+
+Context:
+On the owner's phone the series of speed tests (D-v3-069) was interrupted. The way to compute gravity then stayed the one of the test, "Newton, precise", though nobody had chosen it.
+
+Decision:
+* When someone takes over during the series, the page puts back what only the test has set: the way to compute gravity, the number of asteroids and, if the scene is still the one of the test, the speed.
+* What the person has just chosen stays: another scene with its own speed and its own way to compute gravity, or a control moved by hand.
+* The limit of 2.2 Suns for a neutron star (D-v3-080) now has three sources in docs/SOURCES.md. The number is unchanged.
+
+Boundaries:
+* The scene of the test stays on the map. Only Close during a test, or the end of all tests, brings the earlier scene back.
+* Forces, solvers, time step and tolerances are the same.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2736,3 +2755,4 @@ Accepted:
 * D-v3-078 - Smooth motion, traces that stay, and slower time
 * D-v3-079 - Events open faster
 * D-v3-080 - Tidying up after the second revision
+* D-v3-081 - An interrupted speed test leaves nothing behind

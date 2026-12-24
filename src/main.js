@@ -65,6 +65,16 @@ for (const { id, group } of SCENES) (groups[group] ??= []).push(id);
 
 const sceneName = () => document.getElementById(`scene-${state.simulation.presetId}`)?.textContent ?? "My world";
 
+const switches = createSwitches(state, {
+  restartDrift,
+  refillRocks() {
+    world.refillRocks();
+    news.forgetShower();
+  },
+  restring: world.restring,
+  loadChanged: passing.judgeAnew
+});
+
 const controls = initControls({
   document,
   state,
@@ -112,15 +122,7 @@ const controls = initControls({
       edit(removeBody(state.simulation.bodies, state.ui.selectedBodyId));
     }
   },
-  ...createSwitches(state, {
-    restartDrift,
-    refillRocks() {
-      world.refillRocks();
-      news.forgetShower();
-    },
-    restring: world.restring,
-    loadChanged: passing.judgeAnew
-  }),
+  ...switches,
   onToggleTwin() {
     begin(state.simulation.bodies, !state.simulation.twin);
   },
@@ -161,6 +163,20 @@ const speedSeries = createSpeedSeries({
       begin(own.bodies, own.twin, own);
       view.fit();
     }
+  },
+  letGo(test) {
+    const { ui, many } = beforeTests;
+    const { simulation } = state;
+    const { hint } = state.ui;
+    const scene = simulation.presetId === test.scene ? null : getScene(simulation.presetId);
+    if (scene?.solver) {
+      if (state.ui.solver === test.solver) state.ui.solver = ui.solver; // this scene has its own way to compute gravity
+    } else if (simulation.solver === test.solver && ui.solver !== test.solver) {
+      switches.onSolver(ui.solver);
+    }
+    if (simulation.many === test.many && many !== test.many) switches.onMany(many);
+    if (!scene && state.ui.speed === SPEED) state.ui.speed = ui.speed; // another scene opens at a speed of its own
+    state.ui.hint = hint;
   }
 });
 const updateSpeedTable = initSpeedTable(document, {

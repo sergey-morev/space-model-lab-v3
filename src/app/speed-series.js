@@ -12,8 +12,9 @@ const EACH = 5000; // milliseconds: two to get going, three to measure
 const STALL = 1000;
 
 // apply opens a case and starts its measuring anew; holds tells whether it still runs undisturbed;
-// describe names what is on the map; restore brings back what was there before.
-export function createSpeedSeries({ apply, holds, describe, restore }) {
+// describe names what is on the map; restore brings back what was there before;
+// letGo takes back only what the test itself has set, when someone takes over.
+export function createSpeedSeries({ apply, holds, describe, restore, letGo }) {
   let [index, since, last] = [null, null, null];
   let rows = [];
   let stopped = false;
@@ -37,7 +38,9 @@ export function createSpeedSeries({ apply, holds, describe, restore }) {
       if (index === null) return;
       if (!holds(CASES[index])) {
         // Someone has taken over: their choice stays, and half a test is not shown as a whole one.
+        const test = CASES[index];
         [index, stopped] = [null, true];
+        letGo(test);
         return;
       }
       if (since === null || now - last > STALL) since = now;
