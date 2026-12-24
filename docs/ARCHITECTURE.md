@@ -71,7 +71,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 
 * renderer.js draws one frame in order and draws the bodies. trails.js keeps the lines behind bodies, which are never part of the simulation.
 * backdrop.js: the sky behind the map. effects.js: waves, gas, stars and asteroids. labels.js: names, arrows at the edge, center of mass.
-* surface.js: the one drawing surface of the graphics card. beauty.js draws black holes with it, bodies-glow.js stars, planets and comets, each kind of object once for the whole lab. Without WebGL, or with Beauty off, the plain drawing is used.
+* surface.js: the one drawing surface of the graphics card. beauty.js draws black holes with it, bodies-glow.js stars, planets and comets, rocks-glow.js asteroids and meteor streams, each kind of object once for the whole lab. Without WebGL, or with Beauty off, the plain drawing is used.
 * The other files draw one thing each: glyphs, nebulae, gas, sky behind a lens, zone, moons, belt chart. proportions.js decides how large bodies look.
 * camera.js projects between world and screen.
 
