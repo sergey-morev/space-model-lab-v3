@@ -2766,6 +2766,7 @@ Decision:
 * Bodies turn. Known bodies of the Solar System use their published time for one turn, the others that of one measured body of their kind. The time stands in the panel, and for an example it says so.
 * The pace on the screen is compressed: ten times longer looks 1.6 times slower. The order from fast to slow and the direction are kept.
 * Cool and hot giants swell and shrink by 3.5%. That Betelgeuse does so is published, the amount is our choice.
+* A drawing program is put together when it is first needed, so a map opens as fast as before although there are more of them.
 * Surfaces, craters, spots, beams and field lines are made up, and the page says so. A pulsar never flashes more than twice a second.
 
 Boundaries:

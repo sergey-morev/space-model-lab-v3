@@ -44,29 +44,33 @@ out vec2 at;
 flat out vec4 body;
 flat out vec4 own;
 flat out vec4 sun;
+flat out vec2 spin; // cosine and sine of that angle: once for a body, not for every pixel
 const float reach[${reach.length}] = float[${reach.length}](${reach.map((value) => value.toFixed(2)).join(", ")});
 void main() {
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
   float far = reach[int(place.w)] + 1.5 / place.z;
   at = corner * far;
-  body = place; own = look; sun = lamp;
+  body = place; own = look; sun = lamp; spin = vec2(cos(lamp.w), sin(lamp.w));
   vec2 pixels = place.xy + at * place.z;
   gl_Position = vec4(2.0 * pixels.x / size.x - 1.0, 1.0 - 2.0 * pixels.y / size.y, 0.0, 1.0);
 }`;
 
-const SURFACE = `#version 300 es
+const HEAD = `#version 300 es
 precision highp float;
 precision highp int;
 in vec2 at;
 flat in vec4 body;
 flat in vec4 own;
-flat in vec4 sun; // where its light comes from, and how far the body has turned
+flat in vec4 sun; // where its light comes from
+flat in vec2 spin; // how far the body has turned
 uniform float time;
 uniform float ratio;
 uniform float detail; // 0 for the simple drawing
 out vec4 color;
 ${PATTERNS}
+vec2 spun(vec2 p) { return mat2(spin.x, spin.y, -spin.y, spin.x) * p; }`;
 
+const SURFACE = `${HEAD}
 // Rings: how dense they are at a distance from the middle.
 float ringAt(float r) {
   float band = smoothstep(1.24, 1.36, r) * (1.0 - smoothstep(2.2, 2.3, r));
@@ -86,7 +90,7 @@ vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   float z = sqrt(max(0.0, 1.0 - d * d));
   vec3 n = vec3(p, z);
   n.xy = turned(n.xy, 0.12);
-  n.xz = turned(n.xz, sun.w);
+  n.xz = spun(n.xz);
   float heat = 0.78; // the average of the pattern below, for small stars and the simple drawing
   if (fine > 0.0 && inside > 0.0) {
     vec3 q = (giant ? 3.0 : 10.0) * n + vec3(own.w, 0.10 * time, 0.0);
@@ -125,7 +129,7 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   vec3 skin = n;
   bool ringed = kind == 5;
   skin.xy = turned(skin.xy, ringed ? -LEAN : 0.3);
-  skin.xz = turned(skin.xz, sun.w);
+  skin.xz = spun(skin.xz);
   vec3 tone = own.rgb;
   float gloss = 0.0;
   if (kind == 4 || ringed) {
@@ -182,22 +186,33 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
 }
 
 vec4 nucleus(vec2 p, float edge, float fine) {
-  p = turned(p, sun.w);
+  p = spun(p);
   float angle = atan(p.y, p.x);
   float shape = 0.62 * (0.93 + 0.13 * sin(2.0 * angle + 0.6) + 0.07 * sin(3.0 * angle + 2.0));
   float d = length(p) / shape;
   vec3 n = vec3(p / shape, sqrt(max(0.0, 1.0 - d * d)));
   vec3 to = normalize(sun.xyz);
-  to.xy = turned(to.xy, sun.w);
+  to.xy = spun(to.xy);
   float day = smoothstep(-0.1, 0.9, dot(n, to) + fine * 0.6 * (rough(4.0 * n + own.w) - 0.5));
   return vec4(own.rgb * (0.75 + 0.75 * day), 1.0) * (1.0 - smoothstep(1.0 - edge, 1.0 + edge, d));
 }
 
+void main() {
+  float d = length(at);
+  float edge = 0.8 / body.z;
+  float fine = detail * smoothstep(3.5, 11.0, body.z / ratio); // a small disc has no room for a pattern
+  int kind = int(body.w);
+  color = kind < 2 ? star(at, d, edge, fine, kind == 1) : kind == 6 ? nucleus(at, edge, fine) : planet(at, d, edge, fine, kind);
+}`;
+
+// Asteroids and brown dwarfs have a program of their own. A program is built when it is first used, and without a graphics
+// card that takes a second or two, so a map without them does not have to wait for them.
+const RARE = `${HEAD}
 // A tumbling lump of rock with craters. Its outline changes as it turns.
 vec4 stone(vec2 p, float d, float edge, float fine) {
   vec3 limb = vec3(p / max(d, 1e-3), 0.0);
   limb.xy = turned(limb.xy, 0.5);
-  limb.xz = turned(limb.xz, sun.w);
+  limb.xz = spun(limb.xz);
   float shape = inversesqrt(dot(limb * limb, vec3(1.0, 2.0, 1.5))) * (0.88 + 0.30 * noise(1.7 * limb + own.w));
   float far = d / shape;
   float inside = 1.0 - smoothstep(1.0 - edge, 1.0 + edge, far);
@@ -205,7 +220,7 @@ vec4 stone(vec2 p, float d, float edge, float fine) {
   vec3 skin = n;
   vec3 to = normalize(sun.xyz);
   skin.xy = turned(skin.xy, 0.5); to.xy = turned(to.xy, 0.5);
-  skin.xz = turned(skin.xz, sun.w); to.xz = turned(to.xz, sun.w);
+  skin.xz = spun(skin.xz); to.xz = spun(to.xz);
   float bumps = 0.0;
   vec3 lean = vec3(0.0);
   if (fine > 0.0 && inside > 0.0) {
@@ -234,7 +249,7 @@ vec4 ember(vec2 p, float d, float edge, float fine) {
   float z = sqrt(max(0.0, 1.0 - d * d));
   vec3 skin = vec3(p, z);
   skin.xy = turned(skin.xy, 0.3);
-  skin.xz = turned(skin.xz, sun.w);
+  skin.xz = spun(skin.xz);
   float bend = fine * 0.22 * (rough(vec3(2.6 * skin.x, 6.0 * skin.y, 2.6 * skin.z + 0.04 * time) + own.w) - 0.5);
   float belt = noise(vec3(5.5 * (skin.y + bend), own.w, 2.0)) * 0.6 + noise(vec3(13.0 * (skin.y + bend), own.w, 5.0)) * 0.4;
   float patches = mix(0.5, rough(vec3(2.1 * skin.x, 4.6 * skin.y, 2.1 * skin.z + 0.03 * time) + own.w + 3.0), fine);
@@ -251,9 +266,8 @@ vec4 ember(vec2 p, float d, float edge, float fine) {
 void main() {
   float d = length(at);
   float edge = 0.8 / body.z;
-  float fine = detail * smoothstep(3.5, 11.0, body.z / ratio); // a small disc has no room for a pattern
-  int kind = int(body.w);
-  color = kind < 2 ? star(at, d, edge, fine, kind == 1) : kind == 6 ? nucleus(at, edge, fine) : kind == 7 ? stone(at, d, edge, fine) : kind == 8 ? ember(at, d, edge, fine) : planet(at, d, edge, fine, kind);
+  float fine = detail * smoothstep(3.5, 11.0, body.z / ratio);
+  color = int(body.w) == 7 ? stone(at, d, edge, fine) : ember(at, d, edge, fine);
 }`;
 
 // Two tails of drifting grains: dust spread out in a fan that falls behind, gas in thin straight rays.
@@ -332,7 +346,7 @@ void main() {
 }`;
 
 register("bodies", (gl) => {
-  const made = { faces: build(gl, quad(REACH), SURFACE), gas: build(gl, quad([1, 1, 1, 1]), cloudsShader(PATTERNS)),
+  const made = { faces: build(gl, quad(REACH), SURFACE), rare: build(gl, quad(REACH), RARE), gas: build(gl, quad([1, 1, 1, 1]), cloudsShader(PATTERNS)),
     compact: build(gl, quad(COMPACT_REACH), compactShader(PATTERNS)), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray() };
   return { ...made, list: listOf(gl, [4, 4, 4]) };
 });
@@ -385,7 +399,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
   const shells = bodies.filter((body) => body.shell && !underHole(body));
   if (!mine.length && !compact.length && !clouds.length && !shells.length) return;
   const { gl, share, size, show, tools } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
-  const { faces, gas, compact: remnants, tails, empty, list } = tools;
+  const { faces, rare, gas, compact: remnants, tails, empty, list } = tools;
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const area = [size.width, size.height];
   const lamps = lit ? lampsOf(bodies) : [];
@@ -420,7 +434,8 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     ...shells.map((body) => shellRow(body, at(body), scaleOf(body, true), numberOf(body.id) / 10)),
     ...clouds.map((body) => rowOf(body, at(body), radiusOf(body), scaleOf(body), rgb(body.color), numberOf(body.id) / 10))
   ], values);
-  drawRows(gl, faces, list, rows, values);
+  drawRows(gl, faces, list, rows.filter((row) => row[3] < KINDS.asteroid), values);
+  drawRows(gl, rare, list, rows.filter((row) => row[3] >= KINDS.asteroid), values);
   drawRows(gl, remnants, list, compact.map((body) => {
     const { x, y } = at(body);
     return [x, y, radiusOf(body), COMPACT[glyphOf(body)], ...rgb(body.color), numberOf(body.id) / 10, 0, 0, 1, angleOf(body, time)];

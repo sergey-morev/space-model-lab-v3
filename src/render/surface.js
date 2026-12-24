@@ -1,5 +1,7 @@
 // The one drawing surface of the graphics card. Browsers allow only a few, so everything that glows shares it.
 
+// A program for the graphics card. Its text is checked at once, but it is put together only when it is first used: without
+// a graphics card that takes a second or so for each, and most maps need only one or two.
 export function build(gl, vertex, fragment) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -9,12 +11,19 @@ export function build(gl, vertex, fragment) {
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(shader));
     gl.attachShader(program, shader);
   }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(program));
+  let linked = false;
+  const link = () => {
+    linked = true;
+    gl.linkProgram(program);
+    if (gl.getProgramParameter(program, gl.LINK_STATUS) || gl.isContextLost()) return;
+    console.error("Beauty is off:", gl.getProgramInfoLog(program));
+    shared.lost = true; // from the next frame on the plain drawing is used
+  };
   const names = new Map();
   const place = (name) => (names.has(name) ? names : names.set(name, gl.getUniformLocation(program, name))).get(name);
   return {
     use(values) {
+      if (!linked) link();
       gl.useProgram(program);
       for (const [name, value] of Object.entries(values)) {
         if (Array.isArray(value)) gl.uniform2f(place(name), ...value);
