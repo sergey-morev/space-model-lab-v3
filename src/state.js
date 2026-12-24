@@ -68,6 +68,7 @@ export function createAppState() {
       solver: "newton", // the way to compute gravity the user has chosen
       moons: "large", // off, large or all
       beauty: true, // whether the graphics card draws what can glow
+      simple: false, // whether it does so with less detail and fewer pixels, for a slow device
       sizes: false, // whether sizes are in proportion
       newObject: null,
       sceneGroup: "play",

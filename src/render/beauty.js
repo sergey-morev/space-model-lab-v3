@@ -3,6 +3,7 @@
 // light bends by the approximation of Beloborodov (2002), and the side that comes toward us is brighter.
 // All lengths below are in Schwarzschild radii of the drawn hole, unless they are called pixels.
 import { worldToScreen } from "./camera.js";
+import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
 
 export const INNER = 3; // the disc ends here, at the last stable orbit of a hole that does not spin
 const OUTER = 9;
@@ -16,7 +17,8 @@ const FIELDS = 11; // numbers for one piece
 const COMMON = `#version 300 es
 precision highp float;
 precision highp int;
-uniform vec2 size;      // of the canvas, in pixels
+uniform vec2 size;      // of the map, in pixels
+uniform float share;    // pixels of the surface for one of the map
 uniform vec2 hole;      // on the canvas, in pixels
 uniform float unit;     // pixels in one Schwarzschild radius, 0 for a star that is no hole
 uniform float ratio;
@@ -53,7 +55,7 @@ float shift(float r, float across, float tilt) {
 
 void place(vec2 pixels, float width) {
   gl_Position = vec4(2.0 * pixels.x / size.x - 1.0, 1.0 - 2.0 * pixels.y / size.y, 0.0, 1.0);
-  gl_PointSize = width;
+  gl_PointSize = width * share;
 }
 `;
 
@@ -137,77 +139,11 @@ void main() {
   color = vec4(light * exp(-3.0 * far) * (1.0 - far), 1.0);
 }`;
 
-function build(gl, vertex, fragment) {
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(program));
-  const names = new Map();
-  const place = (name) => (names.has(name) ? names : names.set(name, gl.getUniformLocation(program, name))).get(name);
-  return {
-    use(values) {
-      gl.useProgram(program);
-      for (const [name, value] of Object.entries(values)) {
-        if (Array.isArray(value)) gl.uniform2f(place(name), ...value);
-        else gl.uniform1f(place(name), value);
-      }
-    }
-  };
-}
-
-const rgb = (color) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
-
-// One drawing surface for the page: browsers allow only a few.
-let shared;
-
-function open() {
-  const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" });
-  if (!gl) return null;
-  const surface = { canvas, gl, lost: false };
-  const prepare = () => {
-    surface.disc = build(gl, DISC, SOFT);
-    surface.gas = build(gl, GAS, SOFT);
-    surface.empty = gl.createVertexArray();
-    surface.pieces = gl.createVertexArray();
-    gl.bindVertexArray(surface.pieces);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    for (const [at, count] of [[0, 4], [1, 4], [2, 3]]) {
-      gl.enableVertexAttribArray(at);
-      gl.vertexAttribPointer(at, count, gl.FLOAT, false, 4 * FIELDS, 16 * at);
-      gl.vertexAttribDivisor(at, 1);
-    }
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    gl.clearColor(0, 0, 0, 1);
-  };
-  canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); surface.lost = true; });
-  canvas.addEventListener("webglcontextrestored", () => { prepare(); surface.lost = false; });
-  prepare();
-  return surface;
-}
-
-// Whether this browser can draw it. Tries once.
-export function canGlow() {
-  if (shared === undefined) {
-    try {
-      shared = open();
-    } catch (error) {
-      console.warn("Beauty is off:", error.message);
-      shared = null;
-    }
-  }
-  return Boolean(shared);
-}
-
-// A phone may take the drawing surface away for a while, for example when the page was in the background.
-export const glowsNow = () => canGlow() && !shared.lost;
+// The programs of this file and the list of pieces, made once for a drawing surface.
+register("holes", (gl) => {
+  const made = { disc: build(gl, DISC, SOFT), gas: build(gl, GAS, SOFT), empty: gl.createVertexArray() };
+  return { ...made, pieces: listOf(gl, [4, 4, 3]) };
+});
 
 export const isHole = (body) => body.glyph === "black-hole";
 
@@ -219,16 +155,13 @@ let settledBefore = new Map(); // by the number of a piece
 const hosts = new Map(); // what held gas last, by id
 
 // frameTime: time of the simulation that passes in one frame.
-export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0 }) {
-  const { canvas, gl, disc, gas, empty, pieces } = shared;
-  const size = { width: context.canvas.width, height: context.canvas.height };
-  if (canvas.width !== size.width || canvas.height !== size.height) Object.assign(canvas, size);
-  gl.viewport(0, 0, size.width, size.height);
-  gl.clear(gl.COLOR_BUFFER_BIT);
+export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, simple = false }) {
+  const { gl, share, size, show, tools: { disc, gas, empty, pieces } } = surfaceFor(context.canvas, "holes", { cover: 1, simple });
+  gl.blendFunc(gl.ONE, gl.ONE);
   const units = new Map(holes.map(({ body, radius }) => [body.id, unitOf(radius, tides?.config.inner ?? 0, camera.zoom)]));
   const common = (body) => {
     const { x, y } = worldToScreen(body.position, camera, size);
-    return { size: [size.width, size.height], hole: [x, y], unit: units.get(body.id) ?? 0, ratio };
+    return { size: [size.width, size.height], hole: [x, y], unit: units.get(body.id) ?? 0, ratio, share };
   };
 
   for (const { body } of holes) {
@@ -264,7 +197,8 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
       data.set([x * camera.zoom, y * camera.zoom, vx * camera.zoom, vy * camera.zoom,
         ...rgb(piece.color), piece.bound ? piece.heat : -1, piece.number, settled, piece.fade ?? 1], FIELDS * i);
     });
-    gl.bindVertexArray(pieces);
+    gl.bindVertexArray(pieces.array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pieces.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
     for (const [count, grain, strength] of [[PER_PIECE, 2.6 * ratio, 0.4], [5, 13 * ratio, 0.24]]) {
       const base = { ...common(host), unit: unit ?? 0 };
@@ -302,7 +236,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     context.stroke();
   }
   context.globalCompositeOperation = "lighter";
-  context.drawImage(canvas, 0, 0);
+  show(context);
   context.restore();
 }
 

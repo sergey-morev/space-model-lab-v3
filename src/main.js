@@ -242,7 +242,7 @@ const watchSmoothness = createSmoothness(state);
 
 function frame(nowMs) {
   view.resize();
-  watchSmoothness(nowMs);
+  if (!speedSeries.state().running) watchSmoothness(nowMs); // the test loads the device on purpose
 
   let kept = null; // ticks carried out, for the speed test
   const begun = performance.now();

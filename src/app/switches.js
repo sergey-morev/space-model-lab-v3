@@ -1,6 +1,6 @@
 // The switches of the toolbar that change what is shown or how it is computed, each with a line that says what it means.
 import { SOLVERS } from "../physics/solvers/index.js";
-import { canGlow } from "../render/beauty.js";
+import { canGlow } from "../render/surface.js";
 import { lampsOf } from "../simulation/starlight.js";
 
 // refillRocks gives the map its asteroids anew, restring the strings of stars that follow the orbits of one law; loadChanged tells that the work per step is different now.
@@ -21,9 +21,12 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, loa
     },
     onToggleBeauty() {
       state.ui.beauty = !state.ui.beauty && canGlow();
+      state.ui.simple = false; // tried anew
       state.ui.hint = state.ui.beauty
-        ? "Beauty: the disc and its colors are drawn, not computed. Only the bending of its light follows a published formula."
-        : canGlow() ? "Plain drawing: only the gas the simulation follows. Easier for a slow device." : "This browser cannot draw it, so the plain drawing stays.";
+        ? state.simulation.grainy
+          ? "Beauty: surfaces, flames and the disc are drawn, not computed. Only the bending of its light follows a published formula."
+          : "Beauty: surfaces, flames and tails are drawn, not computed. Where light comes from and where tails point follows from the map."
+        : canGlow() ? "Plain drawing: only what the simulation follows. Easier for a slow device." : "This browser cannot draw it, so the plain drawing stays.";
     },
     onToggleSpeedTest() {
       state.ui.speedTest = !state.ui.speedTest;
