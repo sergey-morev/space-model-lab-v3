@@ -8,15 +8,16 @@ import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders
 import { LIFE, mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
 import { glowColor } from "../objects/color.js";
 import { isHole } from "../render/beauty.js";
-import { glows, secondsPerTurn } from "../render/bodies-glow.js";
+import { glows } from "../render/bodies-glow.js";
 import { isCloud } from "../render/clouds-glow.js";
 import { GLYPHS } from "../render/glyphs.js";
+import { createSpin, secondsPerTurn } from "../render/spin.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { paceOf } from "../simulation/pace.js";
 import { getPreset } from "../simulation/presets.js";
 import { APP_CONFIG } from "../config.js";
 import { addBody, decodeBodies, encodeBodies, moveBody, placeBody, setObject } from "../simulation/edit.js";
-import { getScene } from "../simulation/scenes.js";
+import { getScene, SCENES } from "../simulation/scenes.js";
 
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
@@ -78,6 +79,31 @@ const exhibits = ["all-objects", "solar-objects", "endings"].flatMap((id) => get
 const ages = [1, 12, 40].flatMap((mass) => Array.from({ length: 101 }, (_, i) => ({ glyph: describe(star(mass, i / 100)).glyph })));
 const plain = [...exhibits, ...ages].filter((body) => !glows(body) && !isHole(body));
 check("every object of the Objects tab, at any age, is drawn by the graphics card", exhibits.length > 40 && !plain.length, plain.map(({ glyph }) => glyph).join(" "));
+const spun = SCENES.flatMap(({ id }) => {
+  const bodies = getScene(id).bodies.filter((body) => glows(body) && !isCloud(body) && !isHole(body));
+  const spin = createSpin();
+  const [first, later] = [0, 0.4].map((time) => bodies.map(spin(bodies, time)));
+  return bodies.map((body, i) => ({ name: `${id} ${body.name}`, still: first[i] === later[i] }));
+});
+check("every body that glows turns, in every scene", spun.length > 100 && spun.every(({ still }) => !still), spun.filter(({ still }) => still).map(({ name }) => name).join(", "));
+// A life played in 40 seconds on a page that has been open for half an hour: from frame to frame never faster than its own pace.
+const hurry = [1, 12, 40].flatMap((mass) => {
+  const spin = createSpin();
+  let before = null;
+  return Array.from({ length: 2400 }, (_, i) => {
+    const { turn } = describe(star(mass, i / 2400));
+    if (!turn) { // a cloud or an explosion: no body that turns
+      before = null;
+      spin([], 1800 + i / 60);
+      return 1;
+    }
+    const angle = spin([{ id: "a", mass, turn }], 1800 + i / 60)({ id: "a" });
+    const step = before === null ? 0 : (angle - before + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+    before = angle;
+    return step ? step / (2 * Math.PI / 60 / secondsPerTurn(turn)) : 1;
+  });
+});
+check("a star that grows or shrinks turns at its own pace, however long the page is open", hurry.every((ratio) => near(ratio, 1, 0.01)), `${Math.min(...hurry).toFixed(3)} to ${Math.max(...hurry).toFixed(3)}`);
 check("everything there turns, or is gas or a disc that moves", exhibits.every((body) => body.turn || isCloud(body) || isHole(body)));
 
 for (const [mass, stage, end] of [[1, "nebula", "white-dwarf"], [12, "supernova", "pulsar"], [40, "supernova", "black-hole"]]) {

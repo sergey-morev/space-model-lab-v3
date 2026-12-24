@@ -12,7 +12,7 @@ const EXAMPLES = {
   "white-dwarf": 35, // the mean of those with 0.51 to 0.73 Suns
   neutron: 7.055 / 3600, // RX J1856.5-3754
   pulsar: 0.5 / 3600, // most pulsars are near this
-  magnetar: 5 / 3600 // they are known from 2 to 12 seconds
+  magnetar: 5 / 3600 // an example: they are known from 1.4 to 12 seconds
 };
 // Stars, by the speed of their surface in km/s: Betelgeuse for cool giants, the most common one among hot heavy stars, and the Sun.
 const speedOf = (glyph, mass, temperature) => (glyph === "giant" && temperature < 7000 ? 5.47 : mass > 1.3 ? 80 : 2);

@@ -306,6 +306,7 @@ Application, taken out of main.js by D-v3-063
 * src/render/compact-glow.js - white dwarfs, neutron stars, pulsars and magnetars drawn by the graphics card, authorized by D-v3-086.
 * src/render/showcase.js - the drawings of the graphics card in the cells of the Objects tab, authorized by D-v3-086.
 * src/render/rocks-glow.js - asteroids and meteor streams drawn by the graphics card, authorized by D-v3-084.
+* src/render/spin.js - how far each body has turned on the screen, authorized by D-v3-086.
 * src/render/surface.js - the one drawing surface of the graphics card, authorized by D-v3-082.
 * src/app/smoothness.js - draws simpler, then plainly, on a slow device, authorized by D-v3-077 and D-v3-082.
 * src/app/world.js - the current experiment and its start.
