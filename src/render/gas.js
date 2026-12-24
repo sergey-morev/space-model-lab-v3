@@ -224,14 +224,16 @@ function drawStars(context, { count, spread, tight, size }, center, zoom, alpha)
 
 const REACH = 1.25; // of the paintings around the radius of a nebula
 
-export function drawBirthplace(context, kind, years, center, zoom) {
-  const { radius, stars, light } = NEBULAE[kind];
-  const dot = Math.max(1, Math.min(context.canvas.width, context.canvas.height) / 700);
+// onlyStars: the gas has been drawn by the graphics card. Its stars are finer, and there are more of them.
+export function drawBirthplace(context, kind, years, center, zoom, onlyStars = false) {
+  const { radius, light } = NEBULAE[kind];
+  const stars = onlyStars ? { ...NEBULAE[kind].stars, count: 4 * NEBULAE[kind].stars.count } : NEBULAE[kind].stars;
+  const dot = Math.max(1, Math.min(context.canvas.width, context.canvas.height) / 700) * (onlyStars ? 0.55 : 1);
   context.save();
   if (kind === "pillars") {
     const today = radius(0);
     const wide = 3.4 * today * zoom;
-    context.drawImage(once("backdrop", paintBackdrop), center.x - wide / 2, center.y - wide / 2, wide, wide);
+    if (!onlyStars) context.drawImage(once("backdrop", paintBackdrop), center.x - wide / 2, center.y - wide / 2, wide, wide);
     drawStars(context, { ...stars, size: dot }, center, zoom, 0.9);
     const tall = radius(years) * zoom;
     const across = 1.45 * today * zoom;
@@ -241,12 +243,12 @@ export function drawBirthplace(context, kind, years, center, zoom) {
       star(context, center.x + x * across / 2, base - height * today * zoom, 2.6 * dot, "#ffb27a", Math.max(0, Math.min(1, (height * today - radius(years)) / (0.06 * today))));
     }
     context.globalAlpha = 1;
-    if (tall > 1) context.drawImage(once("pillars", paintPillars), center.x - across / 2, base - tall, across, tall);
-    context.drawImage(once("ground", paintGround), center.x - wide / 2, center.y - wide / 2, wide, wide);
+    if (tall > 1 && !onlyStars) context.drawImage(once("pillars", paintPillars), center.x - across / 2, base - tall, across, tall);
+    if (!onlyStars) context.drawImage(once("ground", paintGround), center.x - wide / 2, center.y - wide / 2, wide, wide);
   } else {
     const size = 2 * REACH * radius(years) * zoom;
     context.globalAlpha = light(years);
-    if (size > 1) context.drawImage(once(kind, () => paintPoints(kind, REACH)), center.x - size / 2, center.y - size / 2, size, size);
+    if (size > 1 && !onlyStars) context.drawImage(once(kind, () => paintPoints(kind, REACH)), center.x - size / 2, center.y - size / 2, size, size);
     drawStars(context, { ...stars, size: dot }, center, zoom, 1);
   }
   context.restore();

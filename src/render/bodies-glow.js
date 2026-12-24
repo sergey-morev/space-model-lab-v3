@@ -20,7 +20,7 @@ float chance(uint n) {
   return float(n & 0xffffffu) / 16777216.0;
 }`;
 
-const PATTERNS = `${NOISE}
+export const PATTERNS = `${NOISE}
 float cell(ivec3 p) { return chance(uint(p.x) * 73856093u ^ uint(p.y) * 19349663u ^ uint(p.z) * 83492791u); }
 float noise(vec3 p) {
   ivec3 i = ivec3(floor(p));
