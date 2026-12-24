@@ -2838,6 +2838,24 @@ Boundaries:
 
 ---
 
+D-v3-090 - An instruction to try to break a change
+
+Status: accepted by the owner as a task
+Date: 2026-12-24
+
+Context:
+The automatic checks look only for what they were written for. On the first trial, for D-v3-089, turning the phone on its side showed sliders four pixels high, which they had missed.
+
+Decision:
+* .claude/skills/verify/SKILL.md tells an agent to run all checks, then to try to break the change on four screen sizes, and to report what was not checked.
+* The five pull requests after this one are the trial. If the part by hand finds nothing in them that the automatic checks missed, it is shortened or removed.
+
+Boundaries:
+* A report is evidence, not a permission to merge. The owner merges.
+* The page itself is unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2931,3 +2949,4 @@ Accepted:
 * D-v3-087 - Nebulae that glow
 * D-v3-088 - Repairs after a check of scientific claims
 * D-v3-089 - Sliders for fingers and an honest hint about the green zone
+* D-v3-090 - An instruction to try to break a change

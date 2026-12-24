@@ -193,6 +193,7 @@ Repository settings
 
 * .gitignore
 * .claude/settings.json - agent attribution policy authorized by D-v3-034.
+* .claude/skills/verify/SKILL.md - how an agent checks a change and tries to break it before the merge, authorized by D-v3-090.
 * .github/workflows/checks.yml - automatic check run authorized by D-v3-036.
 
 Recovery capsule
