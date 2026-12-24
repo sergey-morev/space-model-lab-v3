@@ -165,6 +165,10 @@ const hosts = new Map(); // what held gas last, by id
 
 // frameTime: time of the simulation that passes in one frame.
 export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, simple = false }) {
+  if (!holes.length && !tides?.debris.length) {
+    settledBefore = new Map();
+    return; // nothing glows here, and laying an empty surface over the map takes time
+  }
   const { gl, share, size, show, tools: { disc, gas, empty, pieces } } = surfaceFor(context.canvas, "holes", { cover: 1, simple });
   gl.blendFunc(gl.ONE, gl.ONE);
   const units = new Map(holes.map(({ body, unit }) => [body.id, unit]));

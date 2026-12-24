@@ -67,7 +67,7 @@ export function lightAt(lamps, au, { x, y }) {
 }
 
 export const balanceTemperature = (flux, reflected = REFLECTED) => BALANCE * (flux * (1 - reflected)) ** 0.25;
-export const temperatureIn = (kind, flux) => balanceTemperature(flux, kind === "comet" || kind === "asteroid" ? DARK : REFLECTED) * (kind === "rocky" ? AIR : 1);
+const temperatureIn = (kind, flux) => balanceTemperature(flux, kind === "comet" || kind === "asteroid" ? DARK : REFLECTED) * (kind === "rocky" ? AIR : 1);
 
 export function placeOf({ flux, hot, warm }) {
   if (flux < 1e-6) return "dark";
