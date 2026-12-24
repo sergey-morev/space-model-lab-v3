@@ -1,0 +1,31 @@
+// How long one turn of a body around itself takes. Sources in docs/SOURCES.md.
+
+// Published, in hours; below 0 for bodies that turn backwards. NASA fact sheets; the moons keep one side to Jupiter.
+const KNOWN = {
+  "the-sun": 609.12, mercury: 1407.6, venus: -5832.5, earth: 23.9, moon: 655.7, mars: 24.6, vesta: 5.342, phaethon: 3.604, ceres: 9.074, jupiter: 9.9,
+  io: 24 * 1.769, europa: 24 * 3.551, ganymede: 24 * 7.155, callisto: 24 * 16.69, saturn: 10.7, uranus: -17.2, neptune: 16.1, pluto: -153.3, "comet-67p": 12.4
+};
+// Bodies that are no known one turn like a measured one of their kind. Real ones differ a lot.
+const EXAMPLES = {
+  comet: 12.4, asteroid: 5.342, rocky: 23.9, ice: 16.1, gas: 9.9, // 67P, Vesta, Earth, Neptune, Jupiter
+  brown: 4.87, // Luhman 16 B
+  "white-dwarf": 35, // the mean of those with 0.51 to 0.73 Suns
+  neutron: 7.055 / 3600, // RX J1856.5-3754
+  pulsar: 0.5 / 3600, // most pulsars are near this
+  magnetar: 5 / 3600 // they are known from 2 to 12 seconds
+};
+// Stars, by the speed of their surface in km/s: Betelgeuse for cool giants, the most common one among hot heavy stars, and the Sun.
+const speedOf = (glyph, mass, temperature) => (glyph === "giant" && temperature < 7000 ? 5.47 : mass > 1.3 ? 80 : 2);
+const AROUND_THE_SUN = 2 * Math.PI * 695700 / 3600; // hours for one turn at 1 km/s
+
+export function turnOf({ named }, { glyph, about, mass, radius, temperature }) {
+  if (Object.hasOwn(KNOWN, named ?? "") && (named !== "the-sun" || about === "main")) return { hours: KNOWN[named], known: true };
+  if (glyph === "star" || glyph === "giant") return { hours: AROUND_THE_SUN * radius / speedOf(glyph, mass, temperature), known: false };
+  return EXAMPLES[glyph] ? { hours: EXAMPLES[glyph], known: false } : null;
+}
+
+export function turnRow({ hours, known }) {
+  const long = Math.abs(hours);
+  const [value, unit] = long < 0.1 ? [3600 * long, "seconds"] : long < 48 ? [long, "hours"] : long < 24 * 730 ? [long / 24, "days"] : [long / 8766, "years"];
+  return [known ? "One turn" : "One turn, for example", `${Number(value.toPrecision(value < 100 ? 2 : 3))} ${unit}${hours < 0 ? ", backwards" : ""}`];
+}

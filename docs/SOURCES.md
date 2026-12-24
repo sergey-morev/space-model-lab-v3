@@ -311,6 +311,29 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Black holes and quasars with Beauty on | Holes drawn 1.7 times larger; grains, colors, jets and how much a quiet disc fades are invented; Gaia BH1 is given an age of about 5 billion years | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Asteroids and meteor streams with Beauty on | Shapes, sizes and turning of the stones, and the haze around them | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Gas around young and dead stars | Threads, knots, swirls and size of the drawing; gas of a supernova fades within 21,000 years like that of a light star | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| How fast bodies turn on the screen | A turn of Earth takes 14 seconds, ten times longer looks 1.6 times slower; one lean of the axis for nearly all; one surface speed for each class of stars, heavy ones from 1.3 Suns; giants swell by 3.5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Compact stars, asteroids, brown dwarfs and the Objects tab with Beauty on | Craters, clouds, spots, beams, field lines and sizes in the cells | None: chosen for the sandbox | Stated in the sandbox or its documents |
+
+## Turning
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Time for one turn: the planets, the Moon and Pluto | From 9.9 hours for Jupiter to 5,832.5 hours, backwards, for Venus | [NASA NSSDCA, Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Table read on the live page |
+| Time for one turn: the Sun | 609.12 hours at 16 degrees of latitude | [NASA NSSDCA, Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html) | Table read on the live page |
+| Time for one turn: Vesta and Ceres; Vesta is the example for asteroids | 5.342 and 9.074 hours | [NASA NSSDCA, Asteroid Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/asteroidfact.html) | Table read on the live page |
+| Four large moons of Jupiter | They turn once per orbit | [NASA NSSDCA, Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | Note under the table read on the live page |
+| Time for one turn: Phaethon | 3.603958 hours | [Hanus et al., Near-Earth asteroid (3200) Phaethon. Characterization of its orbit, spin state, and thermophysical parameters](https://arxiv.org/abs/1605.05205), 2016 | Search extract or abstract |
+| Time for one turn: 67P; the example for comets | 12.404 hours in March 2014, 12.055 hours in September 2016; the sandbox uses 12.4 | [ESA, Comet rotation period, Rosetta](https://sci.esa.int/web/rosetta/-/58367-comet-rotation-period) | Search extract or abstract |
+| Example for brown dwarfs | 4.87 hours for Luhman 16 B | [Gillon et al., Fast-evolving weather for the coolest of our two new substellar neighbours](https://arxiv.org/abs/1304.0481), 2013 | Search extract or abstract |
+| Brown dwarfs have patchy clouds | A map of Luhman 16 B | [Crossfield et al., A global cloud map of the nearest known brown dwarf](https://arxiv.org/abs/1401.8145), 2014 | Search extract or abstract |
+| Example for white dwarfs | 35 hours on average for 0.51 to 0.73 Suns, with a spread of 28 hours | [Hermes et al., White Dwarf Rotation as a Function of Mass](https://arxiv.org/abs/1709.07004), 2017 | Search extract or abstract |
+| Example for neutron stars without beams | 7.055 seconds for RX J1856.5-3754 | [Tiengo and Mereghetti, XMM-Newton discovery of 7 s pulsations in the isolated neutron star RX J1856.5-3754](https://arxiv.org/abs/astro-ph/0612501), 2007 | Search extract or abstract |
+| Example for pulsars | Most have periods near 0.5 seconds | [Lorimer, Binary and Millisecond Pulsars, Living Reviews in Relativity](https://arxiv.org/abs/0811.0762), 2008 | Search extract or abstract |
+| Example for magnetars | Known from 2 to 12 seconds; the sandbox uses 5 | [Olausen and Kaspi, The McGill Magnetar Catalog](https://arxiv.org/abs/1309.4167), 2014 | Upper end read in the text of the paper |
+| Hot spots of neutron stars | Two hot regions on PSR J0030+0451, one small, one a narrow arc, on the same half | [Riley et al., A NICER View of PSR J0030+0451](https://arxiv.org/abs/1912.05702), 2019 | Search extract or abstract |
+| Speed of the surface of heavy stars | A peak around 80 km/s among 216 single O stars | [Ramirez-Agudelo et al., The VLT-FLAMES Tarantula Survey XII](https://arxiv.org/abs/1309.2929), 2013 | Search extract or abstract |
+| Speed of the surface of cool giants | 5.47 km/s and about 36 years for one turn of Betelgeuse, both times or divided by the unknown slant | [Kervella et al., The close circumstellar environment of Betelgeuse V](https://arxiv.org/abs/1711.07983), 2018 | Search extract or abstract |
+| Giants swell and shrink | Betelgeuse in about 400 days, and its radius of 764 Suns | [Joyce et al., Standing on the shoulders of giants](https://arxiv.org/abs/2006.09837), 2020 | Search extract or abstract |
 
 ## Licenses
 

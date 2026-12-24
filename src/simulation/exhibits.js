@@ -11,7 +11,7 @@ export const line = (objects) => arrange(objects.map(([object, caption], i) => s
   id: `show-${i + 1}`, name: "", caption, role: "exhibit", position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }
 }], `show-${i + 1}`, object)[0]), { width: 1.6, height: 1 }).bodies;
 
-const NOTE = "Objects side by side. Nothing moves or pulls here. Sizes are compressed: real ones differ a billion times.";
+const NOTE = "Objects side by side. Nothing pulls here. Sizes are compressed: real ones differ a billion times. With Beauty on, bodies turn: who is faster follows measured times, but the pace is compressed too.";
 
 export const EXHIBITS = [
   {

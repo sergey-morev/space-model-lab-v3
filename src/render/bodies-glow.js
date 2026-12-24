@@ -1,14 +1,15 @@
-// Stars, planets and comets drawn by the graphics card, the same in every scene (D-v3-082).
+// Stars, planets, asteroids and comets drawn by the graphics card, the same in every scene (D-v3-082, D-v3-086).
 // A drawing: surfaces, clouds, flares and the grains of tails are made up. Computed are only the color of a body,
-// the side its light comes from, how active a comet is, and where its two tails point.
+// the side its light comes from, how active a comet is, and where its two tails point. How fast bodies turn follows
+// from measured times, see secondsPerTurn.
 import { worldToScreen } from "./camera.js";
 import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
+import { COMPACT, COMPACT_REACH, compactShader } from "./compact-glow.js";
 import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
-const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6 };
-const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3]; // of the drawing, in radii
-const FIELDS = 12; // numbers for one body
+const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8 };
+const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2]; // of the drawing, in radii
 const HEIGHT = 0.8; // how far the light stands above the map, so that a planet is not half black
 const TAIL = 175; // pixels of the page for a fully active comet
 
@@ -37,7 +38,7 @@ const quad = (reach) => `#version 300 es
 precision highp float;
 layout(location = 0) in vec4 place; // middle and radius in pixels, kind
 layout(location = 1) in vec4 look;  // color, number of the body
-layout(location = 2) in vec4 lamp;  // where light comes from, and how much of it there is
+layout(location = 2) in vec4 lamp;  // where light comes from, and the angle of the body
 uniform vec2 size;
 out vec2 at;
 flat out vec4 body;
@@ -59,7 +60,7 @@ precision highp int;
 in vec2 at;
 flat in vec4 body;
 flat in vec4 own;
-flat in vec4 sun;
+flat in vec4 sun; // where its light comes from, and how far the body has turned
 uniform float time;
 uniform float ratio;
 uniform float detail; // 0 for the simple drawing
@@ -84,7 +85,8 @@ vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   float inside = 1.0 - smoothstep(1.0 - edge, 1.0 + edge, d);
   float z = sqrt(max(0.0, 1.0 - d * d));
   vec3 n = vec3(p, z);
-  n.xz = turned(n.xz, 0.05 * time);
+  n.xy = turned(n.xy, 0.12);
+  n.xz = turned(n.xz, sun.w);
   float heat = 0.78; // the average of the pattern below, for small stars and the simple drawing
   if (fine > 0.0 && inside > 0.0) {
     vec3 q = (giant ? 3.0 : 10.0) * n + vec3(own.w, 0.10 * time, 0.0);
@@ -123,18 +125,18 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   vec3 skin = n;
   bool ringed = kind == 5;
   skin.xy = turned(skin.xy, ringed ? -LEAN : 0.3);
+  skin.xz = turned(skin.xz, sun.w);
   vec3 tone = own.rgb;
   float gloss = 0.0;
   if (kind == 4 || ringed) {
-    float wind = 0.10 * (rough(vec3(3.0 * skin.x + 0.05 * time, 9.0 * skin.y, 3.0 * skin.z) + own.w) - 0.5);
+    float wind = 0.10 * (rough(vec3(3.0 * skin.x, 9.0 * skin.y, 3.0 * skin.z + 0.05 * time) + own.w) - 0.5);
     float lat = skin.y + fine * wind;
     float belt = noise(vec3(6.5 * lat, own.w, 2.0)) * 0.65 + noise(vec3(17.0 * lat, own.w, 5.0)) * 0.35;
     tone *= mix(1.0, mix(0.52, 1.28, smoothstep(0.2, 0.8, belt)), ringed ? 0.5 : 0.95);
     tone = mix(tone, vec3(1.0, 0.95, 0.86) * dot(tone, vec3(0.4)), 0.25 * belt);
     vec2 storm = (skin.xy - vec2(0.35, 0.38)) / vec2(0.24, 0.12);
-    if (!ringed) tone = mix(tone, own.rgb * vec3(1.05, 0.62, 0.45), 0.7 * fine * exp(-2.0 * dot(storm, storm)));
+    if (!ringed) tone = mix(tone, own.rgb * vec3(1.05, 0.62, 0.45), 0.7 * fine * step(0.0, skin.z) * exp(-2.0 * dot(storm, storm)));
   } else {
-    skin.xz = turned(skin.xz, 0.05 * time);
     float land = rough((kind == 3 ? 1.6 : 2.6) * skin + own.w);
     if (kind == 3) {
       tone *= mix(1.0, 0.86 + 0.28 * noise(vec3(1.0, 5.0 * skin.y, own.w)), fine);
@@ -180,12 +182,70 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
 }
 
 vec4 nucleus(vec2 p, float edge, float fine) {
+  p = turned(p, sun.w);
   float angle = atan(p.y, p.x);
   float shape = 0.62 * (0.93 + 0.13 * sin(2.0 * angle + 0.6) + 0.07 * sin(3.0 * angle + 2.0));
   float d = length(p) / shape;
   vec3 n = vec3(p / shape, sqrt(max(0.0, 1.0 - d * d)));
-  float day = smoothstep(-0.1, 0.9, dot(n, normalize(sun.xyz)) + fine * 0.6 * (rough(4.0 * n + own.w) - 0.5));
+  vec3 to = normalize(sun.xyz);
+  to.xy = turned(to.xy, sun.w);
+  float day = smoothstep(-0.1, 0.9, dot(n, to) + fine * 0.6 * (rough(4.0 * n + own.w) - 0.5));
   return vec4(own.rgb * (0.75 + 0.75 * day), 1.0) * (1.0 - smoothstep(1.0 - edge, 1.0 + edge, d));
+}
+
+// A tumbling lump of rock with craters. Its outline changes as it turns.
+vec4 stone(vec2 p, float d, float edge, float fine) {
+  vec3 limb = vec3(p / max(d, 1e-3), 0.0);
+  limb.xy = turned(limb.xy, 0.5);
+  limb.xz = turned(limb.xz, sun.w);
+  float shape = inversesqrt(dot(limb * limb, vec3(1.0, 2.0, 1.5))) * (0.88 + 0.30 * noise(1.7 * limb + own.w));
+  float far = d / shape;
+  float inside = 1.0 - smoothstep(1.0 - edge, 1.0 + edge, far);
+  vec3 n = vec3(p / shape, sqrt(max(0.0, 1.0 - far * far)));
+  vec3 skin = n;
+  vec3 to = normalize(sun.xyz);
+  skin.xy = turned(skin.xy, 0.5); to.xy = turned(to.xy, 0.5);
+  skin.xz = turned(skin.xz, sun.w); to.xz = turned(to.xz, sun.w);
+  float bumps = 0.0;
+  vec3 lean = vec3(0.0);
+  if (fine > 0.0 && inside > 0.0) {
+    vec3 q = 3.4 * skin + own.w;
+    float here = rough(q);
+    lean += 1.6 * (here - vec3(rough(q + vec3(0.12, 0.0, 0.0)), rough(q + vec3(0.0, 0.12, 0.0)), rough(q + vec3(0.0, 0.0, 0.12))));
+    bumps = here - 0.5;
+    for (uint i = 0u; i < 12u; i++) {
+      uint k = i * 7u + uint(own.w * 10.0) * 31u;
+      vec3 middle = normalize(vec3(chance(k + 1u), chance(k + 2u), chance(k + 3u)) - 0.5);
+      float wide = 0.13 + 0.30 * chance(k + 4u) * chance(k + 5u);
+      vec3 from = skin - middle;
+      float r = length(from) / wide;
+      lean += from / max(length(from), 1e-3) * (0.9 * exp(-9.0 * (r - 1.12) * (r - 1.12)) - 0.95 * smoothstep(0.1, 0.8, r) * (1.0 - smoothstep(0.85, 1.05, r)));
+      bumps -= 0.22 * (1.0 - smoothstep(0.7, 1.0, r));
+    }
+  }
+  float day = smoothstep(-0.12, 1.0, dot(normalize(skin + fine * lean), to));
+  vec3 face = own.rgb * (1.0 + 0.7 * fine * bumps) * (0.13 + 1.05 * day);
+  return vec4(min(face, 1.0), 1.0) * inside;
+}
+
+// A brown dwarf glows by itself. Patchy clouds hide the hotter gas below them.
+vec4 ember(vec2 p, float d, float edge, float fine) {
+  float inside = 1.0 - smoothstep(1.0 - edge, 1.0 + edge, d);
+  float z = sqrt(max(0.0, 1.0 - d * d));
+  vec3 skin = vec3(p, z);
+  skin.xy = turned(skin.xy, 0.3);
+  skin.xz = turned(skin.xz, sun.w);
+  float bend = fine * 0.22 * (rough(vec3(2.6 * skin.x, 6.0 * skin.y, 2.6 * skin.z + 0.04 * time) + own.w) - 0.5);
+  float belt = noise(vec3(5.5 * (skin.y + bend), own.w, 2.0)) * 0.6 + noise(vec3(13.0 * (skin.y + bend), own.w, 5.0)) * 0.4;
+  float patches = mix(0.5, rough(vec3(2.1 * skin.x, 4.6 * skin.y, 2.1 * skin.z + 0.03 * time) + own.w + 3.0), fine);
+  float open = smoothstep(0.42, 0.72, 0.5 * belt + 0.6 * patches);
+  vec3 deep = own.rgb * vec3(0.55, 0.30, 0.42);
+  vec3 face = mix(deep, own.rgb * vec3(1.15, 1.0, 0.85), smoothstep(0.1, 0.8, belt));
+  face = mix(face, vec3(1.0, 0.72, 0.42), 0.75 * open * dot(own.rgb, vec3(0.6)));
+  face *= 0.35 + 0.80 * pow(z, 0.6);
+  float out_ = max(0.0, d - 1.0);
+  vec3 halo = own.rgb * own.rgb * (0.75 * exp(-5.0 * out_)) * (1.0 - smoothstep(0.6, 1.2, out_));
+  return mix(vec4(halo, max(halo.r, max(halo.g, halo.b))), vec4(min(1.15 * face, 1.0), 1.0), inside);
 }
 
 void main() {
@@ -193,7 +253,7 @@ void main() {
   float edge = 0.8 / body.z;
   float fine = detail * smoothstep(3.5, 11.0, body.z / ratio); // a small disc has no room for a pattern
   int kind = int(body.w);
-  color = kind < 2 ? star(at, d, edge, fine, kind == 1) : kind == 6 ? nucleus(at, edge, fine) : planet(at, d, edge, fine, kind);
+  color = kind < 2 ? star(at, d, edge, fine, kind == 1) : kind == 6 ? nucleus(at, edge, fine) : kind == 7 ? stone(at, d, edge, fine) : kind == 8 ? ember(at, d, edge, fine) : planet(at, d, edge, fine, kind);
 }`;
 
 // Two tails of drifting grains: dust spread out in a fan that falls behind, gas in thin straight rays.
@@ -272,68 +332,79 @@ void main() {
 }`;
 
 register("bodies", (gl) => {
-  const made = { faces: build(gl, quad(REACH), SURFACE), gas: build(gl, quad([1, 1, 1, 1]), cloudsShader(PATTERNS)), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray() };
+  const made = { faces: build(gl, quad(REACH), SURFACE), gas: build(gl, quad([1, 1, 1, 1]), cloudsShader(PATTERNS)),
+    compact: build(gl, quad(COMPACT_REACH), compactShader(PATTERNS)), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray() };
   return { ...made, list: listOf(gl, [4, 4, 4]) };
 });
 
 const numberOf = (id) => [...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7);
 
 const glyphOf = (body) => body.glyph ?? (body.mass >= 0.1 ? "star" : "rocky");
-export const glows = (body) => glyphOf(body) in KINDS || isCloud(body);
+const isCompact = (body) => glyphOf(body) in COMPACT;
+export const glows = (body) => glyphOf(body) in KINDS || isCompact(body) || isCloud(body);
+
+// Real turns take from half a second to dozens of years. Here ten times longer looks 1.6 times slower, so that one can
+// see at a glance that Jupiter turns faster than Earth. hours: below 0 for a body that turns backwards.
+const DAY = 14; // seconds for one turn of Earth
+export const secondsPerTurn = (hours) => Math.sign(hours) * DAY * (Math.abs(hours) / 24) ** 0.2;
+const angleOf = ({ turn }, time) => (turn ? 2 * Math.PI * ((time / secondsPerTurn(turn)) % 1) : 0);
+// Red giants swell and shrink, Betelgeuse in a little over a year. Here by a few percent.
+const swell = (body, time) => (glyphOf(body) === "giant" ? 1 + 0.035 * Math.sin(0.7 * time + numberOf(body.id)) : 1);
 
 // Grains of a comet: which tail, how many, how wide in pixels of the page, and how bright. The wide ones are a soft glow.
 const GRAINS = [[0, 9000, 1.6, 0.22], [0, 700, 13, 0.05], [1, 4200, 1.4, 0.34], [1, 420, 9, 0.055], [2, 2600, 1.8, 0.13], [2, 90, 12, 0.11], [2, 14, 26, 0.10]];
 const FEWER = 4; // times fewer grains in the simple drawing, each twice as wide
 
-// Clouds and shells of gas, in rows of numbers.
-function drawGas(gl, { gas, list }, rows, values) {
+// Quads of one kind of drawing, in rows of numbers.
+function drawRows(gl, program, list, rows, values) {
   if (!rows.length) return;
   gl.bindVertexArray(list.array);
   gl.bindBuffer(gl.ARRAY_BUFFER, list.buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rows.flat()), gl.STREAM_DRAW);
-  gas.use(values);
+  program.use(values);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rows.length);
 }
 
 // Gas that a star threw off before it became a black hole. It lies under the hole, so it is drawn before it.
 const underHole = (body) => body.shell && body.glyph === "black-hole";
-export function drawShells(context, bodies, camera, { ratio, time, simple = false }) {
+export function drawShells(context, bodies, camera, { ratio, time, scaleOf = () => ratio, simple = false }) {
   const shells = bodies.filter(underHole);
   if (!shells.length) return;
   const { gl, size, show, tools } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  drawGas(gl, tools, shells.map((body) => shellRow(body, worldToScreen(body.position, camera, size), ratio, numberOf(body.id) / 10)), { size: [size.width, size.height], time, ratio, detail: simple ? 0 : 1 });
+  drawRows(gl, tools.gas, tools.list, shells.map((body) => shellRow(body, worldToScreen(body.position, camera, size), scaleOf(body, true), numberOf(body.id) / 10)), { size: [size.width, size.height], time, ratio, detail: simple ? 0 : 1 });
   show(context);
 }
 
-// simple: for a slow device, with fewer pixels, fewer grains and without patterns.
-export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, simple = false }) {
+// scaleOf: pixels for one of the drawing where it is not as large as its body, for tails and thrown-off gas (second argument true).
+// lit: whether stars light the other bodies. simple: for a slow device, with fewer pixels, fewer grains and without patterns.
+export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, simple = false }) {
   const clouds = bodies.filter(isCloud);
-  const mine = bodies.filter((body) => glows(body) && !isCloud(body));
+  const compact = bodies.filter(isCompact);
+  const mine = bodies.filter((body) => glyphOf(body) in KINDS);
   const shells = bodies.filter((body) => body.shell && !underHole(body));
-  if (!mine.length && !clouds.length && !shells.length) return;
+  if (!mine.length && !compact.length && !clouds.length && !shells.length) return;
   const { gl, share, size, show, tools } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
-  const { faces, tails, empty, list } = tools;
+  const { faces, gas, compact: remnants, tails, empty, list } = tools;
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const area = [size.width, size.height];
-  const lamps = lampsOf(bodies);
+  const lamps = lit ? lampsOf(bodies) : [];
 
-  const data = new Float32Array(FIELDS * mine.length);
-  mine.forEach((body, i) => {
+  const rows = mine.map((body) => {
     const { x, y } = worldToScreen(body.position, camera, size);
     const glyph = glyphOf(body);
     const shines = KINDS[glyph] < 2;
     const others = shines ? [] : lamps.filter(({ id }) => id !== body.id);
     const found = others.length ? tailOf(others, body) : null;
-    const radius = radiusOf(body);
+    const radius = radiusOf(body) * swell(body, time);
     // Without a star on the map the light comes from the upper left, as in the plain drawing.
     const light = found ? [-found.away.x, -found.away.y, HEIGHT] : [-0.6, -0.6, 0.7];
-    data.set([x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...light, 1], FIELDS * i);
-    if (glyph !== "comet" || !(body.progress > 0)) return;
+    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...light, angleOf(body, time)];
+    if (glyph !== "comet" || !(body.progress > 0)) return row;
     const { away, lean } = found ?? { away: { x: 0.83, y: -0.56 }, lean: 0.8 };
     const base = {
       size: area, share, head: [x, y], away: [away.x, away.y], lean, radius, ratio, time, number: numberOf(body.id),
-      reach: TAIL * ratio * body.progress ** 0.6, awake: Math.min(1, 0.35 + body.progress)
+      reach: TAIL * scaleOf(body) * body.progress ** 0.6, awake: Math.min(1, 0.35 + body.progress)
     };
     gl.bindVertexArray(empty);
     for (const [kind, count, grain, strength] of GRAINS) {
@@ -341,16 +412,18 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sim
       tails.use({ ...base, kind, grain: grain * ratio * (thin ? 2 : 1), strength });
       gl.drawArrays(gl.POINTS, 0, thin ? count / FEWER : count);
     }
+    return row;
   });
   const values = { size: area, time, ratio, detail: simple ? 0 : 1 };
-  drawGas(gl, tools, [
-    ...shells.map((body) => shellRow(body, worldToScreen(body.position, camera, size), ratio, numberOf(body.id) / 10)),
-    ...clouds.map((body) => rowOf(body, worldToScreen(body.position, camera, size), radiusOf(body), ratio, rgb(body.color), numberOf(body.id) / 10))
+  const at = (body) => worldToScreen(body.position, camera, size);
+  drawRows(gl, gas, list, [
+    ...shells.map((body) => shellRow(body, at(body), scaleOf(body, true), numberOf(body.id) / 10)),
+    ...clouds.map((body) => rowOf(body, at(body), radiusOf(body), scaleOf(body), rgb(body.color), numberOf(body.id) / 10))
   ], values);
-  gl.bindVertexArray(list.array);
-  gl.bindBuffer(gl.ARRAY_BUFFER, list.buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
-  faces.use(values);
-  if (mine.length) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mine.length);
+  drawRows(gl, faces, list, rows, values);
+  drawRows(gl, remnants, list, compact.map((body) => {
+    const { x, y } = at(body);
+    return [x, y, radiusOf(body), COMPACT[glyphOf(body)], ...rgb(body.color), numberOf(body.id) / 10, 0, 0, 1, angleOf(body, time)];
+  }), values);
   show(context);
 }

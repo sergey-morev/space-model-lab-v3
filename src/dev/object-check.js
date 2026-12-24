@@ -7,6 +7,9 @@ import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
 import { LIFE, mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
 import { glowColor } from "../objects/color.js";
+import { isHole } from "../render/beauty.js";
+import { glows, secondsPerTurn } from "../render/bodies-glow.js";
+import { isCloud } from "../render/clouds-glow.js";
 import { GLYPHS } from "../render/glyphs.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { paceOf } from "../simulation/pace.js";
@@ -57,6 +60,25 @@ function planckColor(kelvin) {
 const rgb = (color) => [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
 const off = Math.max(...Array.from({ length: 80 }, (_, i) => 1000 * 40 ** (i / 79)).flatMap((kelvin) => planckColor(kelvin).map((value, i) => Math.abs(value - rgb(glowColor(kelvin))[i]))));
 check("the color of a glowing body follows Planck's law", off < 4, off.toFixed(1));
+
+// Turning, and the drawings of the graphics card.
+const inPalette = (id) => describe(PALETTE.find((item) => item.id === id).object);
+const turnFor = (id) => inPalette(id).turn;
+const rowsFor = (view, name) => view.details.filter(([title]) => title === name).length;
+const measured = Object.keys(SOLAR_SYSTEM).filter((id) => id !== "halley");
+check("known bodies turn in their published time", measured.every((id) => rowsFor(inPalette(id), "One turn") === 1)
+  && turnFor("jupiter") === 9.9 && turnFor("venus") === -5832.5 && near(turnFor("io"), 42.5, 0.01), measured.filter((id) => !turnFor(id)).join(" "));
+check("a time taken from another body is called an example", ["rocky", "halley", "pulsar", "red-giant", "white-dwarf"].every((id) => rowsFor(inPalette(id), "One turn, for example") === 1));
+check("what a star leaves behind has one row for its turn", rowsFor(describe(star(12, 0.95)), "One turn, for example") === 1);
+const order = measured.toSorted((a, b) => Math.abs(turnFor(a)) - Math.abs(turnFor(b))).map((id) => [turnFor(id), secondsPerTurn(turnFor(id))]);
+check("on the screen the order from fast to slow and the direction stay", order.every(([hours, seconds], i) => Math.sign(hours) === Math.sign(seconds) && (!i || Math.abs(seconds) >= Math.abs(order[i - 1][1]))));
+const flashes = 2 / secondsPerTurn(turnFor("pulsar"));
+check("the two beams of a pulsar pass less than twice a second", flashes < 2, flashes.toFixed(2));
+const exhibits = ["all-objects", "solar-objects", "endings"].flatMap((id) => getScene(id).bodies);
+const ages = [1, 12, 40].flatMap((mass) => Array.from({ length: 101 }, (_, i) => ({ glyph: describe(star(mass, i / 100)).glyph })));
+const plain = [...exhibits, ...ages].filter((body) => !glows(body) && !isHole(body));
+check("every object of the Objects tab, at any age, is drawn by the graphics card", exhibits.length > 40 && !plain.length, plain.map(({ glyph }) => glyph).join(" "));
+check("everything there turns, or is gas or a disc that moves", exhibits.every((body) => body.turn || isCloud(body) || isHole(body)));
 
 for (const [mass, stage, end] of [[1, "nebula", "white-dwarf"], [12, "supernova", "pulsar"], [40, "supernova", "black-hole"]]) {
   check(`${mass} Suns ends as ${stage}, then ${end}`, describe(star(mass, 0.88)).about === stage && describe(star(mass, 1)).about === end);

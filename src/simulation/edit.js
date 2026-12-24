@@ -95,7 +95,7 @@ function dress(body, object) {
   const added = /^added-(\d+)$/.exec(body.id);
   const exhibit = body.id.startsWith("show-");
   return {
-    ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, ...(view.core && { core: view.core }), progress: view.progress, shell: view.shell ?? null,
+    ...body, object, mass: view.mass, color: view.color, visualRadius: view.drawn, glyph: view.glyph, ...(view.core && { core: view.core }), progress: view.progress, shell: view.shell ?? null, ...(view.turn && { turn: view.turn }),
     name: added ? view.name ?? `${view.label} +${added[1]}` : exhibit ? view.name ?? view.label : body.name
   };
 }

@@ -132,7 +132,7 @@ vec4 explosion(vec2 p, float d, float size, float progress) {
   vec2 way = p / max(d, 1e-3);
   float bumps = noise(vec3(4.0 * way, own.w)) + 0.5 * noise(vec3(9.0 * way, own.w + 2.0));
   float r = d / 0.77 + 0.13 * (0.75 - bumps);
-  float fine = detail > 0.0 ? threads(vec3(6.5 * way * (0.5 + 0.5 * r), 2.2 * r + own.w)) : 0.45;
+  float fine = detail > 0.0 ? threads(vec3(6.5 * way * (0.5 + 0.5 * r), 2.2 * r - 0.12 * time + own.w)) : 0.45;
   float fill = smoothstep(0.25, 0.92, r) * (1.0 - smoothstep(0.94, 1.02, r));
   float shock = exp(-pow((r - 1.0) / 0.05, 2.0));
   vec3 light = mix(vec3(1.0, 0.36, 0.16), vec3(1.0, 0.80, 0.45), fine) * fill * (0.18 + 1.15 * fine);

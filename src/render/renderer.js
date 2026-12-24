@@ -4,6 +4,7 @@ import { drawBeltChart } from "./belt-chart.js";
 import { drawRockLight } from "./rocks-glow.js";
 import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, drawShells, glows } from "./bodies-glow.js";
+import { drawShowcase } from "./showcase.js";
 import { drawMoons } from "./moons-view.js";
 import { growth, largestOf, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
@@ -88,9 +89,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   }
 
   // Exhibits: each drawing fills its cell, with the name underneath.
-  function drawExhibits(bodies, camera) {
+  function drawExhibits(bodies, camera, simple) {
     const cell = camera.zoom;
     const unit = cell / 108;
+    if (painted) drawShowcase(context, bodies, camera, { ratio: pixelRatio(), time: glyphTime(), simple });
     context.save();
     context.textAlign = "center";
     context.textBaseline = "top";
@@ -105,8 +107,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         context.lineWidth = 1.5 * pixelRatio();
         context.stroke();
       }
-      if (body.shell) drawShell(context, body.shell, { x: at.x, y, ratio: 0.5 * unit });
-      drawGlyph(context, body.glyph, { x: at.x, y, r: body.visualRadius * scale, ratio: scale, color: body.color, progress: body.progress ?? 0, time: glyphTime() });
+      if (!painted && body.shell) drawShell(context, body.shell, { x: at.x, y, ratio: 0.5 * unit });
+      if (!painted) drawGlyph(context, body.glyph, { x: at.x, y, r: body.visualRadius * scale, ratio: scale, color: body.color, progress: body.progress ?? 0, time: glyphTime() });
       const font = Math.min(0.105 * cell, 15 * pixelRatio());
       context.font = `${font}px system-ui, sans-serif`;
       context.fillStyle = "#e4e4e4";
@@ -225,8 +227,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       clear(canvas, state.simulation.bending ? bendersOf(state.simulation.bodies).map((body) => ({ ...projectBody(body, renderCamera), ring: 3.4 * bodyScreenRadius(body) })) : [], ratio);
     }
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
+    painted = state.ui.beauty && state.simulation.beautiful && glowsNow();
     if (state.simulation.still) {
-      drawExhibits(state.simulation.bodies, renderCamera);
+      drawExhibits(state.simulation.bodies, renderCamera, state.ui.simple);
       return;
     }
     const { nebula, time } = state.simulation;
@@ -241,7 +244,6 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const { barycenter } = state.diagnostics.current;
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
-    painted = state.ui.beauty && state.simulation.beautiful && glowsNow();
     const holes = !painted ? [] : state.simulation.bodies.filter(isHole).map((body) => ({ body, unit: unitOf(body, bodyScreenRadius(body), { inner: state.simulation.tides?.config.inner ?? 0, zoom: camera.zoom, inProportion: Boolean(relative) }) }));
     glowing = painted ? new Map(holes.map(({ body, unit }) => [body.id, SHADOW * unit])) : null;
     const { barycenter } = state.diagnostics?.current ?? {};
