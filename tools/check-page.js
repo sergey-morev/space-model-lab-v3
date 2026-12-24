@@ -11,6 +11,7 @@ const ADDRESS = "http://127.0.0.1:4173/";
 const COMPUTER = { width: 1100, height: 700 };
 const PHONE = { width: 390, height: 800, mobile: true };
 const PATIENCE = 20000; // ms for one answer of the browser
+const PORTION = 20; // frames in one request
 
 const results = [];
 const check = (name, passed, note = "") => {
@@ -117,7 +118,10 @@ async function openPage(browser, { width, height, mobile = false }, address = ""
   const mouse = (type, [x, y], buttons = 0) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", buttons, clickCount: 1 });
   const page = {
     errors, run,
-    pump: (frames) => run((count) => window.pump(count), frames),
+    // In portions, so that a computer without a graphics card answers in time.
+    async pump(frames, ms = 1000 / 60) {
+      for (let left = frames; left > 0; left -= PORTION) await run((count, step) => window.pump(count, step), Math.min(left, PORTION), ms);
+    },
     look: () => run(() => window.look()),
     async click(point) {
       await mouse("mouseMoved", point);
@@ -314,11 +318,11 @@ async function checkControls(browser, screen, name, folder) {
     await press("toggle-beauty", "picture");
     await press("toggle-beauty", "picture");
     const beauty = () => page.run(() => document.getElementById("toggle-beauty").getAttribute("aria-pressed"));
-    await page.run(() => window.pump(200, 1000 / 30));
+    await page.pump(200, 1000 / 30);
     if (await beauty() !== "true") failed.push("Beauty turns itself off at 30 frames per second");
-    await page.run(() => window.pump(100, 60));
+    await page.pump(100, 60);
     if (await beauty() !== "true" || !await page.run(() => document.getElementById("scene-hint").textContent.includes("less detail"))) failed.push("a slow device does not get the simple drawing first");
-    await page.run(() => window.pump(200, 60));
+    await page.pump(200, 60);
     if (await beauty() !== "false") failed.push("Beauty stays on although the device is too slow");
     await open("comets");
     const facts = () => page.run(() => [...document.querySelectorAll("footer *[id], dd")].map((item) => item.textContent).join("|"));
