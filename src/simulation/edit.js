@@ -5,7 +5,7 @@ import { knownAs } from "../objects/known.js";
 // Pure edits of a body list. Every function returns a new list and leaves its input unchanged.
 
 export const MAX_BODIES = 30;
-export const TWIN_OFFSET = 1e-3;
+const TWIN_OFFSET = 1e-3;
 const ORBIT_MASS_RATIO = 10;
 const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass changes the orbits of everything else
 const CLOSE = 0.35; // share of the Hill radius within which a planet keeps a body placed next to it
@@ -135,7 +135,7 @@ function createBody(bodies, what, position, velocity) {
 const isSpread = (body) => body.core || body.object?.kind === "galaxy"; // galaxies and clusters keep the motion they have
 
 // Whether placing something without a throw gives the bodies already there new orbits.
-export function resettles(bodies, what, position) {
+function resettles(bodies, what, position) {
   const host = strongestPull(bodies, position);
   return Boolean(host) && massOf(what) >= HEAVY_SHARE * host.mass && !bodies.some(isSpread) && what.kind !== "galaxy" && what.kind !== "halo";
 }

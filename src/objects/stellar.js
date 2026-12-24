@@ -5,7 +5,7 @@
 export const SUN_TEMPERATURE = 5772;
 export const LIFE = Object.freeze({ cloud: 0.1, protostar: 0.22, main: 0.6, giant: 0.85, death: 0.92 });
 export const SUPERNOVA_MASS = 8;
-export const BLACK_HOLE_MASS = 20;
+const BLACK_HOLE_MASS = 20;
 export const HEAVIEST_NEUTRON_STAR = 2.2; // Suns; a heavier one becomes a black hole. Published: 2.18 to 2.33 without rotation (Fan et al. 2024)
 const BLUE_SUPERGIANT_MASS = 30;
 const RED_GIANT_MASS = 0.25; // lighter stars are not expected to swell into giants

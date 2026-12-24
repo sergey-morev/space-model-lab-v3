@@ -4,14 +4,14 @@ import { solverOf } from "../physics/solvers/index.js";
 const CENTURY = 36525; // days
 const MINUTE = Math.PI / 180 / 60;
 
-export function angleText(angle) {
+function angleText(angle) {
   const size = Math.abs(angle) / MINUTE;
   const [value, unit] = size >= 60 ? [size / 60, "°"] : size >= 1 ? [size, "′"] : [size * 60, "″"];
   const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
   return Number(value.toFixed(digits)) === 0 ? "0″" : `${angle < 0 ? "-" : ""}${Number(value.toFixed(digits)).toLocaleString("en-US")}${unit}`;
 }
 
-export function turnText({ turning, bodies, daysPerUnit }) {
+function turnText({ turning, bodies, daysPerUnit }) {
   const name = bodies.find(({ id }) => id === turning.id)?.name;
   if (!name || !turning.last) return "";
   if (!turning.bound) return `${name} is not on a closed orbit`;

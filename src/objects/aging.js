@@ -41,7 +41,7 @@ function whiteDwarf(mass, years) {
 // Here a quasar shines for 100 million years, the upper end of the estimates, then runs out of gas.
 const QUASAR_YEARS = 1e8;
 const GROWTH_YEARS = 4.5e7;
-export const quasarGrowth = (years) => Math.exp(Math.min(0, years - QUASAR_YEARS) / GROWTH_YEARS);
+const quasarGrowth = (years) => Math.exp(Math.min(0, years - QUASAR_YEARS) / GROWTH_YEARS);
 export const quasarLight = (years) => Math.min(1, (QUASAR_YEARS / years) ** 2);
 export const quasarOutput = (mass, years) => 3.2e4 * mass * quasarLight(years); // Suns, the greatest steady rate
 export const QUIET = 0.05; // below this share of its light a quasar counts as a quiet black hole
