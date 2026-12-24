@@ -4,7 +4,8 @@ import { describe, inferObject } from "../objects/catalog.js";
 // Real turns take from half a second to dozens of years. Here ten times longer looks 1.6 times slower, so that one can
 // see at a glance that Jupiter turns faster than Earth. hours: below 0 for a body that turns backwards.
 const DAY = 14; // seconds for one turn of Earth
-export const secondsPerTurn = (hours) => Math.sign(hours) * DAY * (Math.abs(hours) / 24) ** 0.2;
+const QUICKEST = 1.1; // seconds. The two beams of a pulsar flash, and fast flashes can harm people with photosensitive epilepsy
+export const secondsPerTurn = (hours) => Math.sign(hours) * Math.max(QUICKEST, DAY * (Math.abs(hours) / 24) ** 0.2);
 
 // Bodies of invented scenes know only their mass. They turn like the object that the panel names for them.
 const paceOf = (body, before) => {

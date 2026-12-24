@@ -5,6 +5,8 @@ const KNOWN = {
   "the-sun": 609.12, mercury: 1407.6, venus: -5832.5, earth: 23.9, moon: 655.7, mars: 24.6, vesta: 5.342, phaethon: 3.604, ceres: 9.074, jupiter: 9.9,
   io: 24 * 1.769, europa: 24 * 3.551, ganymede: 24 * 7.155, callisto: 24 * 16.69, saturn: 10.7, uranus: -17.2, neptune: 16.1, pluto: -153.3, "comet-67p": 12.4
 };
+// Pulsars slow down with age, so these hold for now: 29.947 turns a second in 1991, 16.941 turns a second, and 6.2185 milliseconds.
+const TODAY = { "crab-pulsar": 1 / 29.947 / 3600, "psr-b1913": 1 / 16.941 / 3600, "psr-b1257": 0.0062185 / 3600 };
 // Bodies that are no known one turn like a measured one of their kind. Real ones differ a lot.
 const EXAMPLES = {
   comet: 12.4, asteroid: 5.342, rocky: 23.9, ice: 16.1, gas: 9.9, // 67P, Vesta, Earth, Neptune, Jupiter
@@ -20,12 +22,13 @@ const AROUND_THE_SUN = 2 * Math.PI * 695700 / 3600; // hours for one turn at 1 k
 
 export function turnOf({ named }, { glyph, about, mass, radius, temperature }) {
   if (Object.hasOwn(KNOWN, named ?? "") && (named !== "the-sun" || about === "main")) return { hours: KNOWN[named], known: true };
+  if (Object.hasOwn(TODAY, named ?? "")) return { hours: TODAY[named], known: true, today: true };
   if (glyph === "star" || glyph === "giant") return { hours: AROUND_THE_SUN * radius / speedOf(glyph, mass, temperature), known: false };
   return EXAMPLES[glyph] ? { hours: EXAMPLES[glyph], known: false } : null;
 }
 
-export function turnRow({ hours, known }) {
+export function turnRow({ hours, known, today }) {
   const long = Math.abs(hours);
-  const [value, unit] = long < 0.1 ? [3600 * long, "seconds"] : long < 48 ? [long, "hours"] : long < 24 * 730 ? [long / 24, "days"] : [long / 8766, "years"];
-  return [known ? "One turn" : "One turn, for example", `${Number(value.toPrecision(value < 100 ? 2 : 3))} ${unit}${hours < 0 ? ", backwards" : ""}`];
+  const [value, unit] = 3600 * long < 0.1 ? [3.6e6 * long, "milliseconds"] : long < 0.1 ? [3600 * long, "seconds"] : long < 48 ? [long, "hours"] : long < 24 * 730 ? [long / 24, "days"] : [long / 8766, "years"];
+  return [today ? "One turn today" : known ? "One turn" : "One turn, for example", `${Number(value.toPrecision(value < 100 ? 2 : 3))} ${unit}${hours < 0 ? ", backwards" : ""}`];
 }
