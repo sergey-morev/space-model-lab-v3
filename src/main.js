@@ -5,6 +5,7 @@ import { removeBody } from "./simulation/edit.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
+import { zoneSeen } from "./render/zone.js";
 import { yearsOf } from "./simulation/nebulae.js";
 import { PALETTE, link, separate, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
@@ -72,7 +73,8 @@ const switches = createSwitches(state, {
     news.forgetShower();
   },
   restring: world.restring,
-  loadChanged: passing.judgeAnew
+  loadChanged: passing.judgeAnew,
+  zoneSeen: () => zoneSeen(state.simulation.bodies, state.simulation.lightAu, state.camera, view.size(), window.devicePixelRatio || 1, renderer.radiusOf)
 });
 
 const controls = initControls({
