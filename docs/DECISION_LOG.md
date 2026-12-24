@@ -2856,6 +2856,28 @@ Boundaries:
 
 ---
 
+D-v3-091 - Repairs after the fifth revision
+
+Status: accepted by the owner as a task
+Date: 2026-12-24
+
+Context:
+A review of the five pull requests before this one found no serious error, but four small things. The surface of the graphics card changed its size twice in every frame of the Pillars of Creation. Three real pulsars showed the turn of a typical one. No check noticed if the word "probably" vanished from the panel of a heavy star. The sources of Jupiter's heat had been read only as an extract.
+
+Decision:
+* A soft drawing uses a corner of the surface, with one pixel to spare, and the surface keeps its size.
+* The Crab pulsar, PSR B1913+16 and PSR B1257+12 show their measured turn, called "One turn today", because pulsars slow down.
+* On the screen nothing turns faster than once in 1.1 seconds, so that the beams of a pulsar flash less than twice a second. All three real pulsars are at this limit and look equally fast.
+* Two new checks: the turns of these pulsars, and what the panel says a star of 1, 10, 15 and 30 Suns will leave.
+* Jupiter keeps its numbers. It reflects half of the sunlight and is warmed from inside to 107 K (Li et al. 2018); here it is 0.3 and 99 K. The two differences cancel: 124 K in total here, 125.6 K measured. Changing only the inner heat would give 130 K.
+
+Boundaries:
+* The turn of a real pulsar does not follow its age slider.
+* A share of reflected light for each planet is left for later.
+* The physics core and its tolerances are unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2950,3 +2972,4 @@ Accepted:
 * D-v3-088 - Repairs after a check of scientific claims
 * D-v3-089 - Sliders for fingers and an honest hint about the green zone
 * D-v3-090 - An instruction to try to break a change
+* D-v3-091 - Repairs after the fifth revision

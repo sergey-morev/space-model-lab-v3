@@ -111,7 +111,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Red giants | 256 Suns times the square root of M, 2,602 K | [Schroder and Smith, Distant future of the Sun and Earth revisited](https://arxiv.org/abs/0801.4031), 2008 | Table 1 read: the Sun at its largest. For other masses the square root is our own choice |
 | Red supergiants | 900 Suns, 3,600 K | [Levesque et al., The Effective Temperature Scale of Galactic Red Supergiants](https://arxiv.org/abs/astro-ph/0504337), 2005 | Text read: 3,450 to 4,100 K, the largest about 1,500 Suns. Ours lies inside |
 | Lightest star that explodes | 8 Suns | [Smartt et al., The death of massive stars I](https://arxiv.org/abs/0809.0403), 2009 | Abstract read: 8.5 (+1, -1.5) Suns |
-| Inner heat of Jupiter today | 99 K from inside | [Li et al., Less absorbed solar energy and more internal heat for Jupiter](https://doi.org/10.1038/s41467-018-06107-2), 2018 | Search extract: 7.485 W/m2, which is 107 K. Ours fits the older 5.44 W/m2 of Voyager |
+| Inner heat of Jupiter today | 99 K from inside | [Li et al., Less absorbed solar energy and more internal heat for Jupiter](https://doi.org/10.1038/s41467-018-06107-2), 2018 | Main results read: 7.485 W/m2 from inside, which is 107 K, 0.503 of the light sent back, 125.6 K in total. Ours has 99 K and 0.3, which gives 124 K in total: the two differences cancel |
 | Inner heat of Neptune today | 50 K from inside | [Guillot and Gautier, Giant Planets](https://arxiv.org/abs/1405.3752), 2014 | Table 2 read: 0.433 W/m2, which is 53 K. Uranus gives off almost none, ours does |
 | Young rocky planets | A molten surface of 2,400 K falls to 1,700 K within 2 million years | [Nikolaou et al., What factors affect the duration and outgassing of the terrestrial magma ocean?](https://arxiv.org/abs/1903.07436), 2019 | Text read: about 2,200 to 1,650 K; 0.2 million years, up to 5 to 10 with a steam atmosphere |
 | Inner heat of Earth today | 35 K from inside | [Davies and Davies, Earth's surface heat flux](https://doi.org/10.5194/se-1-5-2010), 2010 | Search extract: 47 TW, which is 36 K |
@@ -318,6 +318,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | How fast bodies turn on the screen | A turn of Earth takes 14 seconds, ten times longer looks 1.6 times slower; one lean of the axis for nearly all; one surface speed for each class of stars, heavy ones from 1.3 Suns; giants swell by 3.5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Compact stars, asteroids, brown dwarfs and the Objects tab with Beauty on | Craters, clouds, spots, beams, field lines and sizes in the cells | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | The nebulae with Beauty on | Threads, swirls, knots, small stars, colors, shimmer, the speed of the rings around the pulsar; the star in the middle half as large | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| The fastest turn that is drawn | 1.1 seconds, so that the beams of a pulsar flash less than twice a second | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -340,6 +341,9 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Speed of the surface of cool giants | 5.47 km/s and about 36 years for one turn of Betelgeuse, both times or divided by the unknown slant | [Kervella et al., The close circumstellar environment of Betelgeuse V](https://arxiv.org/abs/1711.07983), 2018 | Search extract or abstract |
 | Giants swell and shrink | Betelgeuse in about 400 days, and its radius of 764 Suns | [Joyce et al., Standing on the shoulders of giants](https://arxiv.org/abs/2006.09837), 2020 | Search extract or abstract |
 | The fast end of magnetars | 1.36 seconds for Swift J1818.0-1607, found in March 2020 | [Esposito et al., A very young radio-loud magnetar](https://arxiv.org/abs/2004.04083), 2020 | Search extract or abstract |
+| Crab pulsar | 29.947 turns a second in 1991, so 33 milliseconds | [Lyne et al., 45 Years of Rotation of the Crab Pulsar](https://arxiv.org/abs/1410.0886), 2014 | Table with the rotation read; it loses about 0.5 turns a second in 45 years |
+| PSR B1913+16 | 16.941 turns a second, so 59 milliseconds | [Weisberg and Huang, Relativistic Measurements from Timing the Binary Pulsar PSR B1913+16](https://arxiv.org/abs/1606.02744), 2016 | Table with the timing read |
+| PSR B1257+12 | 6.2185 milliseconds | [Konacki and Wolszczan, Masses and Orbital Inclinations of Planets in the PSR B1257+12 System](https://arxiv.org/abs/astro-ph/0305536), 2003 | Table with the timing read |
 
 ## Licenses
 

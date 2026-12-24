@@ -116,7 +116,7 @@ export const NEBULA_SCENES = [
     id: "crab", nebula: "crab", view: { x: 7, y: 5 },
     about: "The wreck of a star that exploded in 1054, about 6,500 light-years away and about 11 light-years long now. Its gas flies apart at well over a thousand kilometers per second. In the middle is a pulsar, and its wind has pushed the threads faster than the explosion alone would.",
     source: ["Martin et al., 2025", arxiv("2502.19632")],
-    bodies: body("pulsar", "Crab pulsar", "pulsar", { mass: 1.4, life: 0 })
+    bodies: body("pulsar", "Crab pulsar", "pulsar", { mass: 1.4, life: 0, named: "crab-pulsar" })
   },
   {
     id: "ring", nebula: "ring", view: { x: 1.15, y: 0.8 },

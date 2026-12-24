@@ -92,14 +92,19 @@ export const glowsNow = () => canGlow() && !shared.lost;
 
 // The surface, empty, with the programs of one kind of drawing. Positions are given in pixels of the map.
 // cover: 1 for a black ground, 0 for a clear one. simple: with half as many pixels each way, for a slow device;
-// grains are then share times as wide in pixels of the surface. show copies the result to the map, before the next kind is drawn.
-export function surfaceFor({ width, height }, kind, { cover, simple = false }) {
+// grains are then share times as wide in pixels of the surface. soft: the same, but in a corner of the full surface, because
+// changing its size in every frame costs time. show copies the result to the map, before the next kind is drawn.
+export function surfaceFor({ width, height }, kind, { cover, simple = false, soft = false }) {
   const { canvas, gl, tools } = shared;
-  const share = simple ? 0.5 : 1;
-  const [wide, high] = [Math.ceil(width * share), Math.ceil(height * share)];
-  if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high });
-  gl.viewport(0, 0, wide, high);
+  const pixels = (share) => [Math.ceil(width * share), Math.ceil(height * share)];
+  const [full, tall] = pixels(simple ? 0.5 : 1);
+  if (canvas.width !== full || canvas.height !== tall) Object.assign(canvas, { width: full, height: tall });
+  const share = simple || soft ? 0.5 : 1;
+  const more = soft && !simple ? 1 : 0; // one pixel beyond the map, or its edge would mix with the empty rest of the surface
+  const [wide, high] = pixels(share).map((length) => length + more);
+  const size = { width: width + more / share, height: height + more / share };
+  gl.viewport(0, tall - high, wide, high); // the upper left corner; the graphics card counts from below
   gl.clearColor(0, 0, 0, cover);
   gl.clear(gl.COLOR_BUFFER_BIT);
-  return { gl, share, size: { width, height }, tools: tools[kind], show: (context) => context.drawImage(canvas, 0, 0, width, height) };
+  return { gl, share, size, tools: tools[kind], show: (context) => context.drawImage(canvas, 0, 0, wide, high, 0, 0, size.width, size.height) };
 }

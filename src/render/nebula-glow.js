@@ -287,7 +287,7 @@ export function drawNebulaGlow(context, kind, years, center, zoom, { time, simpl
   const { unit, light, left } = sizeOf(kind, years, zoom);
   if (unit < 1) return;
   const soft = kind === "pillars" && !front; // the sky behind them needs fewer pixels
-  const { gl, size, show, tools } = surfaceFor(context.canvas, "nebulae", { cover: 0, simple: simple || soft });
+  const { gl, size, show, tools } = surfaceFor(context.canvas, "nebulae", { cover: 0, simple, soft });
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   tools.programs[kind].use({
     size: [size.width, size.height], middle: [center.x, center.y], unit, reach: REACH[kind], time, detail: simple ? 0 : 1,

@@ -365,7 +365,7 @@ export function describe(object) {
   if (known?.glyph) view.glyph = known.glyph;
   const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
   if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
-  view = Object.freeze({ ...view, name: known?.name ?? null, fact: known && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });
+  view = Object.freeze({ ...view, name: known?.name ?? null, fact: known?.fact && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });
   cache.set(object, view);
   return view;
 }

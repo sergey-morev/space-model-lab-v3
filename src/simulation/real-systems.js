@@ -229,7 +229,7 @@ export const REAL_SYSTEMS = [
     hint: "Three planets around a dead star.",
     about: "PSR B1257+12 has the first planets confirmed outside the Solar System, announced in 1992. Tiny shifts in the pulsar's ticking gave them away. They probably formed after the supernova.",
     source: ["Konacki & Wolszczan 2003", arxiv("astro-ph/0305536")],
-    bodies: planets(0.5, body("pulsar", "PSR B1257+12", "pulsar", { mass: 1.4 }), [
+    bodies: planets(0.5, body("pulsar", "PSR B1257+12", "pulsar", { mass: 1.4, named: "psr-b1257" }), [
       ["b", "rocky", 0.02 * EARTH, 25.262, 0], ["c", "rocky", 4.3 * EARTH, 66.5419, 2.4], ["d", "rocky", 3.9 * EARTH, 98.2114, 4.5]
     ])
   },
@@ -262,7 +262,7 @@ export const REAL_SYSTEMS = [
     hint: "Two neutron stars, one orbit every 7.75 hours.",
     about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. Here it never shrinks, because nothing on this map carries energy away. But choose Einstein's correction in the toolbar and the orbit turns by 4.2 degrees per year, as observed: 35,000 times faster than Mercury's.",
     source: ["Weisberg & Huang 2016", arxiv("1606.02744")],
-    bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438 }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
+    bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438, named: "psr-b1913" }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
   },
   {
     id: "galactic-center", group: "core", au: 5, watch: "s2",

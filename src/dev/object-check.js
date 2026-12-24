@@ -69,11 +69,15 @@ const rowsFor = (view, name) => view.details.filter(([title]) => title === name)
 const measured = Object.keys(SOLAR_SYSTEM).filter((id) => id !== "halley");
 check("known bodies turn in their published time", measured.every((id) => rowsFor(inPalette(id), "One turn") === 1)
   && turnFor("jupiter") === 9.9 && turnFor("venus") === -5832.5 && near(turnFor("io"), 42.5, 0.01), measured.filter((id) => !turnFor(id)).join(" "));
+const leaves = (mass) => describe(createObject("star", { mass, life: 0.4 })).details.find(([title]) => title === "Will leave")[1];
+check("from 15 Suns the panel is not sure what a star leaves", [1, 10, 15, 30].map(leaves).join() === "a white dwarf,a neutron star,probably a neutron star,probably a black hole");
 check("a time taken from another body is called an example", ["rocky", "halley", "pulsar", "red-giant", "white-dwarf"].every((id) => rowsFor(inPalette(id), "One turn, for example") === 1));
 check("what a star leaves behind has one row for its turn", rowsFor(describe(star(12, 0.95)), "One turn, for example") === 1);
 const order = measured.toSorted((a, b) => Math.abs(turnFor(a)) - Math.abs(turnFor(b))).map((id) => [turnFor(id), secondsPerTurn(turnFor(id))]);
 check("on the screen the order from fast to slow and the direction stay", order.every(([hours, seconds], i) => Math.sign(hours) === Math.sign(seconds) && (!i || Math.abs(seconds) >= Math.abs(order[i - 1][1]))));
-const flashes = 2 / secondsPerTurn(turnFor("pulsar"));
+const pulsars = ["crab", "pulsar-planets", "hulse-taylor"].map((id) => describe(getScene(id).bodies[0].object));
+check("real pulsars show their own turn", pulsars.map(({ details }) => details.find(([title]) => title === "One turn today")?.[1]).join() === "33 milliseconds,6.2 milliseconds,59 milliseconds" && pulsars.every(({ fact }) => fact));
+const flashes = 2 / Math.min(...[turnFor("pulsar"), ...pulsars.map(({ turn }) => turn)].map(secondsPerTurn));
 check("the two beams of a pulsar pass less than twice a second", flashes < 2, flashes.toFixed(2));
 const exhibits = ["all-objects", "solar-objects", "endings"].flatMap((id) => getScene(id).bodies);
 const ages = [1, 12, 40].flatMap((mass) => Array.from({ length: 101 }, (_, i) => ({ glyph: describe(star(mass, i / 100)).glyph })));
