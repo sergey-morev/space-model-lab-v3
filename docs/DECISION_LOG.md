@@ -2820,6 +2820,24 @@ Boundaries:
 
 ---
 
+D-v3-089 - Sliders for fingers and an honest hint about the green zone
+
+Status: accepted by the owner as a task
+Date: 2026-12-24
+
+Context:
+The square knobs of the sliders looked heavy on a phone. On a phone held sideways and on a tablet the sliders were four pixels high, hard to hit with a finger. The button of the habitable zone promised green where the belt was smaller than the drawn star or outside the picture.
+
+Decision:
+* Knobs are round everywhere. On touch screens a circle of 16 pixels sits in a clear box of 32, which is wider than the old knob of 22.
+* Touch screens of every size get a tall area for the finger: 44 pixels on a phone held upright, 32 elsewhere. The rows keep their places.
+* The button of the zone looks at the picture first. It says that green is there, that it is too small to see, or that it lies outside and how many AU from the brightest star.
+
+Boundaries:
+* The zone itself, its limits and its drawing are unchanged. The hint is written when the button is pressed and does not follow later zooming.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2912,3 +2930,4 @@ Accepted:
 * D-v3-086 - Objects that move and glow
 * D-v3-087 - Nebulae that glow
 * D-v3-088 - Repairs after a check of scientific claims
+* D-v3-089 - Sliders for fingers and an honest hint about the green zone

@@ -61,8 +61,8 @@ button svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; st
 .speed-group label { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .speed-group output { width: 28px; color: #d1d1d1; font-family: Consolas, monospace; }
 input[type="range"] { appearance: none; -webkit-appearance: none; width: 90px; height: 4px; margin: 0; border-radius: 2px; background: #3f3f3f; cursor: pointer; }
-input[type="range"]::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 2px; background: #bdbdbd; }
-input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 2px; background: #bdbdbd; }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #bdbdbd; }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #bdbdbd; }
 .zoom-group { gap: 1px; }
 .zoom-value { width: 50px; text-align: center; font-family: Consolas, monospace; font-size: 11px; color: #b9b9b9; }
 
@@ -199,6 +199,13 @@ details[open] > summary::before { content: "▾"; }
   .status-bar { gap: 14px; }
   .status-engine { display: none; }
 }
+/* Fingers, on a phone held either way and on a tablet. The knob is a small circle inside a clear box that is easy to catch,
+   and the line ends where the circle stops. The margins keep the rows as tight as with a mouse. */
+@media (pointer: coarse), (max-width: 700px) {
+  input[type="range"] { --knob: #bdbdbd; --catch: 32px; height: 32px; margin: -14px 0; background: linear-gradient(#3f3f3f, #3f3f3f) center / calc(100% - 16px) 4px no-repeat; touch-action: pan-y; }
+  input[type="range"]::-webkit-slider-thumb { width: 32px; height: var(--catch); border-radius: 0; background: radial-gradient(circle, var(--knob) 7.5px, transparent 8.5px); }
+  input[type="range"]::-moz-range-thumb { width: 32px; height: var(--catch); border-radius: 0; background: radial-gradient(circle, var(--knob) 7.5px, transparent 8.5px); }
+}
 /* Phone: one row of tabs, one row of tools, the map, and the sliders right under it on the same screen. */
 @media (max-width: 700px) {
   .app-shell { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: 40px auto auto auto 28px; }
@@ -239,11 +246,8 @@ details[open] > summary::before { content: "▾"; }
   .zoom-value { display: none; }
   .edit-group select, .show-group select { width: 118px; height: 40px; font-size: 16px; }
   .show-group select { width: 142px; }
-  input[type="range"] { width: 110px; height: 44px; background: linear-gradient(#3f3f3f, #3f3f3f) center / 100% 4px no-repeat; touch-action: pan-y; }
-  input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
-  input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
-  #speed-control::-webkit-slider-thumb { background: #8edbc8; }
-  #speed-control::-moz-range-thumb { background: #8edbc8; }
+  input[type="range"] { --catch: 44px; width: 110px; height: 44px; margin: 0; }
+  #speed-control { --knob: #8edbc8; --catch: 30px; }
 
   .measure-row input, .measure-section select { height: 40px; font-size: 16px; }
   .workspace { grid-template-columns: minmax(0, 1fr); }

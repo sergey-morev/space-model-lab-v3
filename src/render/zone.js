@@ -4,7 +4,31 @@ import { screenToWorld, worldToScreen } from "./camera.js";
 const COLOR = [96, 214, 142];
 const CELL = 5; // screen pixels per sample, for the zone of several stars
 const FAINT = 1e-3; // share of the light below which a star does not change the shape of the zone
+const LOOK = 3; // screen pixels between the points where zoneSeen looks for green
+const ENOUGH = 6; // so many green points are seen at a glance
 let map = null;
+
+// Whether green can be seen on the map: "seen", "covered" by the stars, which are drawn larger than they are, or "outside"
+// the picture, with the distance of the belt from its brightest star in AU. radiusOf gives the drawn radius of a body.
+export function zoneSeen(bodies, au, camera, size, ratio, radiusOf) {
+  const lamps = lampsOf(bodies);
+  const suns = lamps.filter((lamp) => lamp.inner);
+  if (suns.length === 0) return { state: "none" };
+  const main = suns.reduce((best, lamp) => (lamp.luminosity > best.luminosity ? lamp : best));
+  const discs = bodies.filter((body) => lamps.some((lamp) => lamp.position === body.position))
+    .map((body) => ({ ...worldToScreen(body.position, camera, size), radius: radiusOf(body) }));
+  let green = 0;
+  for (let x = 0; x < size.width; x += LOOK * ratio) {
+    for (let y = 0; y < size.height; y += LOOK * ratio) {
+      const { hot, warm } = lightAt(suns, au, screenToWorld({ x, y }, camera, size));
+      if (hot < 1 && warm > 1 && !discs.some((disc) => Math.hypot(x - disc.x, y - disc.y) < disc.radius)) green += 1;
+      if (green === ENOUGH) return { state: "seen" };
+    }
+  }
+  const [inner, outer] = zoneOf(main, au);
+  const drawn = Math.max(...discs.map((disc) => disc.radius), 2 * LOOK * ratio);
+  return outer * camera.zoom <= drawn ? { state: "covered" } : { state: "outside", from: inner * au };
+}
 
 // Paints the belt where water could be liquid. One star has a ring; several stars share a zone of any shape.
 export function drawZone(context, bodies, au, camera, size, ratio) {

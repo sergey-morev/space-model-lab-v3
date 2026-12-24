@@ -1,17 +1,20 @@
 // The switches of the toolbar that change what is shown or how it is computed, each with a line that says what it means.
 import { SOLVERS } from "../physics/solvers/index.js";
 import { canGlow } from "../render/surface.js";
-import { lampsOf } from "../simulation/starlight.js";
 
 // refillRocks gives the map its asteroids anew, restring the strings of stars that follow the orbits of one law; loadChanged tells that the work per step is different now.
-export function createSwitches(state, { restartDrift, refillRocks, restring, loadChanged }) {
+export function createSwitches(state, { restartDrift, refillRocks, restring, loadChanged, zoneSeen }) {
   return {
     onToggleZone() {
       state.ui.zone = !state.ui.zone;
       if (!state.ui.zone) return;
-      state.ui.hint = lampsOf(state.simulation.bodies).some((lamp) => lamp.inner)
-        ? "Green: water could be liquid on a planet like Earth. Drag a planet in or out."
-        : "Nothing here shines like a star, so there is no habitable zone.";
+      const { state: seen, from } = zoneSeen();
+      state.ui.hint = {
+        none: "Nothing here shines like a star, so there is no habitable zone.",
+        seen: "Green: water could be liquid on a planet like Earth. Drag a planet in or out.",
+        covered: "In this wide view the green zone is too small to see. Zoom in on the star.",
+        outside: `The green zone is outside this picture. It begins ${from >= 1000 ? Math.round(from).toLocaleString("en-US") : Number(from?.toPrecision(2))} AU from the brightest star.`
+      }[seen];
     },
     onToggleSizes() {
       state.ui.sizes = !state.ui.sizes;

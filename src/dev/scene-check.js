@@ -10,6 +10,7 @@ import {
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { REACH, sizeOf } from "../render/nebula-glow.js";
 import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
+import { zoneSeen } from "../render/zone.js";
 import { lampsOf, lightAt, tailOf, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
 import { paceOf } from "../simulation/pace.js";
 import { RETIRED, SCENES } from "../simulation/scenes.js";
@@ -137,6 +138,11 @@ const k16Mean = balanceTemperature(k16Light.reduce((sum, flux) => sum + flux, 0)
 check("Kepler-16 b: about 190 K from its two suns on average, as published", Math.abs(k16Mean - 189.8) < 8, `${k16Mean.toFixed(0)} K, ${planet.temperature.toFixed(0)} K with its own heat, ${placeOf(k16.at("planet"))}`);
 const [zoneIn, zoneOut] = zoneOf(home.lamps[0], 1);
 check("zone of the Sun: 0.95 to 1.68 AU", Math.abs(zoneIn - 0.95) < 0.02 && Math.abs(zoneOut - 1.676) < 0.03, `${zoneIn.toFixed(3)} to ${zoneOut.toFixed(3)}`);
+const seenIn = (id, zoom) => {
+  const { bodies, au } = scene(id);
+  return zoneSeen(bodies, au, { center: { x: 0, y: 0 }, zoom }, { width: 430, height: 330 }, 1, () => 19).state;
+};
+check("the hint knows whether green can be seen", [["inner-planets", 70], ["solar-system", 20], ["solar-system", 200], ["triple-star", 70], ["triple-star", 0.3], ["pulsar-planets", 70]].map((view) => seenIn(...view)).join() === "seen,covered,seen,outside,seen,none");
 check("Mercury and Venus too hot, Earth and Mars in the zone", ["Mercury", "Venus", "Earth", "Mars"].map((name) => placeOf(home.at(name))).join() === "hot,hot,zone,zone");
 const tiny = lit("trappist-1");
 // Published for a black planet, 2017: 400, 342, 288, 251, 219, 199 K.

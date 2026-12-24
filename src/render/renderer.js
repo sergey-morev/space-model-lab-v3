@@ -312,5 +312,5 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, ratio);
   }
 
-  return { draw, findBodyAtPoint, resetPresentation: record.reset, trails };
+  return { draw, findBodyAtPoint, radiusOf: bodyScreenRadius, resetPresentation: record.reset, trails };
 }
