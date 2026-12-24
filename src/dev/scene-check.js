@@ -8,6 +8,7 @@ import {
   MAX_BODIES, addBody, decodeBodies, encodeBodies, largestSeparation, makeTwin, moveBody, removeBody, setObject
 } from "../simulation/edit.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
+import { REACH, sizeOf } from "../render/nebula-glow.js";
 import { NEBULAE, ageCenter, speedKmS, storyAt } from "../simulation/nebulae.js";
 import { lampsOf, lightAt, tailOf, placeOf, balanceTemperature, warmPlanets, zoneOf } from "../simulation/starlight.js";
 import { paceOf } from "../simulation/pace.js";
@@ -174,6 +175,12 @@ check("nebulae grow all the time, the Pillars shrink, and all have a story", Obj
 check("Orion: 13 km/s today, and the wind needs 80,000 to 100,000 years", Math.abs(speedKmS("orion", NEBULAE.orion.today) - 13) < 0.01 && NEBULAE.orion.today > 8e4 && NEBULAE.orion.today < 1e5, NEBULAE.orion.today.toFixed(0));
 check("Tarantula: its age fits the 1.5 (+0.3, -0.7) million years of its cluster", Math.abs(speedKmS("tarantula", NEBULAE.tarantula.today) - 50) < 0.01 && NEBULAE.tarantula.today > 0.8e6 && NEBULAE.tarantula.today < 1.8e6, `${(NEBULAE.tarantula.today / 1e6).toFixed(2)} million years`);
 check("Pillars: gone in about 3 million years", Math.abs(NEBULAE.pillars.end / 3e6 - 1) < 0.1 && NEBULAE.pillars.radius(NEBULAE.pillars.end) === 0, (NEBULAE.pillars.end / 1e6).toFixed(2));
+const drawn = Object.entries(NEBULAE).flatMap(([kind, { radius, end, shrinks }]) => [0, 0.1, 0.4, 0.8, 1].map((part) => {
+  const { unit, light, left } = sizeOf(kind, part * end, 30);
+  const true_ = shrinks ? unit * left : unit; // pillars sink in front of a sky that stays
+  return Math.abs(true_ - 30 * radius(part * end)) < 1e-9 && light >= 0 && light <= 1.2 && left >= 0 && left <= 1;
+}));
+check("with Beauty on, every nebula is as large as its formula says, at any age", Object.keys(NEBULAE).join() === Object.keys(REACH).toSorted((a, b) => Object.keys(NEBULAE).indexOf(a) - Object.keys(NEBULAE).indexOf(b)).join() && drawn.every(Boolean));
 check("living stars in a nebula stay as they are", ageCenter(scene("orion").bodies, 1e5) === scene("orion").bodies);
 const aged = ageCenter(scene("crab").bodies, 972)[0];
 check("the Crab pulsar is as old as its cloud", /97\d years old|970 years old/.test(describe(aged.object).ageText), describe(aged.object).ageText);

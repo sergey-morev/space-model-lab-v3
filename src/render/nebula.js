@@ -112,13 +112,14 @@ function painting(kind) {
 }
 
 // center: canvas point of the middle; zoom: pixels per light-year.
-export function drawNebula(context, kind, years, center, zoom) {
+// onlyFlash: the cloud itself has been drawn by the graphics card.
+export function drawNebula(context, kind, years, center, zoom, onlyFlash = false) {
   const { radius, light, flash, today } = NEBULAE[kind];
   const pixels = radius(years) * zoom;
   const size = SIZE * pixels / UNIT[kind];
   context.save();
   context.globalAlpha = Math.min(1, 1.15 * light(years) / light(today)) * Math.min(1, years / (0.02 * today));
-  if (size > 1) context.drawImage(painting(kind), center.x - size / 2, center.y - size / 2, size, size);
+  if (size > 1 && !onlyFlash) context.drawImage(painting(kind), center.x - size / 2, center.y - size / 2, size, size);
   const burst = flash ? Math.exp(-years / flash) : 0;
   if (burst > 0.02) {
     context.globalCompositeOperation = "lighter";

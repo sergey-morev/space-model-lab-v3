@@ -44,7 +44,7 @@ export const EXCEPTIONS = Object.freeze({
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // Stars, planets, all other bodies and torn-off gas drawn by the graphics card, with light from the stars of the map.
-  beauty: (scene) => (scene?.nebula ? "the cloud is the picture" : scene?.lens ? "the glow of a star would cover the bent picture behind it" : scene?.galaxies || scene?.clusters ? "no single stars or planets on this map" : scene?.waves ? "a map of a few hundred kilometers, far too small for a star or a planet, and glowing discs would cover the waves" : null),
+  beauty: (scene) => (scene?.lens ? "the glow of a star would cover the bent picture behind it" : scene?.galaxies || scene?.clusters ? "no single stars or planets on this map" : scene?.waves ? "a map of a few hundred kilometers, far too small for a star or a planet, and glowing discs would cover the waves" : null),
   // What is already on the map stays there after an edit and goes out by itself: gas, stars, waves, trails.
   // The light curve of a lens and the stopwatch start anew everywhere: they are measurements of one experiment.
   staying: (scene) => (scene?.still ? "nothing moves, so nothing is left behind" : scene?.nebula ? "the cloud follows from its age alone, and no bodies are added" : null),

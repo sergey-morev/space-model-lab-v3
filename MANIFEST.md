@@ -245,6 +245,7 @@ Simulation
 * src/simulation/starlight.js - planet temperatures and the habitable zone authorized by D-v3-048.
 * src/render/zone.js - drawing of the habitable zone authorized by D-v3-048.
 * src/simulation/nebulae.js - growing nebulae and their stories authorized by D-v3-047.
+* src/render/nebula-glow.js - the five nebulae drawn by the graphics card, authorized by D-v3-087.
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.

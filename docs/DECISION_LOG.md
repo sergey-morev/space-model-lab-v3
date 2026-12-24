@@ -2776,6 +2776,28 @@ Boundaries:
 
 ---
 
+D-v3-087 - Nebulae that glow
+
+Status: accepted by the owner after trial pictures
+Date: 2026-12-24
+
+Context:
+Beauty was left out in the five nebulae. They were flat paintings that never moved, and the star in the middle covered their brightest part.
+
+Decision:
+* Beauty works in Crab, Ring, Orion, Pillars and Tarantula. The exception in the rule book is gone.
+* Size, brightness, age and the shrinking of the pillars come from the same formulas as before. The drawing changes none of them.
+* The Crab is three shells of threads, seen through from front to back. The Ring has knots and faint arcs. Orion, the pillars and the Tarantula are lit from the side of their star.
+* With Beauty on the star in the middle is drawn half as large, so that it does not hide the cloud.
+* The sky behind the pillars is drawn with half as many pixels each way: it is soft, and the whole map is covered by it.
+
+Boundaries:
+* Threads, swirls, knots, small stars and the slow shimmer are invented, and the page says so. Colors roughly follow the known pictures, which are themselves made of chosen filters.
+* The rings that leave the Crab pulsar are real in kind, but here far too fast and too many. The field guide says so.
+* With Beauty off the picture is the same as before.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2866,3 +2888,4 @@ Accepted:
 * D-v3-084 - Stones instead of dots in the asteroid belt
 * D-v3-085 - Gas around young and dead stars
 * D-v3-086 - Objects that move and glow
+* D-v3-087 - Nebulae that glow

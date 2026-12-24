@@ -8,7 +8,7 @@ import { body } from "./real-systems.js";
 // Years are counted as seen from Earth, when the light arrives.
 const NOW = 2026;
 const LIGHT_KM_S = 299792.458;
-const NOTE = "One unit is one light-year. The cloud is a drawing: its size and speed follow published values, its threads and small stars are invented.";
+const NOTE = "One unit is one light-year. The cloud is a drawing: its size and speed follow published values, its threads, small stars and slow shimmer are invented.";
 const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
 // Threads of the Crab, traced back at today's speed, meet in about 1140 instead of 1054: they were pushed

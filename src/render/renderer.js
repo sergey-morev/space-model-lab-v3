@@ -12,6 +12,7 @@ import { drawCluster, drawFlare, drawGas, drawLine, drawRipples, drawRocks, draw
 import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
+import { drawNebulaGlow } from "./nebula-glow.js";
 import { createSky } from "./sky.js";
 import { glowsNow } from "./surface.js";
 import { drawZone } from "./zone.js";
@@ -37,11 +38,12 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   let crowded = []; // kinds drawn smaller: galaxies of a cluster and stars of a crowd, because there are many, and black holes before a far sky
   let glowing = null; // the holes drawn with beauty, by id, with the radius of their shadow in pixels
+  let behind = false; // whether a nebula of the graphics card stands behind a star, which would hide the brightest part
   let painted = false; // whether the graphics card draws what can glow in this frame
   let relative = null; // { largest, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
     if (relative) return relativeRadius(body, relative.largest, relative.zoom) * pixelRatio();
-    return Math.max(3, (body.visualRadius ?? 4) * (crowded.includes(body.object?.kind) ? 0.45 : 1)) * pixelRatio();
+    return Math.max(3, (body.visualRadius ?? 4) * (crowded.includes(body.object?.kind) || behind ? 0.45 : 1)) * pixelRatio();
   }
 
   function projectBody(body, camera) {
@@ -228,6 +230,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     painted = state.ui.beauty && state.simulation.beautiful && glowsNow();
+    behind = painted && Boolean(state.simulation.nebula);
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera, state.ui.simple);
       return;
@@ -235,7 +238,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const { nebula, time } = state.simulation;
     if (nebula) {
       const center = worldToScreen({ x: 0, y: 0 }, renderCamera, { width: canvas.width, height: canvas.height });
-      (NEBULAE[nebula].gas ? drawBirthplace : drawNebula)(context, nebula, time * NEBULAE[nebula].yearsPerUnit, center, camera.zoom);
+      const years = time * NEBULAE[nebula].yearsPerUnit;
+      const glow = (front) => drawNebulaGlow(context, nebula, years, center, camera.zoom, { time: glyphTime(), simple: state.ui.simple, front });
+      if (painted) glow(false);
+      (NEBULAE[nebula].gas ? drawBirthplace : drawNebula)(context, nebula, years, center, camera.zoom, painted);
+      if (painted && NEBULAE[nebula].shrinks) glow(true); // its dust stands in front of the stars
     }
     if (state.ui.zone && state.simulation.lightAu) {
       drawZone(context, state.simulation.bodies, state.simulation.lightAu, renderCamera, { width: canvas.width, height: canvas.height }, ratio);

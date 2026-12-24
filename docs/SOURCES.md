@@ -136,6 +136,9 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Tarantula, speed | The halo grows at about 50 km/s | [Redman et al., High speed outflows driven by the 30 Doradus starburst](https://arxiv.org/abs/astro-ph/0308213), 2003 | Search extract, which cites older work |
 | Cluster R136 | 1.5 (+0.3, -0.7) million years old | [Crowther et al., The R136 star cluster dissected with Hubble Space Telescope/STIS](https://arxiv.org/abs/1603.04994), 2016 | Search extract or abstract |
 | Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Search extract |
+| Waves around the Crab pulsar | New arcs of light peel off about once a year | [Schweizer et al., The northwestern wisps in the Crab Nebula](https://arxiv.org/abs/1301.1321), 2013 | Search extract or abstract |
+| Knots, spikes and arcs of the Ring | Some 20,000 dense knots, spikes away from the star, about ten faint arcs | [Wesson et al., JWST observations of the Ring Nebula I](https://arxiv.org/abs/2308.09027), 2023 | Search extract or abstract |
+| The Orion Bar | Ridges, waves and globules at the lit edge of the cloud | [Habart et al., PDRs4All II](https://arxiv.org/abs/2308.16732), 2023 | Search extract or abstract |
 
 ## Telescopes
 
@@ -313,6 +316,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Gas around young and dead stars | Threads, knots, swirls and size of the drawing; gas of a supernova fades within 21,000 years like that of a light star | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | How fast bodies turn on the screen | A turn of Earth takes 14 seconds, ten times longer looks 1.6 times slower; one lean of the axis for nearly all; one surface speed for each class of stars, heavy ones from 1.3 Suns; giants swell by 3.5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Compact stars, asteroids, brown dwarfs and the Objects tab with Beauty on | Craters, clouds, spots, beams, field lines and sizes in the cells | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| The nebulae with Beauty on | Threads, swirls, knots, small stars, colors, shimmer, the speed of the rings around the pulsar; the star in the middle half as large | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
