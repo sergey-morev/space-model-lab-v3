@@ -71,6 +71,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 
 * renderer.js draws one frame in order and draws the bodies. trails.js keeps the lines behind bodies, which are never part of the simulation.
 * backdrop.js: the sky behind the map. effects.js: waves, gas, stars and asteroids. labels.js: names, arrows at the edge, center of mass.
+* surface.js: the one drawing surface of the graphics card. beauty.js draws black holes with it, bodies-glow.js stars, planets and comets, each kind of object once for the whole lab. Without WebGL, or with Beauty off, the plain drawing is used.
 * The other files draw one thing each: glyphs, nebulae, gas, sky behind a lens, zone, moons, belt chart. proportions.js decides how large bodies look.
 * camera.js projects between world and screen.
 
@@ -89,7 +90,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 * src/app/lives.js: playing the life of an object.
 * src/app/news.js: the line that says what has just happened.
 * src/app/switches.js: switches of the toolbar for zone, sizes, moons, asteroids and gravity.
-* src/app/smoothness.js: watches the frames while Beauty is on, and turns it off on a device that is too slow.
+* src/app/smoothness.js: watches the frames while Beauty is on. On a slow device it asks for less detail first, and turns Beauty off if that is not enough.
 * src/app/measuring.js: the Measure panel: stopwatch, a body at a chosen distance, an exact mass.
 * src/app/speedometer.js: how many frames the device manages, and how much work each one is.
 * src/app/speed-series.js: the speed test of six cases in a row.

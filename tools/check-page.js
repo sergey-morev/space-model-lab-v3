@@ -316,8 +316,15 @@ async function checkControls(browser, screen, name, folder) {
     const beauty = () => page.run(() => document.getElementById("toggle-beauty").getAttribute("aria-pressed"));
     await page.run(() => window.pump(200, 1000 / 30));
     if (await beauty() !== "true") failed.push("Beauty turns itself off at 30 frames per second");
+    await page.run(() => window.pump(100, 60));
+    if (await beauty() !== "true" || !await page.run(() => document.getElementById("scene-hint").textContent.includes("less detail"))) failed.push("a slow device does not get the simple drawing first");
     await page.run(() => window.pump(200, 60));
     if (await beauty() !== "false") failed.push("Beauty stays on although the device is too slow");
+    await open("comets");
+    const facts = () => page.run(() => [...document.querySelectorAll("footer *[id], dd")].map((item) => item.textContent).join("|"));
+    const plain = await facts();
+    await press("toggle-beauty", "picture");
+    if (await facts() !== plain) failed.push("Beauty changes numbers of the page");
 
     await open("figure-eight");
     const bodies = await count();
@@ -420,7 +427,6 @@ async function checkPlain(browser) {
     const { getContext } = HTMLCanvasElement.prototype;
     HTMLCanvasElement.prototype.getContext = function plainOnly(kind, ...rest) { return kind === "2d" ? getContext.call(this, kind, ...rest) : null; };
   });
-  await page.run(() => document.getElementById("scene-feeding").click());
   await page.pump(5);
   const [pressed, hint] = await page.run(() => [document.getElementById("toggle-beauty").getAttribute("aria-pressed"), document.getElementById("scene-hint").textContent]);
   check("Without WebGL the plain drawing is used, and the page says so", pressed === "false" && hint.includes("plain drawing") && !page.errors.length, [pressed, hint, ...page.errors].join("; "));

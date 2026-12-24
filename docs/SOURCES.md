@@ -303,6 +303,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Ages of galaxies | Typical ages of their stars, chosen for the colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Moon | Can be added, but has no orbit of its own: too close to Earth for the scales here | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Colors of the planets | Drawn by hand after photographs | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Stars, planets and comets with Beauty on | Surfaces, clouds, flames and the grains of tails are invented; a comet at its most active has a tail of 175 pixels; colors of stars are deeper than real ones | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Licenses
 

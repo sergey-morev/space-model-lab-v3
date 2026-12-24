@@ -1,8 +1,8 @@
 import { worldToScreen } from "./camera.js";
 import { drawGlyph, reachOf } from "./glyphs.js";
 import { drawBeltChart } from "./belt-chart.js";
-import { SHADOW, drawBeauty, glowsNow, isHole, unitOf } from "./beauty.js";
-import { drawBodies } from "./bodies-glow.js";
+import { SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
+import { drawBodies, glows } from "./bodies-glow.js";
 import { drawMoons } from "./moons-view.js";
 import { growth, largestOf, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
@@ -11,6 +11,7 @@ import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
 import { createSky } from "./sky.js";
+import { glowsNow } from "./surface.js";
 import { drawZone } from "./zone.js";
 import { timePerTick } from "../simulation/clock.js";
 import { recordTrails } from "./trails.js";
@@ -34,7 +35,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   let crowded = []; // kinds drawn smaller: galaxies of a cluster and stars of a crowd, because there are many, and black holes before a far sky
   let glowing = null; // the holes drawn with beauty, by id, with the radius of their shadow in pixels
-  let painted = new Set(); // bodies the graphics card has drawn already, by id
+  let painted = false; // whether the graphics card has drawn stars, planets and comets already
   let relative = null; // { largest, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
     if (relative) return relativeRadius(body, relative.largest, relative.zoom) * pixelRatio();
@@ -54,7 +55,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.lineJoin = "round";
 
     for (const { points, color, hole } of trails.values()) {
-      if (points.length < 2 || (hole && state.ui.beauty && state.simulation.beautiful)) continue;
+      if (points.length < 2 || (hole && state.ui.beauty && state.simulation.grainy)) continue;
 
       const ratio = pixelRatio();
       context.strokeStyle = color;
@@ -137,7 +138,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     context.arc(screen.x, screen.y, haloRadius, 0, Math.PI * 2);
     context.globalAlpha = selected ? 0.42 : central ? 0.34 : 0.2;
     context.fillStyle = glow;
-    if (reachOf(body.glyph) === 1 && !painted.has(body.id)) context.fill(); // a disc brings its own light
+    if (reachOf(body.glyph) === 1 && !(painted && glows(body))) context.fill(); // a disc brings its own light
 
     context.globalCompositeOperation = "source-over";
     if (selected) {
@@ -150,7 +151,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
 
     context.restore();
-    if (glowing?.has(body.id) || painted.has(body.id)) return;
+    if (glowing?.has(body.id) || (painted && glows(body))) return;
     drawGlyph(context, camera.cores && body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
       x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
     });
@@ -235,7 +236,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const { barycenter } = state.diagnostics.current;
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
-    const beauty = state.ui.beauty && state.simulation.beautiful && glowsNow();
+    painted = state.ui.beauty && state.simulation.beautiful && glowsNow();
+    const beauty = painted && state.simulation.grainy; // the disc of a black hole
     glowing = null;
     drawTrails(state, renderCamera);
     if (!picture) drawStopwatchMark(state.simulation, camera, ratio);
@@ -246,7 +248,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.rocks) drawRocks(context, state.simulation.rocks, renderCamera, ratio, ahead);
     if (beauty) {
       const holes = state.simulation.bodies.filter(isHole).map((body) => ({ body, radius: bodyScreenRadius(body) }));
-      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
+      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
       glowing = new Map(holes.map(({ body, radius }) => [body.id, SHADOW * unitOf(radius, state.simulation.tides?.config.inner ?? 0, camera.zoom)]));
     } else if (state.simulation.tides) {
       drawGas(context, state.simulation.tides, renderCamera, ratio, ahead);
@@ -260,9 +262,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         screenOf: (body) => projectBody(body, camera), radiusOf: bodyScreenRadius, reachOf, ratio, zoom: camera.zoom / ratio, growth: growth(camera.zoom / ratio), selected: state.ui.selectedBodyId
       });
     }
-    painted = state.ui.beauty && !state.simulation.lens && glowsNow() ? drawBodies(context, state.simulation.bodies, renderCamera, {
-      ratio, time: glyphTime(), radiusOf: bodyScreenRadius, glyphOf: (body) => body.glyph ?? (body.mass >= 0.1 ? "star" : "rocky")
-    }) : new Set();
+    if (painted) drawBodies(context, state.simulation.bodies, renderCamera, { ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);
     }

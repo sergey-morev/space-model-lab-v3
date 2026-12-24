@@ -2671,6 +2671,28 @@ Boundaries:
 
 ---
 
+D-v3-082 - Stars, planets and comets drawn by the graphics card
+
+Status: accepted by the owner as a task; the look is judged with the pull request
+Date: 2026-12-24
+
+Context:
+The owner liked the glowing black hole of Torn apart (D-v3-077) and asked for comets, stars and planets in the same style, in every scene.
+
+Decision:
+* With Beauty on, the graphics card draws stars, planets and comets. Each kind of object is drawn by one piece of code for the whole lab, src/render/bodies-glow.js, never per scene.
+* All drawing by the graphics card shares one surface, src/render/surface.js, because browsers allow only a few.
+* Taken from the simulation: the color of a body, the side it is lit from, how active a comet is, and the directions of its two tails. Everything else is drawn: surfaces, clouds, flames, rays, the grains of the tails and their length. Colors of stars are deeper than real ones; the Sun is nearly white. The page says so in the hint of the button and among the facts about comets.
+* A slow device first gets the same picture with half as many pixels each way, fewer grains and no patterns, and the plain drawing only if that is not enough. The speed test is not watched, because it loads the device on purpose.
+* The rule "beauty" now covers all scenes with stars, planets or comets, with a written reason for each exception. The disc of grains around black holes has a rule of its own, "grains", and stays in one scene.
+
+Boundaries:
+* Physics, numbers, sizes and places are the same. With Beauty off the picture is the one from before.
+* Black holes in other scenes, neutron stars, gas, asteroids, moons drawn on known orbits, nebulae, galaxies and the Objects tab keep their drawing.
+* Nothing is copied from other projects.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2756,3 +2778,4 @@ Accepted:
 * D-v3-079 - Events open faster
 * D-v3-080 - Tidying up after the second revision
 * D-v3-081 - An interrupted speed test leaves nothing behind
+* D-v3-082 - Stars, planets and comets drawn by the graphics card

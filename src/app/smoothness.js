@@ -1,5 +1,5 @@
-// Watches whether the page keeps up while the graphics card draws beauty, and goes back to the plain drawing if it does not.
-import { canGlow } from "../render/beauty.js";
+// Watches whether the page keeps up while the graphics card draws beauty, draws it simpler if it does not, and goes back to the plain drawing if that is not enough.
+import { canGlow } from "../render/surface.js";
 
 const SLOW_MS = 45; // under about 22 frames per second. A phone that saves power shows 30, which is fine.
 const PAUSE_MS = 500; // longer waits come from a hidden tab, not from slow drawing
@@ -17,14 +17,17 @@ export function createSmoothness(state) {
     }
     if (!canGlow()) {
       state.ui.beauty = false;
-      state.ui.hint = "This browser cannot draw the glowing disc, so here is the plain drawing.";
+      state.ui.hint = "This browser cannot draw what glows, so here is the plain drawing.";
       return;
     }
     if (wait <= 0 || wait > PAUSE_MS) return;
     seen += 1;
     if (wait > SLOW_MS) slow += 1;
     if (seen < WATCHED) return;
-    if (slow > 0.7 * WATCHED) {
+    if (slow > 0.7 * WATCHED && !state.ui.simple) {
+      state.ui.simple = true;
+      state.ui.hint = "This device is slow, so what glows is drawn with less detail.";
+    } else if (slow > 0.7 * WATCHED) {
       state.ui.beauty = false;
       state.ui.hint = "This device is too slow for the beautiful drawing, so the plain one is back. The button Beauty turns it on again.";
     }
