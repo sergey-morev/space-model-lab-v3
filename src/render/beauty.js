@@ -137,7 +137,7 @@ void main() {
   color = vec4(light * exp(-3.0 * far) * (1.0 - far), 1.0);
 }`;
 
-function build(gl, vertex, fragment) {
+export function build(gl, vertex, fragment) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -161,7 +161,7 @@ function build(gl, vertex, fragment) {
   };
 }
 
-const rgb = (color) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
+export const rgb = (color) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
 
 // One drawing surface for the page: browsers allow only a few.
 let shared;
