@@ -411,6 +411,8 @@ async function checkControls(browser, screen, name, folder) {
     await open("crab");
     await set("nebula-years", 0.3, "picture");
     await press("nebula-today", "picture");
+    await press("toggle-beauty", "picture");
+    await press("toggle-beauty", "picture");
     await open("merger");
     await press("wave-sound");
 

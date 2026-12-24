@@ -6,7 +6,7 @@ import { PATTERNS } from "./bodies-glow.js";
 import { build, register, surfaceFor } from "./surface.js";
 
 // How far each drawing reaches, in radii of the nebula.
-const REACH = { crab: 1.12, ring: 2.1, orion: 1.7, tarantula: 1.6, pillars: 2.2 };
+export const REACH = { crab: 1.12, ring: 2.1, orion: 1.7, tarantula: 1.6, pillars: 2.2 };
 
 const WHOLE = `#version 300 es
 precision highp float;
@@ -95,7 +95,7 @@ void main() {
       sum += tint * thread * limb * (side > 0 ? 1.25 : 0.7) * (1.0 - 0.18 * float(shell)) * (1.0 - smoothstep(0.93, 1.0, r));
     }
   }
-  // Around the pulsar: rings of light that run outwards, and a jet. Telescopes see them move within weeks.
+  // Around the pulsar: rings of light that run outwards, and a jet. In the sky a new wave leaves about once a year.
   vec2 near = turned(at, -0.9);
   float oval = length(vec2(near.x, near.y / 0.42));
   float waves = pow(0.5 + 0.5 * sin(95.0 * oval - 1.3 * time + 2.0 * noise(vec3(9.0 * near, 1.0))), 3.0);
@@ -150,13 +150,13 @@ float wall(vec2 p) {
 }
 void main() {
   float d = length(at);
-  if (d > 1.68) discard;
+  if (d > 1.6) discard;
   vec2 home = at / max(d, 1e-3);
   float high = wall(at);
   float slope = (high - wall(at - 0.055 * home)) / 0.055; // rising away from the star: turned to its light
   float lit = clamp(0.62 + 0.24 * slope, 0.12, 1.5);
   float wide = d * (1.0 + 0.2 * at.x * step(0.0, at.x)) + 0.75 * (0.5 - high);
-  float edge = (1.0 - smoothstep(0.72, 1.3, wide)) * (1.0 - smoothstep(1.15, 1.66, d));
+  float edge = (1.0 - smoothstep(0.72, 1.3, wide)) * (1.0 - smoothstep(0.95, 1.5, d));
   float near = exp(-pow(d / 0.5, 2.0));
   float rim = exp(-pow((wide - 0.86) / 0.10, 2.0));
   float inward = -0.55 * at.x - 0.83 * at.y;
@@ -174,7 +174,7 @@ void main() {
   sum += vec3(0.75, 0.9, 1.0) * 0.55 * exp(-pow(d / 0.10, 2.0));
   float dust = smoothstep(0.48, 0.66, swirls(2.9 * at + 31.0, fine(5))) * (1.0 - near);
   sum *= (1.0 - 0.86 * bay * (1.0 - 0.7 * exp(-pow(d / 0.16, 2.0)))) * (1.0 - 0.6 * dust);
-  sum += vec3(0.5, 0.2, 0.12) * bay * (1.0 - bay) * lit * 0.5; // its edge glows
+  sum += vec3(0.5, 0.2, 0.12) * bay * (1.0 - bay) * lit * 0.5 * edge; // its edge glows
   show(1.75 * sum, 0.8 * edge);
 }`,
   // Threads like the legs of a spider around a cavity that the young cluster has blown.
@@ -218,55 +218,55 @@ float joined(float a, float b) { float h = max(0.35 - abs(a - b), 0.0) / 0.35; r
 // How deep a point lies inside the dust: below 0 outside.
 float solid(vec2 p) {
   float y = (0.5 - p.y) / max(left, 1e-3); // 0 at the base, 1 at the highest tip
+  float hill = 0.47 - 0.13 * (swirls(vec2(2.2 * p.x + 5.0, 1.0), 4) - 0.5) - 0.06 * exp(-pow((p.x + 0.2) / 0.4, 2.0));
+  float ground = 6.0 * (p.y - hill);
+  if (y > 1.25 || (abs(p.x) > 0.75 && ground < -1.5)) return -3.0; // open sky, nothing to work out
   float bend = swirls(vec2(2.1 * p.x + 3.0, 2.6 * y), 2) - 0.5;
   float rough = swirls(vec2(8.0 * p.x + 5.0 * y + 8.0, 7.0 * y - 3.0 * p.x + 4.0) + bend, fine(6)) - 0.5;
   const vec4 towers[4] = vec4[4](vec4(-0.31, 0.135, 0.10, 0.97), vec4(0.06, 0.092, 0.15, 0.70), vec4(0.33, 0.075, 0.12, 0.47), vec4(-0.15, 0.05, 0.02, 0.30));
   float inside = -3.0;
   for (int i = 0; i < 4; i++) {
-    vec4 tower = towers[i];
+    vec4 tower = towers[i]; // where, half as wide, how it leans, how high
     float down = 1.0 - y / tower.w; // 0 at its tip, 1 at the base
-    if (left <= 0.0) continue;
+    float center = tower.x + tower.z * (0.5 - down) + 0.16 * bend;
+    if (left <= 0.0 || down < -0.4 || abs(p.x - center) > 4.0 * tower.y) continue;
     float lumps = 0.5 + 0.75 * flatNoise(vec2(19.0 * tower.x + 7.0, 5.0 * y)) + 0.45 * flatNoise(vec2(11.0 * tower.x + 2.0, 13.0 * y));
     float wide = tower.y * (0.42 + 1.0 * pow(max(down, 0.0), 1.5)) * lumps * min(1.0, sqrt(max(down, 0.0) * 14.0)) + min(0.0, down) * tower.w * left;
-    float center = tower.x + tower.z * (0.5 - down) + 0.16 * bend;
     inside = joined(inside, (wide + 0.25 * tower.y - sqrt(pow(p.x - center + 0.15 * rough, 2.0) + 0.0625 * tower.y * tower.y)) / tower.y);
   }
-  float hill = 0.47 - 0.13 * (swirls(vec2(2.2 * p.x + 5.0, 1.0), 4) - 0.5) - 0.06 * exp(-pow((p.x + 0.2) / 0.4, 2.0));
-  return joined(inside, 6.0 * (p.y - hill) + 1.1 * rough);
+  return joined(inside, ground + 1.1 * rough);
 }
-void main() {
-  if (length(at) > 2.2) discard;
-  float deep = solid(at);
-  float outside = 1.0 - smoothstep(-0.03, 0.14, deep);
-  if (front > 0.5 && outside >= 1.0) discard;
-  vec2 toStar = normalize(STAR - at);
-  vec2 bent = at + 0.35 * vec2(swirls(1.3 * at + 2.0, 3), swirls(1.3 * at + 12.0, 3));
-  float mist = swirls(1.5 * bent + 4.0 + 0.004 * time, fine(5));
+vec3 glowing(float deep, float outside, float mist, vec2 bent, vec2 toStar) {
   float threads = ridges(1.9 * bent + 7.0, fine(5));
   float glow = exp(-1.1 * length(at - STAR));
   vec3 sky = mix(vec3(0.03, 0.13, 0.24), vec3(0.14, 0.46, 0.55), smoothstep(0.3, 0.7, mist)) * (0.45 + 0.8 * threads);
   sky += vec3(0.42, 0.62, 0.66) * glow * (0.25 + 0.5 * mist);
   sky = mix(sky, vec3(0.62, 0.36, 0.17) * (0.5 + 0.8 * threads), 0.7 * smoothstep(0.0, 0.75, at.y + 0.5 * (mist - 0.5)));
   // Gas boils off the edges that face the star.
-  float ahead = solid(at - 0.035 * toStar);
-  float steam = smoothstep(-0.55, 0.05, max(deep, ahead)) * outside;
-  float streams = ridges(vec2(dot(at, vec2(-toStar.y, toStar.x)) * 16.0, dot(at, toStar) * 3.0 - 0.05 * time), fine(3));
-  sky += vec3(0.36, 0.62, 0.66) * steam * (0.18 + 0.7 * streams);
-  float edge = 1.0 - smoothstep(1.35, 2.15, length(at * vec2(1.0, 1.15)) + 0.7 * (mist - 0.5));
-  if (front < 0.5) {
-    show(1.5 * sky * edge, 0.75 * edge);
-  } else {
-    float back = clamp(deep, 0.0, 1.0);
-    float grain = ridges(vec2(5.0 * at.x, 2.4 * at.y) + 2.4 * bent, fine(6));
-    float relief = (ridges(vec2(5.0 * at.x, 3.4 * at.y) + 1.6 * bent, 4) - ridges(vec2(5.0 * (at.x + 0.03 * toStar.x), 3.4 * (at.y + 0.03 * toStar.y)) + 1.6 * bent, 4)) / 0.03;
-    float facing = clamp((deep - solid(at + 0.02 * toStar)) / 0.02 * 0.09, -0.5, 1.2); // the side turned to the star
-    float lamp = clamp(0.30 + 0.035 * relief + 0.65 * facing, 0.05, 1.4);
-    vec3 dust = mix(vec3(0.10, 0.045, 0.035), vec3(0.78, 0.40, 0.19), lamp * (0.25 + 0.9 * grain)) * (0.45 + 0.8 * lamp) * (0.6 + 0.4 * exp(-1.5 * max(0.0, at.y)));
-    float rim = exp(-pow(back / 0.13, 2.0)) * clamp(0.35 + 1.1 * facing, 0.0, 1.4);
-    dust += vec3(1.0, 0.72, 0.42) * 0.85 * rim;
-    float cover = (1.0 - outside) * edge;
-    color = vec4(1.0 - exp(-1.5 * dust), 1.0) * cover;
-  }
+  float steam = smoothstep(-0.55, 0.05, max(deep, solid(at - 0.035 * toStar))) * outside;
+  if (steam > 0.0) sky += vec3(0.36, 0.62, 0.66) * steam * (0.18 + 0.7 * ridges(vec2(dot(at, vec2(-toStar.y, toStar.x)) * 16.0, dot(at, toStar) * 3.0 - 0.05 * time), fine(3)));
+  return sky;
+}
+vec3 dusty(float deep, vec2 bent, vec2 toStar) {
+  float grain = ridges(vec2(5.0 * at.x, 2.4 * at.y) + 2.4 * bent, fine(6));
+  float relief = (ridges(vec2(5.0 * at.x, 3.4 * at.y) + 1.6 * bent, 4) - ridges(vec2(5.0 * (at.x + 0.03 * toStar.x), 3.4 * (at.y + 0.03 * toStar.y)) + 1.6 * bent, 4)) / 0.03;
+  float facing = clamp((deep - solid(at + 0.02 * toStar)) / 0.02 * 0.09, -0.5, 1.2); // the side turned to the star
+  float lamp = clamp(0.30 + 0.035 * relief + 0.65 * facing, 0.05, 1.4);
+  vec3 dust = mix(vec3(0.10, 0.045, 0.035), vec3(0.78, 0.40, 0.19), lamp * (0.25 + 0.9 * grain)) * (0.45 + 0.8 * lamp) * (0.6 + 0.4 * exp(-1.5 * max(0.0, at.y)));
+  return dust + vec3(1.0, 0.72, 0.42) * 0.85 * exp(-pow(max(deep, 0.0) / 0.13, 2.0)) * clamp(0.35 + 1.1 * facing, 0.0, 1.4); // lit edge
+}
+void main() {
+  float d = length(at * vec2(1.0, 1.15));
+  if (d > 2.5) discard;
+  float deep = solid(at);
+  float outside = 1.0 - smoothstep(-0.03, 0.14, deep);
+  if (front > 0.5 ? outside >= 1.0 : outside <= 0.0) discard;
+  vec2 toStar = normalize(STAR - at);
+  vec2 bent = at + 0.35 * vec2(swirls(1.3 * at + 2.0, 3), swirls(1.3 * at + 12.0, 3));
+  float mist = swirls(1.5 * bent + 4.0 + 0.004 * time, fine(5));
+  float edge = 1.0 - smoothstep(1.35, 2.15, d + 0.7 * (mist - 0.5));
+  if (front < 0.5) show(1.5 * glowing(deep, outside, mist, bent, toStar) * edge, 0.75 * edge);
+  else color = vec4(1.0 - exp(-1.5 * dusty(deep, bent, toStar)), 1.0) * (1.0 - outside) * edge;
 }`
 };
 
@@ -275,16 +275,23 @@ register("nebulae", (gl) => ({
   empty: gl.createVertexArray()
 }));
 
+// Everything that follows from the years: pixels for one radius, brightness, and how much of the pillars is left.
+export function sizeOf(kind, years, zoom) {
+  const { radius, light, today, shrinks } = NEBULAE[kind];
+  if (shrinks) return { unit: radius(0) * zoom, light: 1, left: radius(years) / radius(0) };
+  return { unit: radius(years) * zoom, light: Math.min(1.2, light(years) / light(today)) * Math.min(1, years / (0.02 * today)), left: 1 };
+}
+
 // front: only the dust in front of the stars, for the pillars. center: canvas point of the middle; zoom: pixels per light-year; light: from 0 to 1, or a little more.
 export function drawNebulaGlow(context, kind, years, center, zoom, { time, simple = false, front = false }) {
-  const { radius, light, today, shrinks, flash } = NEBULAE[kind];
-  const unit = radius(shrinks ? 0 : years) * zoom;
+  const { unit, light, left } = sizeOf(kind, years, zoom);
   if (unit < 1) return;
-  const { gl, size, show, tools } = surfaceFor(context.canvas, "nebulae", { cover: 0, simple });
+  const soft = kind === "pillars" && !front; // the sky behind them needs fewer pixels
+  const { gl, size, show, tools } = surfaceFor(context.canvas, "nebulae", { cover: 0, simple: simple || soft });
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   tools.programs[kind].use({
     size: [size.width, size.height], middle: [center.x, center.y], unit, reach: REACH[kind], time, detail: simple ? 0 : 1,
-    light: Math.min(1.2, light(years) / light(today)) * (flash || kind === "ring" ? Math.min(1, years / (0.02 * today)) : 1), left: shrinks ? radius(years) / radius(0) : 1, front: front ? 1 : 0
+    light, left, front: front ? 1 : 0
   });
   gl.bindVertexArray(tools.empty);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
