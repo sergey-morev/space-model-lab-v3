@@ -3271,6 +3271,7 @@ Decision:
 * The list of changes no longer says that gas and light are only drawn: the path of torn-off gas and the bending of light are computed in a simple way. Two limits are added: orbits that turn by themselves with the simple Newton, and bodies that join before they touch.
 * Sentences that went further than their sources are more careful: a very heavy star after a merger, solutions of the full theory, the counts of moons.
 * The release check also compares the addresses in the citation file.
+* After one more look, two of the new sentences were corrected: real orbits turn a little too, and only ordinary bodies keep all their mass when they join.
 
 Boundaries:
 A quick visitor can still lose Earth in the first experiment. The guide says what to do then.

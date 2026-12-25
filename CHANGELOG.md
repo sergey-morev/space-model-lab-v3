@@ -28,7 +28,7 @@ Known limits:
 
 * It is a flat teaching model, not a forecast. Positions do not match any date.
 * Sizes are not to scale. Where torn-off gas goes and how light bends is computed in a simple way. Glow, colors and surfaces are drawn.
-* The distances at which bodies are torn apart or join are chosen for the map. Bodies can join before they would touch, and always keep all their mass.
-* With the simple Newton, orbits slowly turn by themselves, which real ones do not. For exact orbits choose Newton, precise.
+* The distances at which bodies are torn apart or join are chosen for the map. Ordinary bodies can join before they would touch, and keep all their mass.
+* With the simple Newton, orbits slowly turn by themselves, far more than real ones do. Newton, precise reduces this.
 * Einstein's correction is only the first one. It switches itself off in very strong gravity.
 * Many papers were read as abstracts or extracts, not in full. The list of sources says which.
