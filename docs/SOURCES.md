@@ -361,7 +361,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Passing star | Invented red dwarf of 0.6 Suns | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Moons as a drawing | Distances squeezed by a logarithm, places of small moons, a clock of their own: at most half a day per second at speed 10, changing with the root of the speed | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | What goes out by itself | How long gas and stars glow on after their body is gone or the map is full, 0.4 and 1 units of time; their number | None: chosen for the sandbox | Stated in the sandbox or its documents |
-| Sizes in proportion | Drawn width follows the cube root of the real one | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Sizes in proportion | Drawn width follows the cube root of the real one; black holes, neutron stars and gas close to them are drawn larger than that | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Rosette | An invented star of 1 Sun, 15 AU from the black hole of our Galaxy on average, eccentricity 0.7; 192 faint stars on four orbits of 8 to 18 AU, eccentricity 0.55 | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Limit of Einstein's correction | Not used where gravity or squared speed exceeds 0.1 in units of light | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | New nebulae | Threads, colors and small stars; the Pillars sink evenly; bubbles grow by the law of a steady wind | None: chosen for the sandbox | Stated in the sandbox or its documents |

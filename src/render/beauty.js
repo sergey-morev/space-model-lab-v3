@@ -146,6 +146,7 @@ register("holes", (gl) => {
   return { ...made, pieces: listOf(gl, [4, 4, 3]) };
 });
 
+const SPREAD = 0.4; // the least brightness of stretched gas, which lies over the drawn disc and would burn out to white
 const QUASAR = 2.2; // how much brighter its disc is drawn
 export const isHole = (body) => body.glyph === "black-hole" || body.glyph === "quasar";
 
@@ -160,15 +161,15 @@ export function unitOf(body, radius, { inner, zoom, large }) {
 
 // On wide maps the hole and its disc are drawn far larger than the place where bodies are torn apart, so the gas would
 // stay hidden behind the hole. Close to it distances are stretched until the gas reaches the drawn disc; far away they stay as computed.
-// Returns the stretched place and speed, seen from the hole. most: how many times distances grow right at the hole.
+// Returns the stretched place and speed, seen from the hole, and how many times farther out the place is (across). most: how many times distances grow right at the hole.
 export function stretch({ x, y, vx, vy }, most, reach) {
-  if (most <= 1) return { x, y, vx, vy };
+  if (most <= 1) return { x, y, vx, vy, across: 1 };
   const r = Math.hypot(x, y) || 1e-9;
   const fall = Math.exp(-r / reach);
   const across = 1 + (most - 1) * reach * (1 - fall) / r;
   const along = 1 + (most - 1) * fall;
   const inward = (x * vx + y * vy) / r ** 2 * (along - across);
-  return { x: x * across, y: y * across, vx: vx * across + x * inward, vy: vy * across + y * inward };
+  return { x: x * across, y: y * across, vx: vx * across + x * inward, vy: vy * across + y * inward, across };
 }
 // How far the disc reaches, compared with the shadow.
 export const DISC_REACH = OUTER / SHADOW;
@@ -219,7 +220,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     const most = still.has(host.id) ? 1 : Math.max(1, (unit ? INNER * unit / LARGER : host.glyph ? 1.5 * radiusOf(host) : 0) / (inner * camera.zoom));
     const data = new Float32Array(FIELDS * list.length);
     list.forEach((piece, i) => {
-      const { x, y, vx, vy } = stretch({
+      const { x, y, vx, vy, across } = stretch({
         x: piece.x + ahead * piece.vx - host.position.x, y: piece.y + ahead * piece.vy - host.position.y,
         vx: piece.vx - host.velocity.x, vy: piece.vy - host.velocity.y
       }, most, radius);
@@ -228,7 +229,8 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
       const settled = Math.max(0, Math.min(1, (settledBefore.get(piece.number) ?? 0) + (round ? 0.025 : -0.05)));
       settledNow.set(piece.number, settled);
       data.set([x * camera.zoom, y * camera.zoom, vx * camera.zoom, vy * camera.zoom,
-        ...rgb(piece.color), piece.bound ? piece.heat : -1, piece.number, settled, piece.fade ?? 1], FIELDS * i);
+        ...rgb(piece.color), piece.bound ? piece.heat : -1, piece.number, settled,
+        (piece.fade ?? 1) * Math.max(SPREAD, 1 / across)], FIELDS * i);
     });
     gl.bindVertexArray(pieces.array);
     gl.bindBuffer(gl.ARRAY_BUFFER, pieces.buffer);

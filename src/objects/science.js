@@ -70,6 +70,7 @@ export const SCIENCE = Object.freeze([
     ["Two white dwarfs", "Heavy white dwarfs that merge may collapse into a neutron star. Here that happens above 1.38 Suns; other endings are left out.", ["Liu and Wang, 2020", arxiv("2004.03157")]]
   ]],
   ["Close to a black hole", [
+    ["How holes are drawn here", "A neutron star is only about 25 km wide, so on a map of planets it would be far smaller than a dot, and a black hole of a few Suns too. So both are drawn much larger, also with Sizes on, and the gas close to them is spread out in the picture to match. How the gas moves is computed without that, and so are the places where bodies are torn apart.", ["Riley et al., 2019", arxiv("1912.05702")]],
     ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
     ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],
     ["The shadow", "A black hole that does not spin looks 2.6 times wider than its horizon, because light that passes closer than that is caught. The first picture of such a shadow, in the galaxy M87, was published in 2019.", ["Event Horizon Telescope, 2019", arxiv("1906.11238")]],

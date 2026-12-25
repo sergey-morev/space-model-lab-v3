@@ -19,7 +19,7 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, loa
     onToggleSizes() {
       state.ui.sizes = !state.ui.sizes;
       state.ui.hint = state.ui.sizes
-        ? "Sizes compared: a body a thousand times wider is drawn ten times wider. The largest one sets the scale."
+        ? "Sizes compared: a body a thousand times wider is drawn ten times wider. Black holes and neutron stars are drawn far larger than that, or you could not see them."
         : "Sizes made easy to see: small bodies are drawn much larger than they should be.";
     },
     onToggleBeauty() {

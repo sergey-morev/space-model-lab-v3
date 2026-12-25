@@ -1,6 +1,7 @@
 // Headless check of bodies torn apart by black holes and neutron stars. Run: node src/dev/tides-check.js
 import { APP_CONFIG } from "../config.js";
 import { createObject } from "../objects/catalog.js";
+import { stretch } from "../render/beauty.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { setObject } from "../simulation/edit.js";
 import { getScene } from "../simulation/scenes.js";
@@ -50,6 +51,14 @@ const heavy = start("neutron-disc", setObject(getScene("neutron-disc").bodies, "
   .map((body) => (body.id === "donor" ? { ...body, position: { x: body.position.x * 0.2, y: body.position.y * 0.2 } } : body)));
 for (let i = 0; i < 3000 && !heavy.simulation.tides.events; i += 1) stepSimulation(heavy);
 check("a neutron star that eats too much becomes a black hole", heavy.simulation.tides.last?.collapsed && heavy.simulation.bodies[0].object.kind === "black-hole", heavy.simulation.bodies[0].mass.toFixed(2));
+
+// Gas is spread out in the picture only near a hole that is drawn too wide.
+const drawn = (x, most = 5) => stretch({ x, y: 0, vx: 1, vy: 1 }, most, 0.16);
+const places = Array.from({ length: 400 }, (_, i) => 0.005 * (i + 1));
+check("the picture leaves gas alone where nothing needs to be spread", drawn(0.3, 1).x === 0.3);
+check("spread gas keeps its order", places.every((x, i) => !i || drawn(x).x > drawn(places[i - 1]).x));
+check("gas right at the hole is spread by the full amount, and far away hardly", Math.abs(drawn(1e-5).x / 1e-5 - 5) < 0.01 && drawn(20).x / 20 < 1.05, (drawn(20).x / 20).toFixed(3));
+check("the drawn speed is the pace of the drawn place", places.every((x) => Math.abs((drawn(x + 1e-6).x - drawn(x - 1e-6).x) / 2e-6 - drawn(x).vx) < 1e-4));
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name} ${detail}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;
