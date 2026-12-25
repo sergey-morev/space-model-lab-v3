@@ -88,17 +88,16 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
       const moved = result();
       const place = view.worldAt(gesture.from);
       const placed = moved && kind === "add" && !dragged ? placeBody(state.simulation, state.ui.newObject, place) : null;
-      const newOrbits = placed?.newOrbits;
       gesture = null;
       if (moved) {
-        edit(moved, placed?.before ?? state.simulation);
+        edit(moved);
         select(kind === "add" ? moved[moved.length - 1].id : bodyId);
         if (kind === "add") {
           // One at a time, so dragging empty space moves the map again right away.
           state.ui.adding = false;
-          state.ui.hint = placed?.adrift ? "There is no star here to hold it, so it hardly moves. Place a star with a tap: everything gets an orbit around it."
+          state.ui.hint = placed?.adrift ? "There is no star here to hold it, so it hardly moves. Add a star, then press Round orbits: everything gets an orbit around it."
             : placed?.crowded ? "Three or more heavy bodies rarely stay together: some will be thrown out, in nature too."
-            : newOrbits ? "So heavy that everything got a new orbit. Throw it in instead, and the orbits break."
+            : placed?.heavy ? "So heavy that it pulls everything here from now on, and nobody gets a new orbit. Press Round orbits if you want calm ones."
             : state.ui.sizes && state.simulation.sizable && isEater(moved[moved.length - 1]) && moved[moved.length - 1].mass < 1000 ? "Drawn far larger than in proportion, or you could not see it. Gas close to it is spread out in the picture only."
             : "Its sliders are in the panel. Press Add body for another one.";
         }

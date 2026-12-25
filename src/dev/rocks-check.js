@@ -1,6 +1,7 @@
 // Headless check of asteroids, meteor streams, the visiting star and the moons of Jupiter. Run: node src/dev/rocks-check.js
 import { PALETTE } from "../objects/catalog.js";
-import { addBody, settlePoints } from "../simulation/edit.js";
+import { addBody } from "../simulation/edit.js";
+import { roundOrbits } from "../simulation/round.js";
 import { paceOf } from "../simulation/pace.js";
 import { sizesOf } from "../simulation/rocks.js";
 import { prepare, rocksFor, rulesOf, tidesFor } from "../simulation/rules.js";
@@ -104,18 +105,19 @@ until(moons, 60 / 365.25, (now) => {
 });
 check("Io, Europa and Ganymede never line up on one side", widest > 45, `never within ${widest.toFixed(0)} degrees`);
 
-// Heavy newcomers act on the dots too. Without new orbits (settled) fewer stay.
+// Heavy newcomers act on the dots too. Round orbits for everyone keep more of them.
 const hole = PALETTE.find((item) => item.id === "black-hole").object;
 const solar = open("solar-system");
 const place = { x: 5, y: 3 };
-const settled = { ...solar.simulation.rocks, points: settlePoints(solar.simulation.rocks.points, solar.simulation.bodies, hole, place) };
-const heldWith = (rocks) => {
-  const joined = open("solar-system", addBody(solar.simulation.bodies, hole, place), rocks);
+const crowd = addBody(solar.simulation.bodies, hole, place);
+const round = roundOrbits(crowd);
+const heldWith = (bodies, rocks) => {
+  const joined = open("solar-system", bodies, rocks);
   for (let i = 0; i < 6000; i += 1) stepSimulation(joined);
   return joined.simulation.rocks.points.filter(({ x, y }) => Math.hypot(x, y) < 20).length / rocks.points.length;
 };
-const [held, loose] = [heldWith(settled), heldWith(solar.simulation.rocks)];
-check("with a black hole on the map more asteroids stay, because they get new orbits", held > loose && held > 0.7, `${held.toFixed(2)}, without new orbits ${loose.toFixed(2)}`);
+const [held, loose] = [heldWith(round.bodies, round.settle(solar.simulation.rocks)), heldWith(crowd, solar.simulation.rocks)];
+check("with a black hole on the map more asteroids stay after Round orbits", held > loose && held > 0.7, `${held.toFixed(2)}, without new orbits ${loose.toFixed(2)}`);
 check("maps of the Solar System carry rocks", ["passing-star", "solar-system", "asteroids", "meteors"].every((id) => open(id).simulation.rocks.points.length >= 400) && SCENES.filter((scene) => scene.rocks).length === 4);
 
 for (const { name, pass: good, detail } of results) console.log(`${good ? "PASS" : "FAIL"}: ${name} ${detail}`);

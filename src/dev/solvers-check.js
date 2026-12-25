@@ -7,6 +7,7 @@ import { newton } from "../physics/solvers/newton.js";
 import { PALETTE } from "../objects/catalog.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { addBody } from "../simulation/edit.js";
+import { roundOrbits } from "../simulation/round.js";
 import { EXCEPTIONS, prepare, rulesOf } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -85,7 +86,7 @@ check("run backwards, the Solar System returns to its start", back < 1e-9, back.
 // The case the owner found: a black hole of 10 Suns sends a planet close to the Sun.
 const hole = PALETTE.find((item) => item.id === "black-hole").object;
 for (const place of [{ x: 5, y: 3 }, { x: 2.1, y: -1.8 }, { x: 2, y: 1 }]) {
-  const bodies = addBody(solar.bodies, hole, place);
+  const { bodies } = roundOrbits(addBody(solar.bodies, hole, place));
   const [before, after] = [drift("newton", bodies, 10000), drift("precise", bodies, 10000)];
   check(`with a black hole at ${place.x}, ${place.y} energy holds in the precise way`, after < 1e-6, `${after.toExponential(1)}, in the simple way ${before.toExponential(1)}`);
 }
