@@ -346,6 +346,7 @@ UI
 * src/ui/sound.js - merger tone authorized by D-v3-045.
 * src/ui/picture.js - tall picture for phone stories authorized by D-v3-044.
 * src/ui/object-panel.js - object sliders and facts authorized by D-v3-038.
+* src/ui/source-links.js - links to one or several sources under a text authorized by D-v3-093.
 
 Development verification
 

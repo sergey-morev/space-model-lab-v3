@@ -2899,6 +2899,24 @@ Boundaries:
 * The remaining sources that were read only as extracts are compared in a separate change.
 * The physics core, its tolerances and the baseline numbers are unchanged.
 
+D-v3-093 - Every sentence compared with its source
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+The audit had checked a sample of claims. The rest of the page had never been compared, sentence by sentence, with the pages and papers linked beside it. Many links were right about the topic but silent about the sentence, and two rows of the list of sources were from memory.
+
+Decision:
+* Texts corrected where the source says otherwise. The tone of the first signal was loudest at 150 hertz and then went on to 250. Earth without air is at 254 K. At least 19 moons are round. The next star is 27 million Sun widths away. NASA gives the ring of the Cartwheel 440 million years. A planetary nebula glows for some twenty thousand years, as the field guide already said.
+* Texts made more careful where the source is: oceans on planets of TRAPPIST-1 need air like that of Earth, the companion may have crossed the disc of the Whirlpool.
+* A text may now name several sources. Each kind of object has at least one.
+* Links to pages that do not contain the sentence were replaced, for the clearest signal and the hole with the neutron star by the papers.
+* docs/SOURCES.md has a row for each added source, and says where a paper or a page was read. scene-check now fails if the page links to something that is not in this list.
+* Not opened, so not compared: Toomre and Toomre 1972, Park et al. 2017, the paper on 67P in Nature of 2016, and the page of ESA/Hubble on nine heavy stars. Their rows still say so.
+
+Not changed: physics, start positions, tolerances. The calculation of growing quasars keeps 45 million years; the linked paper gives 42.
+
 ---
 
 Active decision summary
@@ -2997,3 +3015,4 @@ Accepted:
 * D-v3-090 - An instruction to try to break a change
 * D-v3-091 - Repairs after the fifth revision
 * D-v3-092 - Repairs after the audit before release 1
+* D-v3-093 - Every sentence compared with its source

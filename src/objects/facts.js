@@ -13,7 +13,7 @@ export const FACTS = Object.freeze({
   "red-supergiant": "One of the largest kinds of star, like Betelgeuse. In the Sun's place it would reach past the orbit of Mars. It ends as a supernova.",
   "blue-supergiant": "The heaviest stars blow away so much gas that they may never turn red. They live only a few million years.",
   "blue-dwarf": "A prediction. The lightest stars should get hotter instead of swelling. None exist yet, because the universe is too young.",
-  nebula: "A planetary nebula. It has nothing to do with planets: the star sheds its outer layers, and the hot bare core makes them glow for some ten thousand years.",
+  nebula: "A planetary nebula. It has nothing to do with planets: the star sheds its outer layers, and the hot bare core makes them glow for some twenty thousand years.",
   fading: "The fuel is used up and the star quietly becomes a white dwarf made of helium. The universe is too young for this to have happened to a lone small star.",
   supernova: "The iron core collapses in less than a second and the rest is blown away. For weeks it can rival a whole galaxy. The star loses most of its mass, so its planets may fly off.",
   "white-dwarf": "The bare core of a dead star: up to 1.4 Suns packed into the size of Earth. A teaspoon weighs tonnes. Add mass and it gets smaller. There is no fusion, only slow cooling.",

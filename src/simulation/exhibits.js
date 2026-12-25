@@ -36,6 +36,7 @@ export const EXHIBITS = [
     id: "endings", still: true, note: NOTE, life: ["show-1", "show-2", "show-3"],
     hint: "Three stars, three endings. The mass at birth decides.",
     about: "A star like the Sun swells, sheds its outer layers and leaves a white dwarf. From about 8 Suns a star explodes and leaves a neutron star. The heaviest, here from 20 Suns, leave a black hole. The real borders are blurred: they also depend on what the star is made of and how much gas it blows away. Lives are shown at equal length; the heavy star really lives thousands of times shorter.",
+    source: ["Sukhbold et al., 2016", "https://arxiv.org/abs/1510.04643", "Smartt et al., 2009", "https://arxiv.org/abs/0809.0403", "White dwarfs, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/23-1-the-death-of-low-mass-stars"],
     bodies: line([[star(1, 0), "born with 1 Sun"], [star(12, 0), "born with 12 Suns"], [star(40, 0), "born with 40 Suns"]])
   }
 ].map((scene) => Object.freeze({ ...scene, group: "show" }));

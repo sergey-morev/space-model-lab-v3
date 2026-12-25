@@ -72,28 +72,28 @@ export const EVENTS = [
     hint: "A neutron star steals gas from its neighbour.",
     note: `${NOTE} The gas is a drawing, not a fluid simulation, and the masses do not change.`,
     about: "Gas from the star cannot fall straight in: it circles first and forms a disc. Close to the neutron star the disc is so hot that it shines in X-rays. Such pairs are among the brightest X-ray sources in the sky.",
-    source: ["Chandra X-ray Center", "https://chandra.harvard.edu/"],
+    source: ["X-ray binaries, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/23-5-the-evolution-of-binary-star-systems", "Sco X-1, Chandra X-ray Center", "https://chandra.harvard.edu/xray_sources/sco/sco.html"],
     bodies: orbit(1, body("neutron", "Neutron star", "neutron", { mass: 1.4, temperature: 1e6 }), body("donor", "Star", "star", { mass: 0.6, life: 0.4 }), { days: periodDays(1, 1.25, 2) })
   },
   {
     id: "merger",
     hint: "The last second of two black holes. Watch the waves speed up.",
     about: "The pair LIGO heard on 14 September 2015: 36 and 29 Suns become one hole of 62, and three Suns of mass leave as gravitational waves. Slowed about 30 times. The ripples are drawn: real ones are invisible and spread at the speed of light, so here they would not fit on the map. Try other masses, then press Restart. Slower waves, from pairs long before their end, are what LISA is built for: three spacecraft planned for launch in 2035.",
-    source: ["LIGO and Virgo 2016", arxiv("1602.03837")],
+    source: ["LIGO and Virgo 2016", arxiv("1602.03837"), "LISA, ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"],
     ...merger({ km: 700, apart: 2, ripple: 3, pitch: 4 }, ["black-hole", 36, "Hole A"], ["black-hole", 29, "Hole B"])
   },
   {
     id: "neutron-merger",
     hint: "Two neutron stars, 60 km apart, a twentieth of a second before the end.",
     about: "On 17 August 2017 waves from such a pair, 2.73 Suns together, reached Earth. About 1.7 seconds later came a flash of gamma rays, and then telescopes saw a glowing cloud. In it gold and other heavy elements were made. What was left probably became a black hole. How the 2.73 Suns were shared is not known exactly; 1.46 and 1.27 fit. Slowed about 700 times.",
-    source: ["LIGO and Virgo 2019", arxiv("1805.11579")],
+    source: ["LIGO and Virgo 2019", arxiv("1805.11579"), "The gamma rays, 2017", "https://arxiv.org/abs/1710.05834", "Metzger, 2017, on gold", "https://arxiv.org/abs/1710.05931"],
     ...merger({ km: 86, apart: 0.694, ripple: 1, pitch: 1 }, ["neutron", 1.46, "Star A"], ["neutron", 1.27, "Star B"])
   },
   {
     id: "hole-and-star",
     hint: "A black hole swallows a neutron star.",
     about: "On 15 January 2020 detectors heard a hole of about 5.7 Suns swallow a neutron star of 1.5. No light was seen: the star was probably swallowed whole. It was one of the first two such pairs ever found.",
-    source: ["LIGO, 2021", "https://ligo.caltech.edu/news/ligo20210629"],
+    source: ["LIGO, Virgo and KAGRA, 2021", "https://arxiv.org/abs/2106.15163"],
     ...merger({ km: 143, apart: 0.959, ripple: 1.4, pitch: 1 }, ["black-hole", 5.7, "Black hole"], ["neutron", 1.5, "Neutron star"])
   }
 ].map((scene) => Object.freeze({ ...scene, group: "events" }));

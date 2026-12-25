@@ -5,90 +5,90 @@ const NASA = ["Planetary fact sheet, NASA", SHEET];
 
 export const SOLAR_SYSTEM = Object.freeze({
   "the-sun": {
-    name: "Sun", kind: "star", suns: 1, life: 0.395, source: NASA,
+    name: "Sun", kind: "star", suns: 1, life: 0.395, source: ["The Sun, NASA", "https://science.nasa.gov/sun/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "Its hydrogen, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/16-2-mass-energy-and-the-theory-of-relativity"],
     fact: "It holds 99.8% of all the mass of the Solar System. Every second it turns about 600 million tonnes of hydrogen into helium. It is 4.6 billion years old, a little before the middle of its life."
   },
   mercury: {
-    name: "Mercury", kind: "rocky", earths: 0.0553, km: 2439.7, days: 87.969, e: 0.2056, color: "#9d9389", source: NASA,
+    name: "Mercury", kind: "rocky", earths: 0.0553, km: 2439.7, days: 87.969, e: 0.2056, color: "#9d9389", source: ["Mercury, NASA", "https://science.nasa.gov/mercury/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "The smallest planet and the fastest one: a year lasts 88 days. It has almost no air, so days are hot enough to melt lead and nights fall to about -180 °C."
   },
   venus: {
-    name: "Venus", kind: "rocky", earths: 0.815, km: 6051.8, days: 224.701, e: 0.0068, color: "#e6c98f", source: NASA,
+    name: "Venus", kind: "rocky", earths: 0.815, km: 6051.8, days: 224.701, e: 0.0068, color: "#e6c98f", source: ["Venus, NASA", "https://science.nasa.gov/venus/venus-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Almost a twin of Earth in size, but its thick carbon dioxide keeps the surface at about 465 °C. The temperature here assumes air like Earth's, so it shows much less."
   },
   earth: {
-    name: "Earth", kind: "rocky", earths: 1, km: 6371, days: 365.256, e: 0.0167, source: NASA,
-    fact: "The only place where life is known. Two thirds of it are covered by oceans, and its air adds about 33 degrees of warmth."
+    name: "Earth", kind: "rocky", earths: 1, km: 6371, days: 365.256, e: 0.0167, source: ["Earth, NASA", "https://science.nasa.gov/earth/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    fact: "The only place where life is known. About 71% of it is covered by oceans, and its air adds about 33 degrees of warmth."
   },
   moon: {
-    name: "Moon", kind: "rocky", earths: 0.0123, km: 1737.4, color: "#bdbab3", source: NASA,
+    name: "Moon", kind: "rocky", earths: 0.0123, km: 1737.4, color: "#bdbab3", source: ["The Moon, NASA", "https://science.nasa.gov/moon/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "It circles Earth every 27.3 days, 384,000 km away. It probably formed from the debris of a giant collision with the young Earth. On most maps here it needs a lot of zoom to stay with a planet."
   },
   mars: {
-    name: "Mars", kind: "rocky", earths: 0.1074, km: 3389.5, days: 686.98, e: 0.0934, color: "#c8643c", source: NASA,
+    name: "Mars", kind: "rocky", earths: 0.1074, km: 3389.5, days: 686.98, e: 0.0934, color: "#c8643c", source: ["Mars, NASA", "https://science.nasa.gov/mars/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Rust makes it red. Rivers ran there billions of years ago; today the air is too thin for liquid water. The temperature here assumes air like Earth's; real Mars is near -65 °C."
   },
   vesta: {
     name: "Vesta", kind: "asteroid", tonnes: 2.59076e8, km: 262.7, days: 1325, e: 0.0988, color: "#b5aa9a",
-    source: ["Vesta, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta"],
+    source: ["Vesta, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta", "Dawn at Vesta, NASA", "https://science.nasa.gov/mission/dawn/science/vesta/"],
     fact: "The second heaviest body of the asteroid belt. The Dawn spacecraft circled it in 2011 and 2012 and showed that it has a core, like a planet that stopped growing early."
   },
   phaethon: {
     name: "Phaethon", kind: "asteroid", tonnes: 170, km: 2.55, color: "#8f9aa8",
     source: ["Geminids, NASA", "https://science.nasa.gov/solar-system/meteors-meteorites/geminids/"],
-    fact: "An asteroid about 5 km wide that dives far inside the orbit of Mercury every 1.4 years. The meteors of mid-December, the Geminids, are grains it has lost. How it lost so many is not understood. Its mass here is a guess."
+    fact: "An asteroid about 5 km wide that dives far inside the orbit of Mercury every 1.4 years. The meteors of mid-December, the Geminids, are grains it has lost. Most other streams come from comets. Its mass here is a guess."
   },
   ceres: {
     name: "Ceres", kind: "rocky", earths: 1.571e-4, km: 469.7, days: 1680, e: 0.0785, color: "#8d8880",
-    source: ["Ceres, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:dwarf_planet.1_ceres"],
+    source: ["Ceres, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:dwarf_planet.1_ceres", "Ceres, NASA", "https://science.nasa.gov/dwarf-planets/ceres/facts/"],
     fact: "The largest body of the asteroid belt and a dwarf planet, less than 1,000 km across. The Dawn spacecraft found bright salt left by water from below."
   },
   jupiter: {
-    name: "Jupiter", kind: "gas", earths: 317.88, km: 69911, days: 4332.589, e: 0.0489, color: "#d9a878", source: NASA,
+    name: "Jupiter", kind: "gas", earths: 317.88, km: 69911, days: 4332.589, e: 0.0489, color: "#d9a878", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Heavier than all other planets together. Its pull shapes the asteroid belt and changes the paths of comets, 67P among them."
   },
   io: {
-    name: "Io", kind: "rocky", earths: 0.014957, km: 1821.6, days: 1.769, color: "#e6cf6a", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    name: "Io", kind: "rocky", earths: 0.014957, km: 1821.6, days: 1.769, color: "#e6cf6a", source: ["Io, NASA", "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/", "Moons of Jupiter, fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"],
     fact: "The most volcanic world known. Jupiter and the other moons bend it back and forth on every turn, and that keeps it hot inside."
   },
   europa: {
-    name: "Europa", kind: "rocky", earths: 0.008037, km: 1560.8, days: 3.551, color: "#d9cdb8", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    name: "Europa", kind: "rocky", earths: 0.008037, km: 1560.8, days: 3.551, color: "#d9cdb8", source: ["Europa, NASA", "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/", "Moons of Jupiter, fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"],
     fact: "A shell of ice over an ocean of salty water that touches the rock below. One of the best places to look for life beyond Earth."
   },
   ganymede: {
-    name: "Ganymede", kind: "rocky", earths: 0.024814, km: 2631, days: 7.155, color: "#a89c8c", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    name: "Ganymede", kind: "rocky", earths: 0.024814, km: 2631, days: 7.155, color: "#a89c8c", source: ["Ganymede, NASA", "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/", "Moons of Jupiter, fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"],
     fact: "The largest moon of the Solar System, bigger than Mercury. It goes around once while Europa goes around twice and Io four times."
   },
   callisto: {
-    name: "Callisto", kind: "rocky", earths: 0.018016, km: 2410, days: 16.69, color: "#7f7469", source: ["Moons of Jupiter, NASA JPL", "https://www.jpl.nasa.gov/edu/pdfs/ss_jupitermoons.pdf"],
+    name: "Callisto", kind: "rocky", earths: 0.018016, km: 2410, days: 16.69, color: "#7f7469", source: ["Callisto, NASA", "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/", "Moons of Jupiter, fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"],
     fact: "The outermost of the four large moons, covered with craters. It does not take part in the 1:2:4 rhythm of the other three."
   },
   saturn: {
     name: "Saturn", kind: "gas", earths: 95.16, km: 58232, days: 10759.22, e: 0.0565, color: "#e3cf9c", glyph: "ringed",
-    source: ["Saturn fact sheet, NASA", `${SHEET}saturnfact.html`],
+    source: ["Saturn fact sheet, NASA", `${SHEET}saturnfact.html`, "Saturn, NASA", "https://science.nasa.gov/saturn/facts/"],
     fact: "Less dense than water. Its rings are countless pieces of ice, from dust to house-sized, in a layer that is mostly only tens of meters thick."
   },
   uranus: {
-    name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685, e: 0.0457, color: "#9fdce0", source: NASA,
+    name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685, e: 0.0457, color: "#9fdce0", source: ["Uranus, NASA", "https://science.nasa.gov/uranus/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "It rolls around the Sun on its side, perhaps after a collision. It was the first planet found with a telescope, by William Herschel in 1781."
   },
   neptune: {
     name: "Neptune", kind: "ice", earths: 17.15, km: 24622, days: 60189, e: 0.0113, color: "#4f7be0",
-    source: ["Neptune fact sheet, NASA", `${SHEET}neptunefact.html`],
+    source: ["Neptune fact sheet, NASA", `${SHEET}neptunefact.html`, "Neptune, NASA", "https://science.nasa.gov/neptune/neptune-facts/"],
     fact: "Found in 1846 where calculations said it had to be, because it pulled Uranus off its path. One year there lasts 165 of ours."
   },
   pluto: {
-    name: "Pluto", kind: "rocky", earths: 0.00218, km: 1188.3, days: 90560, e: 0.2488, color: "#cdb49a", source: NASA,
+    name: "Pluto", kind: "rocky", earths: 0.00218, km: 1188.3, days: 90560, e: 0.2488, color: "#cdb49a", source: ["Pluto, NASA", "https://science.nasa.gov/dwarf-planets/pluto/facts/", "Pluto, Wikipedia", "https://en.wikipedia.org/wiki/Pluto", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "A dwarf planet, smaller than our Moon. Part of its orbit lies inside that of Neptune, yet they never meet: Pluto goes around twice while Neptune goes around three times."
   },
   halley: {
     name: "Halley's comet", kind: "comet", tonnes: 220,
-    source: ["Comet fact sheet, NASA", `${SHEET}cometfact.html`],
+    source: ["Comet fact sheet, NASA", `${SHEET}cometfact.html`, "Halley, NASA", "https://science.nasa.gov/solar-system/comets/1p-halley/"],
     fact: "The first comet known to come back, about every 76 years. It was last near the Sun in 1986 and returns in 2061. It moves against the direction of the planets."
   },
   "comet-67p": {
     name: "67P", kind: "comet", tonnes: 9.98, km: 1.65,
-    source: ["Mass and density of 67P, Nature, 2016", "https://www.nature.com/articles/nature16535"],
+    source: ["Mass and density of 67P, Nature, 2016", "https://www.nature.com/articles/nature16535", "67P, Wikipedia", "https://en.wikipedia.org/wiki/67P/Churyumov%E2%80%93Gerasimenko"],
     fact: "67P/Churyumov-Gerasimenko, two lumps stuck together, about 4 km long. Rosetta flew with it from 2014 to 2016 and set the lander Philae on it. It is so porous that it would float on water."
   }
 });
