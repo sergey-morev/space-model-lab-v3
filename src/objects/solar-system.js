@@ -25,7 +25,7 @@ export const SOLAR_SYSTEM = Object.freeze({
     fact: "It circles Earth every 27.3 days, 384,000 km away. It probably formed from the debris of a giant collision with the young Earth. On most maps here it needs a lot of zoom to stay with a planet."
   },
   mars: {
-    name: "Mars", kind: "rocky", earths: 0.1074, km: 3389.5, days: 686.98, e: 0.0934, color: "#c8643c", source: ["Mars, NASA", "https://science.nasa.gov/mars/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Mars", kind: "rocky", earths: 0.1074, km: 3389.5, days: 686.98, e: 0.0935, color: "#c8643c", source: ["Mars, NASA", "https://science.nasa.gov/mars/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Rust makes it red. Rivers ran there billions of years ago; today the air is too thin for liquid water. The temperature here assumes air like Earth's; real Mars is near -65 °C."
   },
   vesta: {
@@ -44,7 +44,7 @@ export const SOLAR_SYSTEM = Object.freeze({
     fact: "The largest body of the asteroid belt and a dwarf planet, less than 1,000 km across. The Dawn spacecraft found bright salt left by water from below."
   },
   jupiter: {
-    name: "Jupiter", kind: "gas", earths: 317.83, km: 69911, days: 4332.589, e: 0.0489, color: "#d9a878", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Jupiter", kind: "gas", earths: 317.83, km: 69911, days: 4332.589, e: 0.0487, color: "#d9a878", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Heavier than all other planets together. Its pull shapes the asteroid belt and changes the paths of comets, 67P among them."
   },
   io: {
@@ -64,21 +64,21 @@ export const SOLAR_SYSTEM = Object.freeze({
     fact: "The outermost of the four large moons, covered with craters. It does not take part in the 1:2:4 rhythm of the other three."
   },
   saturn: {
-    name: "Saturn", kind: "gas", earths: 95.16, km: 58232, days: 10759.22, e: 0.0565, color: "#e3cf9c", glyph: "ringed",
+    name: "Saturn", kind: "gas", earths: 95.16, km: 58232, days: 10755.7, e: 0.052, color: "#e3cf9c", glyph: "ringed",
     source: ["Saturn fact sheet, NASA", `${SHEET}saturnfact.html`, "Saturn, NASA", "https://science.nasa.gov/saturn/facts/"],
     fact: "Less dense than water. Its rings are countless pieces of ice, from dust to house-sized, in a layer that is mostly only about 10 meters thick."
   },
   uranus: {
-    name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685, e: 0.0457, color: "#9fdce0", source: ["Uranus, NASA", "https://science.nasa.gov/uranus/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685.4, e: 0.0469, color: "#9fdce0", source: ["Uranus, NASA", "https://science.nasa.gov/uranus/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "It rolls around the Sun on its side, perhaps after a collision. It was the first planet found with a telescope, by William Herschel in 1781."
   },
   neptune: {
-    name: "Neptune", kind: "ice", earths: 17.15, km: 24622, days: 60189, e: 0.0113, color: "#4f7be0",
+    name: "Neptune", kind: "ice", earths: 17.15, km: 24622, days: 60189, e: 0.0097, color: "#4f7be0",
     source: ["Neptune fact sheet, NASA", `${SHEET}neptunefact.html`, "Neptune, NASA", "https://science.nasa.gov/neptune/neptune-facts/"],
     fact: "Found in 1846 where calculations said it had to be, because it pulled Uranus off its path. One year there lasts 165 of ours."
   },
   pluto: {
-    name: "Pluto", kind: "rocky", earths: 0.00218, km: 1188.3, days: 90560, e: 0.2488, color: "#cdb49a", source: ["Pluto, NASA", "https://science.nasa.gov/dwarf-planets/pluto/facts/", "Pluto, Wikipedia", "https://en.wikipedia.org/wiki/Pluto", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Pluto", kind: "rocky", earths: 0.00218, km: 1188.3, days: 90560, e: 0.2444, color: "#cdb49a", source: ["Pluto, NASA", "https://science.nasa.gov/dwarf-planets/pluto/facts/", "Pluto, Wikipedia", "https://en.wikipedia.org/wiki/Pluto", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "A dwarf planet, smaller than our Moon. Part of its orbit lies inside that of Neptune, yet they never meet: Pluto goes around twice while Neptune goes around three times."
   },
   halley: {
