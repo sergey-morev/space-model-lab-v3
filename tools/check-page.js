@@ -196,6 +196,13 @@ async function checkScenes(browser, from, step) {
         for (let at = 0; at < data.length; at += 4) colors.add(data[at] << 16 | data[at + 1] << 8 | data[at + 2]);
         return { pressed: document.getElementById(key).getAttribute("aria-pressed") === "true", painted: colors.size };
       }, id);
+      const [named, linked] = await page.run(async (key) => {
+        const { SCENES } = await import("./src/simulation/scenes.js");
+        const line = document.getElementById("scene-source");
+        const list = SCENES.find((item) => `scene-${item.id}` === key).source ?? [];
+        return [list.filter((_, at) => at % 2).join(" "), line.closest("[hidden]") ? "" : [...line.querySelectorAll("a")].map((link) => link.getAttribute("href")).join(" ")];
+      }, id);
+      if (named !== linked) problems.push(`its sources are ${named || "none"}, but the page shows ${linked || "none"}`);
       if (!pressed) problems.push("its tab is not marked");
       if (painted < 20) problems.push("the map is empty");
       if (!STILL.includes(id) && first.picture === later.picture) problems.push("nothing moves");
@@ -449,6 +456,20 @@ async function checkPlain(browser) {
   await page.close();
 }
 
+// Every entry of the field guide has to show all of its sources.
+async function checkGuide(browser) {
+  const page = await openPage(browser, COMPUTER);
+  const [count, lost] = await page.run(async () => {
+    const [{ SCIENCE, SOURCES }, { SOLAR_SYSTEM }, { GALAXIES }] = await Promise.all(["science", "solar-system", "galaxies"].map((name) => import(`./src/objects/${name}.js`)));
+    const shown = new Set([...document.querySelectorAll("#field-guide .scene-source")].map((line) => [...line.querySelectorAll("a")].map((link) => link.getAttribute("href")).join(" ")));
+    const lists = [...Object.values(SOURCES), ...[...Object.values(SOLAR_SYSTEM), ...Object.values(GALAXIES)].map((item) => item.source), ...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2]))];
+    const wanted = lists.map((list) => list.filter((_, at) => at % 2).join(" "));
+    return [wanted.length, wanted.filter((links) => !shown.has(links))];
+  });
+  await page.close();
+  check("The field guide shows every source of every entry", lost.length === 0 && !page.errors.length, [...lost, ...page.errors].join("; ") || `${count} entries`);
+}
+
 async function checkBadLinks(browser) {
   const failed = [];
   for (const address of ["#start=%E0%A4%A", "#start=nothing", "#unknown=1", "?speed"]) {
@@ -472,6 +493,7 @@ try {
     checkControls(browser, COMPUTER, "Computer", folder),
     checkControls(browser, PHONE, "Phone", folder),
     checkBadLinks(browser),
+    checkGuide(browser),
     checkPlain(browser)
   ]);
   const failed = scenes.flatMap((lane) => lane.failed);

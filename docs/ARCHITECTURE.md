@@ -126,6 +126,7 @@ tools/compare-versions.cjs replays the page of two versions with an artificial c
 
 * Plain JavaScript modules, no dependencies, no build step, no framework. A change of this needs a decision.
 * package.json holds only metadata for Node.
+* Sources: edit tools/sources.json, then node tools/build-sources.js writes docs/SOURCES.md. scene-check fails if they differ.
 * Dead links: node tools/check-links.js. It needs the internet; behind a proxy set NODE_USE_ENV_PROXY=1. Sites that refuse scripts are listed for opening by hand.
 * Local preview: node tools/serve-local.js, http://127.0.0.1:4173/. Opening index.html as a file is not supported.
 * GitHub Pages serves branch main as it is: https://sergey-morev.github.io/space-model-lab-v3/

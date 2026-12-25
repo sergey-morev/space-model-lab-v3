@@ -5,6 +5,7 @@ import { createObject, describe } from "../objects/catalog.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { SCIENCE, SOURCES } from "../objects/science.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
+import { sourcesText } from "../../tools/build-sources.js";
 import { integrateStep } from "../physics/integrator.js";
 import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import {
@@ -125,13 +126,16 @@ for (const [id, inner, outer, days, au, merged] of [
   const year = steps * dt * daysPerUnit(1) / (turned / (2 * Math.PI));
   check("Kepler-16 b: ten years average within 0.2% of 225.7 days, the result of a separate program", Math.abs(year / 225.7 - 1) < 0.002, year.toFixed(2));
 }
-check("real scenes name a source", SCENES.filter((item) => ["planets", "stars", "core"].includes(item.group)).every((item) => item.about && item.source[1].startsWith("https://")));
+const NOT_TOLD = ["empty", "all-objects"]; // an empty map and our own line-up of objects claim nothing
+const bare = SCENES.filter((item) => !NOT_TOLD.includes(item.id) && !(item.about && item.source?.[1].startsWith("https://"))).map((item) => item.id);
+check("every scene that tells something names a source", bare.length === 0, bare.join(", ") || `${SCENES.length - NOT_TOLD.length} scenes`);
 {
   // Every list of sources: a name, an address, a name, an address. Guide entries keep theirs in third place.
   const lists = [...Object.values(SOURCES), ...SCENES.map((item) => item.source), ...[...Object.values(SOLAR_SYSTEM), ...Object.values(GALAXIES)].map((item) => item.source),
     ...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2]))].filter(Boolean);
   const links = lists.flatMap((list) => list.filter((_, i) => i % 2));
   const printed = readFileSync(new URL("../../docs/SOURCES.md", import.meta.url), "utf8");
+  check("docs/SOURCES.md is what tools/build-sources.js writes", printed.replaceAll("\r\n", "\n") === sourcesText());
   const missing = links.filter((link) => !link.startsWith("https://") || !printed.includes(`(${link})`));
   check("every entry of the field guide, body and galaxy names a source", [...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2])),
     ...[...Object.values(SOLAR_SYSTEM), ...Object.values(GALAXIES)].map((item) => item.source)].every((list) => list?.length >= 2));
