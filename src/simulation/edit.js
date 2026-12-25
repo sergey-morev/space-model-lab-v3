@@ -7,7 +7,7 @@ import { knownAs } from "../objects/known.js";
 export const MAX_BODIES = 30;
 const TWIN_OFFSET = 1e-3;
 const ORBIT_MASS_RATIO = 10;
-const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass moves everything else
+const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass counts as heavy, see addBody
 const CLOSE = 0.35; // share of the Hill radius within which a planet keeps a body placed next to it
 const SEEN = 0.2; // a body on its way out keeps company only where an orbit around it is at least this share of its own speed
 const STAR = 0.05; // Suns; lighter bodies move each other too slowly to see on most maps
@@ -135,7 +135,7 @@ export const isSpread = (body) => body.core || body.object?.kind === "galaxy"; /
 
 // Whether a new body is so heavy, compared with what holds its place, that it moves everything else.
 function isHeavy(bodies, what, position) {
-  const host = strongestPull(bodies, position);
+  const host = holderOf(bodies, position);
   return Boolean(host) && massOf(what) >= HEAVY_SHARE * host.mass && !bodies.some(isSpread) && what.kind !== "galaxy" && what.kind !== "halo";
 }
 

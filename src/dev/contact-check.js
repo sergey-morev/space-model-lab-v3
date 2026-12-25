@@ -1,4 +1,5 @@
 // Headless check of ordinary bodies that collide, and of copies of a body. Run: node src/dev/contact-check.js
+import { createNews } from "../app/news.js";
 import { APP_CONFIG } from "../config.js";
 import { PALETTE, createObject, describe, separate } from "../objects/catalog.js";
 import { contactOf, radiusOnMap } from "../simulation/contact.js";
@@ -62,6 +63,7 @@ const turned = (first, second) => run(meeting(first, second, { speed: 0.2 }), 20
 const white = createObject("white-dwarf", { mass: 1 });
 for (const [name, first, second, kind] of [
   ["two heavy white dwarfs become a neutron star", white, white, "neutron"],
+  ["two white dwarfs of 0.75 Suns do so too", createObject("white-dwarf", { mass: 0.75 }), createObject("white-dwarf", { mass: 0.75 }), "neutron"],
   ["two light white dwarfs stay one", createObject("white-dwarf", { mass: 0.5 }), createObject("white-dwarf", { mass: 0.4 }), "white-dwarf"],
   ["two gas giants of 10 Jupiters become a brown dwarf", createObject("gas", { mass: 9.55e-3 }), createObject("gas", { mass: 9.55e-3 }), "brown"],
   ["two stars too heavy for one become a black hole", createObject("star", { mass: 40, life: 0.2 }), createObject("star", { mass: 40, life: 0.2 }), "black-hole"],
@@ -70,6 +72,24 @@ for (const [name, first, second, kind] of [
   const simulation = turned(first, second);
   check(name, simulation.bodies.length !== 1 || simulation.bodies[0].object.kind !== kind ? `${simulation.bodies.map((body) => body.object.kind)}` : null, simulation.bodies[0].mass.toPrecision(3));
 }
+
+const shift = meeting(pick("sun"), pick("gas"), { speed: 0 });
+const [still, close] = shift.simulation.bodies;
+shift.simulation.bodies = [{ ...still, mass: 1 }, { ...close, mass: 0.5, position: { x: 0.015, y: 0 } }];
+const joined = run(shift, 1).bodies;
+check("the center of mass stays where it was", (joined.length !== 1 || Math.abs(joined[0].position.x - 0.005) > 1e-9) && `${joined.length} bodies at ${joined[0].position.x}`);
+const light = (id) => ({ ...open(addBody([], pick(id), { x: 0, y: 0 })).simulation.bodies[0] });
+check("comets have no wider reach than the time step asks for, planets do", (contactOf(light("rocky"), light("halley"), DT, 0) > 0.001 || contactOf(light("rocky"), light("rocky"), DT, 0) < 0.02) && "wrong reach");
+const told = (first, second) => {
+  const state = meeting(first, second, { speed: 0.2 });
+  const news = createNews(state);
+  const before = news.marks();
+  run(state, 20000, met);
+  news.tell(before);
+  return state.ui.hint;
+};
+const [fall, collapse] = [told(pick("sun"), pick("rocky")), told(createObject("star", { mass: 40, life: 0.2 }), createObject("star", { mass: 40, life: 0.2 }))];
+check("the page says which body fell into which, and what is our own limit", (!/^Rocky.* fell into (the )?S/.test(fall) || !collapse.includes("In nature this would be one very heavy star")) && `${fall} | ${collapse}`, fall);
 
 // Gravity must not break: what misses flies by and keeps the energy, what would come too close is taken in.
 const worst = { drift: 0, met: 0, flown: 0 };

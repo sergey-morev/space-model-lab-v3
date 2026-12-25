@@ -63,6 +63,6 @@ Then, short:
 - What was tried in step 3, one line each: what was done, what happened.
 - What broke, with the steps to see it again. If nothing broke, say so without praise.
 - Which finding the automatic checks had missed, if any. This count decides whether step 3 stays (D-v3-090).
-- Not checked: always name a real phone and Safari, unless someone really opened the page there.
+- Not checked: what belongs to this change and was left out.
 
 Words that need proof next to them: done, works, fixed. The proof is a commit or the output.

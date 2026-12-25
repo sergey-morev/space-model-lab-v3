@@ -322,9 +322,11 @@ check("dust circles too", near(pull({ position: dust, velocity: { x: dust.vx, y:
 const outside = roundOrbits([still("a", 1, 0), still("b", 0.3, 1)]).settle({ points: [{ x: 5, y: 0, vx: 0, vy: 0 }] }).points[0];
 const middleOfTwo = { mass: 1.3, position: { x: 0.3 / 1.3, y: 0 }, velocity: { x: 0.2, y: 0.1 } };
 check("dust outside a planet circles the star and the planet together", near(pull({ position: outside, velocity: { x: outside.vx, y: outside.vy } }, middleOfTwo), 0.5, 0.001));
-const newcomers = [0.09, 0.11].map((mass) => placeBody({ bodies: [still("a", 1, 0)] }, mass, { x: 2, y: 0 }));
+const newcomers = [0.09, 0.1].map((mass) => placeBody({ bodies: [still("a", 1, 0)] }, mass, { x: 2, y: 0 }));
 check("from a tenth of the mass of its host a new body starts at rest, a lighter one circles", !newcomers[0].heavy && newcomers[1].heavy
   && near(pull(newcomers[0].bodies[1], newcomers[0].bodies[0]), 0.5 * 1.09, 0.001) && near(newcomers[1].bodies[1].velocity.x, 0.2, 1e-9) && near(newcomers[1].bodies[1].velocity.y, 0.1, 1e-9), newcomers.map(({ bodies }) => pull(bodies[1], bodies[0]).toFixed(3)).join(", "));
+const besideTwo = placeBody({ bodies: pairOfSuns }, 0.15, { x: 10, y: 0 });
+check("far from two stars both are the host, for the weight and for the orbit", !besideTwo.heavy && placeBody({ bodies: pairOfSuns }, 0.2, { x: 10, y: 0 }).heavy && near(pull(besideTwo.bodies[2], both), 0.5 * 2.15 / 2, 0.001));
 const doubled = copyBody({ bodies: sunny.bodies }, sunHere.id, 0.3);
 check("a copy of the Sun circles the Sun and leaves the planets their speeds", doubled.pair && sunny.bodies.every((body, i) => body === sunHere || body === doubled.bodies[i]) && near(speedOf(doubled.bodies.filter(({ mass }) => mass > 0.5))[0], sunHere.velocity.x, 1e-9));
 
