@@ -17,4 +17,6 @@ check("the version has three numbers", /^\d+\.\d+\.\d+$/.test(version ?? ""), ve
 check("package, citation and list of changes name one version", version === cited("version") && version === newest, [version, cited("version"), newest].join(", "));
 check("package, citation and LICENSE name one license", license === cited("license") && read("LICENSE").startsWith(`${license} License`), [license, cited("license")].join(", "));
 
+check("the citation points to this project", cited("repository-code") === "https://github.com/sergey-morev/space-model-lab-v3" && cited("url") === "https://sergey-morev.github.io/space-model-lab-v3/", [cited("repository-code"), cited("url")].join(", "));
+
 process.exitCode = results.every(Boolean) ? 0 : 1;
