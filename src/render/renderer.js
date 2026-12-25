@@ -6,7 +6,7 @@ import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, drawShells, glows } from "./bodies-glow.js";
 import { drawShowcase } from "./showcase.js";
 import { drawMoons } from "./moons-view.js";
-import { growth, largestOf, relativeRadius } from "./proportions.js";
+import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
 import { drawCluster, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
@@ -40,9 +40,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   let glowing = null; // the holes drawn with beauty, by id, with the radius of their shadow in pixels
   let behind = false; // whether a nebula of the graphics card stands behind a star, which would hide the brightest part
   let painted = false; // whether the graphics card draws what can glow in this frame
-  let relative = null; // { largest, zoom } while sizes are drawn in proportion
+  let relative = null; // { yardstick, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
-    if (relative) return relativeRadius(body, relative.largest, relative.zoom) * pixelRatio();
+    if (relative) return relativeRadius(body, relative.yardstick, relative.zoom) * pixelRatio();
     return Math.max(3, (body.visualRadius ?? 4) * (crowded.includes(body.object?.kind) || behind ? 0.45 : 1)) * pixelRatio();
   }
 
@@ -222,7 +222,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
     crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded?.count ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
-    relative = state.ui.sizes && state.simulation.sizable ? { largest: largestOf(state.simulation.bodies), zoom: camera.zoom / ratio } : null;
+    relative = state.ui.sizes && state.simulation.sizable ? { yardstick: state.simulation.yardstick, zoom: camera.zoom / ratio } : null;
     if (state.simulation.lens) {
       drawSky(context, state.simulation, camera);
     } else {

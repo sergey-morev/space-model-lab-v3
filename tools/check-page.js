@@ -272,6 +272,32 @@ async function checkControls(browser, screen, name, folder) {
     await page.pump(5);
   };
 
+  // With Sizes on, a slider changes the size of its own star only.
+  async function tryTwoStars() {
+    await open("empty");
+    await click("toggle-beauty");
+    if (await page.run(() => document.getElementById("toggle-run").getAttribute("aria-pressed")) === "true") await click("toggle-run");
+    await set("object-kind", "sun");
+    for (const across of [0.2, 0.8]) {
+      if (await page.run(() => document.getElementById("toggle-adding").getAttribute("aria-pressed")) !== "true") await click("toggle-adding");
+      await page.click(await page.at(across, 0.6));
+      await page.pump(2);
+    }
+    await click("toggle-sizes");
+    const wide = (across) => page.run((part) => {
+      window.pump(2);
+      const canvas = document.getElementById("space-canvas");
+      const [x, y] = [Math.round(canvas.width * part) - 70, Math.round(canvas.height * 0.6) - 70];
+      return canvas.getContext("2d").getImageData(x, y, 140, 140).data.filter((value, i) => i % 4 === 0 && value > 150).length;
+    }, across);
+    const stars = [await wide(0.2), await wide(0.8)];
+    await set("object-life", 0.75);
+    const after = [await wide(0.2), await wide(0.8)];
+    if (!stars[0] || stars[0] !== after[0] || after[1] <= 1.5 * stars[1]) failed.push(`with Sizes on, a slider of one star changes the other: ${stars} then ${after}`);
+    await click("toggle-beauty");
+    if (await page.run(() => document.getElementById("toggle-run").getAttribute("aria-pressed")) !== "true") await click("toggle-run");
+  }
+
   try {
     const still = [await page.look(), await page.look()];
     if (still[0].picture !== still[1].picture || still[0].text !== still[1].text) failed.push("the page changes by itself, so presses cannot be judged");
@@ -343,6 +369,8 @@ async function checkControls(browser, screen, name, folder) {
     const plain = await facts();
     await press("toggle-beauty", "picture");
     if (await facts() !== plain) failed.push("Beauty changes numbers of the page");
+
+    await tryTwoStars();
 
     await open("figure-eight");
     const bodies = await count();

@@ -1,8 +1,8 @@
 // Headless check of the drawn moons, of sizes in proportion and of the asteroid switch. Run: node src/dev/moons-check.js
-import { PALETTE } from "../objects/catalog.js";
+import { PALETTE, createObject } from "../objects/catalog.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { placeMoons } from "../render/moons-view.js";
-import { largestOf, relativeRadius, trueRadius } from "../render/proportions.js";
+import { relativeRadius, trueRadius, yardstickOf } from "../render/proportions.js";
 import { addBody } from "../simulation/edit.js";
 import { SLOWEST, stepsPerTick } from "../simulation/clock.js";
 import { DAYS_PER_SECOND, LEVELS, MOONS, angleOf, distanceKm, hasMoons, moonDays, moonsOf } from "../simulation/moons.js";
@@ -48,12 +48,15 @@ check("drawn moons keep to their room, and none is drawn where there is no room"
 check("a moon is drawn smaller than its planet", planets.every((name) => placeMoons(moonsOf(body(name), bodies, "all"), planet, { ...options, room: 500 }).dots.every(({ r }) => r < planet.r)));
 
 // Sizes in proportion.
-const largest = largestOf(bodies);
-const drawn = (item) => relativeRadius(item, largest, 60);
+const yardstick = yardstickOf(bodies);
+const drawn = (item) => relativeRadius(item, yardstick, 60);
 const sorted = bodies.filter((item) => item.object.kind !== "comet").sort((a, b) => trueRadius(a) - trueRadius(b));
 check("sizes in proportion keep the order of all bodies", sorted.every((item, i) => !i || drawn(item) >= drawn(sorted[i - 1])), sorted.map((item) => `${item.name} ${drawn(item).toFixed(1)}`).join(", "));
 const [sun, earth] = [body("the-sun"), body("earth")];
 check("a thousand times wider is drawn ten times wider", Math.abs((drawn(sun) / drawn(earth)) ** 3 / (trueRadius(sun) / trueRadius(earth)) - 1) < 1e-9, `the Sun is ${(SOLAR_SYSTEM["the-sun"].suns * trueRadius(sun) / trueRadius(earth)).toFixed(0)} Earths wide, drawn ${(drawn(sun) / drawn(earth)).toFixed(1)}`);
+const widths = Array.from({ length: 40 }, (_, i) => drawn({ object: createObject("star", { mass: 1, own: { radius: 0.05 * 1.3 ** i } }) }));
+check("a swelling star grows on the map all the way, and does not cover it", widths.every((width, i) => !i || width > widths[i - 1]) && widths.at(-1) < 60, `${widths[0].toFixed(1)} to ${widths.at(-1).toFixed(1)} pixels`);
+check("an empty map is measured by the Sun", yardstickOf([]) === 1 && Math.abs(relativeRadius(sun, yardstickOf([]), 60) - drawn(sun)) < 0.01);
 check("every object can be drawn in proportion", PALETTE.filter(({ object: { kind } }) => !["galaxy", "halo"].includes(kind)).every(({ object: item }) => drawn({ object: item, visualRadius: 5 }) > 0));
 
 // The switches in every scene.

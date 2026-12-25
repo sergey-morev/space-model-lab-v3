@@ -3060,6 +3060,7 @@ Accepted:
 * D-v3-095 - Checks that miss less, and the list of sources with its script
 * D-v3-096 - Orbits of the planets from the present fact sheets
 * D-v3-097 - Bodies that touch become one, and a menu next to a body
+* D-v3-098 - Sizes are compared with a fixed measure
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3101,5 +3102,24 @@ Boundaries:
 Invented: the distance of 0.02, the collapse of a star above 60 Suns at once, and that a merger loses nothing. In nature fast or grazing bodies may part again or break up, and a part of the gas is thrown out. On maps with a true scale a star that swells takes in its near planets. Late in two scenes bodies now join: two stars in Chaos after 73,000 steps, Mars and Jupiter in the opening scene after 89,000. Before, the step was no longer reliable there.
 
 Not changed: physics core, tolerances, the two accepted presets, the baseline.
+
+---
+
+D-v3-098 - Sizes are compared with a fixed measure
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+With Sizes on, every body was drawn relative to the largest one at that moment. When one star grew, all others shrank on the map, although nothing had happened to them.
+
+Decision:
+* All sizes are compared with the largest body the scene opens with, or with the Sun on an empty map. This measure stays while bodies are changed, added or removed.
+* Up to it a body a thousand times wider is drawn ten times wider, as before (D-v3-061). Wider bodies grow more slowly, with the logarithm, so that a giant does not cover the map.
+
+Boundaries:
+Among bodies wider than the measure the proportion is squeezed: this is our own choice for the eye. Scenes look as before when they open.
+
+Not changed: physics core, tolerances, the masses and radii of all bodies.
 
 ---
