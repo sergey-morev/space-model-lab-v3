@@ -178,7 +178,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Tarantula, width | About 650 light-years; other sources give 600 to more than 1,000 | [NASA, Hubble Probes Interior of Tarantula Nebula](https://science.nasa.gov/missions/hubble/hubble-probes-interior-of-tarantula-nebula/) | Search extract |
 | Tarantula, speed | The halo grows at about 50 km/s | [Redman et al., High speed outflows driven by the 30 Doradus starburst](https://arxiv.org/abs/astro-ph/0308213), 2003 | Search extract, which cites older work |
 | Cluster R136 | 1.5 (+0.3, -0.7) million years old | [Crowther et al., The R136 star cluster dissected with Hubble Space Telescope/STIS](https://arxiv.org/abs/1603.04994), 2016 | Search extract or abstract |
-| Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Search extract |
+| Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Text read in a saved copy of the page |
 | Waves around the Crab pulsar | New arcs of light peel off about once a year | [Schweizer et al., The northwestern wisps in the Crab Nebula](https://arxiv.org/abs/1301.1321), 2013 | Passage read in the paper |
 | Knots, spikes and arcs of the Ring | Some 20,000 dense knots, spikes away from the star, about ten faint arcs | [Wesson et al., JWST observations of the Ring Nebula I](https://arxiv.org/abs/2308.09027), 2023 | Passage read in the paper |
 | The Orion Bar | Ridges, waves and globules at the lit edge of the cloud | [Habart et al., PDRs4All II](https://arxiv.org/abs/2308.16732), 2023 | Passage read in the paper |
@@ -198,7 +198,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
-| Method: weightless stars around heavy centers | Tides alone make bridges and tails | [Toomre and Toomre, Galactic Bridges and Tails, ApJ 178, 623](https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract), 1972 | Search extract or abstract |
+| Method: weightless stars around heavy centers | Tides alone make bridges and tails | [Toomre and Toomre, Galactic Bridges and Tails, ApJ 178, 623](https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract), 1972 | Passage read in the paper |
 | Same method in a classroom | A student project repeats these computations | [Simulating Tidal Interactions between Galaxies: A Pre-University Student Project](https://arxiv.org/abs/1812.00779), 2018 | Passage read in the paper |
 | Will the Milky Way and Andromeda merge | Close to 50% within 10 billion years | [Sawala et al.](https://arxiv.org/abs/2408.00064), 2025 | Passage read in the paper |
 | Fate of our Galaxy, for readers | 50-50; the Large Magellanic Cloud lowers the odds, M33 raises them | [ESA, Hubble and Gaia revisit fate of our galaxy](https://www.esa.int/Science_Exploration/Space_Science/Hubble_and_Gaia_revisit_fate_of_our_galaxy), 2025 | Text read on the live page |
@@ -299,7 +299,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
 | Turn of Mercury's orbit | 42.98 arcseconds per century from relativity; formula 6 pi G M / (c^2 a (1 - e^2)) | [Will, New General Relativistic Contribution to Mercury's Perihelion Advance](https://arxiv.org/abs/1802.05304), 2018 | Search extract, and recomputed in einstein-check |
-| Whole turn of Mercury's orbit | 575.31 arcseconds per century, about 532 of them from the planets | [Park et al., Precession of Mercury's Perihelion from Ranging to the MESSENGER Spacecraft](https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1), 2017 | Search extract or abstract |
+| Whole turn of Mercury's orbit | 575.31 arcseconds per century, about 532 of them from the planets | [Park et al., Precession of Mercury's Perihelion from Ranging to the MESSENGER Spacecraft](https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1), 2017 | Passage read in the paper |
 | Turn of the orbit of S2 | About 12 arcminutes each time around; 1.10 +- 0.19 of the value of the theory | [GRAVITY Collaboration, Detection of the Schwarzschild precession in the orbit of the star S2](https://arxiv.org/abs/2004.07187), 2020 | Search extract, and recomputed in einstein-check |
 | Turn of the orbit of the pulsar of Hulse and Taylor | 4.226598 degrees per year | [Kramer, Probing gravitation with pulsars, quoting Weisberg et al. 2010](https://arxiv.org/abs/1211.2457), 2012 | Search extract, and recomputed in einstein-check |
 | Equations of motion for many bodies | Equation 3.1, energy 3.2a and momentum 3.2b | [Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043](https://arxiv.org/abs/1312.1289), 2014 | Equations read in the arXiv version 3 and compared term by term in einstein-check |
