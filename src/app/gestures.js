@@ -87,6 +87,8 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
       const { kind, dragged, bodyId } = gesture;
       const moved = result();
       const place = view.worldAt(gesture.from);
+      const added = moved && kind === "add" ? moved[moved.length - 1] : null;
+      const enlarged = added && state.ui.sizes && state.simulation.sizable && isEater(added) && added.mass < 1000;
       const placed = moved && kind === "add" && !dragged ? placeBody(state.simulation, state.ui.newObject, place) : null;
       gesture = null;
       if (moved) {
@@ -95,11 +97,11 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
         if (kind === "add") {
           // One at a time, so dragging empty space moves the map again right away.
           state.ui.adding = false;
-          state.ui.hint = placed?.adrift ? "There is no star here to hold it, so it hardly moves. Add a star, then press Round orbits: everything gets an orbit around it."
+          const hint = placed?.adrift ? "There is no star here to hold it, so it hardly moves. Add a star, then press Round orbits: everything gets an orbit around it."
             : placed?.crowded ? "Three or more heavy bodies rarely stay together: some will be thrown out, in nature too."
             : placed?.heavy ? "So heavy that it pulls everything here from now on, and nobody gets a new orbit. Press Round orbits if you want calm ones."
-            : state.ui.sizes && state.simulation.sizable && isEater(moved[moved.length - 1]) && moved[moved.length - 1].mass < 1000 ? "Drawn far larger than in proportion, or you could not see it. Gas close to it is spread out in the picture only."
-            : "Its sliders are in the panel. Press Add body for another one.";
+            : enlarged ? "" : "Its sliders are in the panel. Press Add body for another one.";
+          state.ui.hint = [hint, enlarged && "It is drawn far larger than in proportion, or you could not see it, and gas close to it is spread out in the picture only."].filter(Boolean).join(" ");
         }
       } else if (kind === "add") {
         state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;

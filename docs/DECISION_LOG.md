@@ -3064,6 +3064,7 @@ Accepted:
 * D-v3-099 - Discs of black holes can be seen on wide maps
 * D-v3-100 - A new body changes nobody's speed, and round orbits are a button
 * D-v3-101 - Checks for faults that stay quiet
+* D-v3-102 - Repairs after the third look of the audit
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3188,5 +3189,28 @@ Boundaries:
 * How gas and discs look stays with the eye.
 
 Not changed: the page, the physics core, tolerances.
+
+---
+
+D-v3-102 - Repairs after the third look of the audit
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+Three auditors looked at everything changed since their second look. They found no error in the mechanics of adding, removing and merging, but several texts that said something else than the lab does or than nature does.
+
+Decision:
+* README no longer says that ordinary bodies pass through each other. They join since D-v3-097.
+* The page now calls three choices of our own by their name: the distance at which bodies are torn apart, the distance at which they join, and the black hole that two stars above 60 Suns together turn into.
+* Texts on V1309 Scorpii, white dwarfs, moons, exact solutions and stars in galaxies follow their sources more closely. A neutron star has one width in all texts.
+* Hints say how a new body starts, that Round orbits can be disturbed, and that very wide bodies grow more slowly with Sizes on. The hint on a hole drawn too large no longer hides behind another one.
+* Whether a new body is heavy is judged by the same host that its orbit goes around. Far from two stars that is both of them.
+* New checks: center of mass in a merger, reach of small bodies, white dwarfs just above the limit, exactly a tenth of the mass of the host, and who fell into whom.
+
+Boundaries:
+No check reads what a sentence means. Texts and numbers are compared with their sources by a reader.
+
+Not changed: physics core, integrator, time step, tolerances.
 
 ---

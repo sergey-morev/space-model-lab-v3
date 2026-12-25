@@ -115,7 +115,7 @@ const controls = initControls({
   onToggleAdding() {
     state.ui.adding = !state.ui.adding;
     state.ui.hint = state.ui.adding
-      ? "Tap to add a body, or drag to throw it. It pulls everything else from then on."
+      ? "Tap to add a body: a light one starts on a round orbit, a heavy one at rest. Or drag to throw it."
       : "Drag a body to move it. Drag empty space to move the map.";
   },
   onToggleFollow() {
@@ -148,7 +148,7 @@ const controls = initControls({
     const round = roundOrbits(simulation.bodies);
     if (!round) return;
     edit(round.bodies, { ...simulation, crowd: round.settle(simulation.crowd), rocks: round.settle(simulation.rocks) });
-    state.ui.hint = "Everything got a round orbit, in the place where it was. In nature nobody does this: it is your push.";
+    state.ui.hint = "Everything got a round orbit, in the place where it was. Heavy neighbors can still disturb it. In nature nobody does this: it is your push.";
   },
   ...switches,
   onToggleTwin() {
