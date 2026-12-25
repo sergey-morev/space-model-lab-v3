@@ -41,6 +41,7 @@ export function createAppState() {
       moony: false, // whether moons may be drawn on this map
       moonClock: 0, // days the moons have moved
       sizable: false, // whether sizes can be drawn in proportion
+      yardstick: 1, // radius all sizes are compared with then, in radii of the Sun; set when a scene opens
       still: false,
       nebula: null, // name of the nebula drawn behind, see nebulae.js
       lightAu: null, // astronomical units per length unit for starlight; null where no light falls
