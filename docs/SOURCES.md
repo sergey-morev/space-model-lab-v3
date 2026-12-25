@@ -8,15 +8,15 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
-| Masses, periods and shapes of the planets | Mercury to Pluto: masses, orbital periods, eccentricities | [NASA Space Science Data Coordinated Archive, Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Search extract, and recomputed in scene-check |
+| Masses, periods and shapes of the planets | Mercury to Pluto: masses, orbital periods, eccentricities | [NASA NSSDCA, Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Search extract, and recomputed in scene-check |
 | Saturn | 568.32e24 kg, 10,759.22 days | [NASA NSSDCA, Saturn Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) | Search extract, and recomputed in scene-check |
 | Neptune | 102.409e24 kg, 60,189 days | [NASA NSSDCA, Neptune Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html) | Search extract, and recomputed in scene-check |
 | Uranus | 84.011 years; eccentricities of Saturn, Uranus, Neptune and Pluto 0.0565, 0.0457, 0.0113, 0.2488 | [Universe Today, Planets Fact Sheet; Astronomy Notes, planet tables](https://astronomynotes.com/tables/tablesb.htm) | Search extract, and recomputed in scene-check |
-| Sizes of the planets, the Moon, Pluto and Ceres | Mean radii in km, such as 6,371 for Earth and 1,737.4 for the Moon | [NASA Space Science Data Coordinated Archive, Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Tables read on the live pages of the Moon, 1,737.4 km, and Pluto, 1,188 km; Ceres follows from its axes in the Planetary Data System |
+| Sizes of the planets, the Moon, Pluto and Ceres | Mean radii in km, such as 6,371 for Earth and 1,737.4 for the Moon | [NASA NSSDCA, Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Tables read on the live pages of the Moon, 1,737.4 km, and Pluto, 1,188 km; Ceres follows from its axes in the Planetary Data System |
 | Ceres | 9.3835e20 kg, about 1,680 days, e = 0.0785 | [NASA Planetary Data System, 1 Ceres; Wikipedia for the orbit](https://arcnav.psi.edu/urn:nasa:pds:context:target:dwarf_planet.1_ceres) | Search extract, and recomputed in scene-check |
 | Halley's comet | Perihelion 0.587 AU, e = 0.967, inclination 162.2 degrees | [NASA NSSDCA, Comet Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/cometfact.html) | Search extract, and recomputed in scene-check |
 | Halley's comet, mass | 2.2e14 kg, uncertain by about 40% | [Wikipedia, Halley's Comet](https://en.wikipedia.org/wiki/Halley%27s_Comet) | Search extract or abstract |
-| The Sun | 99.8% of all mass, 4.6 billion years old, will swallow Mercury and Venus | [NASA, Sun: Facts](https://science.nasa.gov/sun/facts/) | Text read on the live page |
+| The Sun | 99.8% of all mass, formed 4.6 billion years ago, 1.4 million km wide, next star at 4.24 light-years, will swallow Mercury and Venus | [NASA, Sun: Facts](https://science.nasa.gov/sun/facts/) | Text read on the live page |
 | Hydrogen burned by the Sun | 600 million tons a second | [OpenStax Astronomy, 16.2 Mass, Energy, and the Theory of Relativity](https://openstax.org/books/astronomy/pages/16-2-mass-energy-and-the-theory-of-relativity) | Text read on the live page |
 | Card: Mercury | The card of the planet | [NASA, Mercury: Facts](https://science.nasa.gov/mercury/facts/) | Text read on the live page |
 | Card: Venus | Hottest planet, 465 °C, turns backwards | [NASA, Venus: Facts](https://science.nasa.gov/venus/venus-facts/) | Text read on the live page |
@@ -24,7 +24,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Card: Moon | Made after a collision with a body of the size of Mars; 384,400 km away | [NASA, Moon: Facts](https://science.nasa.gov/moon/facts/) | Text read on the live page |
 | Card: Mars | Rust makes it red; rivers long ago | [NASA, Mars: Facts](https://science.nasa.gov/mars/facts/) | Text read on the live page |
 | Card: Jupiter | More than twice as heavy as all other planets together | [NASA, Jupiter: Facts](https://science.nasa.gov/jupiter/jupiter-facts/) | Text read on the live page |
-| Card: Saturn | Rings of ice and rock | [NASA, Saturn: Facts](https://science.nasa.gov/saturn/facts/) | Text read on the live page |
+| Card: Saturn | Rings of ice and rock, mostly about 10 meters thick | [NASA, Saturn: Facts](https://science.nasa.gov/saturn/facts/) | Text read on the live page |
 | Card: Uranus | Found in 1781, lies on its side, methane colors it | [NASA, Uranus: Facts](https://science.nasa.gov/uranus/facts/) | Text read on the live page |
 | Card: Neptune | Found in 1846, one orbit in 165 years | [NASA, Neptune: Facts](https://science.nasa.gov/neptune/neptune-facts/) | Text read on the live page |
 | Card: Pluto | Found in 1930 | [NASA, Pluto: Facts](https://science.nasa.gov/dwarf-planets/pluto/facts/) | Text read on the live page |
@@ -85,11 +85,12 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Age of the Veil Nebula | About 8,000 years, and still bright | [ESA/Hubble, Revisiting the Veil Nebula](https://esahubble.org/news/heic1520/), 2015 | Page read |
 | Gaia BH1 is quiet | Chandra saw no X-rays and the VLA no radio waves, down to the limits of these telescopes | [Rodriguez et al., No X-Rays or Radio from the Nearest Black Holes and Implications for Future Searches](https://arxiv.org/abs/2311.05685), 2024 | Abstract read |
 | Gaia BH1 discovery | A star wobbling around nothing visible | [El-Badry et al., A Sun-like star orbiting a black hole](https://arxiv.org/abs/2209.06833), 2022 | Passage read in the paper |
-| Hulse-Taylor pulsar | 1.438 and 1.390 Suns, 7.75 hours, e = 0.617; decay agrees within 0.2% | [Weisberg and Huang, 2016](https://arxiv.org/abs/1606.02744), 2016 | Search extract, and recomputed in scene-check |
+| Hulse-Taylor pulsar | 1.438 and 1.390 Suns, 7.75 hours, e = 0.617; decay agrees within 0.2% | [Weisberg and Huang, Relativistic Measurements from Timing the Binary Pulsar PSR B1913+16](https://arxiv.org/abs/1606.02744), 2016 | Search extract, and recomputed in scene-check |
 | Neutron star that pulls gas from its neighbour | Gas heats up and shines in X-rays | [OpenStax Astronomy, 23.5 The Evolution of Binary Star Systems](https://openstax.org/books/astronomy/pages/23-5-the-evolution-of-binary-star-systems) | Text read on the live page |
 | Sco X-1 | Brightest X-ray source in the sky besides the Sun | [Chandra X-ray Center, Scorpius X-1](https://chandra.harvard.edu/xray_sources/sco/sco.html) | Text read on the live page |
 | Cygnus X-1, its story | Found in 1964, first object widely accepted as a black hole | [Wikipedia, Cygnus X-1](https://en.wikipedia.org/wiki/Cygnus_X-1) | Text read on the live page |
 | Nobel prizes | 1993 for the pair of neutron stars, 2020 for the center of our Galaxy | [Wikipedia, List of Nobel laureates in Physics](https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics) | Text read on the live page |
+| Sirius B, discovery | Predicted by Bessel in 1844, seen by Clark in 1862 | [Bond et al., The Sirius System and its Astrophysical Puzzles](https://arxiv.org/abs/1703.10625), 2017 | Passage read in the paper |
 
 ## Gravitational waves
 
@@ -114,7 +115,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
 | Galaxy center | 4.3 million Suns; orbits of S2, S38, S55 | [GRAVITY Collaboration, Mass distribution in the Galactic Center based on interferometric astrometry of multiple stellar orbits](https://arxiv.org/abs/2112.07478), 2022 | Search extract, and recomputed in scene-check |
-| S2 in 2018 | 120 AU, almost 3% of the speed of light, 16 years | [GRAVITY Collaboration, Mass distribution in the Galactic Center](https://arxiv.org/abs/2112.07478), 2022 | Passage read in the paper |
+| S2 in 2018 | 120 AU, almost 3% of the speed of light, 16 years | [GRAVITY Collaboration, Mass distribution in the Galactic Center based on interferometric astrometry of multiple stellar orbits](https://arxiv.org/abs/2112.07478), 2022 | Passage read in the paper |
 | Heaviest known | TON 618: 66 or about 40 billion Suns; slider ends at 50 billion | [Wikipedia, List of most massive black holes](https://en.wikipedia.org/wiki/List_of_most_massive_black_holes) | Text read on the live page |
 | The missing middle | At least 8,200 Suns in Omega Centauri | [Haeberle et al.](https://arxiv.org/abs/2405.06015), 2024 | Passage read in the paper |
 | Quasar lifetime and growth | 10 to 100 million years; 2.7 times every 45 million years; the paper gives 42 million | [Hopkins and Hernquist, Quasars Are Not Light-Bulbs](https://arxiv.org/abs/0809.3789), 2008 | Passage read in the paper |
@@ -139,7 +140,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Radii, giants, formation times, remnants | Below 8 Suns a white dwarf, from 8 a neutron star of 1.3 Suns or more, from 20 a black hole of 0.3 M | [Sukhbold et al., Core-Collapse Supernovae from 9 to 120 Solar Masses Based on Neutrino-powered Explosions](https://arxiv.org/abs/1510.04643), 2016 | Text read: neutron stars of 1.23 to 1.77 Suns, 1.4 on average; black holes of 9 or 14 Suns on average. There is no sharp border at 20: exploding and collapsing stars alternate |
 | Heat of young planets | A planet like Jupiter: 277 K at 100 million years, 149 K at 1 billion | [Baraffe et al., Evolutionary models for cool brown dwarfs and extrasolar giant planets](https://arxiv.org/abs/astro-ph/0302293), 2003 | Tables 1 and 3 read: 309 K and 160 K, so ours is 7 to 10% cooler |
 | Lifetime of stars | Published lives of 0.8 to 120 Suns | [Ekstrom et al., Grids of stellar models with rotation I](https://arxiv.org/abs/1110.5049), 2012 | Table 2 read, models without rotation, and recomputed in object-check. The Sun has 10 billion years, from Schroder and Smith. Below 0.8 Suns our own step: fuel divided by light |
-| Radii of main-sequence stars | Published radii up to 1.2 Suns, from published temperatures above 1.9 | [Eker et al., the same paper](https://arxiv.org/abs/1807.02568), 2018 | Table 5 read, and recomputed in object-check. Blended in between, and scaled by 0.8% so that the Sun is exact |
+| Radii of main-sequence stars | Published radii up to 1.2 Suns, from published temperatures above 1.9 | [Eker et al., Interrelated Main-Sequence Mass-Luminosity, Mass-Radius and Mass-Effective Temperature Relations](https://arxiv.org/abs/1807.02568), 2018 | Table 5 read, and recomputed in object-check. Blended in between, and scaled by 0.8% so that the Sun is exact |
 | Red giants | 256 Suns times the square root of M, 2,602 K | [Schroder and Smith, Distant future of the Sun and Earth revisited](https://arxiv.org/abs/0801.4031), 2008 | Table 1 read: the Sun at its largest. For other masses the square root is our own choice |
 | Red supergiants | 900 Suns, 3,600 K | [Levesque et al., The Effective Temperature Scale of Galactic Red Supergiants](https://arxiv.org/abs/astro-ph/0504337), 2005 | Text read: 3,450 to 4,100 K, the largest about 1,500 Suns. Ours lies inside |
 | Lightest star that explodes | 8 Suns | [Smartt et al., The death of massive stars I](https://arxiv.org/abs/0809.0403), 2009 | Abstract read: 8.5 (+1, -1.5) Suns |
@@ -172,19 +173,20 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Discs in the Orion Nebula | 178 bright and 36 dark discs | [Ricci et al., The HST/ACS Atlas of Protoplanetary Disks in the Great Orion Nebula](https://arxiv.org/abs/0808.3336), 2008 | Passage read in the paper |
 | Distance of the Orion Nebula | About 1,300 light-years | [NASA, Hubble images of discs in the Orion Nebula](https://science.nasa.gov/?p=891066) | Search extract |
 | Pillars of Creation, loss of gas | 70 of about 200 Suns in a million years, gone in 3 million years | [McLeod et al., The Pillars of Creation revisited with MUSE](https://arxiv.org/abs/1504.03323), 2015 | Passage read in the paper |
-| Pillars of Creation, slower loss | About 20 Suns in a million years | [McLeod et al., second study of pillars](https://arxiv.org/abs/1608.00005), 2016 | Search extract |
+| Pillars of Creation, slower loss | About 20 Suns in a million years, counted at the edges of the tips only; the 10 million years are our division | [McLeod et al., Connecting the dots: a correlation between ionising radiation and cloud mass-loss rate traced by optical integral field spectroscopy](https://arxiv.org/abs/1608.00005), 2016 | Passage read in the paper |
 | Pillars of Creation, height and distance | About 5 light-years, 6,500 light-years away | [NASA, Pillars in the Eagle Nebula from Hubble](https://svs.gsfc.nasa.gov/cgi-bin/details.cgi?aid=30774), 2014 | Search extract |
 | Tarantula, distance and rank | 161,000 light-years, largest birthplace of stars in the Local Group | [ESA, Webb captures a cosmic tarantula](https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula), 2022 | Text read on the live page |
 | Tarantula, width | About 650 light-years; other sources give 600 to more than 1,000 | [NASA, Hubble Probes Interior of Tarantula Nebula](https://science.nasa.gov/missions/hubble/hubble-probes-interior-of-tarantula-nebula/) | Search extract |
 | Tarantula, speed | The halo grows at about 50 km/s | [Redman et al., High speed outflows driven by the 30 Doradus starburst](https://arxiv.org/abs/astro-ph/0308213), 2003 | Search extract, which cites older work |
 | Cluster R136 | 1.5 (+0.3, -0.7) million years old | [Crowther et al., The R136 star cluster dissected with Hubble Space Telescope/STIS](https://arxiv.org/abs/1603.04994), 2016 | Search extract or abstract |
-| Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Search extract |
+| Heaviest stars of R136 | Nine stars of more than 100 Suns | [ESA/Hubble, heic1605](https://esahubble.org/news/heic1605/), 2016 | Text read in a saved copy of the page |
 | Waves around the Crab pulsar | New arcs of light peel off about once a year | [Schweizer et al., The northwestern wisps in the Crab Nebula](https://arxiv.org/abs/1301.1321), 2013 | Passage read in the paper |
 | Knots, spikes and arcs of the Ring | Some 20,000 dense knots, spikes away from the star, about ten faint arcs | [Wesson et al., JWST observations of the Ring Nebula I](https://arxiv.org/abs/2308.09027), 2023 | Passage read in the paper |
 | The Orion Bar | Ridges, waves and globules at the lit edge of the cloud | [Habart et al., PDRs4All II](https://arxiv.org/abs/2308.16732), 2023 | Passage read in the paper |
 | Supernova of 1054 | Seen in daylight for 23 days | [Wikipedia, SN 1054](https://en.wikipedia.org/wiki/SN_1054) | Text read on the live page |
 | Story of the Crab Nebula | Bevis 1731, Messier 1758, Lampland 1921, pulsar 1968 | [Wikipedia, Crab Nebula](https://en.wikipedia.org/wiki/Crab_Nebula) | Text read on the live page |
 | Ring Nebula, its finder | Darquier, 1779 | [NASA, Hubble Messier catalog, Messier 57](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-57/) | Text read on the live page |
+| Growth of a bubble blown by a steady wind | Radius grows as time to the power 3/5, a law of Weaver et al. 1977; for Orion the authors get 0.2 million years | [Pabst et al., Disruption of the Orion molecular core 1 by wind from the massive star Theta-1 Orionis C](https://arxiv.org/abs/1901.04221), 2019 | Passage read in the paper |
 
 ## Telescopes
 
@@ -198,7 +200,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
-| Method: weightless stars around heavy centers | Tides alone make bridges and tails | [Toomre and Toomre, Galactic Bridges and Tails, ApJ 178, 623](https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract), 1972 | Search extract or abstract |
+| Method: weightless stars around heavy centers | Tides alone make bridges and tails | [Toomre and Toomre, Galactic Bridges and Tails, ApJ 178, 623](https://ui.adsabs.harvard.edu/abs/1972ApJ...178..623T/abstract), 1972 | Passage read in the paper |
 | Same method in a classroom | A student project repeats these computations | [Simulating Tidal Interactions between Galaxies: A Pre-University Student Project](https://arxiv.org/abs/1812.00779), 2018 | Passage read in the paper |
 | Will the Milky Way and Andromeda merge | Close to 50% within 10 billion years | [Sawala et al.](https://arxiv.org/abs/2408.00064), 2025 | Passage read in the paper |
 | Fate of our Galaxy, for readers | 50-50; the Large Magellanic Cloud lowers the odds, M33 raises them | [ESA, Hubble and Gaia revisit fate of our galaxy](https://www.esa.int/Science_Exploration/Space_Science/Hubble_and_Gaia_revisit_fate_of_our_galaxy), 2025 | Text read on the live page |
@@ -263,6 +265,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Masses | 8.932, 4.800, 14.819 and 10.759 times 1e22 kg | [Lari, A semi-analytical model of the Galilean satellites' dynamics](https://arxiv.org/abs/1802.07878), 2018 | Search extract or abstract |
 | Periods | 1.769, 3.551, 7.155 and 16.69 days | [University of Nevada, Las Vegas, Galilean moons](https://www.physics.unlv.edu/~jeffery/astro/jupiter/moons/galilean_moons_table.html) | Search extract |
 | Radii | 1,821.6, 1,560.8, 2,631 and 2,410 km | [NASA NSSDCA, Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | Table read on the live page: equal to within 1 km |
+| Discovery | Seen by Galileo in 1610 | [NASA, Jupiter Moons](https://science.nasa.gov/jupiter/jupiter-moons/) | Text read on the live page |
 
 ## Playground
 
@@ -286,7 +289,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Triton | 5.8769 days, backwards; 1,353.4 km | [NASA NSSDCA, Neptunian Satellite Fact Sheet; Wikipedia for the radius](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html) | Search extract |
 | Pluto: Charon and four small moons | 6.387 days, 606 km | [New Horizons, The Pluto System](https://www.pluto.jhuapl.edu/Pluto/The-Pluto-System.php) | Search extract |
 | Small distant moons were captured | Many move backwards | [Jewitt and Haghighipour, Irregular Satellites of the Planets](https://arxiv.org/abs/astro-ph/0703059), 2007 | Search extract or abstract |
-| Round moons | At least 19 | [Wikipedia, List of natural satellites](https://en.wikipedia.org/wiki/List_of_natural_satellites) | Text read on the live page |
+| Round moons | 18 at the eight planets, and Charon at Pluto | [Wikipedia, List of natural satellites](https://en.wikipedia.org/wiki/List_of_natural_satellites) | Text read on the live page |
 
 ## Precise gravity
 
@@ -299,13 +302,13 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
 | Turn of Mercury's orbit | 42.98 arcseconds per century from relativity; formula 6 pi G M / (c^2 a (1 - e^2)) | [Will, New General Relativistic Contribution to Mercury's Perihelion Advance](https://arxiv.org/abs/1802.05304), 2018 | Search extract, and recomputed in einstein-check |
-| Whole turn of Mercury's orbit | 575.31 arcseconds per century, about 532 of them from the planets | [Park et al., Precession of Mercury's Perihelion from Ranging to the MESSENGER Spacecraft](https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1), 2017 | Search extract or abstract |
+| Whole turn of Mercury's orbit | 575.31 arcseconds per century, about 532 of them from the planets | [Park et al., Precession of Mercury's Perihelion from Ranging to the MESSENGER Spacecraft](https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1), 2017 | Passage read in the paper |
 | Turn of the orbit of S2 | About 12 arcminutes each time around; 1.10 +- 0.19 of the value of the theory | [GRAVITY Collaboration, Detection of the Schwarzschild precession in the orbit of the star S2](https://arxiv.org/abs/2004.07187), 2020 | Search extract, and recomputed in einstein-check |
 | Turn of the orbit of the pulsar of Hulse and Taylor | 4.226598 degrees per year | [Kramer, Probing gravitation with pulsars, quoting Weisberg et al. 2010](https://arxiv.org/abs/1211.2457), 2012 | Search extract, and recomputed in einstein-check |
 | Equations of motion for many bodies | Equation 3.1, energy 3.2a and momentum 3.2b | [Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043](https://arxiv.org/abs/1312.1289), 2014 | Equations read in the arXiv version 3 and compared term by term in einstein-check |
 | The same equations written with accelerations | The form with 7/2 times the acceleration of the other body | [Wikipedia, Einstein-Infeld-Hoffmann equations](https://en.wikipedia.org/wiki/Einstein%E2%80%93Infeld%E2%80%93Hoffmann_equations) | Read and compared term by term in einstein-check |
 | The same equations in a paper that cites Will together with the erratum | Acceleration of the first correction for many bodies, ten coefficients | [Huang, Yang, Ni, The 2PN Point-Mass N-Body Equations of Motion in Harmonic Gauge: A Computable Formulation](https://arxiv.org/abs/2608.20193), 2026 | Equation read in the arXiv source; agrees with the solver to 2e-15 for 60 random groups of 2 to 5 bodies, compared once by hand, not in the automatic checks |
-| Who wrote the first correction | Einstein, Infeld and Hoffmann, 1938 | [Will, The Confrontation between General Relativity and Experiment](https://arxiv.org/abs/1312.1289), 2014 | Passage read in the paper |
+| Who wrote the first correction | Published by Einstein, Infeld and Hoffmann in 1938, derived by Lorentz and Droste in 1917 | [Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043](https://arxiv.org/abs/1312.1289), 2014 | Passage read in the paper |
 
 ## Bent light
 
@@ -322,7 +325,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
 | Mass of Coma | 1,400 trillion Suns inside 9.5 million light-years, within 30% | [Lokas and Mamon, Dark matter distribution in the Coma cluster from galaxy kinematics](https://arxiv.org/abs/astro-ph/0302461), 2003 | Search extract, and recomputed in clusters-check |
-| Speeds in Coma | Spread along the line of sight: 1,015 km/s for the whole cluster, about 1,080 in later papers that quote it | [Colless and Dunn, Structure and Dynamics of the Coma Cluster](https://arxiv.org/abs/astro-ph/9508070), 1996 | Search extract, and recomputed in clusters-check. The core is chosen to match it |
+| Speeds in Coma | Spread along the line of sight: 1,015 km/s for the whole cluster, 1,082 for the main part | [Colless and Dunn, Structure and Dynamics of the Coma Cluster](https://arxiv.org/abs/astro-ph/9508070), 1996 | Passage read in the paper, and recomputed in clusters-check. The core is chosen to match it |
 | Coma cluster | About 320 million light-years away; the number of galaxies is given from almost 1,000 to thousands | [NASA, Spiral Galaxy NGC 4911 in the Coma Cluster](https://science.nasa.gov/asset/hubble/spiral-galaxy-ngc-4911-in-the-coma-cluster/) | Search extract or abstract |
 | Zwicky 1933 | Visible galaxies are far too light to hold the cluster | [English and Spanish Translation of Zwicky's (1933) The Redshift of Extragalactic Nebulae](https://arxiv.org/abs/1711.01693), 2017 | Passage read in the paper |
 | History of dark matter | Zwicky used the speeds of eight galaxies | [Bertone and Hooper, A History of Dark Matter](https://arxiv.org/abs/1605.04909), 2016 | Passage on Zwicky read |

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-24 what the code does now (D-v3-092)
+Revision: 2026-12-25 what the code does now (D-v3-092, D-v3-094)
 
 ---
 
@@ -21,6 +21,7 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Slower playback around giants; this is not the slowing of clocks in relativity | D-v3-046 | src/simulation/pace.js |
 | Starlight, temperatures and the habitable zone | D-v3-048 | src/simulation/starlight.js |
 | Galaxies that slow down and merge, with stars as weightless points | D-v3-052 | src/simulation/galaxies.js |
+| Height over the map, a third dimension, in the scene of the ring galaxy only | D-v3-072 | src/simulation/through.js |
 | Clusters of galaxies held by invisible mass | D-v3-053 | src/simulation/clusters.js |
 | Light bent by a mass | D-v3-055 | src/simulation/lens.js |
 | Other ways to compute gravity: precise Newton and Einstein's first correction | D-v3-062, D-v3-065 | src/physics/solvers |

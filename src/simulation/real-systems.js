@@ -161,7 +161,7 @@ export const REAL_SYSTEMS = [
     id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
     hint: "Io goes around four times while Europa does it twice and Ganymede once.",
     about: "The four moons Galileo found in 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. Real masses and periods; the orbits are drawn as circles, which they almost are. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
-    source: ["Lari 2018, motion of the Galilean moons", arxiv("1802.07878")],
+    source: ["Lari 2018, motion of the Galilean moons", arxiv("1802.07878"), "Jupiter's moons, NASA", "https://science.nasa.gov/jupiter/jupiter-moons/"],
     bodies: orbit(0.00282, orbit(0.00282, orbit(0.00282, orbit(0.00282, known("jupiter"),
       known("io"), { days: 1.769, angle: 2.14 }), known("europa"), { days: 3.551, angle: 1 }), known("ganymede"), { days: 7.155, angle: 2 }), known("callisto"), { days: 16.69, angle: 5 })
   },

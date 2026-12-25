@@ -6,7 +6,7 @@ const NASA = ["Planetary fact sheet, NASA", SHEET];
 export const SOLAR_SYSTEM = Object.freeze({
   "the-sun": {
     name: "Sun", kind: "star", suns: 1, life: 0.395, source: ["The Sun, NASA", "https://science.nasa.gov/sun/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "Its hydrogen, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/16-2-mass-energy-and-the-theory-of-relativity"],
-    fact: "It holds 99.8% of all the mass of the Solar System. Every second it turns about 600 million tonnes of hydrogen into helium. It is 4.6 billion years old, a little before the middle of its life."
+    fact: "It holds 99.8% of all the mass of the Solar System. Every second it turns about 600 million tonnes of hydrogen into helium. It formed about 4.6 billion years ago and is a little before the middle of its life."
   },
   mercury: {
     name: "Mercury", kind: "rocky", earths: 0.0553, km: 2439.7, days: 87.969, e: 0.2056, color: "#9d9389", source: ["Mercury, NASA", "https://science.nasa.gov/mercury/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
@@ -44,7 +44,7 @@ export const SOLAR_SYSTEM = Object.freeze({
     fact: "The largest body of the asteroid belt and a dwarf planet, less than 1,000 km across. The Dawn spacecraft found bright salt left by water from below."
   },
   jupiter: {
-    name: "Jupiter", kind: "gas", earths: 317.88, km: 69911, days: 4332.589, e: 0.0489, color: "#d9a878", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Jupiter", kind: "gas", earths: 317.83, km: 69911, days: 4332.589, e: 0.0489, color: "#d9a878", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Heavier than all other planets together. Its pull shapes the asteroid belt and changes the paths of comets, 67P among them."
   },
   io: {
@@ -66,7 +66,7 @@ export const SOLAR_SYSTEM = Object.freeze({
   saturn: {
     name: "Saturn", kind: "gas", earths: 95.16, km: 58232, days: 10759.22, e: 0.0565, color: "#e3cf9c", glyph: "ringed",
     source: ["Saturn fact sheet, NASA", `${SHEET}saturnfact.html`, "Saturn, NASA", "https://science.nasa.gov/saturn/facts/"],
-    fact: "Less dense than water. Its rings are countless pieces of ice, from dust to house-sized, in a layer that is mostly only tens of meters thick."
+    fact: "Less dense than water. Its rings are countless pieces of ice, from dust to house-sized, in a layer that is mostly only about 10 meters thick."
   },
   uranus: {
     name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685, e: 0.0457, color: "#9fdce0", source: ["Uranus, NASA", "https://science.nasa.gov/uranus/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
