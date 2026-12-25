@@ -23,6 +23,7 @@ import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
+import { isEater } from "../simulation/tides.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
 export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio = null, trails = new Map(), picture = false } = {}) {
@@ -42,7 +43,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   let painted = false; // whether the graphics card draws what can glow in this frame
   let relative = null; // { yardstick, zoom } while sizes are drawn in proportion
   function bodyScreenRadius(body) {
-    if (relative) return relativeRadius(body, relative.yardstick, relative.zoom) * pixelRatio();
+    if (relative) {
+      const radius = relativeRadius(body, relative.yardstick, relative.zoom);
+      // In proportion to a star a black hole or a neutron star would be a dot, and its disc could not be seen.
+      return (isEater(body) ? Math.max(radius, body.visualRadius ?? 4) : radius) * pixelRatio();
+    }
     return Math.max(3, (body.visualRadius ?? 4) * (crowded.includes(body.object?.kind) || behind ? 0.45 : 1)) * pixelRatio();
   }
 
@@ -251,7 +256,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const { barycenter } = state.diagnostics.current;
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
-    const holes = !painted ? [] : state.simulation.bodies.filter(isHole).map((body) => ({ body, unit: unitOf(body, bodyScreenRadius(body), { inner: state.simulation.tides?.config.inner ?? 0, zoom: camera.zoom, inProportion: Boolean(relative) }) }));
+    const isLarge = (body) => Boolean(relative) && relativeRadius(body, relative.yardstick, relative.zoom) > (body.visualRadius ?? 4);
+    const holes = !painted ? [] : state.simulation.bodies.filter(isHole).map((body) => {
+      const large = isLarge(body);
+      return { body, large, unit: unitOf(body, bodyScreenRadius(body), { inner: state.simulation.tides?.config.inner ?? 0, zoom: camera.zoom, large }) };
+    });
     glowing = painted ? new Map(holes.map(({ body, unit }) => [body.id, SHADOW * unit])) : null;
     const { barycenter } = state.diagnostics?.current ?? {};
     const center = barycenter && worldToScreen(barycenter, renderCamera, { width: canvas.width, height: canvas.height });
@@ -268,7 +277,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     if (painted) drawShells(context, state.simulation.bodies, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple }); // under the holes
     if (painted) {
-      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
+      drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, radiusOf: bodyScreenRadius, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
     } else if (state.simulation.tides) {
       drawGas(context, state.simulation.tides, renderCamera, ratio, ahead);
     }

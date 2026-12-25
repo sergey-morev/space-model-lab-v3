@@ -150,11 +150,25 @@ const QUASAR = 2.2; // how much brighter its disc is drawn
 export const isHole = (body) => body.glyph === "black-hole" || body.glyph === "quasar";
 
 // Pixels in one Schwarzschild radius: gas disappears at the edge of the disc, and a hole is never smaller than its plain drawing.
-// A quasar is drawn large already, with the dark middle of its plain drawing. inProportion: all bodies are, so the hole keeps its size.
-export function unitOf(body, radius, { inner, zoom, inProportion }) {
+// A quasar is drawn large already, with the dark middle of its plain drawing.
+// large: with Sizes on, a giant hole is wide enough already.
+export function unitOf(body, radius, { inner, zoom, large }) {
   const plain = radius / SHADOW;
   if (body.glyph === "quasar") return 0.75 * plain;
-  return inProportion ? plain : LARGER * Math.max(plain, inner * zoom / INNER);
+  return large ? Math.max(plain, inner * zoom / INNER) : LARGER * Math.max(plain, inner * zoom / INNER);
+}
+
+// On wide maps the hole and its disc are drawn far larger than the place where bodies are torn apart, so the gas would
+// stay hidden behind the hole. Close to it distances are stretched until the gas reaches the drawn disc; far away they stay as computed.
+// Returns the stretched place and speed, seen from the hole. most: how many times distances grow right at the hole.
+export function stretch({ x, y, vx, vy }, most, reach) {
+  if (most <= 1) return { x, y, vx, vy };
+  const r = Math.hypot(x, y) || 1e-9;
+  const fall = Math.exp(-r / reach);
+  const across = 1 + (most - 1) * reach * (1 - fall) / r;
+  const along = 1 + (most - 1) * fall;
+  const inward = (x * vx + y * vy) / r ** 2 * (along - across);
+  return { x: x * across, y: y * across, vx: vx * across + x * inward, vy: vy * across + y * inward };
 }
 // How far the disc reaches, compared with the shadow.
 export const DISC_REACH = OUTER / SHADOW;
@@ -164,7 +178,7 @@ let settledBefore = new Map(); // by the number of a piece
 const hosts = new Map(); // what held gas last, by id
 
 // frameTime: time of the simulation that passes in one frame. jets: how far those of a quasar reach, in radii of its shadow.
-export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, jets = 8, simple = false }) {
+export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera, { ratio, time, frameTime = 0, jets = 8, simple = false, radiusOf = () => 0 }) {
   if (!holes.length && !tides?.debris.length) {
     settledBefore = new Map();
     return; // nothing glows here, and laying an empty surface over the map takes time
@@ -172,6 +186,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
   const { gl, share, size, show, tools: { disc, gas, empty, pieces } } = surfaceFor(context.canvas, "holes", { cover: 1, simple });
   gl.blendFunc(gl.ONE, gl.ONE);
   const units = new Map(holes.map(({ body, unit }) => [body.id, unit]));
+  const still = new Set(holes.filter(({ large }) => large).map(({ body }) => body.id)); // wide enough, so nothing is stretched
   const common = (body) => {
     const { x, y } = worldToScreen(body.position, camera, size);
     return { size: [size.width, size.height], hole: [x, y], unit: units.get(body.id) ?? 0, ratio, share };
@@ -200,10 +215,14 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     const unit = units.get(id) ?? host.unit;
     // Gas that has lost its hole goes out around the place where the hole was.
     hosts.set(id, { id, position: host.position, velocity: { x: 0, y: 0 }, mass: 0, unit });
+    const { inner, radius } = tides.config;
+    const most = still.has(host.id) ? 1 : Math.max(1, (unit ? INNER * unit / LARGER : host.glyph ? 1.5 * radiusOf(host) : 0) / (inner * camera.zoom));
     const data = new Float32Array(FIELDS * list.length);
     list.forEach((piece, i) => {
-      const [vx, vy] = [piece.vx - host.velocity.x, piece.vy - host.velocity.y];
-      const [x, y] = [piece.x + ahead * piece.vx - host.position.x, piece.y + ahead * piece.vy - host.position.y];
+      const { x, y, vx, vy } = stretch({
+        x: piece.x + ahead * piece.vx - host.position.x, y: piece.y + ahead * piece.vy - host.position.y,
+        vx: piece.vx - host.velocity.x, vy: piece.vy - host.velocity.y
+      }, most, radius);
       // Grows while the piece moves round the hole and not to or from it.
       const round = Math.abs(x * vx + y * vy) < 0.35 * Math.hypot(x, y) * Math.hypot(vx, vy);
       const settled = Math.max(0, Math.min(1, (settledBefore.get(piece.number) ?? 0) + (round ? 0.025 : -0.05)));
@@ -218,7 +237,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
       const base = { ...common(host), unit: unit ?? 0 };
       // On a small disc the same grains lie closer together, and most of all around a neutron star.
       const crowd = base.unit ? Math.min(1, (base.unit / (16 * ratio)) ** 1.2) : 0.3;
-      gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * camera.zoom ** 3, trail: 0.025, time, frame: frameTime });
+      gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * (most * camera.zoom) ** 3, trail: 0.025, time, frame: frameTime });
       gl.drawArraysInstanced(gl.POINTS, 0, count, list.length);
     }
   }
