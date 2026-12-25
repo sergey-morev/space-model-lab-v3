@@ -1,5 +1,6 @@
 import { APP_CONFIG, STATUS } from "../config.js";
 import { createObject } from "../objects/catalog.js";
+import { stepContacts } from "./contact.js";
 import { stepCluster } from "./clusters.js";
 import { stepCrowd } from "./crowd.js";
 import { stepDiscs } from "./discs.js";
@@ -42,7 +43,10 @@ export function stepSimulation(state) {
   if (state.simulation.rocks) stepRocks(state.simulation, dt, (body) => (isEater(body) ? state.simulation.nearTides?.radius ?? 0 : 0));
   if (state.simulation.cluster) stepCluster(state.simulation, dt);
   if (state.simulation.discs) stepDiscs(state.simulation, dt);
-  if (state.simulation.tides) stepTides(state.simulation, dt);
+  if (state.simulation.tides) {
+    stepTides(state.simulation, dt);
+    stepContacts(state.simulation, dt);
+  }
   state.simulation.lastStepStatus = STATUS.ok;
 
   return {

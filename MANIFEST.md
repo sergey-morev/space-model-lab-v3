@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-25 (D-v3-096)
+Revision: 2026-12-25 (D-v3-097)
 
 ---
 
@@ -263,6 +263,7 @@ Simulation
 * src/simulation/measure.js - distance of a body and a stopwatch authorized by D-v3-067.
 * src/ui/measure-panel.js - the panel for them authorized by D-v3-067.
 * src/dev/measure-check.js - headless check of the panel against Kepler's law authorized by D-v3-067.
+* src/ui/body-menu.js - menu next to a body, with Duplicate and Delete, authorized by D-v3-097.
 * src/ui/more-menu.js - menu with the rarer buttons authorized by D-v3-067.
 * src/ui/speed-panel.js - speed test on the map authorized by D-v3-068.
 * src/dev/speed-check.js - headless check of the speed test authorized by D-v3-068.
@@ -285,6 +286,7 @@ Simulation
 * src/ui/chart.js - one line on a small canvas, shared by the panels of waves and light, authorized by D-v3-080.
 * src/ui/lens-panel.js - size of the ring and brightness of the star authorized by D-v3-055.
 * src/simulation/crowd.js - faint stars around the giant black hole authorized by D-v3-054.
+* src/simulation/contact.js - ordinary bodies that touch become one, authorized by D-v3-097.
 * src/simulation/clusters.js - invisible mass, hot gas and small galaxies of clusters authorized by D-v3-053.
 * src/simulation/cluster-scenes.js - scenes with clusters authorized by D-v3-053.
 * src/simulation/galaxies.js - scenes with galaxies authorized by D-v3-052.
@@ -360,6 +362,7 @@ Development verification
 * src/dev/object-check.js - dependency-free check of objects and star lives authorized by D-v3-038.
 * src/dev/waves-check.js - dependency-free check of the mergers authorized by D-v3-043 and D-v3-045.
 * src/dev/lens-check.js - dependency-free check of bent light authorized by D-v3-055.
+* src/dev/contact-check.js - dependency-free check of collisions and copies authorized by D-v3-097.
 * src/dev/crowd-check.js - dependency-free check of the crowd of stars authorized by D-v3-054.
 * src/dev/clusters-check.js - dependency-free check of clusters authorized by D-v3-053.
 * src/dev/galaxies-check.js - dependency-free check of galaxies authorized by D-v3-052.

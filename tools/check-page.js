@@ -129,6 +129,10 @@ async function openPage(browser, { width, height, mobile = false }, address = ""
       await mouse("mousePressed", point, 1);
       await mouse("mouseReleased", point);
     },
+    async rightClick([x, y]) {
+      for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "right", buttons: type === "mousePressed" ? 2 : 0, clickCount: 1 });
+      await run(() => window.pump(1, 0));
+    },
     async drag(from, to) {
       await mouse("mouseMoved", from);
       await mouse("mousePressed", from, 1);
@@ -346,7 +350,16 @@ async function checkControls(browser, screen, name, folder) {
     await set("object-kind", "black-hole");
     await expect("a tap that adds a body", "picture", async () => page.click(await page.at(0.75, 0.3)));
     if (await count() !== bodies + 1) failed.push("a tap does not add a body");
+    await press("duplicate-body", "picture");
+    if (await count() !== bodies + 2) failed.push("Duplicate does not add a body");
     await press("delete-body", "picture");
+    const askMenu = async () => page.rightClick(await page.at(0.75, 0.3));
+    await askMenu();
+    await press("menu-duplicate", "picture");
+    if (await count() !== bodies + 2) failed.push("Duplicate in the menu does not add a body");
+    await press("delete-body", "picture");
+    await askMenu();
+    await press("menu-delete", "picture");
     if (await count() !== bodies) failed.push("Delete does not take a body away");
     await expect("dragging the map", "picture", async () => page.drag(await page.at(0.1, 0.85), await page.at(0.3, 0.7)));
     if (await count() !== bodies) failed.push("dragging the map changes the bodies");

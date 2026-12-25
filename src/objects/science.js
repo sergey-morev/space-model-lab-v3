@@ -63,6 +63,12 @@ export const SCIENCE = Object.freeze([
     ["The missing middle", "Holes between a hundred and a hundred thousand Suns are hard to find. In 2024 fast stars in the cluster Omega Centauri pointed to one of at least 8,200 Suns.", ["Häberle et al., 2024", arxiv("2405.06015")]],
     ["How long a quasar shines", "Probably 10 to 100 million years in all. At full speed a black hole grows about 2.7 times every 40 to 50 million years, so the first giants had to start early or grow very fast.", ["Hopkins and Hernquist, 2008", arxiv("0809.3789")]]
   ]],
+  ["When bodies meet", [
+    ["Two stars become one", "V1309 Scorpii was a pair of stars that touched and circled each other in 1.4 days, faster every year. In 2008 they merged in a bright outburst, watched from the first sign to the last.", ["Tylenda and others, 2011", arxiv("1012.0163")]],
+    ["The Sun will swallow planets", "In about 7.6 billion years the Sun will be a giant. In a careful model Earth does not escape it: only a planet that is now beyond 1.15 times our distance would.", ["Schroder and Smith, 2008", arxiv("0801.4031")]],
+    ["Merge, graze or break", "Colliding planets do not always become one: depending on speed and angle they may also dig craters, graze each other and part, or break up. Here bodies that touch always become one, with all their mass.", ["Leinhardt and Stewart, 2012", arxiv("1106.6084")]],
+    ["Two white dwarfs", "Heavy white dwarfs that merge may collapse into a neutron star. Here that happens above 1.38 Suns; other endings are left out.", ["Liu and Wang, 2020", arxiv("2004.03157")]]
+  ]],
   ["Close to a black hole", [
     ["Torn apart", "A star that comes too close is stretched into a stream, because the near side is pulled harder than the far side. Part of the gas escapes, the rest forms a hot, bright disc.", ["NASA, 2019", "https://svs.gsfc.nasa.gov/13237/"]],
     ["The disc", "Falling gas cannot drop straight in: it circles, rubs against itself and heats up until it shines in X-rays. Neutron stars grow such discs too.", ["NASA", "https://www.nasa.gov/universe/nasa-gets-unusually-close-glimpse-of-black-hole-snacking-on-star/"]],

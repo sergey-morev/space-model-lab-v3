@@ -18,6 +18,7 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Named real systems from published masses and periods, without real positions for a date | D-v3-041 | src/simulation/real-systems.js |
 | Orbits of black holes and neutron stars that shrink by gravitational waves, and mergers | D-v3-043, D-v3-045, D-v3-049 | src/simulation/waves.js, src/simulation/rules.js |
 | Bodies torn apart near compact bodies, streams and discs of gas | D-v3-045, D-v3-049 | src/simulation/tides.js, src/simulation/discs.js |
+| Ordinary bodies that touch become one, with all mass and momentum | D-v3-097 | src/simulation/contact.js |
 | Slower playback around giants; this is not the slowing of clocks in relativity | D-v3-046 | src/simulation/pace.js |
 | Starlight, temperatures and the habitable zone | D-v3-048 | src/simulation/starlight.js |
 | Galaxies that slow down and merge, with stars as weightless points | D-v3-052 | src/simulation/galaxies.js |
@@ -26,7 +27,7 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Light bent by a mass | D-v3-055 | src/simulation/lens.js |
 | Other ways to compute gravity: precise Newton and Einstein's first correction | D-v3-062, D-v3-065 | src/physics/solvers |
 
-Still outside: event horizons and singularities as physics, collisions of ordinary bodies, real positions for a date, predictions of eclipses or missions.
+Still outside: event horizons and singularities as physics, fragments and grazing collisions, real positions for a date, predictions of eclipses or missions.
 
 ---
 

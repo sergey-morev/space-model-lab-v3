@@ -19,6 +19,7 @@ export function initControls(options) {
     onToggleAdding,
     onToggleFollow,
     onDelete,
+    onDuplicate,
     onToggleTwin,
     onToggleZone,
     onToggleSizes,
@@ -99,7 +100,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["duplicate-body", onDuplicate], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
@@ -161,7 +162,7 @@ export function initControls(options) {
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
     element("toggle-run").disabled = Boolean(simulation.still);
-    element("delete-body").disabled = !selectedBody || fixed;
+    for (const id of ["delete-body", "duplicate-body"]) element(id).disabled = !selectedBody || fixed;
     element("toggle-follow").disabled = !selectedBody || fixed;
     element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
     // A relative drift means nothing when the reference energy is close to zero.

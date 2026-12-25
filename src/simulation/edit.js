@@ -54,7 +54,7 @@ const apartOf = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // It must also hold the place against everything of similar weight or heavier, and must not be on its way out
 // of the system itself, unless the place is so close that the orbit is fast. Two stars close together may hold
 // it as a pair. If nothing holds the place, all bodies together do.
-function holderOf(bodies, position) {
+export function holderOf(bodies, position) {
   if (bodies.length < 2 || bodies.some(isSpread)) return strongestPull(bodies, position);
   const all = togetherOf(bodies);
   const holds = (holder, members) => {
@@ -207,6 +207,31 @@ export function moveBody(bodies, id, position) {
     const orbits = host && host.mass >= ORBIT_MASS_RATIO * item.mass;
     return { ...item, position, velocity: orbits ? circularOrbitVelocity(host, position, item.mass) : item.velocity };
   });
+}
+
+const COPY_PLACES = 36; // on an orbit
+
+// One more of the same. A body that circles something much heavier gets a copy on the same orbit, a part of a turn away.
+// Any other gets one next to it, "gap" units away, where there is most room, and orbits follow as for a new body.
+export function copyBody(simulation, id, gap) {
+  const { bodies } = simulation;
+  const body = bodies.find((item) => item.id === id);
+  if (!body || bodies.length >= MAX_BODIES) return null;
+  const others = bodies.filter((item) => item !== body);
+  const host = others.length && !isSpread(body) ? holderOf(others, body.position) : null;
+  const circles = Boolean(host) && host.mass >= ORBIT_MASS_RATIO * body.mass;
+  const room = ({ x, y }) => Math.min(...bodies.filter((item) => !circles || item !== host).map((item) => apartOf(item.position, { x, y })));
+  const roomiest = (places) => places.reduce((best, place) => (room(place) > 1.01 * room(best) ? place : best));
+  if (circles) {
+    const turned = (key, angle) => {
+      const [x, y] = [body[key].x - host[key].x, body[key].y - host[key].y];
+      return { x: host[key].x + x * Math.cos(angle) - y * Math.sin(angle), y: host[key].y + x * Math.sin(angle) + y * Math.cos(angle) };
+    };
+    const place = roomiest(Array.from({ length: COPY_PLACES - 1 }, (_, i) => 2 * Math.PI * (i + 1) / COPY_PLACES).map((angle) => ({ ...turned("position", angle), angle })));
+    return { bodies: [...bodies, createBody(bodies, body.object ?? body.mass, { x: place.x, y: place.y }, turned("velocity", place.angle))], newOrbits: false, crowded: false, before: simulation };
+  }
+  const around = Array.from({ length: 8 }, (_, i) => ({ x: body.position.x + gap * Math.cos(i * Math.PI / 4), y: body.position.y + gap * Math.sin(i * Math.PI / 4) }));
+  return placeBody(simulation, body.object ?? body.mass, roomiest(around));
 }
 
 export function removeBody(bodies, id) {

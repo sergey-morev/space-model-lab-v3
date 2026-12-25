@@ -1,7 +1,8 @@
 import { APP_CONFIG } from "./config.js";
 import { SOLVERS } from "./physics/solvers/index.js";
 import { resetSimulation } from "./simulation/reset.js";
-import { removeBody } from "./simulation/edit.js";
+import { MAX_BODIES, copyBody, removeBody } from "./simulation/edit.js";
+import { radiusOnMap } from "./simulation/contact.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
@@ -21,6 +22,7 @@ import { countText, initSpeedPanel } from "./ui/speed-panel.js";
 import { initSpeedTable } from "./ui/speed-table.js";
 import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
+import { initBodyMenu } from "./ui/body-menu.js";
 import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
 import { createMeasuring } from "./app/measuring.js";
@@ -59,7 +61,8 @@ const lives = createLives({ state, bodyById, objectOf, changeObject });
 const { loadLink, loadScene, openScene, playSceneLife, setNebulaYears, share } = createOpening(state, { world, view, lives, reducedMotion });
 const passing = createPassing(state, { world, view, news, setNebulaYears });
 
-const gestures = initGestures({ canvas, state, view, edit, select, findBody: (point) => renderer.findBodyAtPoint(state, state.camera, point) });
+const bodyMenu = initBodyMenu(document);
+const gestures = initGestures({ canvas, state, view, edit, select, openMenu: bodyMenu.open, findBody: (point) => renderer.findBodyAtPoint(state, state.camera, point) });
 
 const groups = {};
 for (const { id, group } of SCENES) (groups[group] ??= []).push(id);
@@ -123,6 +126,21 @@ const controls = initControls({
     if (state.ui.selectedBodyId) {
       edit(removeBody(state.simulation.bodies, state.ui.selectedBodyId));
     }
+  },
+  onDuplicate() {
+    const body = bodyById(state.ui.selectedBodyId);
+    if (!body) return;
+    const gap = Math.max(0.3, 110 * (window.devicePixelRatio || 1) / state.camera.zoom, 3 * radiusOnMap(body, state.simulation.au));
+    const copied = copyBody(state.simulation, body.id, gap);
+    if (!copied) {
+      state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
+      return;
+    }
+    edit(copied.bodies, copied.before);
+    select(copied.bodies.at(-1).id);
+    state.ui.hint = copied.crowded ? "Three or more heavy bodies rarely stay together: some will be thrown out, in nature too."
+      : copied.newOrbits ? "So heavy that everything got a new orbit. Drag the copy where you want it."
+      : "Here is the copy. Drag it where you want it.";
   },
   ...switches,
   onToggleTwin() {

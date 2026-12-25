@@ -1,7 +1,10 @@
 // Tells in the hint line what has just happened on the map.
 const suns = (mass, digits) => Number(mass.toPrecision(digits));
 
-function torn({ name, eater, merged, whole, collapsed }) {
+const thing = (label) => `${/^[AEIOU]/.test(label) ? "an" : "a"} ${label.toLowerCase()}`;
+
+function torn({ name, eater, merged, whole, collapsed, touched, alike, became }) {
+  if (touched) return `${alike ? `${name} and ${eater} collided and became one body.` : `${name} fell into ${eater}.`}${became ? ` Together they are so heavy that they turned into ${thing(became)}.` : ""}`;
   if (merged) return `${name} and ${eater} merged into one body of ${suns(merged, 3).toLocaleString("en-US")} Suns. The rest left as gravitational waves.`;
   if (whole) return `${name} was swallowed whole.`;
   return `${name} was torn apart. Part of the gas escapes, the rest feeds the disc.${collapsed ? " The neutron star grew too heavy and became a black hole." : ""}`;
