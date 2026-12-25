@@ -13,7 +13,7 @@ The project is small on purpose.
 
 The value is not only the canvas demo. The repository is structured so reviewers can inspect the physics boundary, run a headless invariant baseline, and read the decision trail behind accepted changes.
 
-Changes are governed through decision logs, human-in-the-loop approval, single-writer git discipline, commit packets, approval gates, and receipts with observed validation results.
+Every change goes through a pull request with automatic checks, which the owner merges. Accepted decisions are written down in the decision log.
 
 The public review path is based on the live page, observed baseline verification, and decision records, not trust in screenshots or claims.
 
@@ -31,7 +31,7 @@ Choose a scene, drag a body and see how the system responds. Hints on the page e
 
 The **Beauty** switch lets the graphics card draw glowing stars, planets, discs of gas and nebulae. It changes only the drawing, never the physics. Where bodies and torn-off gas are is computed; how they look is painted. Without WebGL 2, or with the switch off, the page uses a plain drawing.
 
-Ordinary bodies do not collide: they pass through each other. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene where bodies move, at distances chosen for the picture. Galaxies have their own tabs and rules: heavy centers pull, stars follow as weightless points, and overlapping galaxies slow down and merge. In clusters of galaxies most of the pull comes from invisible mass, which is spread out and has a force of its own. Around giants the clock also runs slower, and the page shows by how much.
+Ordinary bodies do not collide: they pass through each other. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene where bodies move, at distances chosen for the picture. Galaxies have their own tabs and rules: heavy centers pull, stars follow as weightless points, and overlapping galaxies slow down and merge. In clusters of galaxies most of the pull comes from invisible mass, which is spread out and has a force of its own. Around giants the sandbox plays more slowly, so that the eye can follow, and the page shows by how much. This is not the slowing of time in relativity.
 
 GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 
@@ -90,11 +90,11 @@ The model uses normalized educational units. Real systems are built from publish
 
 ## How This Project Is Built
 
-This repository was built through a gated multi-agent LLM workflow.
+Large language models write the code, the checks and the documents. Other models, some of them from other companies, review and audit the result.
 
-Roles are separated: architecture/review, PM/audit, and execution. The human PI approves commits explicitly. Before a commit, the execution agent reports a COMMIT PACKET with scope, changed files, validation, risk, diff stat, and proposed message. Accepted work returns a receipt with commit hash and validation results.
+The owner, a human, chooses what is built, looks at the page, decides what to repair and merges the pull requests. Commits carry the owner's name by choice, so the history does not show which model wrote what.
 
-This discipline is observed in the repository through source documents, decision logs, commit history, and baseline output.
+What you can check for yourself: the decision log, the pull requests, the automatic checks and the baseline output.
 
 ## For Reviewers
 

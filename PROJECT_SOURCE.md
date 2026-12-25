@@ -89,7 +89,7 @@ v3 is not:
 
 * a real astronomical prediction system
 * a NASA ephemeris tool
-* a relativistic simulator
+* a full relativistic simulator (Einstein's first correction can be chosen, and light is bent for display; D-v3-055, D-v3-065)
 * a black-hole simulator (heavy bodies are drawn as black holes, but gravity stays Newtonian; D-v3-043, D-v3-045 and D-v3-049 add approximate wave losses, mergers and torn bodies)
 * an eclipse predictor
 * a mission planner
@@ -251,7 +251,7 @@ The following must not be implemented without explicit future decision:
 * event horizon behavior
 * black-hole-specific physics
 * wormholes
-* relativistic effects beyond D-v3-043 and D-v3-045
+* relativistic effects beyond those listed in docs/PHYSICS_CONTRACT.md, "What the code does now"
 * real ephemerides
 * eclipse prediction
 * mission planning

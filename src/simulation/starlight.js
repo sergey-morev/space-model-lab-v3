@@ -14,7 +14,7 @@ const DARK = 0.04; // a comet nucleus is as dark as coal, and many asteroids are
 const AIR = 1.13; // rocky planets are given air like Earth's, which makes 255 K into 288 K
 const CHANGE = 0.003; // smaller changes of temperature are not worth a redraw
 
-// Limits of the habitable zone, Kopparapu et al. 2013: water starts to boil away, and carbon dioxide can warm no more.
+// Limits of the habitable zone, Kopparapu et al. 2014, for a planet of one Earth mass: water starts to boil away, and carbon dioxide can warm no more.
 const INNER = [1.107, 1.332e-4, 1.58e-8, -8.308e-12, -1.931e-15];
 const OUTER = [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16];
 const VALID = [2600, 7200]; // K, stars covered by the paper; others use the nearest end

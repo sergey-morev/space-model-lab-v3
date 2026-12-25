@@ -1,4 +1,4 @@
-// The part of the field guide about waves and telescopes, and where to read more. Links are to sources we checked.
+// The part of the field guide about waves and telescopes, and where to read more. How each source was checked is in docs/SOURCES.md.
 const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
 export const SCIENCE = Object.freeze([
@@ -10,7 +10,7 @@ export const SCIENCE = Object.freeze([
     ["Gold from neutron stars", "In August 2017 two neutron stars merged. Light and gravitational waves from one event were seen for the first time. The cloud they threw out, a few hundredths of a Sun, held heavy elements; gold alone may have weighed as much as 100 to 200 Earths.", ["Metzger, 2017", arxiv("1710.05931")]]
   ]],
   ["Light and life", [
-    ["Habitable zone", "The belt around a star where a rocky planet with the right air could keep liquid water. Around the Sun it runs from about 0.95 to 1.7 times the distance of Earth. It says that water is possible, not that there is life.", ["Kopparapu et al., 2013", arxiv("1301.6674")]],
+    ["Habitable zone", "The belt around a star where a rocky planet with the right air could keep liquid water. Around the Sun, for a planet as heavy as Earth, it runs from about 0.95 to 1.7 times the distance of Earth. It says that water is possible, not that there is life.", ["Kopparapu et al., 2014", arxiv("1404.5292")]],
     ["How starlight warms a planet", "Twice as far means four times less light, but only 1.4 times lower temperature. Earth would be at about 255 K, or -18 °C, without its air. The air adds some 33 degrees.", ["Greenhouse effect, NASA", "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/"]],
     ["Small red stars", "Their zone lies very close in, so a year there lasts days or weeks. TRAPPIST-1 has three planets inside it.", ["Agol et al., 2021", arxiv("2010.01074")]],
     ["Neutron star or black hole?", "There is no sharp border. In detailed models stars below 15 Suns explode easily and leave neutron stars. Between 15 and 22 Suns small differences decide, from 22 to 25 few explode, and around 25 to 27 many do again. This page draws a simple line at 20 Suns.", ["Sukhbold et al., 2016", arxiv("1510.04643")]]
@@ -34,7 +34,7 @@ export const SCIENCE = Object.freeze([
     ["When a comet wakes up", "Water ice turns into gas well inside about 2.5 to 3 times the distance of Earth. Frozen carbon dioxide and carbon monoxide start much farther out, so some comets shine early.", ["Harrington Pinto et al., 2022", arxiv("2209.09985")]],
     ["67P/Churyumov-Gerasimenko", "The comet that Rosetta orbited and Philae landed on in November 2014. In February 1959 it passed Jupiter, which pulled the nearest point of its orbit from 2.7 to 1.3 times the distance of Earth.", ["Maquet, 2015", arxiv("1412.1983")]],
     ["3I/ATLAS", "The third visitor from another star, found in July 2025. It came at 58 km/s, too fast for the Sun to hold, and will never return. Its speed suggests an age of 3 to 11 billion years, so it may be older than the Sun.", ["Taylor and Seligman, 2025", arxiv("2507.08111")]],
-    ["How big is 3I/ATLAS", "Hubble pictures suggest a nucleus about 1.3 km in radius. An estimate from its tiny rocket-like push gives about half of that. Both rest on assumptions.", ["Hubble, 2026", arxiv("2601.21569")]]
+    ["How big is 3I/ATLAS", "Hubble pictures suggest a nucleus about 1.3 km in radius. The same team gets a similar size, 1.5 km, from its tiny rocket-like push. Some earlier estimates from the push were several times smaller. All rest on assumptions.", ["Hubble, 2026", arxiv("2601.21569")]]
   ]],
   ["How bodies turn", [
     ["Fast and slow", "Jupiter turns once in 9.9 hours, Earth in 23.9, the Sun in about 25 days. Venus needs 243 days and turns backwards. With Beauty on, all bodies turn in this order, but compressed: ten times longer looks only 1.6 times slower. The fastest pulsars are drawn no faster than one turn in 1.1 seconds, because quick flashes can harm some people. All axes are drawn with nearly the same lean, though Uranus really lies on its side.", ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"]],
@@ -46,14 +46,14 @@ export const SCIENCE = Object.freeze([
     ["A magnetar in a hurry", "Swift J1818.0-1607, found in March 2020, turns once in 1.36 seconds. How fast it slows down hints at an age of only 240 years. The magnetar drawn here takes 5 seconds, as an example.", ["Esposito et al., 2020", arxiv("2004.04083")]]
   ]],
   ["Nebulae", [
-    ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1140 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
+    ["Crab Nebula", "The wreck of a supernova seen in 1054. Traced back at today's speed, its threads meet in about 1105 and not in 1054, so something pushed them faster on the way: the wind of the pulsar.", ["Martin et al., 2025", arxiv("2502.19632")]],
     ["Waves around the Crab pulsar", "The wind of the pulsar runs into the gas around it. There bright arcs form, and about once a year telescopes see new ones peel off. With Beauty on, rings run outwards from the pulsar all the time: far too often and far too fast.", ["Schweizer et al., 2013", arxiv("1301.1321")]],
     ["Ring Nebula", "Gas that a dying star like the Sun let go of about 6,000 years ago. It moves at 20 to 30 km/s and glows in the ultraviolet light of the hot core.", ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")]],
     ["Knots and arcs of the Ring", "The Webb telescope counted some 20,000 dense knots in the bright shell, spikes that point away from the star, and about ten faint arcs further out. The arcs may come from a small companion star. With Beauty on there are far fewer knots and only two arcs.", ["Wesson et al., 2023", arxiv("2308.09027")]],
     ["Orion Nebula", "The wind of one heavy star has blown a bubble about 13 light-years wide into the cloud. It moves 2,600 Suns of gas at 13 km/s and keeps new stars from forming there.", ["Pabst et al., 2019", arxiv("1901.04221")]],
     ["The bar of Orion", "The bright stripe across the nebula is a wall of the cloud that we see from its edge, lit by the heavy stars. The Webb telescope shows ridges, waves and knots in it.", ["Habart et al., 2023", arxiv("2308.16732")]],
     ["Planets being born", "Hubble has found more than 200 discs of gas and dust around young stars in the Orion Nebula. Planets may form in them, if the light of the heavy stars does not boil the discs away first.", ["Ricci et al., 2008", arxiv("0808.3336")]],
-    ["Pillars of Creation", "Towers of cold gas in the Eagle Nebula, 6,500 light-years away. Stars form inside, while the light of others boils the gas away. Two estimates of the same team differ: 3 or 10 million years are left.", ["McLeod et al., 2016", arxiv("1608.00005")]],
+    ["Pillars of Creation", "Towers of cold gas in the Eagle Nebula, 6,500 light-years away. Stars form inside, while the light of others boils the gas away. The same team first found that they lose 70 Suns of gas in a million years, and later 20. Out of about 200 Suns, that leaves roughly 3 or 10 million years.", ["McLeod et al., 2016", arxiv("1608.00005")]],
     ["Tarantula Nebula", "The largest birthplace of stars in our group of galaxies lies in the Large Magellanic Cloud. The cluster in its middle is only about 1.5 million years old and holds nine stars of more than 100 Suns.", ["Crowther et al., 2016", arxiv("1603.04994")]],
     ["How long the gas glows", "Gas thrown off by a star like the Sun can be seen for about 21,000 years. The Veil Nebula, the wreck of a supernova, is still bright after some 8,000. In this sandbox both kinds fade within 21,000 years, and are drawn far too small. Threads and swirls with Beauty on are invented.", ["Jacob et al., 2013", arxiv("1307.6189")]],
     ["Two ways to go", "A supernova throws gas out at thousands of kilometers per second. A star like the Sun lets it go at tens. Both return new elements to space, for the next stars and planets.", ["Hubble revisits the Crab, NASA", "https://science.nasa.gov/missions/hubble/nasas-hubble-revisits-crab-nebula-to-track-25-years-of-expansion/"]]
@@ -92,7 +92,7 @@ export const SCIENCE = Object.freeze([
   ]],
   ["Clusters of galaxies", [
     ["The largest things held together", "Hundreds to thousands of galaxies in one cloud of dark matter. About 85% of the mass is dark matter, 12% hot gas and only 3% stars.", ["Chandra X-ray Center", "https://chandra.si.edu/blog/node/82"]],
-    ["How dark matter was noticed", "In 1933 Fritz Zwicky measured the speeds of galaxies in the Coma cluster. They were far too fast for the mass that could be seen. Today the measured spread is 1,000 to 1,100 km/s.", ["A history of dark matter, 2016", arxiv("1605.04909")]],
+    ["How dark matter was noticed", "In 1933 Fritz Zwicky used the measured speeds of galaxies in the Coma cluster. They were far too fast for the mass that could be seen. Today the measured spread is 1,000 to 1,100 km/s.", ["A history of dark matter, 2016", arxiv("1605.04909")]],
     ["The Bullet Cluster", "Two clusters went through each other. The hot gas stayed behind, the mass went on with the galaxies. The shock in the gas runs at 4,500 km/s, but the small cluster itself moves at about 2,600.", ["Springel and Farrar, 2007", arxiv("astro-ph/0703232")]],
     ["Our neighbour in Virgo", "The Virgo cluster, about 54 million light-years away, is the nearest one. It has more than 2,000 galaxies, with M87 in the middle.", ["Suzaku and the Virgo cluster, NASA", "https://svs.gsfc.nasa.gov/12028"]]
   ]],

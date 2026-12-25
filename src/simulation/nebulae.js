@@ -11,10 +11,10 @@ const LIGHT_KM_S = 299792.458;
 const NOTE = "One unit is one light-year. The cloud is a drawing: its size and speed follow published values, its threads, small stars and slow shimmer are invented.";
 const arxiv = (id) => `https://arxiv.org/abs/${id}`;
 
-// Threads of the Crab, traced back at today's speed, meet in about 1140 instead of 1054: they were pushed
+// Threads of the Crab, traced back at today's speed, meet in about 1105 instead of 1054 (Martin et al. 2025): they were pushed
 // faster on the way. A size growing as years^power has that property for this power.
 const CRAB_AGE = NOW - 1054;
-const CRAB_POWER = CRAB_AGE / (NOW - 1140);
+const CRAB_POWER = CRAB_AGE / (NOW - 1105);
 const RING_AGE = 6000;
 const RING_KM_S = 30;
 
