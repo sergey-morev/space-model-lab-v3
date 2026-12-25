@@ -2937,6 +2937,28 @@ Not changed: physics core, start positions, tolerances. Our model of the bubble 
 
 ---
 
+D-v3-095 - Checks that miss less, and the list of sources with its script
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+In the sixth code revision 14 errors were made on purpose in copies of the project. Five were not noticed: a wrong mass of Jupiter, a wrong radius of Saturn, a scene without its source, a text that showed only the first of its sources, and a drawing in the wrong corner. The script behind docs/SOURCES.md was not in the repository.
+
+Decision:
+* object-check compares masses, radii and years of 14 bodies with the fact sheets of NASA, typed in once more in other units and read on 25 December 2026.
+* scene-check asks every scene for a text and a source, except the empty map and our own line-up of all objects.
+* check-page counts the links: every scene and every entry of the field guide has to show all of its sources.
+* The list of sources is edited in tools/sources.json, and tools/build-sources.js writes docs/SOURCES.md from it. scene-check fails if the two differ.
+* How a picture looks stays a matter for the eye.
+
+Found on the way:
+The newer sheets give Saturn 10,755.70 days instead of our 10,759.22, and other eccentricities for Jupiter, Saturn, Uranus, Neptune and Pluto: 0.0487, 0.0520, 0.0469, 0.0097 and 0.2444. Ours come from other tables. The difference is noted in the list of sources; the orbits are not changed here.
+
+Not changed: the page, physics core, start positions, tolerances.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -3035,3 +3057,4 @@ Accepted:
 * D-v3-092 - Repairs after the audit before release 1
 * D-v3-093 - Every sentence compared with its source
 * D-v3-094 - Repairs after the second look of the auditors
+* D-v3-095 - Checks that miss less, and the list of sources with its script
