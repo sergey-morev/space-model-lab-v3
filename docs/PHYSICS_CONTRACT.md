@@ -5,7 +5,27 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-07-05 inspector documentation sync
+Revision: 2026-12-24 what the code does now (D-v3-092)
+
+---
+
+What the code does now
+
+Sections 1 to 26 describe the accepted core: softened Newtonian gravity between points, in two dimensions. The core is the default and is unchanged. Where those sections forbid something "without a future decision", the decisions below were made later and allow it, within the limits they state.
+
+| Addition | Decision | Main files |
+| --- | --- | --- |
+| Named real systems from published masses and periods, without real positions for a date | D-v3-041 | src/simulation/real-systems.js |
+| Orbits of black holes and neutron stars that shrink by gravitational waves, and mergers | D-v3-043, D-v3-045, D-v3-049 | src/simulation/waves.js, src/simulation/rules.js |
+| Bodies torn apart near compact bodies, streams and discs of gas | D-v3-045, D-v3-049 | src/simulation/tides.js, src/simulation/discs.js |
+| Slower playback around giants; this is not the slowing of clocks in relativity | D-v3-046 | src/simulation/pace.js |
+| Starlight, temperatures and the habitable zone | D-v3-048 | src/simulation/starlight.js |
+| Galaxies that slow down and merge, with stars as weightless points | D-v3-052 | src/simulation/galaxies.js |
+| Clusters of galaxies held by invisible mass | D-v3-053 | src/simulation/clusters.js |
+| Light bent by a mass | D-v3-055 | src/simulation/lens.js |
+| Other ways to compute gravity: precise Newton and Einstein's first correction | D-v3-062, D-v3-065 | src/physics/solvers |
+
+Still outside: event horizons and singularities as physics, collisions of ordinary bodies, real positions for a date, predictions of eclipses or missions.
 
 ---
 
@@ -32,8 +52,8 @@ It is not:
 
 * a real astronomical prediction tool
 * a NASA ephemeris simulator
-* a relativistic physics simulator
-* a black-hole simulator
+* a full relativistic physics simulator
+* a full black-hole simulator
 * an eclipse predictor
 * a mission-planning tool
 * a collision physics engine
@@ -594,8 +614,8 @@ A physics implementation is acceptable only if:
 * educational preset exists
 * headless Node baseline runs
 * invariant checks pass under documented tolerances
-* no collision behavior is implemented without future decision
-* no black-hole-specific behavior is implemented without future decision
+* no collision behavior is implemented without an accepted decision
+* no black-hole-specific behavior is implemented without an accepted decision
 * no real-ephemeris claims are made
 
 If any of these are false, the physics contract is not satisfied.

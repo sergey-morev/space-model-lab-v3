@@ -19,6 +19,12 @@ const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
 const dt = APP_CONFIG.physics.timeStep;
 const distance = (a, b) => Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
+// A shared link must bring back every body: mass, place, speed, height and what it is.
+const NUMBERS = [(item) => item.mass, (item) => item.position.x, (item) => item.position.y, (item) => item.velocity.x, (item) => item.velocity.y, (item) => item.height ?? 0, (item) => item.climb ?? 0,
+  ...["mass", "radius", "temperature", "life"].map((key) => (item) => item.object?.[key] ?? 0)];
+const sameBodies = (first, second) => second?.length === first.length && first.every((item, i) =>
+  item.object?.kind === second[i].object?.kind && item.object?.named === second[i].object?.named &&
+  NUMBERS.every((read) => Math.abs(read(item) - read(second[i])) <= 1e-9 * Math.max(1, Math.abs(read(item)))));
 const run = (bodies, steps, watch, options) => {
   let current = bodies;
   for (let step = 1; step <= steps; step += 1) {
@@ -49,7 +55,7 @@ for (const { id, bodies: first, twin: hasTwin, galaxies, calm } of SCENES.filter
   check(`${id}: energy drift to t=12`, peak <= APP_CONFIG.tolerances.relativeEnergyDrift, peak.toExponential(2));
   if (hasTwin) check(`${id}: twins separate`, largestSeparation(last, twin) > 0.4, largestSeparation(last, twin).toFixed(3));
   const decoded = decodeBodies(encodeBodies(first));
-  check(`${id}: link round trip`, decoded && largestSeparation(first, decoded) < 1e-9);
+  check(`${id}: link round trip`, sameBodies(first, decoded));
 }
 
 // Orbit sizes follow from published masses and periods. Compare them with published sizes in AU,
@@ -114,7 +120,7 @@ for (const [id, inner, outer, days, au, merged] of [
     [last, steps] = [next, steps + 1];
   });
   const year = steps * dt * daysPerUnit(1) / (turned / (2 * Math.PI));
-  check("Kepler-16 b: ten years take 225.7 days each on average", Math.abs(year / 225.7 - 1) < 0.002, year.toFixed(2));
+  check("Kepler-16 b: ten years average within 0.2% of 225.7 days, the result of a separate program", Math.abs(year / 225.7 - 1) < 0.002, year.toFixed(2));
 }
 check("real scenes name a source", SCENES.filter((item) => ["planets", "stars", "core"].includes(item.group)).every((item) => item.about && item.source[1].startsWith("https://")));
 
@@ -192,7 +198,7 @@ check("no star, no light", placeOf(lightAt([], 1, { x: 0, y: 0 })) === "dark");
 const crabSpeed = speedKmS("crab", NEBULAE.crab.today);
 check("Crab: its edge moves at 1,000 to 2,000 km/s today", crabSpeed > 1000 && crabSpeed < 2000, crabSpeed.toFixed(0));
 const meet = 2026 - NEBULAE.crab.radius(NEBULAE.crab.today) * 299792.458 / crabSpeed;
-check("Crab: threads traced back meet in about 1140", Math.abs(meet - 1140) < 2, meet.toFixed(0));
+check("Crab: threads traced back meet in about 1105", Math.abs(meet - 1105) < 2, meet.toFixed(0));
 const ringLength = 2 * NEBULAE.ring.radius(NEBULAE.ring.today);
 check("Ring: about one light-year long today", ringLength > 0.8 && ringLength < 2, ringLength.toFixed(2));
 check("nebulae grow all the time, the Pillars shrink, and all have a story", Object.entries(NEBULAE).every(([kind, { end, radius, shrinks }]) =>

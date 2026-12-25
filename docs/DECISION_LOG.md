@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date opened: 2026-06-23
-Revision: 2026-07-04 milestone documentation sync
+Revision: every new entry carries its own date
 
 ---
 
@@ -2878,6 +2878,29 @@ Boundaries:
 
 ---
 
+D-v3-092 - Repairs after the audit before release 1
+
+Status: accepted by the owner as a task
+Date: 2026-12-24
+
+Context:
+Independent audits of commit 64e2746 found three statements that disagreed with the paper linked beside them, and documents that described an older project.
+
+Decision:
+* Crab Nebula: the threads meet in about 1105 (Martin et al. 2025), not 1140, which is the older value. The growth of the drawn cloud follows.
+* 3I/ATLAS: the size from its push agrees with the size from pictures in the linked paper. The page said it was half.
+* Habitable zone: the numbers were right, but they come from Kopparapu et al. 2014 for a planet of one Earth mass, not from the paper of 2013. This corrects the reference in D-v3-048.
+* Smaller wording: Zwicky used measured speeds, tails can seem to point at the Sun, and the lifetimes of the Pillars are our own division.
+* docs/PHYSICS_CONTRACT.md starts with a list of what was added to the Newtonian core and by which decision. The README says who writes the code and who decides.
+* A line of the baseline that could not fail is gone; layers-check.js tests the same thing for real. A shared link is compared in mass, place, speed and kind, not only in place. check-links.js no longer calls links dead when the network is closed.
+* The hint over the map and the line with year and size stay readable on a bright nebula.
+
+Boundaries:
+* The remaining sources that were read only as extracts are compared in a separate change.
+* The physics core, its tolerances and the baseline numbers are unchanged.
+
+---
+
 Active decision summary
 
 Accepted:
@@ -2973,3 +2996,4 @@ Accepted:
 * D-v3-089 - Sliders for fingers and an honest hint about the green zone
 * D-v3-090 - An instruction to try to break a change
 * D-v3-091 - Repairs after the fifth revision
+* D-v3-092 - Repairs after the audit before release 1

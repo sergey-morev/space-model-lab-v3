@@ -1,6 +1,6 @@
 # Sources
 
-Where the numbers, relations and claims in the sandbox come from. The same list, for readers, is in the field guide of the page.
+Where the numbers, relations and claims in the sandbox come from. The field guide of the page holds a shorter selection for readers, with links of its own.
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
@@ -23,7 +23,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | --- | --- | --- | --- |
 | 3I/ATLAS orbit | e = 6.14, perihelion 1.356 AU, about 58 km/s far from the Sun | [The Feasibility of a Spacecraft Flyby with the Third Interstellar Object 3I/ATLAS from Earth or Mars](https://arxiv.org/abs/2507.15755), 2025 | Search extract, and recomputed in scene-check |
 | 3I/ATLAS age | 3 to 11 billion years | [Taylor and Seligman, The Kinematic Age of 3I/ATLAS and its Implications for Early Planet Formation](https://arxiv.org/abs/2507.08111), 2025 | Search extract or abstract |
-| 3I/ATLAS size | Radius about 1.3 km; about half of that from its push | [Nucleus and Postperihelion Activity of Interstellar Object 3I/ATLAS Observed by Hubble Space Telescope](https://arxiv.org/abs/2601.21569), 2026 | Search extract or abstract |
+| 3I/ATLAS size | Radius 1.3 km from pictures and 1.5 km from its push; some earlier estimates from the push are 0.3 to 0.5 km | [Nucleus and Postperihelion Activity of Interstellar Object 3I/ATLAS Observed by Hubble Space Telescope](https://arxiv.org/abs/2601.21569), 2026 | Abstract, table of sizes and section on the push read |
 | 67P past orbit | Jupiter in 1959 moved its perihelion from 2.7 to 1.3 AU | [Maquet, The recent dynamical history of comet 67P/Churyumov-Gerasimenko](https://arxiv.org/abs/1412.1983), 2015 | Search extract or abstract |
 | 67P mass and density | 9.982e12 kg, 533 kg/m3 | [Paetzold et al., A homogeneous nucleus for comet 67P/Churyumov-Gerasimenko from its gravity field, Nature 530, 63](https://www.nature.com/articles/nature16535), 2016 | Search extract or abstract |
 | 67P orbit | Perihelion 1.243 AU, e = 0.641, about 6.4 years | [ESA, Comet 67P fact page](https://sci.esa.int/web/rosetta/-/14615-comet-67p) | Search extract, and recomputed in scene-check |
@@ -34,7 +34,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
-| Habitable zone | Limits as a function of star temperature, 0.95 to 1.68 AU for the Sun | [Kopparapu et al., Habitable Zones Around Main-Sequence Stars: New Estimates](https://arxiv.org/abs/1301.6674), 2013 | Search extract, and recomputed in scene-check |
+| Habitable zone | Limits as a function of star temperature, 0.95 to 1.68 AU for the Sun | [Kopparapu et al., Habitable Zones Around Main-Sequence Stars: Dependence on Planetary Mass](https://arxiv.org/abs/1404.5292), 2014 | Table 1 read, column for one Earth mass, and recomputed in scene-check |
 | Earth without air | 255 K; air adds about 33 degrees | [NASA, What is the greenhouse effect?](https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/) | Search extract or abstract |
 
 ## Planet systems
@@ -44,7 +44,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Kepler-16 | 0.6897 and 0.2026 Suns, 41.08 and 228.776 days, e = 0.1594, and the places on 15 January 2010; the periods hold for that moment only | [Doyle et al., Kepler-16: A Transiting Circumbinary Planet](https://arxiv.org/abs/1109.3432), 2011 | Search extract, and recomputed in scene-check |
 | TRAPPIST-1 | 0.0898 Suns, seven masses and periods | [Agol et al., 2021](https://arxiv.org/abs/2010.01074), 2021 | Search extract, and recomputed in scene-check |
 | Planets of PSR B1257+12 | 0.02, 4.3 and 3.9 Earths; 25.26, 66.54 and 98.21 days | [Konacki and Wolszczan, Masses and Orbital Inclinations of Planets in the PSR B1257+12 System](https://arxiv.org/abs/astro-ph/0305536), 2003 | Search extract, and recomputed in scene-check |
-| Average year of Kepler-16 b | 226.0 days by their theory; 225.7 in the sandbox | [Leung and Lee, An Analytic Theory for the Orbits of Circumbinary Planets](https://arxiv.org/abs/1212.2545), 2012 | Section on Kepler-16 and Tables 1 and 2 read, and recomputed |
+| Average year of Kepler-16 b | 226.0 days by their theory; 225.7 by a separate program; 225.9 in the sandbox, averaged over ten turns | [Leung and Lee, An Analytic Theory for the Orbits of Circumbinary Planets](https://arxiv.org/abs/1212.2545), 2012 | Section on Kepler-16 and Tables 1 and 2 read, and recomputed |
 
 ## Stars
 
@@ -57,7 +57,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Gaia BH1 orbit | 9.27 and 0.93 Suns, 185.387 days, e = 0.4323 | [Nagarajan et al., ESPRESSO observations of Gaia BH1](https://arxiv.org/abs/2312.05313), 2024 | Search extract, and recomputed in scene-check |
 | How long a planetary nebula is seen | 21,000 +/- 5,000 years | [Jacob, Schoenberner and Steffen, The evolution of planetary nebulae. VIII. True expansion rates and visibility times](https://arxiv.org/abs/1307.6189), 2013 | Search extract or abstract |
 | Age of the Veil Nebula | About 8,000 years, and still bright | [ESA/Hubble, Revisiting the Veil Nebula](https://esahubble.org/news/heic1520/), 2015 | Page read |
-| Gaia BH1 is quiet | No X-rays with Chandra and no radio waves with the VLA | [Rodriguez et al., No X-Rays or Radio from the Nearest Black Holes and Implications for Future Searches](https://arxiv.org/abs/2311.05685), 2024 | Search extract or abstract |
+| Gaia BH1 is quiet | Chandra saw no X-rays and the VLA no radio waves, down to the limits of these telescopes | [Rodriguez et al., No X-Rays or Radio from the Nearest Black Holes and Implications for Future Searches](https://arxiv.org/abs/2311.05685), 2024 | Abstract read |
 | Gaia BH1 discovery | A star wobbling around nothing visible | [El-Badry et al., A Sun-like star orbiting a black hole](https://arxiv.org/abs/2209.06833), 2022 | Search extract or abstract |
 | Hulse-Taylor pulsar | 1.438 and 1.390 Suns, 7.75 hours, e = 0.617; decay agrees within 0.2% | [Weisberg and Huang, 2016](https://arxiv.org/abs/1606.02744), 2016 | Search extract, and recomputed in scene-check |
 
@@ -72,7 +72,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Heaviest neutron star, from GW170817 | At most about 2.17 Suns (90%) | [Margalit and Metzger, Constraining the Maximum Mass of Neutron Stars From Multi-Messenger Observations of GW170817](https://arxiv.org/abs/1710.05938), 2017 | Abstract read |
 | Heaviest neutron star, newest estimate | 2.2 to 2.3 Suns with the most robust constraints | [Kasza and Wolf, Maximal mass of neutron stars constrained by neutron star observations](https://arxiv.org/abs/2605.00437), 2026 | Abstract and results read; a preprint |
 | Hole and neutron star, GW200115 | 5.7 and 1.5 Suns | [LIGO Caltech news](https://ligo.caltech.edu/news/ligo20210629), 2021 | Search extract or abstract |
-| Shrinking orbits | da/dt = -(64/5) G3 m1 m2 (m1 + m2) / (c5 a3) | [Peters, Gravitational Radiation and the Motion of Two Point Masses, Phys. Rev. 136, B1224](https://doi.org/10.1103/PhysRev.136.B1224), 1964 | Search extract, and recomputed in scene-check |
+| Shrinking orbits | da/dt = -(64/5) G3 m1 m2 (m1 + m2) / (c5 a3) | [Peters, Gravitational Radiation and the Motion of Two Point Masses, Phys. Rev. 136, B1224](https://doi.org/10.1103/PhysRev.136.B1224), 1964 | Search extract, and recomputed in waves-check |
 | Mass lost in a merger | Up to about 5% for equal holes without spin | [Barausse et al., On the mass radiated by coalescing black-hole binaries](https://arxiv.org/abs/1206.3803), 2012 | Search extract or abstract |
 | Gold and thrown-out gas | 0.03 to 0.05 Suns thrown out; we use 0.04 | [Metzger, Welcome to the Multi-Messenger Era!](https://arxiv.org/abs/1710.05931), 2017 | Search extract or abstract |
 | What waves are | Introduction for readers | [When spacetime vibrates: An introduction to gravitational waves](https://arxiv.org/abs/2512.22679), 2025 | Search extract or abstract |
@@ -121,7 +121,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
-| Crab Nebula | Threads traced back meet in about 1140, not 1054 | [Martin et al.](https://arxiv.org/abs/2502.19632), 2025 | Search extract or abstract |
+| Crab Nebula | Threads traced back meet in 1105.5, not 1054; most earlier studies found 15 to 35 years later | [Martin et al.](https://arxiv.org/abs/2502.19632), 2025 | Abstract and table of dates read, and recomputed in scene-check |
 | Crab expansion | Speed over 25 years of Hubble pictures | [NASA, Hubble revisits the Crab Nebula](https://science.nasa.gov/missions/hubble/nasas-hubble-revisits-crab-nebula-to-track-25-years-of-expansion/) | Search extract or abstract |
 | Crab by Webb | Pulsar inside the wreck | [ESA, Webb sees Crab Nebula in new light](https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_sees_Crab_Nebula_in_new_light), 2023 | Search extract or abstract |
 | Ring Nebula | About 6,000 years, 20 to 30 km/s | [The Structure of the Molecular Envelope of the Ring Nebula (NGC 6720)](https://arxiv.org/abs/2501.12223), 2025 | Search extract or abstract |
@@ -268,7 +268,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Speeds in Coma | Spread along the line of sight: 1,015 km/s for the whole cluster, about 1,080 in later papers that quote it | [Colless and Dunn, Structure and Dynamics of the Coma Cluster](https://arxiv.org/abs/astro-ph/9508070), 1996 | Search extract, and recomputed in clusters-check. The core is chosen to match it |
 | Coma cluster | About 320 million light-years away; the number of galaxies is given from almost 1,000 to thousands | [NASA, Spiral Galaxy NGC 4911 in the Coma Cluster](https://science.nasa.gov/asset/hubble/spiral-galaxy-ngc-4911-in-the-coma-cluster/) | Search extract or abstract |
 | Zwicky 1933 | Visible galaxies are far too light to hold the cluster | [English and Spanish Translation of Zwicky's (1933) The Redshift of Extragalactic Nebulae](https://arxiv.org/abs/1711.01693), 2017 | Search extract or abstract |
-| History of dark matter | Zwicky used the speeds of eight galaxies | [Bertone and Hooper, A History of Dark Matter](https://arxiv.org/abs/1605.04909), 2016 | Search extract or abstract |
+| History of dark matter | Zwicky used the speeds of eight galaxies | [Bertone and Hooper, A History of Dark Matter](https://arxiv.org/abs/1605.04909), 2016 | Passage on Zwicky read |
 | What clusters are made of | 85% dark matter, 12% hot gas, 3% stars | [Chandra X-ray Center blog](https://chandra.si.edu/blog/node/82) | Search extract or abstract |
 | Bullet Cluster | Most of the mass is not where the gas is | [Clowe et al., Catching a bullet: direct evidence for the existence of dark matter](https://arxiv.org/abs/astro-ph/0611496), 2006 | Search extract or abstract |
 | Bullet Cluster, speed and mass ratio | Shock 4,500 km/s, small cluster 2,600 km/s, masses 1,500 and 150 trillion Suns, fall from rest far away | [Springel and Farrar, The speed of the bullet in the merging galaxy cluster 1E0657-56](https://arxiv.org/abs/astro-ph/0703232), 2007 | Search extract. Here the small cluster is faster than published |

@@ -194,11 +194,6 @@ const checks = [
     label: "relative Kepler orbital angle error <= 1e-3",
     pass: runA.orbitalAngleError <= ORBITAL_ANGLE_TOLERANCE,
     detail: formatNumber(runA.orbitalAngleError)
-  },
-  {
-    label: "no render/camera/viewport dependency by construction",
-    pass: true,
-    detail: "baseline imports config, physics, and simulation modules only"
   }
 ];
 

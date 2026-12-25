@@ -29,7 +29,7 @@ async function look(link) {
     return ["unclear", answer.ok ? title : `answer ${answer.status}`];
   } catch (error) {
     const reason = error.cause?.code || (error.name === "TimeoutError" ? "too slow" : "no answer");
-    return [reason === "ENOTFOUND" ? "dead" : "unclear", reason];
+    return ["unclear", reason]; // a closed network looks the same as a site that is gone
   }
 }
 
@@ -43,7 +43,11 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
 }));
 
 const of = (state) => results.filter(([, found]) => found === state).sort();
-for (const [state, heading] of [["dead", "Dead"], ["unclear", "Open these by hand: the site refused the script or did not answer"]]) {
+if (!of("opens").length) {
+  console.log(`None of ${results.length} links opened. The network is probably closed, so this says nothing about the links.`);
+  process.exit(2);
+}
+for (const [state, heading] of [["dead", "Dead"], ["unclear", "Open these by hand: the site refused the script or was not reached"]]) {
   if (!of(state).length) continue;
   console.log(`${heading}:`);
   for (const [link, , reason] of of(state)) console.log(`  ${link} (${reason}) in ${[...new Set(links.get(link))].join(", ")}`);

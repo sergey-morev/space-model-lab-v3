@@ -154,7 +154,7 @@ export const REAL_SYSTEMS = [
     id: "inner-planets", group: "planets", au: 1, sizes: true, zone: true,
     hint: "Green: water could be liquid. Drag a planet in or out, or tap the Sun and play its life.",
     about: "Mercury, Venus, Earth and Mars. The green belt is where a planet with the right air could keep liquid water: from 0.95 to 1.68 times the distance of Earth. Temperatures assume air like Earth's. Real Venus is about 465 °C hot because of its thick carbon dioxide, and Mars has almost no air. As the Sun brightens, the belt moves outwards.",
-    source: ["Kopparapu et al. 2013", arxiv("1301.6674")],
+    source: ["Kopparapu et al. 2014", arxiv("1404.5292")],
     bodies: aroundSun(1, { mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8 })
   },
   {
@@ -190,7 +190,7 @@ export const REAL_SYSTEMS = [
   {
     id: "comets", group: "planets", au: 1, sizes: true, view: { x: 6.2, y: 5.6 },
     hint: "67P will be back in six years. 3I/ATLAS never will. Watch the tails near the Sun.",
-    about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Tails always point away from the Sun: blue gas straight, pale dust bent. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
+    about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Here the tails point away from the Sun: blue gas straight, pale dust bent. Seen from Earth, a dust tail can seem to point at the Sun. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
     source: ["Orbit of 3I/ATLAS, 2025", arxiv("2507.15755")],
     bodies: incoming(1, incoming(1, aroundSun(1, { earth: 1.2, mars: 3.4, jupiter: 5.3 }), known("comet-67p"), { q: 1.243, e: 0.641, from: 3.6, angle: 0.5 }),
     comet("3I/ATLAS", 5, 1.3, 7e9), { q: 1.356, e: 6.14, from: 6, angle: 2.2, turn: -1 })
