@@ -1,5 +1,8 @@
 {
   "name": "space-model-lab-v3",
+  "version": "3.0.0",
+  "description": "Educational gravity sandbox in the browser",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

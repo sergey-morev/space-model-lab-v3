@@ -88,6 +88,10 @@ The baseline checks three things: conserved invariants, pairwise accelerations a
 
 The model uses normalized educational units. Real systems are built from published masses and periods, but the page is not real ephemeris data, date-accurate astronomy, or a solar system with bodies drawn to scale.
 
+## Releases And Citing
+
+[CHANGELOG.md](CHANGELOG.md) says what each release brings and where the limits are. To cite the project, use [CITATION.cff](CITATION.cff) or the button "Cite this repository" on GitHub.
+
 ## How This Project Is Built
 
 Large language models write the code, the checks and the documents. Other models, some of them from other companies, review and audit the result.

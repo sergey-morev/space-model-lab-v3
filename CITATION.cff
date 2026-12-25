@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Space Model Lab in teaching or research, please cite it as below."
+type: software
+title: "Space Model Lab v3"
+version: 3.0.0
+authors:
+  - given-names: Sergey
+    family-names: Morev
+abstract: "An educational gravity sandbox in the browser. Visitors move planets, stars, black holes and galaxies and see what gravity does. Numbers come with sources, and choices of the authors are marked as such."
+keywords:
+  - astronomy
+  - education
+  - gravity
+  - n-body simulation
+license: MIT
+url: "https://sergey-morev.github.io/space-model-lab-v3/"
+repository-code: "https://github.com/sergey-morev/space-model-lab-v3"
