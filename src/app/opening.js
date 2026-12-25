@@ -3,16 +3,13 @@ import { decodeBodies, encodeBodies } from "../simulation/edit.js";
 import { NEBULAE, ageCenter, storyAt } from "../simulation/nebulae.js";
 import { fits, rulesOf, speedOf } from "../simulation/rules.js";
 import { RETIRED, SCENES, getScene } from "../simulation/scenes.js";
+import { showSources } from "../ui/source-links.js";
 
 function showAbout({ about = "", source = null } = {}) {
   document.getElementById("scene-about").hidden = !about;
   document.getElementById("scene-about-text").textContent = about;
-  document.getElementById("scene-source").parentElement.hidden = !source;
-  if (source) {
-    const link = document.getElementById("scene-source");
-    link.textContent = source[0];
-    link.href = source[1];
-  }
+  document.getElementById("scene-source").hidden = !source;
+  if (source) showSources(document.getElementById("scene-source"), source);
 }
 
 export function createOpening(state, { world, view, lives, reducedMotion }) {

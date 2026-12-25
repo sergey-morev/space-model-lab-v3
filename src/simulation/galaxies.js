@@ -59,7 +59,7 @@ export const GALAXY_SCENES = [
   {
     id: "whirlpool-pass", view: { x: 3, y: 2.4 },
     hint: "A small galaxy passes a big one and wakes up its arms.",
-    about: "Messier 51 has two clear arms and a small companion, NGC 5195, at the end of one of them. The companion probably passed through the outer disc some 500 million years ago. Watch a bridge form towards it and a tail on the far side. The mass of the companion, a third of the Whirlpool, is our choice.",
+    about: "Messier 51 has two clear arms and a small companion, NGC 5195, at the end of one of them. The companion may have passed through its disc some 500 million years ago. Watch a bridge form towards it and a tail on the far side. The mass of the companion, a third of the Whirlpool, is our choice.",
     source: ["Whirlpool Galaxy, Wikipedia", "https://en.wikipedia.org/wiki/Whirlpool_Galaxy"],
     bodies: approach(galaxy("m51", "whirlpool"), galaxy("ngc-5195", "elliptical", "NGC 5195", { mass: 4e10, radius: PALETTE.find((item) => item.id === "magellanic").object.radius }), { q: 0.85, from: 2.6 })
   },
@@ -67,15 +67,15 @@ export const GALAXY_SCENES = [
     id: "two-turns", view: { x: 4, y: 3.2 },
     hint: "Equal galaxies, opposite turns. Which one grows a tail?",
     about: "Both galaxies are the same, but one turns along with the flyby and the other against it. Stars that move along with the passing galaxy feel its pull for a long time and are thrown into a tail. Stars that move against it are pulled back and forth, and little is left of it.",
-    source: TOOMRE,
+    source: [...TOOMRE, "Simulating tidal interactions, 2018", "https://arxiv.org/abs/1812.00779"],
     bodies: approach(galaxy("along", "spiral", "Turns along"), galaxy("against", "spiral-back", "Turns against", { life: 0.99 }), { q: 1.1, from: 3.4 })
   },
   {
     id: "cartwheel", through: true, quick: 0.2, view: { x: 3, y: 2.4 },
     hint: "A galaxy falls through another one from above. Restart and drag the companion aside: the ring grows lopsided.",
     note: "One unit is 50,000 light-years. You look at the disc from above, and the companion comes down towards it; its name tells how high it is. Centers pull, stars are weightless points. No gas, no dark matter. Mass of the companion, its path and the size of the disc before the hit are our choice.",
-    about: "The Cartwheel, 500 million light-years away, was hit almost in the middle by a smaller galaxy. For a moment its pull draws all stars inwards. They swing back, the inner ones first, and crowd together in a ring that runs outwards. The stars themselves do not travel with it: the ring is a wave, like one in a pond. A second ring follows. Today the ring is some 140,000 light-years wide. Here it gets there in about 230 million years. Published models give less than 250 million, NASA speaks of about 400 million. Without gas there are no new stars and no spokes.",
-    source: ["Webb and the Cartwheel, NASA, 2022", "https://science.nasa.gov/missions/webb/webb-captures-stellar-gymnastics-in-the-cartwheel-galaxy/"],
+    about: "The Cartwheel, 500 million light-years away, was hit almost in the middle by a smaller galaxy. For a moment its pull draws all stars inwards. They swing back, the inner ones first, and crowd together in a ring that runs outwards. The stars themselves do not travel with it: the ring is a wave, like one in a pond. A second ring follows. Today the ring is some 140,000 light-years wide. Here it gets there in about 230 million years. Published models give less than 250 million, NASA speaks of about 440 million. Without gas there are no new stars and no spokes.",
+    source: ["Webb and the Cartwheel, NASA, 2022", "https://science.nasa.gov/missions/webb/webb-captures-stellar-gymnastics-in-the-cartwheel-galaxy/", "Mapelli et al., 2007", "https://arxiv.org/abs/0710.0780", "Mayya et al., the size of the ring", "https://arxiv.org/abs/2311.06583"],
     bodies: dive(galaxy("cartwheel", "spiral", "Cartwheel", { mass: 3e11, radius: sized(68000) }), galaxy("companion", "elliptical", "Companion", { mass: 1e11, radius: sized(28000) }), { from: 3.2, km: 900, lean: 14 })
   },
   {

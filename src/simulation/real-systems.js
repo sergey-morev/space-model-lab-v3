@@ -160,7 +160,7 @@ export const REAL_SYSTEMS = [
   {
     id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
     hint: "Io goes around four times while Europa does it twice and Ganymede once.",
-    about: "The four moons Galileo saw in January 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. Real masses and periods; the orbits are drawn as circles, which they almost are. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
+    about: "The four moons Galileo found in 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. Real masses and periods; the orbits are drawn as circles, which they almost are. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
     source: ["Lari 2018, motion of the Galilean moons", arxiv("1802.07878")],
     bodies: orbit(0.00282, orbit(0.00282, orbit(0.00282, orbit(0.00282, known("jupiter"),
       known("io"), { days: 1.769, angle: 2.14 }), known("europa"), { days: 3.551, angle: 1 }), known("ganymede"), { days: 7.155, angle: 2 }), known("callisto"), { days: 16.69, angle: 5 })
@@ -169,7 +169,7 @@ export const REAL_SYSTEMS = [
     id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },
     hint: "Jupiter herds them. Follow the blue groups ahead of it and behind it, and read the gaps in the chart.",
     about: "Most asteroids circle between Mars and Jupiter. Where an orbit would keep time with Jupiter, three turns to its one for example, its pull adds up and few are left: the Kirkwood gaps. Trojans, blue here, share the orbit of Jupiter 60 degrees ahead and behind. Hildas, orange, make three turns while it makes two and form a triangle. Real gaps took many millions of years to clear, so here they are there from the start, drawn a little too wide. Number and places of the dots are invented, and there are too many Hildas and Trojans.",
-    source: ["Kirkwood gaps, NASA JPL", "https://ssd.jpl.nasa.gov/diagrams/mb_hist.html"],
+    source: ["Kirkwood gaps, NASA JPL", "https://ssd.jpl.nasa.gov/diagrams/mb_hist.html", "Hilda asteroids, Wikipedia", "https://en.wikipedia.org/wiki/Hilda_asteroid"],
     bodies: aroundSun(2, { earth: 4.6, mars: 5.8, vesta: 0.9, ceres: 2.7, jupiter: 3.6 })
   },
   {
@@ -191,7 +191,7 @@ export const REAL_SYSTEMS = [
     id: "comets", group: "planets", au: 1, sizes: true, view: { x: 6.2, y: 5.6 },
     hint: "67P will be back in six years. 3I/ATLAS never will. Watch the tails near the Sun.",
     about: "67P/Churyumov-Gerasimenko circles the Sun every 6.4 years; Rosetta flew with it from 2014 to 2016. 3I/ATLAS came from another star and passed the Sun in October 2025, against the direction of the planets. Here the tails point away from the Sun: blue gas straight, pale dust bent. Seen from Earth, a dust tail can seem to point at the Sun. Their length is drawn, not to scale. The mass of 3I/ATLAS is a guess, and the push of its own gas is left out.",
-    source: ["Orbit of 3I/ATLAS, 2025", arxiv("2507.15755")],
+    source: ["Orbit of 3I/ATLAS, 2025", arxiv("2507.15755"), "67P, Wikipedia", "https://en.wikipedia.org/wiki/67P/Churyumov%E2%80%93Gerasimenko", "Comets, an overview, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Comets_an_overview"],
     bodies: incoming(1, incoming(1, aroundSun(1, { earth: 1.2, mars: 3.4, jupiter: 5.3 }), known("comet-67p"), { q: 1.243, e: 0.641, from: 3.6, angle: 0.5 }),
     comet("3I/ATLAS", 5, 1.3, 7e9), { q: 1.356, e: 6.14, from: 6, angle: 2.2, turn: -1 })
   },
@@ -206,7 +206,7 @@ export const REAL_SYSTEMS = [
     id: "kepler-16", group: "planets", au: 1, zone: true,
     hint: "A planet with two suns, like Tatooine. Drag it closer in.",
     about: "In 2011 the Kepler telescope confirmed a planet about the size of Saturn that circles two stars at once. Its year lasts about 226 days. The 229 days that are often quoted hold only for one moment: the pull of two moving suns changes the orbit all the time.",
-    source: ["Doyle et al. 2011, Kepler", arxiv("1109.3432")],
+    source: ["Doyle et al. 2011, Kepler", arxiv("1109.3432"), "Leung and Lee, 2013, on its year", "https://arxiv.org/abs/1212.2545"],
     // Published for one moment, 15 January 2010. With the stars elsewhere on their orbit the same numbers give a year of 220 to 227 days.
     note: "Published masses, periods and shapes, drawn flat. Real orbits are tilted. The scene starts where the paper puts the stars and the planet on 15 January 2010.",
     bodies: orbit(1,
@@ -216,8 +216,8 @@ export const REAL_SYSTEMS = [
   {
     id: "trappist-1", group: "planets", au: 0.1, zone: true,
     hint: "Seven planets packed around a tiny star.",
-    about: "All seven planets are about as big as Earth or smaller, and all orbit far closer than Mercury does around the Sun. Their years last from 1.5 to 19 days and keep near-simple ratios, like notes in a chord. Planets e, f and g move inside the habitable zone.",
-    source: ["Agol et al. 2021", arxiv("2010.01074")],
+    about: "All seven planets are about as big as Earth or smaller, and all orbit far closer than Mercury does around the Sun. Their years last from 1.5 to 19 days and keep near-simple ratios, like notes in a chord. Planets e, f and g could have oceans, if their air is like that of Earth.",
+    source: ["Agol et al. 2021", arxiv("2010.01074"), "Gillon et al., 2017", "https://arxiv.org/abs/1703.01424"],
     // A red dwarf a few billion years old has hardly begun its life.
     bodies: planets(0.1, body("star", "TRAPPIST-1", "star", { mass: 0.0898, life: 0.222 }), [
       ["b", 1.374, 1.510826, 0], ["c", 1.308, 2.421937, 2.1], ["d", 0.388, 4.049219, 4.4], ["e", 0.692, 6.101013, 1.2],
@@ -247,21 +247,21 @@ export const REAL_SYSTEMS = [
     tides: { radius: 0.42, inner: 0.09, sink: 0.11, donor: ["star", "hole"], start: 0.35 },
     hint: "A blue supergiant feeding a black hole.",
     about: "This X-ray source was found in 1964 and became the first widely accepted black hole. Gas blown off the star falls in, heats up and shines in X-rays. The two are four times closer to each other than the Earth is to the Sun. The gas here is a drawing: masses do not change.",
-    source: ["Miller-Jones et al. 2021", arxiv("2102.09091")],
+    source: ["Miller-Jones et al. 2021", arxiv("2102.09091"), "Cygnus X-1, Wikipedia", "https://en.wikipedia.org/wiki/Cygnus_X-1"],
     bodies: orbit(0.1, body("star", "Blue supergiant", "star", { mass: 40.6, life: 0.7 }), body("hole", "Cygnus X-1", "black-hole", { mass: 21.2 }), { days: 5.6, e: 0.0189 })
   },
   {
     id: "gaia-bh1", au: 1,
     hint: "A Sun-like star circling something dark.",
     about: "Reported in 2022: the Gaia telescope saw a star wobble around nothing visible. The black hole swallows almost no gas: neither X-rays nor radio waves were found. Here its disc is drawn faintly, so that you can find it. It is about 1,600 light-years away.",
-    source: ["Nagarajan et al. 2024", arxiv("2312.05313")],
+    source: ["Nagarajan et al. 2024", arxiv("2312.05313"), "El-Badry et al., 2022", "https://arxiv.org/abs/2209.06833"],
     bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27, life: 0.94 }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
   },
   {
     id: "hulse-taylor", au: 0.01, watch: "companion",
     hint: "Two neutron stars, one orbit every 7.75 hours.",
     about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. Here it never shrinks, because nothing on this map carries energy away. But choose Einstein's correction in the toolbar and the orbit turns by 4.2 degrees per year, as observed: 35,000 times faster than Mercury's.",
-    source: ["Weisberg & Huang 2016", arxiv("1606.02744")],
+    source: ["Weisberg & Huang 2016", arxiv("1606.02744"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
     bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438, named: "psr-b1913" }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
   },
   {
@@ -270,7 +270,7 @@ export const REAL_SYSTEMS = [
     tides: { radius: 12, inner: 4.4, sink: 0.012 },
     hint: "Stars racing around the giant black hole in the middle of our Galaxy.",
     about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough. Choose Einstein's correction in the toolbar, and the orbit of S2 turns by 12 arcminutes each time, as the GRAVITY telescope measured in 2020.",
-    source: ["GRAVITY Collaboration 2022", arxiv("2112.07478")],
+    source: ["GRAVITY Collaboration 2022", arxiv("2112.07478"), "The turn of 2020", arxiv("2004.07187"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
     // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
     bodies: [["S2", YOUNG(14), 1034.2, 0.884, 0.5], ["S38", OLD, 1179.8, 0.818, 2.7], ["S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(
       (bodies, [name, star, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", star), { days: periodDays(5, size / 5, 4.3e6), e, angle }),

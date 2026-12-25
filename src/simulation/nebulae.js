@@ -115,31 +115,31 @@ export const NEBULA_SCENES = [
   {
     id: "crab", nebula: "crab", view: { x: 7, y: 5 },
     about: "The wreck of a star that exploded in 1054, about 6,500 light-years away and about 11 light-years long now. Its gas flies apart at well over a thousand kilometers per second. In the middle is a pulsar, and its wind has pushed the threads faster than the explosion alone would.",
-    source: ["Martin et al., 2025", arxiv("2502.19632")],
+    source: ["Martin et al., 2025", arxiv("2502.19632"), "SN 1054, Wikipedia", "https://en.wikipedia.org/wiki/SN_1054", "Crab Nebula, Wikipedia", "https://en.wikipedia.org/wiki/Crab_Nebula"],
     bodies: body("pulsar", "Crab pulsar", "pulsar", { mass: 1.4, life: 0, named: "crab-pulsar" })
   },
   {
     id: "ring", nebula: "ring", view: { x: 1.15, y: 0.8 },
     about: "What a star like the Sun may leave: a glowing shell and a small hot core. The gas moves at only 20 to 30 kilometers per second, fifty times slower than in the Crab. From speed and size its age is estimated at about 6,000 years. Estimates of its distance and size differ. The core is hotter than 100,000 K. It weighs 0.6 Suns here, which is typical, not measured.",
-    source: ["Molecular envelope of the Ring, 2025", arxiv("2501.12223")],
+    source: ["Molecular envelope of the Ring, 2025", arxiv("2501.12223"), "Messier 57, NASA", "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-57/"],
     bodies: body("core", "White dwarf", "white-dwarf", { mass: 0.6, life: 0 })
   },
   {
     id: "orion", nebula: "orion", view: { x: 9, y: 6.4 },
     about: "The nearest large place where heavy stars are born, about 1,300 light-years away. The wind of its brightest star, Theta-1 Orionis C, has blown a bubble about 13 light-years wide into the cloud. The shell around it holds 2,600 Suns of gas and grows at 13 kilometers per second. If the wind always blew like today, this took about 90,000 years. The star is a pair; here it is one star of 38 Suns.",
-    source: ["Pabst et al., 2019", arxiv("1901.04221")],
+    source: ["Pabst et al., 2019", arxiv("1901.04221"), "Its brightest star, Max Planck Society", "https://www.mpg.de/594617/pressRelease200904021"],
     bodies: body("theta", "Theta-1 Orionis C", "star", { mass: 38, life: 0.26 })
   },
   {
     id: "pillars", nebula: "pillars", view: { x: 4.4, y: 2.9 },
     about: "Towers of cold gas in the Eagle Nebula, about 5 light-years tall. Heavy young stars nearby boil them away. One study found that 70 Suns of gas leave in a million years, out of about 200, so that they would be gone in 3 million years. A later one by the same team found 20 Suns, which gives 10 million. Here the first rate is used. The pillars sink evenly from the tips, which is our simplification, and the star is drawn closer than it is.",
-    source: ["McLeod et al., 2015", arxiv("1504.03323")],
+    source: ["McLeod et al., 2015", arxiv("1504.03323"), "McLeod et al., 2016", "https://arxiv.org/abs/1608.00005"],
     bodies: body("eagle-star", "Star of the Eagle Nebula", "star", { mass: 40, life: 0.35 }).map((item) => ({ ...item, position: { x: 2.6, y: -2.3 } }))
   },
   {
     id: "tarantula", nebula: "tarantula", view: { x: 440, y: 320 },
     about: "A nebula of another galaxy: the Tarantula in the Large Magellanic Cloud, about 160,000 light-years away. It is the largest and brightest birthplace of stars in our group of galaxies. With a width of 650 light-years and a speed of 50 kilometers per second, a steady wind needs about 1.2 million years. The cluster R136 in the middle is 1.5 million years old by its stars. One star of 60 Suns stands for the cluster here; the real ones are heavier.",
-    source: ["Webb captures a cosmic tarantula, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula"],
+    source: ["Webb captures a cosmic tarantula, ESA", "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula", "Crowther et al., 2016", "https://arxiv.org/abs/1603.04994"],
     bodies: body("r136", "Star of R136", "star", { mass: 60, life: 0.4 })
   }
 ].map((scene) => Object.freeze({ ...scene, hint: storyAt(scene.nebula, 0), note: NOTE, group: "sky" }));

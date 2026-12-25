@@ -6,6 +6,7 @@ import { SCIENCE, SOURCES } from "../objects/science.js";
 import { PALETTE, describe, sliders } from "../objects/catalog.js";
 import { isLit, placeOf } from "../simulation/starlight.js";
 import { drawGlyph } from "../render/glyphs.js";
+import { showSources } from "./source-links.js";
 
 const SLIDERS = ["mass", "size", "temperature", "life"];
 const RESOLUTION = 1000;
@@ -113,10 +114,8 @@ export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife 
       entry.append(summary, fact);
       if (source) {
         const more = document.createElement("p");
-        const link = document.createElement("a");
         more.className = "scene-source";
-        [link.textContent, link.href, link.target, link.rel] = [...source, "_blank", "noopener"];
-        more.append("Source: ", link);
+        showSources(more, source);
         entry.append(more);
       }
       element("field-guide").append(entry);
