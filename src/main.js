@@ -14,6 +14,7 @@ import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
 import { initMeasurePanel } from "./ui/measure-panel.js";
+import { initHowToPlay } from "./ui/how-to-play.js";
 import { initMoreMenu } from "./ui/more-menu.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
@@ -318,6 +319,7 @@ function frame(nowMs) {
 }
 
 state.ui.paused = reducedMotion;
+initHowToPlay(document, new URLSearchParams(location.search).has("how"));
 const askedTest = new URLSearchParams(location.search).get("speed"); // ?speed shows the numbers, ?speed=all runs all tests
 state.ui.speedTest = askedTest !== null && askedTest !== "all";
 view.resize();

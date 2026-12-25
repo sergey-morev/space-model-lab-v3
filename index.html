@@ -31,7 +31,32 @@
         </a>
         <span class="workspace-name">Gravity sandbox</span>
         <span class="kernel-status"><span class="status-dot"></span>Physics kernel active</span>
+        <button id="how-button" class="how-button" type="button" popovertarget="how-to-play">How to play</button>
       </header>
+
+      <section id="how-to-play" class="how-to-play" popover aria-labelledby="how-heading">
+        <h2 id="how-heading">How to play</h2>
+        <p>Change one thing, and watch gravity answer. You cannot break anything: press the name of the scene and it starts from the beginning. The round arrow goes back to your last change.</p>
+        <ol>
+          <li><strong>Choose a scene.</strong> Kinds of scenes are at the top, the scenes of that kind next to them or below.</li>
+          <li><strong>Set the speed.</strong> At 1 planets hardly move, 10 is lively. Pause whenever you like.</li>
+          <li><strong>Look around.</strong> Drag the empty map to move it. Zoom with the wheel or two fingers. Fit shows everything.</li>
+          <li><strong>Touch a body.</strong> Tap it to see its sliders, such as age, mass and size. Drag it to a new place.</li>
+          <li><strong>Add a body.</strong> Choose it in the list and press Add body. Tap the map to place it, or drag to throw it.</li>
+          <li><strong>Copy or remove it.</strong> Click it with the right button, or rest a finger on it.</li>
+        </ol>
+        <h3>A first experiment</h3>
+        <ol>
+          <li>Open Planets, then Habitable zone. Set the speed to 10 and zoom out a little.</li>
+          <li>Add a black hole outside the orbit of Mars.</li>
+          <li>When Earth leaves its path, delete the black hole.</li>
+          <li>Press Fit if Earth is out of sight, tap it and look at its temperature. Does it come home?</li>
+        </ol>
+        <p>The place and the moment decide what happens, so try again. The pull of the hole ends at once, but planets keep the speed they were given.</p>
+        <h3>What is real here?</h3>
+        <p>This is a model for learning, not a forecast. Most bodies move by computed gravity. The look of gas and light is drawn, and so are the moons that appear when you zoom in on a planet. About this scene and the Field guide give sources and say what we chose ourselves.</p>
+        <button id="how-close" type="button" popovertarget="how-to-play" popovertargetaction="hide">Close</button>
+      </section>
 
       <nav class="scene-tabs" aria-label="Scenes">
         <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-light" type="button" aria-pressed="false">Bent light</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button><button id="group-galaxies" type="button" aria-pressed="false">Galaxies</button><button id="group-clusters" type="button" aria-pressed="false">Clusters</button></span>

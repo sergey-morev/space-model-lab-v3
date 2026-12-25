@@ -25,7 +25,7 @@ GitHub Pages public preview:
 https://sergey-morev.github.io/space-model-lab-v3/
 ```
 
-Choose a scene, drag a body and see how the system responds. Hints on the page explain the rest.
+Choose a scene, drag a body and see how the system responds. [How to play](https://sergey-morev.github.io/space-model-lab-v3/?how) opens a short guide on the page.
 
 ![Space Model Lab in the browser: a black hole with a glowing disc, a stream of torn-off gas, a star and a planet.](assets/cockpit-preview.png)
 
