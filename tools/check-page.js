@@ -385,6 +385,7 @@ async function checkControls(browser, screen, name, folder) {
     const bodies = await count();
     await press("toggle-adding");
     await set("object-kind", "black-hole");
+    await click("toggle-adding"); // as the guide says: choose, press, tap
     await expect("a tap that adds a body", "picture", async () => page.click(await page.at(0.75, 0.3)));
     if (await count() !== bodies + 1) failed.push("a tap does not add a body");
     await press("duplicate-body", "picture");
@@ -426,7 +427,7 @@ async function checkControls(browser, screen, name, folder) {
     if (speed !== "10, 4" || Number(back) !== bodies) failed.push(`after the speed test a shared start is not back: speed ${speed} instead of 10, 4; ${back} bodies`);
     // Someone takes over during the speed test: another scene or Pause. What only the test has set must not stay.
     // Each part is a request of its own: without a graphics card one for everything takes longer than the browser may think.
-    const click = (id) => shared.run((key) => document.getElementById(key).click(), id);
+    const clickShared = (id) => shared.run((key) => document.getElementById(key).click(), id);
     const change = (id, value, event = "change") => shared.run((key, to, name) => {
       document.getElementById(key).value = to;
       document.getElementById(key).dispatchEvent(new Event(name, { bubbles: true }));
@@ -436,7 +437,7 @@ async function checkControls(browser, screen, name, folder) {
       await change("gravity-solver", "einstein");
       await change("rocks-level", "0");
       await change("speed-control", 4, "input");
-      await click("speed-test-all");
+      await clickShared("speed-test-all");
       await shared.pump(20);
       const during = await solver();
       await touch();
@@ -445,13 +446,13 @@ async function checkControls(browser, screen, name, folder) {
         const byId = (id) => document.getElementById(id);
         return [byId("gravity-solver").value, byId("rocks-level").value, byId("speed-value").textContent, byId("speed-note").textContent.startsWith("Stopped")].join(" ");
       });
-      await click("speed-close");
+      await clickShared("speed-close");
       return `${during} ${found}`;
     };
-    const results = [await interrupted(() => click("scene-feeding")), await interrupted(() => click("scene-mercury"))];
-    await click("scene-chaos");
+    const results = [await interrupted(() => clickShared("scene-feeding")), await interrupted(() => clickShared("scene-mercury"))];
+    await clickShared("scene-chaos");
     await shared.pump(20);
-    results.push(await solver(), await interrupted(() => click("toggle-run")));
+    results.push(await solver(), await interrupted(() => clickShared("toggle-run")));
     results.push(await interrupted(() => change("gravity-solver", "precise")));
     const left = results.join("; ");
     const right = "newton einstein 0 10 true; newton einstein 0 1 true; einstein; newton einstein 0 4 true; newton precise 0 4 true";

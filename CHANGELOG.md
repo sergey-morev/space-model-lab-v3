@@ -21,13 +21,14 @@ What a visitor can do:
 What stands behind it:
 
 * [docs/SOURCES.md](docs/SOURCES.md) lists the sources, how far each was read, and which numbers are our own choice.
-* Automatic checks run on every pull request: the physics, the scenes, and the page in a real browser.
+* Automatic checks run on every pull request and on main: the physics, the scenes, and the page in a real browser.
 * The changes were audited before the release by models from more than one company. The owner decided what to repair.
 
 Known limits:
 
 * It is a flat teaching model, not a forecast. Positions do not match any date.
-* Sizes are not to scale. Gas, light and surfaces are drawn, not computed.
-* The distances at which bodies are torn apart or join are chosen for the map.
+* Sizes are not to scale. Where torn-off gas goes and how light bends is computed in a simple way. Glow, colors and surfaces are drawn.
+* The distances at which bodies are torn apart or join are chosen for the map. Bodies can join before they would touch, and always keep all their mass.
+* With the simple Newton, orbits slowly turn by themselves, which real ones do not. For exact orbits choose Newton, precise.
 * Einstein's correction is only the first one. It switches itself off in very strong gravity.
 * Many papers were read as abstracts or extracts, not in full. The list of sources says which.

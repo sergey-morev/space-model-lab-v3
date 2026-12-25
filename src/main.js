@@ -114,7 +114,9 @@ const controls = initControls({
     view.fit();
   },
   onToggleAdding() {
-    state.ui.adding = !state.ui.adding;
+    // Choosing an object already switches adding on, so the first press after a choice leaves it on.
+    state.ui.adding = state.ui.picked || !state.ui.adding;
+    state.ui.picked = false;
     state.ui.hint = state.ui.adding
       ? "Tap to add a body: a light one starts on a round orbit, a heavy one at rest. Or drag to throw it."
       : "Drag a body to move it. Drag empty space to move the map.";
@@ -234,6 +236,7 @@ const objectPanel = initObjectPanel({
     if (silent) return;
     select(null);
     state.ui.adding = true;
+    state.ui.picked = true;
     state.ui.hint = `${item.name}: tap to add it, or drag to throw it.`;
   },
   onSlide(name, fraction) {

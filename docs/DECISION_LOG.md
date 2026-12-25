@@ -3067,6 +3067,7 @@ Accepted:
 * D-v3-102 - Repairs after the third look of the audit
 * D-v3-103 - A short guide, How to play
 * D-v3-104 - The first release and its files
+* D-v3-105 - Repairs after the last look before the release
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3254,5 +3255,26 @@ Boundaries:
 These files publish nothing. The mark v3.0.0 and the release are made on the owner's word, on a commit whose changes since the last audit have been looked at.
 
 Not changed: the page, physics core, integrator, time step, tolerances.
+
+---
+
+D-v3-105 - Repairs after the last look before the release
+
+Status: proposed, accepted with the merge
+Date: 2026-12-25
+
+Context:
+Two auditors from different companies looked at the changes since the audited commit f2b5363. Both wrote: ready after repairs.
+
+Decision:
+* Choosing an object in the list switches adding on, and pressing Add body afterwards switched it off, so whoever followed the guide added nothing. The first press after a choice now leaves adding on. The page check follows the guide in this order.
+* The list of changes no longer says that gas and light are only drawn: the path of torn-off gas and the bending of light are computed in a simple way. Two limits are added: orbits that turn by themselves with the simple Newton, and bodies that join before they touch.
+* Sentences that went further than their sources are more careful: a very heavy star after a merger, solutions of the full theory, the counts of moons.
+* The release check also compares the addresses in the citation file.
+
+Boundaries:
+A quick visitor can still lose Earth in the first experiment. The guide says what to do then.
+
+Not changed: physics core, integrator, time step, tolerances.
 
 ---
