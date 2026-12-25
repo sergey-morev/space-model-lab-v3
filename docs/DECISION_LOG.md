@@ -3065,6 +3065,7 @@ Accepted:
 * D-v3-100 - A new body changes nobody's speed, and round orbits are a button
 * D-v3-101 - Checks for faults that stay quiet
 * D-v3-102 - Repairs after the third look of the audit
+* D-v3-103 - A short guide, How to play
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3210,6 +3211,25 @@ Decision:
 
 Boundaries:
 No check reads what a sentence means. Texts and numbers are compared with their sources by a reader.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---
+
+D-v3-103 - A short guide, How to play
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+The page had hints for single moments, but nothing that tells a new visitor where to begin.
+
+Decision:
+* A button in the header, How to play, opens six short steps, a first experiment and a word on what is computed and what is drawn.
+* The address with ?how opens it at once, so README and other pages can link to it. The text lives in one place, on the page.
+
+Boundaries:
+On a phone held sideways the header is hidden to leave room for the map, and the button with it. The link works there too.
 
 Not changed: physics core, integrator, time step, tolerances.
 

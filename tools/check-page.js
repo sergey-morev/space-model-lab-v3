@@ -377,6 +377,8 @@ async function checkControls(browser, screen, name, folder) {
     await press("toggle-beauty", "picture");
     if (await facts() !== plain) failed.push("Beauty changes numbers of the page");
 
+    await press("how-button");
+    await press("how-close");
     await tryTwoStars();
 
     await open("figure-eight");
@@ -609,6 +611,9 @@ async function checkBadLinks(browser) {
     if (!bodies || problem || page.errors.length) failed.push([address, ...page.errors].join(" "));
     await page.close();
   }
+  const guide = await openPage(browser, COMPUTER, "?how");
+  if (!await guide.run(() => document.getElementById("how-to-play").matches(":popover-open"))) failed.push("?how does not open the guide");
+  await guide.close();
   check("A broken link still opens the page", failed.length === 0, failed.join("; "));
 }
 
