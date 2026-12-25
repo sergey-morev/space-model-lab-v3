@@ -18,7 +18,7 @@ const CRAB_POWER = CRAB_AGE / (NOW - 1105);
 const RING_AGE = 6000;
 const RING_KM_S = 30;
 
-// A steady wind blows a bubble that grows as years^0.6 (Weaver et al. 1977). Size and speed today are published;
+// A steady wind blows a bubble that grows as years^0.6 (Weaver et al. 1977, as used by Pabst et al. 2019). Size and speed today are published;
 // the age then follows from them.
 const windAge = (lightYears, kmS) => 0.6 * lightYears * LIGHT_KM_S / kmS;
 const ORION = { size: 6.5, kmS: 13 }; // the bubble is about 4 parsecs wide
@@ -126,13 +126,13 @@ export const NEBULA_SCENES = [
   },
   {
     id: "orion", nebula: "orion", view: { x: 9, y: 6.4 },
-    about: "The nearest large place where heavy stars are born, about 1,300 light-years away. The wind of its brightest star, Theta-1 Orionis C, has blown a bubble about 13 light-years wide into the cloud. The shell around it holds 2,600 Suns of gas and grows at 13 kilometers per second. If the wind always blew like today, this took about 90,000 years. The star is a pair; here it is one star of 38 Suns.",
+    about: "The nearest large place where heavy stars are born, about 1,300 light-years away. The wind of its brightest star, Theta-1 Orionis C, has blown a bubble about 13 light-years wide into the cloud. The shell around it holds 2,600 Suns of gas and grows at 13 kilometers per second. If the wind always blew like today, this took about 90,000 years by width and speed; the authors get 200,000 from the wind and the density of the cloud. The star is a pair; here it is one star of 38 Suns.",
     source: ["Pabst et al., 2019", arxiv("1901.04221"), "Its brightest star, Max Planck Society", "https://www.mpg.de/594617/pressRelease200904021"],
     bodies: body("theta", "Theta-1 Orionis C", "star", { mass: 38, life: 0.26 })
   },
   {
     id: "pillars", nebula: "pillars", view: { x: 4.4, y: 2.9 },
-    about: "Towers of cold gas in the Eagle Nebula, about 5 light-years tall. Heavy young stars nearby boil them away. One study found that 70 Suns of gas leave in a million years, out of about 200, so that they would be gone in 3 million years. A later one by the same team found 20 Suns, which gives 10 million. Here the first rate is used. The pillars sink evenly from the tips, which is our simplification, and the star is drawn closer than it is.",
+    about: "Towers of cold gas in the Eagle Nebula, about 5 light-years tall. Heavy young stars nearby boil them away. One study found that 70 Suns of gas leave in a million years, out of about 200, so that they would be gone in 3 million years. A later one by the same team looked only at the glowing edges of the tips and found 20 Suns. If that rate stayed the same, 200 Suns would last 10 million years; this is our own division. Here the first rate is used. The pillars sink evenly from the tips, which is our simplification, and the star is drawn closer than it is.",
     source: ["McLeod et al., 2015", arxiv("1504.03323"), "McLeod et al., 2016", "https://arxiv.org/abs/1608.00005"],
     bodies: body("eagle-star", "Star of the Eagle Nebula", "star", { mass: 40, life: 0.35 }).map((item) => ({ ...item, position: { x: 2.6, y: -2.3 } }))
   },

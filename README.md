@@ -13,7 +13,7 @@ The project is small on purpose.
 
 The value is not only the canvas demo. The repository is structured so reviewers can inspect the physics boundary, run a headless invariant baseline, and read the decision trail behind accepted changes.
 
-Every change goes through a pull request with automatic checks, which the owner merges. Accepted decisions are written down in the decision log.
+Every change now goes through a pull request with automatic checks, which the owner merges. Accepted decisions are written down in the decision log.
 
 The public review path is based on the live page, observed baseline verification, and decision records, not trust in screenshots or claims.
 

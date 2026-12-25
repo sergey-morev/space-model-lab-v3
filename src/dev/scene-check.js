@@ -133,7 +133,18 @@ check("real scenes name a source", SCENES.filter((item) => ["planets", "stars", 
   const links = lists.flatMap((list) => list.filter((_, i) => i % 2));
   const printed = readFileSync(new URL("../../docs/SOURCES.md", import.meta.url), "utf8");
   const missing = links.filter((link) => !link.startsWith("https://") || !printed.includes(`(${link})`));
-  check("every link on the page is listed in docs/SOURCES.md", links.length > 150 && lists.every((list) => list.length % 2 === 0) && missing.length === 0, missing[0] ?? `${links.length} links`);
+  check("every entry of the field guide, body and galaxy names a source", [...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2])),
+    ...[...Object.values(SOLAR_SYSTEM), ...Object.values(GALAXIES)].map((item) => item.source)].every((list) => list?.length >= 2));
+  // This compares addresses only. Whether a source supports the sentence above it has to be read by a person.
+  check("every link on the page is an address from docs/SOURCES.md", links.length > 150 && lists.every((list) => list.length % 2 === 0) && missing.length === 0, missing[0] ?? `${links.length} links`);
+  const page = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  const foreign = [...page.matchAll(/(?:href|src|action|content)\s*=\s*["']?((?:https?:)?\/\/[^\s"'>]+)/gi)].map(([, link]) => link)
+    .filter((link) => !link.startsWith("https://sergey-morev.github.io/") && !printed.includes(`(${link})`));
+  check("index.html itself has no other link outside docs/SOURCES.md", foreign.length === 0, foreign[0] ?? "");
+  const titles = new Map();
+  for (const [, title, link] of printed.matchAll(/\| \[([^\]]+)\]\((https:\/\/.+?)\)(?=,| \|)/g)) titles.set(link, (titles.get(link) ?? new Set()).add(title));
+  const renamed = [...titles].filter(([, names]) => names.size > 1);
+  check("one address has one title in docs/SOURCES.md", titles.size > 150 && renamed.length === 0, renamed[0]?.[0] ?? `${titles.size} addresses`);
 }
 
 // Starlight against published temperatures and zones. The brightness of the stars comes from the star model.

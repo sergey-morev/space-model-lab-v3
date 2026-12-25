@@ -2917,6 +2917,24 @@ Decision:
 
 Not changed: physics, start positions, tolerances. The calculation of growing quasars keeps 45 million years; the linked paper gives 42.
 
+D-v3-094 - Repairs after the second look of the auditors
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+Independent auditors compared the changes of D-v3-092 and D-v3-093 with the sources. They found nothing serious, but a few sentences that are not exact, two of them written in D-v3-093.
+
+Decision:
+* The first correction of general relativity: published by Einstein, Infeld and Hoffmann in 1938, derived by Lorentz and Droste in 1917.
+* 18 round moons belong to the eight planets, the 19th is Charon. The next star is almost 29 million Sun widths away, from 4.24 light-years; 27 came from a rounded distance. This corrects D-v3-093.
+* The rings of Saturn are mostly about 10 meters thick. Jupiter has 317.83 Earth masses, not 317.88.
+* Pillars of Creation: 10 million years is our division, not a result of the paper. Orion Nebula: the authors get 200,000 years for the bubble, which stands now beside our 90,000.
+* docs/SOURCES.md has rows for the law of the bubble and for the years 1610 and 1844, and one title for each address.
+* scene-check also looks at the links in index.html, at the titles, and that no entry is without a source. It compares addresses only and does not show that a source supports a sentence. The title of D-v3-093 promises more than was done: its own list of exceptions holds, and many rows still say "Search extract".
+
+Not changed: physics core, start positions, tolerances. Our model of the bubble keeps its 90,000 years.
+
 ---
 
 Active decision summary
@@ -3016,3 +3034,4 @@ Accepted:
 * D-v3-091 - Repairs after the fifth revision
 * D-v3-092 - Repairs after the audit before release 1
 * D-v3-093 - Every sentence compared with its source
+* D-v3-094 - Repairs after the second look of the auditors
