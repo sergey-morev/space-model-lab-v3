@@ -3058,3 +3058,24 @@ Accepted:
 * D-v3-093 - Every sentence compared with its source
 * D-v3-094 - Repairs after the second look of the auditors
 * D-v3-095 - Checks that miss less, and the list of sources with its script
+* D-v3-096 - Orbits of the planets from the present fact sheets
+
+D-v3-096 - Orbits of the planets from the present fact sheets
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+The fact sheets of NASA now give other numbers for some orbits than this project, which had taken a part of them from older tables.
+
+Decision:
+* Years and eccentricities of the planets and Pluto follow the sheet of each planet, read on 25 December 2026. Saturn 10,755.70 days and 0.0520; eccentricities of Mars 0.0935, Jupiter 0.0487, Uranus 0.0469, Neptune 0.0097, Pluto 0.2444.
+* object-check compares the eccentricities too.
+* The older tables leave the list of sources.
+
+Boundaries:
+Eccentricities change slowly with time and depend on how they are averaged, so tables differ. The planets still start at places that match no date. Shared links made before keep their old orbits.
+
+Not changed: physics core, tolerances.
+
+---

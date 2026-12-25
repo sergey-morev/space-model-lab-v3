@@ -69,18 +69,18 @@ const rowsFor = (view, name) => view.details.filter(([title]) => title === name)
 const measured = Object.keys(SOLAR_SYSTEM).filter((id) => id !== "halley");
 check("known bodies turn in their published time", measured.every((id) => rowsFor(inPalette(id), "One turn") === 1)
   && turnFor("jupiter") === 9.9 && turnFor("venus") === -5832.5 && near(turnFor("io"), 42.5, 0.01), measured.filter((id) => !turnFor(id)).join(" "));
-// NASA fact sheets, read on 25 December 2026: mass in 1e24 kg, mean radius in km, days for one orbit. Typed in here once more on
-// purpose, in other units than the page uses, so that a slip in one place is noticed. The sheet of Saturn now says 10,755.70 days.
+// NASA fact sheets, read on 25 December 2026: mass in 1e24 kg, mean radius in km, days for one orbit, eccentricity. Typed in here once more on
+// purpose, in other units than the page uses, so that a slip in one place is noticed.
 const SHEETS = {
-  mercury: [0.3301, 2439.7, 87.969], venus: [4.8673, 6051.8, 224.701], earth: [5.9722, 6371, 365.256], moon: [0.07346, 1737.4], mars: [0.64169, 3389.5, 686.98],
-  jupiter: [1898.13, 69911, 4332.589], saturn: [568.32, 58232, 10755.699], uranus: [86.811, 25362, 30685.4], neptune: [102.409, 24622, 60189.018], pluto: [0.01303, 1188, 90560],
+  mercury: [0.3301, 2439.7, 87.969, 0.2056], venus: [4.8673, 6051.8, 224.701, 0.0068], earth: [5.9722, 6371, 365.256, 0.0167], moon: [0.07346, 1737.4], mars: [0.64169, 3389.5, 686.98, 0.0935],
+  jupiter: [1898.13, 69911, 4332.589, 0.0487], saturn: [568.32, 58232, 10755.699, 0.052], uranus: [86.811, 25362, 30685.4, 0.0469], neptune: [102.409, 24622, 60189.018, 0.0097], pluto: [0.01303, 1188, 90560, 0.2444],
   io: [0.08932, 1821.5], europa: [0.048, 1560.8], ganymede: [0.14819, 2631.2], callisto: [0.10759, 2410.3]
 };
-const strange = Object.entries(SHEETS).filter(([id, [mass, km, days]]) => {
+const strange = Object.entries(SHEETS).filter(([id, [mass, km, days, e]]) => {
   const body = SOLAR_SYSTEM[id];
-  return !(near(body.earths, mass / 5.9722, 0.002) && near(body.km, km, 0.001) && (!days || near(body.days, days, 0.001)));
+  return !(near(body.earths, mass / 5.9722, 0.002) && near(body.km, km, 0.001) && (!days || near(body.days, days, 1e-5))) || (e !== undefined && body.e !== e);
 }).map(([id]) => id);
-check("masses, radii and years agree with the fact sheets of NASA", strange.length === 0, strange.join(", ") || `${Object.keys(SHEETS).length} bodies`);
+check("masses, radii and orbits agree with the fact sheets of NASA", strange.length === 0, strange.join(", ") || `${Object.keys(SHEETS).length} bodies`);
 const leaves = (mass) => describe(createObject("star", { mass, life: 0.4 })).details.find(([title]) => title === "Will leave")[1];
 check("from 15 Suns the panel is not sure what a star leaves", [1, 10, 15, 30].map(leaves).join() === "a white dwarf,a neutron star,probably a neutron star,probably a black hole");
 check("a time taken from another body is called an example", ["rocky", "halley", "pulsar", "red-giant", "white-dwarf"].every((id) => rowsFor(inPalette(id), "One turn, for example") === 1));
