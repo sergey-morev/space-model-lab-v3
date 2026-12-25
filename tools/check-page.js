@@ -381,6 +381,11 @@ async function checkControls(browser, screen, name, folder) {
     await press("duplicate-body", "picture");
     if (await count() !== bodies + 2) failed.push("Duplicate does not add a body");
     await press("delete-body", "picture");
+    const energy = () => page.run(() => document.getElementById("footer-bodies").closest("body").innerText.match(/Energy\s+(\S+)/)?.[1]);
+    const unround = await energy();
+    await press("round-orbits");
+    if (await energy() === unround) failed.push("Round orbits does not change the motion");
+    if (await count() !== bodies + 1) failed.push("Round orbits changes the number of bodies");
     const askMenu = async () => page.rightClick(await page.at(0.75, 0.3));
     await askMenu();
     await press("menu-duplicate", "picture");

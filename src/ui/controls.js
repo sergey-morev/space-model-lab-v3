@@ -1,6 +1,7 @@
 import { speedText, stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
 import { hasMoons } from "../simulation/moons.js";
+import { canRound } from "../simulation/round.js";
 
 export function initControls(options) {
   const {
@@ -23,6 +24,7 @@ export function initControls(options) {
     onToggleTwin,
     onToggleZone,
     onToggleSizes,
+    onRound,
     onToggleBeauty,
     onToggleSpeedTest,
     onMoons,
@@ -100,7 +102,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["duplicate-body", onDuplicate], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["duplicate-body", onDuplicate], ["round-orbits", onRound], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
@@ -163,6 +165,7 @@ export function initControls(options) {
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
     element("toggle-run").disabled = Boolean(simulation.still);
     for (const id of ["delete-body", "duplicate-body"]) element(id).disabled = !selectedBody || fixed;
+    element("round-orbits").disabled = fixed || !canRound(simulation.bodies);
     element("toggle-follow").disabled = !selectedBody || fixed;
     element("toggle-follow").setAttribute("aria-pressed", String(Boolean(selectedBody && state.ui.following)));
     // A relative drift means nothing when the reference energy is close to zero.

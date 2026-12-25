@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-25 (D-v3-099)
+Revision: 2026-12-25 (D-v3-100)
 
 ---
 
@@ -286,6 +286,7 @@ Simulation
 * src/ui/chart.js - one line on a small canvas, shared by the panels of waves and light, authorized by D-v3-080.
 * src/ui/lens-panel.js - size of the ring and brightness of the star authorized by D-v3-055.
 * src/simulation/crowd.js - faint stars around the giant black hole authorized by D-v3-054.
+* src/simulation/round.js - round orbits at the press of a button, authorized by D-v3-100.
 * src/simulation/contact.js - ordinary bodies that touch become one, authorized by D-v3-097.
 * src/simulation/clusters.js - invisible mass, hot gas and small galaxies of clusters authorized by D-v3-053.
 * src/simulation/cluster-scenes.js - scenes with clusters authorized by D-v3-053.

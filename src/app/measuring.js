@@ -40,13 +40,13 @@ export function createMeasuring(state, { view, edit, select, objectOf, changeObj
       if (!fits(ui.newObject, simulation)) return say("Choose another object in the list beside Add body.");
       if (!(au >= least && au <= most)) return say(`On this map a new orbit can be ${short(least * 1.005)} to ${short(most)} AU wide.`);
       const place = freePlace(simulation.bodies, star, au / simulation.au);
-      const { bodies, before, newOrbits } = placeBody(simulation, ui.newObject, place);
-      edit(bodies, before);
+      const { bodies, heavy } = placeBody(simulation, ui.newObject, place);
+      edit(bodies);
       const added = bodies.at(-1);
       select(added.id);
       ui.adding = false;
       if (!view.sees(added.position)) view.fit();
-      return say(newOrbits ? "So heavy that everything got a new orbit." : `${added.name} starts at the speed of a round orbit, ${au} AU from ${star.name}. Time starts from zero.`);
+      return say(heavy ? `So heavy that it starts at rest, ${au} AU from ${star.name}, and pulls everything.` : `${added.name} starts at the speed of a round orbit, ${au} AU from ${star.name}. Time starts from zero.`);
     },
     onSetMass(suns) {
       const star = starOf(state.simulation);

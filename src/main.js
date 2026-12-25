@@ -3,6 +3,7 @@ import { SOLVERS } from "./physics/solvers/index.js";
 import { resetSimulation } from "./simulation/reset.js";
 import { MAX_BODIES, copyBody, removeBody } from "./simulation/edit.js";
 import { radiusOnMap } from "./simulation/contact.js";
+import { roundOrbits } from "./simulation/round.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
@@ -114,7 +115,7 @@ const controls = initControls({
   onToggleAdding() {
     state.ui.adding = !state.ui.adding;
     state.ui.hint = state.ui.adding
-      ? "Tap to put a body in orbit, or drag to throw it."
+      ? "Tap to add a body, or drag to throw it. It pulls everything else from then on."
       : "Drag a body to move it. Drag empty space to move the map.";
   },
   onToggleFollow() {
@@ -136,11 +137,18 @@ const controls = initControls({
       state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
       return;
     }
-    edit(copied.bodies, copied.before);
+    edit(copied.bodies);
     select(copied.bodies.at(-1).id);
     state.ui.hint = copied.crowded ? "Three or more heavy bodies rarely stay together: some will be thrown out, in nature too."
-      : copied.newOrbits ? "So heavy that everything got a new orbit. Drag the copy where you want it."
+      : copied.pair ? "Here is the copy. The two circle each other, and all others keep their speeds."
       : "Here is the copy. Drag it where you want it.";
+  },
+  onRound() {
+    const { simulation } = state;
+    const round = roundOrbits(simulation.bodies);
+    if (!round) return;
+    edit(round.bodies, { ...simulation, crowd: round.settle(simulation.crowd), rocks: round.settle(simulation.rocks) });
+    state.ui.hint = "Everything got a round orbit, in the place where it was. In nature nobody does this: it is your push.";
   },
   ...switches,
   onToggleTwin() {
@@ -225,7 +233,7 @@ const objectPanel = initObjectPanel({
     if (silent) return;
     select(null);
     state.ui.adding = true;
-    state.ui.hint = `${item.name}: tap to put it in orbit, or drag to throw it.`;
+    state.ui.hint = `${item.name}: tap to add it, or drag to throw it.`;
   },
   onSlide(name, fraction) {
     const id = state.ui.selectedBodyId;

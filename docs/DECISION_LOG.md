@@ -3062,6 +3062,7 @@ Accepted:
 * D-v3-097 - Bodies that touch become one, and a menu next to a body
 * D-v3-098 - Sizes are compared with a fixed measure
 * D-v3-099 - Discs of black holes can be seen on wide maps
+* D-v3-100 - A new body changes nobody's speed, and round orbits are a button
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3142,5 +3143,29 @@ Boundaries:
 How much is stretched and how bright it is are our own choice. The stretching needs Beauty; the plain drawing keeps computed places. With Sizes off the gas looks different too, wherever a hole is drawn wider than that place.
 
 Not changed: physics core, tolerances, where bodies are torn apart, how the gas moves.
+
+---
+
+D-v3-100 - A new body changes nobody's speed, and round orbits are a button
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+Since D-v3-058 a heavy body placed with a tap gave everything else new circular orbits. The owner wants it as in nature: whoever is added pulls the others from then on, and whoever is removed stops pulling at once, while all keep their inertia.
+
+Decision:
+* A tap changes no speed of the bodies already there, nor of asteroids and faint stars. This replaces the first two points of D-v3-058. Deleting already worked this way.
+* A light body still starts in a circular orbit around what holds its place. A body with at least a tenth of the mass of its host starts at rest, seen from the center of mass of the others. So the center of mass keeps its motion, and the system falls toward the newcomer.
+* A button, Round orbits, gives every body and every asteroid a circular orbit in the place where it is (src/simulation/round.js). It works from inside out: a planet with its moons counts as one body, and each next one circles the center of mass of all that is closer to the middle. All turn the way most of the system turned before.
+* A copy of a body that circles nothing heavier circles the original. Only the original changes its speed for that, or the two would fall together at once.
+
+Boundaries:
+* Nothing in nature appears out of nowhere: a start at rest, circular starts and the way Round orbits decides who holds whom are our choice.
+* With a heavy newcomer most bodies are now lost, torn apart or thrown out, unless Round orbits is pressed. With several heavy bodies some orbits break even then.
+* Galaxies and clusters have no Round orbits: they keep the motion they have.
+* Four checks that placed a heavy body with a tap and needed calm orbits now press Round orbits first. Their tolerances are the same.
+
+Not changed: physics core, integrator, time step, tolerances.
 
 ---
