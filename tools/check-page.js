@@ -133,6 +133,13 @@ async function openPage(browser, { width, height, mobile = false }, address = ""
       for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "right", buttons: type === "mousePressed" ? 2 : 0, clickCount: 1 });
       await run(() => window.pump(1, 0));
     },
+    // ms: how long the finger rests, by the clock of the browser.
+    async touch([x, y], ms) {
+      await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await run((rest) => new Promise((resolve) => { setTimeout(resolve, rest); }), ms);
+      await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await run(() => window.pump(1, 0));
+    },
     async drag(from, to) {
       await mouse("mouseMoved", from);
       await mouse("mousePressed", from, 1);
@@ -516,6 +523,83 @@ async function checkGuide(browser) {
   check("The field guide shows every source of every entry", lost.length === 0 && !page.errors.length, [...lost, ...page.errors].join("; ") || `${count} entries`);
 }
 
+// Faults that no press shows by itself, because the page goes on and looks almost right.
+async function checkQuietly(browser) {
+  const page = await openPage(browser, PHONE);
+  const failed = [];
+  const click = (id) => page.run((key) => document.getElementById(key).click(), id);
+  const pressed = (id) => page.run((key) => document.getElementById(key).getAttribute("aria-pressed") === "true", id);
+  const open = async (scene) => {
+    await click(`scene-${scene}`);
+    await page.pump(5);
+  };
+
+  // A finger that rests on a body asks for the menu.
+  await open("inner-planets");
+  const menu = () => page.run(() => document.getElementById("body-menu").matches(":popover-open"));
+  await page.touch(await page.at(0.5, 0.5), 700);
+  if (!await menu()) failed.push("a finger that rests on a body does not bring the menu");
+
+  // Round orbits gives the asteroids new orbits too: the chart of their sizes changes, and the gaps fill up.
+  await open("asteroids");
+  if (await pressed("toggle-run")) await click("toggle-run");
+  const changed = await page.run(() => {
+    const canvas = document.getElementById("space-canvas");
+    const chart = () => {
+      window.pump(2, 0);
+      return canvas.getContext("2d").getImageData(6, canvas.height - 110, 380, 100).data.filter((_, i) => i % 4 === 0);
+    };
+    const before = chart();
+    document.getElementById("round-orbits").click();
+    const after = chart();
+    return before.filter((value, i) => Math.abs(value - after[i]) > 40).length;
+  });
+  if (changed < 1000) failed.push(`Round orbits forgets the asteroids: ${changed} pixels of their chart change`); // some 5900 when they get orbits, 6 when not
+
+  // With Sizes on the largest body a scene opens with sets the scale, so it is never drawn small, however small it is in nature.
+  if (await pressed("toggle-beauty")) await click("toggle-beauty");
+  const wide = [];
+  for (const scene of ["inner-planets", "trappist-1", "jupiter-moons"]) {
+    await open(scene);
+    if (!await pressed("toggle-sizes")) await click("toggle-sizes");
+    wide.push(await page.run(() => {
+      window.pump(2, 0);
+      const canvas = document.getElementById("space-canvas");
+      const row = canvas.getContext("2d").getImageData(0, Math.round(canvas.height / 2), canvas.width, 1).data;
+      const isBright = (x) => row[4 * x] > 100;
+      let [left, right] = [canvas.width >> 1, canvas.width >> 1];
+      while (left > 0 && isBright(left - 1)) left -= 1;
+      while (right < canvas.width && isBright(right)) right += 1;
+      return right - left;
+    }));
+  }
+  if (Math.min(...wide) < 34) failed.push(`with Sizes on the largest body of a scene is drawn too small: ${wide} pixels wide`); // at least 36, less a soft edge
+
+  // On a wide map gas near a hole is drawn as far out as the disc. What goes to the graphics card is read here.
+  await click("toggle-beauty");
+  await open("feeding");
+  await page.run(() => {
+    const { bufferData } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.bufferData = function noted(where, data, ...rest) {
+      if (data.length % 11 === 0) window.gas = [...data];
+      return bufferData.call(this, where, data, ...rest);
+    };
+  });
+  if (!await pressed("toggle-run")) await click("toggle-run");
+  for (let i = 0; i < 12; i += 1) {
+    await click("zoom-out");
+    await page.pump(20);
+  }
+  const [pieces, nearest] = await page.run(() => {
+    const bound = (window.gas ?? []).flatMap((x, i, all) => (i % 11 === 0 && all[i + 7] >= 0 ? [Math.hypot(x, all[i + 1])] : []));
+    return [bound.length, Math.min(...bound)];
+  });
+  if (!pieces || !(nearest > 5)) failed.push(`gas hides behind the hole on a wide map: ${pieces} pieces, the nearest at ${nearest} pixels`); // 10.4 now, 0.7 without stretching
+  failed.push(...page.errors);
+  await page.close();
+  check("Nothing breaks quietly", failed.length === 0, failed.join("; "));
+}
+
 async function checkBadLinks(browser) {
   const failed = [];
   for (const address of ["#start=%E0%A4%A", "#start=nothing", "#unknown=1", "?speed"]) {
@@ -540,7 +624,8 @@ try {
     checkControls(browser, PHONE, "Phone", folder),
     checkBadLinks(browser),
     checkGuide(browser),
-    checkPlain(browser)
+    checkPlain(browser),
+    checkQuietly(browser)
   ]);
   const failed = scenes.flatMap((lane) => lane.failed);
   check("Every scene opens, moves and shows no error", failed.length === 0 && scenes[0].count > 0, failed.join("; ") || `${scenes[0].count} scenes`);

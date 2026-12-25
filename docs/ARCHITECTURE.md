@@ -61,6 +61,8 @@ src/physics/collisions.js must not be created without an accepted decision.
 * rules.js says which features work in which scene. A scene is left out only with a written reason (D-v3-049).
 * scenes.js holds the scenes; the files next to it hold those of one topic. Presets and scenes are never changed while running.
 * edit.js returns new lists of bodies and never changes its input.
+* round.js gives everything a circular orbit when the visitor asks for it (D-v3-100).
+* contact.js makes one body of two ordinary ones that touch (D-v3-097); tides.js tears bodies apart near black holes and neutron stars.
 * mover.js picks the force that moves the bodies of a map: clusters.js for clusters, through.js for galaxies that pass through each other from above, a solver everywhere else. Only through.js knows a height over the map; bodies carry it as height and climb.
 * Bodies pull and are pulled. Weightless points (asteroids, stars of galaxies, faint stars, gas) are only pulled. Moons run along known orbits and are only drawn.
 * diagnostics.js computes energy, momentum, angular momentum and center of mass for the page and for the checks.
@@ -82,6 +84,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 6. User interface and application
 
 * Files in src/ui bind elements of the page and report what the user wants through callbacks. They do not decide what happens.
+* src/ui/body-menu.js: the menu next to a body, for the right mouse button or a resting finger. Its buttons press those of the toolbar.
 * src/app/world.js: the current experiment: its bodies, the start it goes back to, every change of it, and the numbers measured against the start.
 * src/app/opening.js: opening a scene or a shared link, copying a link, the years of a nebula.
 * src/app/passing.js: turns the time of the browser into steps, and moves the camera along.
