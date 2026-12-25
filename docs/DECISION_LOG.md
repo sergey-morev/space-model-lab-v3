@@ -3063,6 +3063,7 @@ Accepted:
 * D-v3-098 - Sizes are compared with a fixed measure
 * D-v3-099 - Discs of black holes can be seen on wide maps
 * D-v3-100 - A new body changes nobody's speed, and round orbits are a button
+* D-v3-101 - Checks for faults that stay quiet
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3167,5 +3168,25 @@ Boundaries:
 * Four checks that placed a heavy body with a tap and needed calm orbits now press Round orbits first. Their tolerances are the same.
 
 Not changed: physics core, integrator, time step, tolerances.
+
+---
+
+D-v3-101 - Checks for faults that stay quiet
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+The seventh code revision put sixteen errors into copies of the lab. Six went through all checks. The page works right today, but nobody would notice if one of these parts broke.
+
+Decision:
+* object-check: the limit from which a new body counts as heavy, and the orbits of dust outside a planet after Round orbits.
+* check-page: a finger that rests on a body brings the menu; Round orbits reaches the asteroids, seen in the chart of their orbits; the largest body of a scene is not drawn small with Sizes on; gas near a hole on a wide map is drawn as far out as the disc, read from what goes to the graphics card.
+
+Boundaries:
+* The limits of the page checks lie between the values of the working page and of the broken copies. They are chosen, not derived from physics.
+* How gas and discs look stays with the eye.
+
+Not changed: the page, the physics core, tolerances.
 
 ---
