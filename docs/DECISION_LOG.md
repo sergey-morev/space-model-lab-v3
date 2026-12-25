@@ -3066,6 +3066,7 @@ Accepted:
 * D-v3-101 - Checks for faults that stay quiet
 * D-v3-102 - Repairs after the third look of the audit
 * D-v3-103 - A short guide, How to play
+* D-v3-104 - The first release and its files
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3232,5 +3233,26 @@ Boundaries:
 On a phone held sideways the header is hidden to leave room for the map, and the button with it. The link works there too.
 
 Not changed: physics core, integrator, time step, tolerances.
+
+---
+
+D-v3-104 - The first release and its files
+
+Status: accepted by the owner as a task; the number 3.0.0 is a proposal until the owner publishes the release
+Date: 2026-12-25
+
+Context:
+The project had no version, no list of changes and no way to be cited. The audit asked for them. The owner wants a first release now and the zoom on planets in the second.
+
+Decision:
+* The first release is 3.0.0, so that number and name agree. Something new for visitors raises the second part, a repair the third. The zoom on planets would be 3.1.0.
+* package.json names version and license. CHANGELOG.md says what a release brings and where its limits are. CITATION.cff says how to cite the project.
+* src/dev/release-check.js fails if version or license differ between these files.
+* The date of a release is written only on GitHub, so no file has to change on that day.
+
+Boundaries:
+These files publish nothing. The mark v3.0.0 and the release are made on the owner's word, on a commit whose changes since the last audit have been looked at.
+
+Not changed: the page, physics core, integrator, time step, tolerances.
 
 ---

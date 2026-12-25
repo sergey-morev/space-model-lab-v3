@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-25 (D-v3-103)
+Revision: 2026-12-25 (D-v3-104)
 
 ---
 
@@ -181,6 +181,8 @@ Documents
 * PROJECT_SOURCE.md
 * MANIFEST.md
 * LICENSE
+* CHANGELOG.md - what each release brings, authorized by D-v3-104.
+* CITATION.cff - how to cite the project, authorized by D-v3-104.
 * docs/DECISION_LOG.md
 * docs/LESSONS_INHERITED.md
 * docs/PHYSICS_CONTRACT.md
@@ -252,6 +254,7 @@ Simulation
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
+* src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
 * src/physics/solvers/index.js - list of the ways to compute gravity authorized by D-v3-062.
 * src/physics/solvers/newton.js - the accepted core as one of them authorized by D-v3-062.
