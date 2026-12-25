@@ -3061,6 +3061,7 @@ Accepted:
 * D-v3-096 - Orbits of the planets from the present fact sheets
 * D-v3-097 - Bodies that touch become one, and a menu next to a body
 * D-v3-098 - Sizes are compared with a fixed measure
+* D-v3-099 - Discs of black holes can be seen on wide maps
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3121,5 +3122,25 @@ Boundaries:
 Among bodies wider than the measure the proportion is squeezed: this is our own choice for the eye. Scenes look as before when they open.
 
 Not changed: physics core, tolerances, the masses and radii of all bodies.
+
+---
+
+D-v3-099 - Discs of black holes can be seen on wide maps
+
+Status: accepted by the owner as a task; the look is judged with the pull request
+Date: 2026-12-25
+
+Context:
+On the maps of planets a black hole tore bodies apart as in Torn apart, but nothing could be seen of it. With Sizes on the hole was a dot, and the gas stayed hidden behind it.
+
+Decision:
+* With Sizes on, black holes and neutron stars are never drawn smaller than with Sizes off. This replaces the line about holes and Sizes in D-v3-083. A giant hole that is wide enough by itself stays as it was.
+* Where a hole or a neutron star is drawn wider than the place where gas disappears, distances of gas close to it are stretched in the drawing until the gas reaches the drawn disc. Far away it stays where it was computed. Such gas is drawn darker, or it would burn out to white.
+* The page says so when such a body is thrown in with Sizes on, in the hint of the switch, and in the field guide.
+
+Boundaries:
+How much is stretched and how bright it is are our own choice. The stretching needs Beauty; the plain drawing keeps computed places. With Sizes off the gas looks different too, wherever a hole is drawn wider than that place.
+
+Not changed: physics core, tolerances, where bodies are torn apart, how the gas moves.
 
 ---
