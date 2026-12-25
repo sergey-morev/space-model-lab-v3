@@ -12,7 +12,7 @@ const THROW_SPEED = 1.5; // velocity per unit of dragged world length
 const FORECAST_STEPS = 1500;
 const MAX_FORECAST_MS = 6;
 
-export function initGestures({ canvas, state, view, findBody, edit, select }) {
+export function initGestures({ canvas, state, view, findBody, edit, select, openMenu }) {
   let gesture = null;
 
   // The bodies as they would be if the current gesture ended now.
@@ -108,6 +108,13 @@ export function initGestures({ canvas, state, view, findBody, edit, select }) {
     },
     onCancel() {
       gesture = null;
+    },
+    onMenu(point, place) {
+      const body = state.simulation.still || state.simulation.nebula ? null : findBody(point);
+      if (!body) return false;
+      select(body.id);
+      openMenu(body, place);
+      return true;
     },
     onPinch(factor, from, to) {
       view.panBy(from, to);

@@ -35,6 +35,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Card: Callisto | Covered with craters | [NASA, Callisto: Facts](https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/) | Text read on the live page |
 | Pluto and Neptune | Three turns of Neptune to two of Pluto | [Wikipedia, Pluto](https://en.wikipedia.org/wiki/Pluto) | Text read on the live page |
 | Core of Vesta | Iron core about 140 miles wide | [NASA, Dawn: Vesta](https://science.nasa.gov/mission/dawn/science/vesta/) | Text read on the live page |
+| Collisions of planets | Cratering, merging, disruption, hit-and-run, by mass ratio, angle and speed | [Leinhardt and Stewart, Collisions between gravity-dominated bodies: 1](https://arxiv.org/abs/1106.6084), 2012 | Abstract read. The sandbox knows merging only |
 
 ## Comets
 
@@ -159,6 +160,9 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Weight of neutron stars | A teaspoon weighs billions of tonnes | [Wikipedia, Neutron star](https://en.wikipedia.org/wiki/Neutron_star) | Text read on the live page |
 | Fastest pulsar | 716 turns a second | [Hessels et al., A Radio Pulsar Spinning at 716 Hz](https://arxiv.org/abs/astro-ph/0601337), 2006 | Abstract read |
 | Burst of a magnetar in 2004 | It disturbed the upper air of the Earth | [Mandea and Balasis, The SGR 1806-20 magnetar signature on the Earth's magnetic field](https://arxiv.org/abs/0710.2793), 2006 | Passage read in the paper |
+| Two stars merge | V1309 Scorpii: contact binary of 1.4 days, period decreasing, merger in 2008 | [Tylenda and others, V1309 Scorpii: merger of a contact binary](https://arxiv.org/abs/1012.0163), 2011 | Abstract read |
+| Planets swallowed by the Sun | 7.59 billion years from now; safe beyond about 1.15 AU | [Schroder and Smith, Distant future of the Sun and Earth revisited](https://arxiv.org/abs/0801.4031), 2008 | Abstract read |
+| White dwarfs merge into a neutron star | Accretion-induced collapse after a merger of two white dwarfs | [Liu and Wang, The formation of single neutron stars from double white dwarf mergers via accretion-induced collapse](https://arxiv.org/abs/2004.03157), 2020 | Abstract read. That it always happens above 1.38 Suns is our own choice |
 
 ## Nebulae
 

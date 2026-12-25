@@ -3059,6 +3059,7 @@ Accepted:
 * D-v3-094 - Repairs after the second look of the auditors
 * D-v3-095 - Checks that miss less, and the list of sources with its script
 * D-v3-096 - Orbits of the planets from the present fact sheets
+* D-v3-097 - Bodies that touch become one, and a menu next to a body
 
 D-v3-096 - Orbits of the planets from the present fact sheets
 
@@ -3077,5 +3078,28 @@ Boundaries:
 Eccentricities change slowly with time and depend on how they are averaged, so tables differ. The planets still start at places that match no date. Shared links made before keep their old orbits.
 
 Not changed: physics core, tolerances.
+
+---
+
+D-v3-097 - Bodies that touch become one, and a menu next to a body
+
+Status: accepted by the owner as a task
+Date: 2026-12-25
+
+Context:
+Until now planets and stars never collided. In a very close encounter the fixed step could not follow the pull: a planet thrown at the Sun got a false kick, the energy grew hundreds of times and it flew away. The owner saw it as gravity that breaks. The owner also asked for a way to delete or copy any body with the right mouse button.
+
+Decision:
+* Two ordinary bodies that touch become one (contact.js). Mass and momentum stay; the heavier one keeps its name. Two bodies touch at the largest of three distances: 0.02 units of the map, for planets and stars only; the sum of their true radii, on maps with a true scale; and 2 times the cube root of mass times step squared, below which the step gives false kicks.
+* What becomes too heavy changes its kind: planets up to brown dwarfs and stars, two white dwarfs above 1.38 Suns into a neutron star, stars above 60 Suns into a black hole.
+* Black holes and neutron stars keep their rule (D-v3-045, D-v3-049). The twin, galaxies, nebulae, still scenes and the maps with gravitational waves stay without collisions of this kind.
+* The right button of the mouse, or a finger resting for half a second, opens a menu next to a body with Duplicate and Delete. Duplicate stands in the toolbar too.
+* A copy of a body that circles something much heavier gets the same orbit, a part of a turn away. Any other copy is put next to the first one.
+* contact-check.js tries every pair of kinds, near misses, all scenes and copies.
+
+Boundaries:
+Invented: the distance of 0.02, the collapse of a star above 60 Suns at once, and that a merger loses nothing. In nature fast or grazing bodies may part again or break up, and a part of the gas is thrown out. On maps with a true scale a star that swells takes in its near planets. Late in two scenes bodies now join: two stars in Chaos after 73,000 steps, Mars and Jupiter in the opening scene after 89,000. Before, the step was no longer reliable there.
+
+Not changed: physics core, tolerances, the two accepted presets, the baseline.
 
 ---

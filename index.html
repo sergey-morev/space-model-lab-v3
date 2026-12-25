@@ -122,6 +122,7 @@
             <optgroup label="Clusters"><option value="halo">Invisible mass</option></optgroup>
           </select>
           <button id="delete-body" type="button" title="Delete the selected body" disabled>Delete</button>
+          <button id="duplicate-body" type="button" title="Add a copy of the selected body" disabled>Duplicate</button>
           <button id="toggle-follow" type="button" aria-pressed="false" title="Keep the selected body in the center" disabled>Follow</button>
           <button id="toggle-measure" type="button" aria-pressed="false" title="Distance, stopwatch, a planet at a chosen distance, the mass of the star">Measure</button>
         </div>
@@ -143,6 +144,12 @@
           <button id="speed-test-all" type="button" title="Run six speed tests in a row and show one table">Speed test, all</button>
           </div>
         </div>
+      </div>
+
+      <div id="body-menu" class="more-menu" popover="manual" role="group" aria-labelledby="body-menu-name">
+        <span id="body-menu-name" class="menu-name"></span>
+        <button id="menu-duplicate" type="button">Duplicate</button>
+        <button id="menu-delete" type="button">Delete</button>
       </div>
 
       <main class="workspace">

@@ -43,6 +43,9 @@ jobs:
       - name: Torn bodies and gas discs
         if: ${{ !cancelled() }}
         run: node src/dev/tides-check.js
+      - name: Collisions and copies
+        if: ${{ !cancelled() }}
+        run: node src/dev/contact-check.js
       - name: Same rules in every scene
         if: ${{ !cancelled() }}
         run: node src/dev/parity-check.js

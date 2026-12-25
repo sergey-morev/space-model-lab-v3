@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-25 (D-v3-096)
+Revision: 2026-12-25 (D-v3-097)
 
 ---
 
@@ -372,7 +372,7 @@ Constraints that still hold:
 
 * normalized Newtonian 2D gravity with G=1, dt=0.001 and softening=0.001
 * Velocity Verlet / Kick-Drift-Kick integration with fixed integer steps per 60 Hz tick (D-v3-032)
-* no real ephemerides, and no collisions of ordinary bodies; compact bodies tear others apart and merge (D-v3-049)
+* no real ephemerides; compact bodies tear others apart and merge (D-v3-049), ordinary bodies that touch become one, without fragments (D-v3-097)
 * Newton's law is the default; Einstein's first correction can be chosen (D-v3-065), and the tab Bent light shows lensing
 * a black hole or quasar on the page is a heavy Newtonian body with a drawing (D-v3-038)
 * no framework, dependencies, build system or packaging
