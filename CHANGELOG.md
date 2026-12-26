@@ -4,6 +4,16 @@ One entry for each release. The reasons behind single changes are in [docs/DECIS
 
 A number has three parts. The first belongs to the name, Space Model Lab v3. The second grows when visitors get something new, the third when something is only repaired. The day of a release stands beside it on GitHub.
 
+## 3.0.1
+
+Repairs after the first release.
+
+* The Moon circles the Earth again, and every planet has its own clock for its moons.
+* Gas flows from a body to the black hole and gets narrower on its way, before the body is torn apart. It no longer shows up behind the body.
+* A neutron star, a pulsar or a small black hole that falls into a giant hole adds nearly all of its mass. Before, half of it was lost.
+* When two neutron stars merge, the message also names the gas that was thrown out.
+* The page says that half of a torn body feeds the hole, with sources, and that the beams of pulsars and the fields of magnetars are only drawn.
+
 ## 3.0.0
 
 The first release. Two earlier marks, v0-review and v0.2-observable-cockpit, were points for reviewers in July 2026.

@@ -3304,3 +3304,29 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+D-v3-107 - Where the mass goes, with sources, and release 3.0.1
+
+Status: proposed, accepted with the merge
+Date: 2026-12-26
+
+Context:
+The owner asked what happens to mass and gravity when bodies merge. Gravity, card and slider always used the same new mass, but four things were missing or wrong.
+* The rule that half of a torn body feeds the eater had no source, and the page did not say the number.
+* After two neutron stars merged on an ordinary map, the message said that the rest left as waves, although 0.04 Suns are counted as thrown-out gas.
+* A giant hole that swallowed a pulsar whole gained only half of its mass.
+* Nothing said that beams and magnetic fields do nothing to neighbours here.
+
+Decision:
+* Half stays, now with a source: in computed encounters about half of the star is caught. The page also says that a giant hole may in the end swallow far less of it.
+* A compact body that falls into a giant hole adds its whole mass, except for the waves by the formula already used for two holes: 5.7% of the small body.
+* The message names the thrown-out gas, calls both bodies by the names they had, and says when they became a black hole. The cards of pulsars and magnetars and two new entries of the field guide say what is only drawn.
+* The version is 3.0.1. It also covers D-v3-106.
+
+Boundaries:
+* The eater gains its half at once. In nature the gas falls back bit by bit. For planets, dwarfs and neutron stars as eaters half is our choice, the papers are about stars and holes.
+* The formula for the waves is for holes without spin and round orbits.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---

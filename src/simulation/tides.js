@@ -4,7 +4,9 @@ import { HEAVIEST_NEUTRON_STAR } from "../objects/stellar.js";
 import { mergedMass, outcome } from "./waves.js";
 
 // What happens to things that come too close to a black hole or a neutron star, in every scene where bodies move (see rules.js).
-// The body is removed, half of its mass goes to the eater and half is lost. The gas itself is a drawing:
+// The body is removed, half of its mass goes to the eater and half is lost. About half is caught in computed encounters
+// too (Kremer et al. 2022). In nature a hole swallows less than it catches: near giants most is blown away again
+// (Metzger and Stone 2016). Here all that is caught counts, and at once. The gas itself is a drawing:
 // weightless points that follow the eater's gravity, with friction that turns them into a disc.
 
 const EATERS = new Set(["black-hole", "supermassive", "quasar", "neutron", "pulsar", "magnetar"]);
@@ -38,14 +40,14 @@ const isHole = (body) => KINDS[body.object.kind].hole === true;
 function join(a, b) {
   const [heavy, light] = a.mass >= b.mass ? [a, b] : [b, a];
   const base = isHole(heavy) || !isHole(light) ? heavy : light;
-  const mass = isHole(a) && isHole(b) ? mergedMass(a.mass, b.mass) : outcome(a, b, { km: 1 }).mass;
+  const { mass, thrown } = isHole(a) && isHole(b) ? { mass: mergedMass(a.mass, b.mass), thrown: 0 } : outcome(a, b, { km: 1 });
   const collapses = !isHole(base) && mass > HEAVIEST_NEUTRON_STAR;
   const object = collapses ? createObject("black-hole", { mass, life: 0 })
     : base.object.kind === "black-hole" && mass > GIANT ? createObject("supermassive", { mass, life: 0 }) : withMass(base.object, mass);
   const [next] = setObject([base], base.id, object);
   const mean = (key, axis) => (a.mass * a[key][axis] + b.mass * b[key][axis]) / (a.mass + b.mass);
   const at = (key) => ({ x: mean(key, "x"), y: mean(key, "y") });
-  return { base, other: base === a ? b : a, collapses, next: { ...next, position: at("position"), velocity: at("velocity") } };
+  return { base, other: base === a ? b : a, collapses, thrown, next: { ...next, position: at("position"), velocity: at("velocity") } };
 }
 
 function mergeCompact(simulation) {
@@ -54,18 +56,19 @@ function mergeCompact(simulation) {
     for (let j = i + 1; j < bodies.length; j += 1) {
       const [a, b] = [bodies[i], bodies[j]];
       if (!isEater(a) || !isEater(b) || Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) >= tides.config.inner) continue;
-      const { base, other, collapses, next } = join(a, b);
+      const { base, other, collapses, thrown, next } = join(a, b);
       simulation.bodies = bodies.filter((item) => item !== other).map((item) => (item === base ? next : item));
       tides.heat.set(next.id, 1);
       tides.events += 1;
-      tides.last = { name: other.name, eater: next.name, collapsed: collapses, merged: next.mass };
+      tides.last = { name: other.name, eater: base.name, collapsed: collapses, merged: next.mass, thrown };
       return;
     }
   }
 }
 
+// A compact body falls into a giant hole whole: only the small part that leaves as waves is missing.
 function fed(eater, body) {
-  const gain = body.mass / 2;
+  const gain = isEater(body) ? mergedMass(eater.mass, body.mass) - eater.mass : body.mass / 2;
   const mass = eater.mass + gain;
   const collapses = mass > HEAVIEST_NEUTRON_STAR && ["neutron", "pulsar", "magnetar"].includes(eater.object.kind);
   const kind = collapses ? "black-hole" : eater.object.kind;
