@@ -3486,6 +3486,7 @@ Decision:
 * The Earth weighs 1/332,946 of the Sun, in one place for objects and moons (NASA JPL). Before, the catalogue had it rounded, 0.016% too light.
 * The kilometers of an astronomical unit stand once, in config.js, instead of in five files.
 * How to play and README tell of the visit to Jupiter and of moons that are torn apart.
+* check-page.js waits up to 60 seconds for one answer of the browser, before 20. The check on main was red after PR #77 for this reason only: the same files had passed in the pull request, and one answer took longer than 20 seconds on a slow machine of GitHub. What the page has to do is judged as before.
 
 Boundaries:
 * Added and drawn planets given in Earths are heavier by 0.016%. Links copied before keep the mass written in them.

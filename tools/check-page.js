@@ -10,7 +10,7 @@ import { join } from "node:path";
 const ADDRESS = "http://127.0.0.1:4173/";
 const COMPUTER = { width: 1100, height: 700 };
 const PHONE = { width: 390, height: 800, mobile: true };
-const PATIENCE = 20000; // ms for one answer of the browser
+const PATIENCE = 60000; // ms for one answer of the browser: without a graphics card two frames took 10 s, and GitHub is up to three times slower
 const PORTION = 20; // frames in one request
 
 const begun = Date.now();
