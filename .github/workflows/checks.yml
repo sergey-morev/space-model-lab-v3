@@ -94,6 +94,9 @@ jobs:
       - name: Moons torn apart
         if: ${{ !cancelled() }}
         run: node src/dev/breakup-check.js
+      - name: The face of Jupiter
+        if: ${{ !cancelled() }}
+        run: node src/dev/look-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

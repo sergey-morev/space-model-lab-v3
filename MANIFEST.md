@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-111)
+Revision: 2026-12-26 (D-v3-112)
 
 ---
 
@@ -256,6 +256,7 @@ Simulation
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
 * src/dev/links-check.js - copied links, new, older and broken ones, authorized by D-v3-108.
 * src/dev/breakup-check.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
+* src/dev/look-check.js - the drawn Jupiter against published numbers, and turns by the clock of the map, authorized by D-v3-112.
 * src/dev/jupiter-check.js - the moons of Jupiter against positions from NASA, authorized by D-v3-110.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
@@ -324,6 +325,7 @@ Application, taken out of main.js by D-v3-063
 * src/render/compact-glow.js - white dwarfs, neutron stars, pulsars and magnetars drawn by the graphics card, authorized by D-v3-086.
 * src/render/showcase.js - the drawings of the graphics card in the cells of the Objects tab, authorized by D-v3-086.
 * src/render/rocks-glow.js - asteroids and meteor streams drawn by the graphics card, authorized by D-v3-084.
+* src/render/jupiter-look.js - shape, bands and Red Spot of Jupiter for both ways of drawing, authorized by D-v3-112.
 * src/render/spin.js - how far each body has turned on the screen, authorized by D-v3-086.
 * src/render/surface.js - the one drawing surface of the graphics card, authorized by D-v3-082.
 * src/app/smoothness.js - draws simpler, then plainly, on a slow device, authorized by D-v3-077 and D-v3-082.

@@ -69,7 +69,7 @@ const turnFor = (id) => inPalette(id).turn;
 const rowsFor = (view, name) => view.details.filter(([title]) => title === name).length;
 const measured = Object.keys(SOLAR_SYSTEM).filter((id) => id !== "halley");
 check("known bodies turn in their published time", measured.every((id) => rowsFor(inPalette(id), "One turn") === 1)
-  && turnFor("jupiter") === 9.9 && turnFor("venus") === -5832.5 && near(turnFor("io"), 42.5, 0.01), measured.filter((id) => !turnFor(id)).join(" "));
+  && turnFor("jupiter") === 9.925 && turnFor("venus") === -5832.5 && near(turnFor("io"), 42.5, 0.01), measured.filter((id) => !turnFor(id)).join(" "));
 // NASA fact sheets, read on 25 December 2026: mass in 1e24 kg, mean radius in km, days for one orbit, eccentricity. Typed in here once more on
 // purpose, in other units than the page uses, so that a slip in one place is noticed.
 const SHEETS = {

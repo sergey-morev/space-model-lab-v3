@@ -305,7 +305,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         screenOf: (body) => projectBody(body, camera), radiusOf: bodyScreenRadius, reachOf, ratio, zoom: camera.zoom / ratio, growth: growth(camera.zoom / ratio), selected: state.ui.selectedBodyId
       });
     }
-    if (painted) drawBodies(context, state.simulation.bodies, renderCamera, { ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });
+    if (painted) drawBodies(context, state.simulation.bodies, renderCamera, {
+      days: state.simulation.flat ? time * state.simulation.daysPerUnit : null, // around a planet the clock runs slowly enough to see real turns
+      ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });
     if (!painted) {
       for (const body of state.simulation.bodies.filter(({ shell }) => shell)) drawShell(context, body.shell, { ...projectBody(body, renderCamera), ratio });
     }
