@@ -2,6 +2,7 @@
 // Run: node src/dev/earth-look-check.js
 import { createObject, describe } from "../objects/catalog.js";
 import { glows } from "../render/bodies-glow.js";
+import { onScreen } from "../render/camera.js";
 import { EARTH_SHADER, TILT, placeAt, pointOf, turnedAt } from "../render/earth-look.js";
 import { GLYPHS } from "../render/glyphs.js";
 import { ICE, LAND } from "../render/land.js";
@@ -29,7 +30,7 @@ const OVERHEAD = [[0, 3.137211, -23.1714], [78.816, 70.440858, -0.0003], [171.57
 const off = OVERHEAD.map(([days, longitude, latitude]) => {
   const { x, y } = sunAt(map.sun, days / map.daysPerUnit);
   const far = Math.hypot(x, y);
-  const place = placeAt({ x: x / far, y: y / far, z: 0 }, viewAt(days));
+  const place = placeAt({ ...onScreen({ x: x / far, y: y / far }), z: 0 }, viewAt(days));
   return [apart(place.longitude / rad, longitude - 499 * far * map.au / 240), Math.abs(place.latitude / rad - latitude)];
 });
 check("the Sun stands over the right place of the drawn Earth, on five days of two years", off.every(([east, north]) => east < 0.6 && north < 0.35), off.map((pair) => pair.map((value) => value.toFixed(2)).join(" and ")).join("; "));
@@ -43,15 +44,16 @@ check("a place drawn at a point is found again at that point", views.every((view
   return Math.abs(Math.hypot(point.x, point.y, point.z) - 1) < 1e-12 && apart(back.longitude / rad, longitude / rad) < 1e-6 && Math.abs(back.latitude - latitude) < 1e-9;
 })));
 const [south, north] = [-1, 1].map((sign) => pointOf(0, sign * Math.PI / 2, viewAt(0)));
-check("the map shows the southern half of the Earth", south.z > 0.9 && north.z < -0.9);
-// Seen from the south the ground runs clockwise, like the Moon on its orbit. y runs down on the screen.
-const [first, later] = [0, 0.01].map((days) => pointOf(0.5, -0.8, viewAt(days)));
-const pole = pointOf(0, -Math.PI / 2, viewAt(0));
+check("the map shows the northern half of the Earth", north.z > 0.9 && south.z < -0.9);
+// Seen from the north the ground runs counterclockwise, like the Moon on its orbit.
+const [first, later] = [0, 0.01].map((days) => pointOf(0.5, 0.8, viewAt(days)));
+const pole = pointOf(0, Math.PI / 2, viewAt(0));
 const moon = prepare(getScene("earth-moon").bodies, map);
-const clockwise = (a, b, c) => (a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x) > 0;
+// a and b are points of the screen, where y runs down.
+const counterclockwise = (a, b, c) => (a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x) < 0;
 const relative = { x: moon[1].position.x - moon[0].position.x, y: moon[1].position.y - moon[0].position.y };
 const moving = { x: relative.x + moon[1].velocity.x - moon[0].velocity.x, y: relative.y + moon[1].velocity.y - moon[0].velocity.y };
-check("the Earth turns the same way as the Moon circles", clockwise(first, later, pole) && clockwise(relative, moving, { x: 0, y: 0 }));
+check("the Earth turns the same way as the Moon circles", counterclockwise(first, later, pole) && counterclockwise(onScreen(relative), onScreen(moving), { x: 0, y: 0 }));
 const [west, east] = [0, 0.2].map((turned) => pointOf(0, 0, { above: false, turned }));
 const up = pointOf(0, Math.PI / 2, views[1]);
 check("from the side north is up and the ground runs to the right, from west to east", east.x > west.x && up.y < -0.9 && Math.abs(Math.atan2(up.x, -up.y)) - TILT < 1e-9);

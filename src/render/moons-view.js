@@ -18,7 +18,7 @@ export function placeMoons(moons, planet, { room, clock, ratio, zoom = Infinity,
     dots: moons.map((moon) => {
       const angle = angleOf(moon, clock);
       const away = edge + step * Math.log(moon.far);
-      return { moon, away, x: planet.x + away * Math.cos(angle), y: planet.y + away * Math.sin(angle), r: Math.max(0.7 * ratio, planet.r * Math.cbrt(moon.size)) };
+      return { moon, away, x: planet.x + away * Math.cos(angle), y: planet.y - away * Math.sin(angle), r: Math.max(0.7 * ratio, planet.r * Math.cbrt(moon.size)) };
     })
   };
 }

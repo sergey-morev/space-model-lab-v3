@@ -23,7 +23,7 @@ export function drawShowcase(context, bodies, camera, { ratio, time, simple }) {
   const unit = camera.zoom / CELL;
   const placed = bodies.map((body) => {
     const { x, y } = PUSHED[body.glyph] ?? { x: 0, y: 0 };
-    return { ...body, position: { x: body.position.x + x, y: body.position.y + y - MIDDLE } };
+    return { ...body, position: { x: body.position.x + x, y: body.position.y - y + MIDDLE } };
   });
   const options = { ratio, time, simple, scaleOf: (body, shell = false) => unit * (SCALE[shell ? body.shell.glyph : body.glyph] ?? 1) };
   drawShells(context, placed, camera, options);

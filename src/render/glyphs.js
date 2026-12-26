@@ -278,9 +278,9 @@ const DRAW = {
     // The near half of the disc passes in front.
     ellipse(c, x, y, r * 2.1, r * 0.6, -0.3, color, r * 0.32, 0.95 * light, 0.15, Math.PI - 0.15);
   },
-  // progress 1: turns the other way.
+  // Turns counterclockwise, with progress 1 the other way.
   galaxy(c, { x, y, r, color, progress }) {
-    const side = progress > 0.5 ? -1 : 1;
+    const side = progress > 0.5 ? 1 : -1; // the arms trail
     glow(c, x, y, r * 1.35, color, 0.3);
     for (let i = 0; i < 90; i += 1) {
       const reach = 0.2 + 1.05 * (i >> 1) / 44;

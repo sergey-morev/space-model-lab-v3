@@ -1,6 +1,6 @@
 // What is on the map besides bodies: waves, gas, stars of galaxies, asteroids. Everything here only reads and draws.
 import { pointAhead } from "../simulation/ahead.js";
-import { worldToScreen } from "./camera.js";
+import { onScreen, worldToScreen } from "./camera.js";
 
 const RIPPLE_CHUNK = 6;
 
@@ -45,7 +45,7 @@ export function drawRipples(context, { waves, time }, camera, ratio) {
           const sent = chunk[k].time + (chunk[k + 1].time - chunk[k].time) * part / parts;
           const angle = chunk[k].angle + turn * part / parts + arm;
           const radius = (time - sent) * config.ripple * camera.zoom;
-          context.lineTo(origin.x + radius * Math.cos(angle), origin.y + radius * Math.sin(angle));
+          context.lineTo(origin.x + radius * Math.cos(angle), origin.y - radius * Math.sin(angle));
         }
       }
       context.stroke();
@@ -113,8 +113,8 @@ export function drawStones(context, { stones }, camera, ratio, ahead = 0) {
 }
 
 // Closer than this circle the selected moon or planet is torn apart. below: how far down the picture of the planet reaches.
-// km: the same distance in nature.
-export function drawDanger(context, { x, y }, radius, below, ratio, km) {
+// km: the same distance in nature. from: that moon or planet; the words stand on the other side, or it would cover them.
+export function drawDanger(context, { x, y }, radius, below, ratio, km, from) {
   if (radius < 4 * ratio) return;
   context.save();
   context.beginPath();
@@ -129,8 +129,9 @@ export function drawDanger(context, { x, y }, radius, below, ratio, km) {
   context.stroke();
   context.font = `${11 * ratio}px system-ui, sans-serif`;
   context.textAlign = "center";
-  context.textBaseline = "top";
-  context.fillText(`torn apart inside ${Number(km.toPrecision(3)).toLocaleString("en-US")} km`, x, y + Math.max(radius, below) + 5 * ratio);
+  const side = from?.y > y ? -1 : 1;
+  context.textBaseline = side > 0 ? "top" : "bottom";
+  context.fillText(`torn apart inside ${Number(km.toPrecision(3)).toLocaleString("en-US")} km`, x, y + side * (Math.max(radius, below) + 5 * ratio));
   context.restore();
 }
 
@@ -187,7 +188,7 @@ export function drawRocks(context, { points }, camera, { ratio, ahead = 0, dots 
   const size = { width: context.canvas.width, height: context.canvas.height };
   for (const point of points) {
     if (!point.lit) continue;
-    const { vx, vy } = point;
+    const { x: vx, y: vy } = onScreen({ x: point.vx, y: point.vy });
     const at = worldToScreen(pointAhead(point, ahead), camera, size);
     const long = 13 * ratio / (Math.hypot(vx, vy) || 1);
     drawLine(context, [{ x: at.x - long * vx, y: at.y - long * vy }, at], "#fff3d0", 1.6 * ratio);

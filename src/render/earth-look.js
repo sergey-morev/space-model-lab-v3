@@ -11,11 +11,11 @@ const SIDE = 20 * DEGREE; // longitude in front where the Earth does not turn: A
 export const turnedAt = (days) => 0.7790572732640 + 1.00273781191135448 * (days - 64.184 / 86400);
 
 // The place on the ground at a point of the drawn disc. x to the right, y down, z towards us; all in radii.
-// above: seen as the map is seen. Its y runs down, so we look from the south, and everything circles clockwise.
+// above: seen as the map is seen, from the north, and everything circles counterclockwise.
 // Otherwise from the side with north up, as in pictures. turned: radians.
 export function placeAt({ x, y, z }, { above, turned }) {
   if (above) {
-    const [north, along] = [y * Math.sin(TILT) - z * Math.cos(TILT), y * Math.cos(TILT) + z * Math.sin(TILT)];
+    const [north, along] = [z * Math.cos(TILT) - y * Math.sin(TILT), -y * Math.cos(TILT) - z * Math.sin(TILT)];
     return { longitude: Math.atan2(along, x) - turned, latitude: Math.asin(Math.max(-1, Math.min(1, north))) };
   }
   const [across, up] = [x * Math.cos(TILT) - y * Math.sin(TILT), -x * Math.sin(TILT) - y * Math.cos(TILT)];
@@ -27,7 +27,7 @@ export function pointOf(longitude, latitude, { above, turned }) {
   const [angle, flat, up] = [longitude + turned, Math.cos(latitude), Math.sin(latitude)];
   if (above) {
     const along = flat * Math.sin(angle);
-    return { x: flat * Math.cos(angle), y: along * Math.cos(TILT) + up * Math.sin(TILT), z: along * Math.sin(TILT) - up * Math.cos(TILT) };
+    return { x: flat * Math.cos(angle), y: -along * Math.cos(TILT) - up * Math.sin(TILT), z: up * Math.cos(TILT) - along * Math.sin(TILT) };
   }
   const across = flat * Math.sin(angle);
   return { x: across * Math.cos(TILT) - up * Math.sin(TILT), y: -across * Math.sin(TILT) - up * Math.cos(TILT), z: flat * Math.cos(angle) };
@@ -86,7 +86,7 @@ export const EARTH_SHADER = `
 uniform sampler2D ground;
 const vec2 AXIS = vec2(${number(Math.cos(TILT))}, ${number(Math.sin(TILT))});
 vec3 earth(vec3 n, float turned_, bool above, float fine, float wide, out float wet) {
-  vec3 q = above ? vec3(n.x, n.y * AXIS.x + n.z * AXIS.y, n.y * AXIS.y - n.z * AXIS.x)
+  vec3 q = above ? vec3(n.x, -n.y * AXIS.x - n.z * AXIS.y, n.z * AXIS.x - n.y * AXIS.y)
     : vec3(n.z, n.x * AXIS.x - n.y * AXIS.y, -n.x * AXIS.y - n.y * AXIS.x);
   float around = atan(q.y, q.x) - turned_;
   q = vec3(length(q.xy) * vec2(cos(around), sin(around)), q.z); // fixed to the ground, north along z

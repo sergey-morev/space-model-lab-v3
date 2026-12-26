@@ -24,7 +24,7 @@ export function createView(canvas, state) {
       const margin = 44 * (window.devicePixelRatio || 1);
       const { bodies: placed, zoom } = arrange(bodies, { width: canvas.width - margin / 2, height: canvas.height - margin });
       state.simulation.bodies = placed;
-      Object.assign(state.camera, { center: { x: 0, y: -0.2 * margin / zoom }, zoom });
+      Object.assign(state.camera, { center: { x: 0, y: 0.2 * margin / zoom }, zoom });
       return;
     }
     const center = state.diagnostics.current?.barycenter;
@@ -63,7 +63,7 @@ export function createView(canvas, state) {
       const shift = 1 / before - 1 / state.camera.zoom;
       state.camera.center = {
         x: state.camera.center.x + (point.x - canvas.width / 2) * shift,
-        y: state.camera.center.y + (point.y - canvas.height / 2) * shift
+        y: state.camera.center.y - (point.y - canvas.height / 2) * shift
       };
     }
     adjusted = true;
@@ -72,7 +72,7 @@ export function createView(canvas, state) {
   function panBy(from, to) {
     state.camera.center = {
       x: state.camera.center.x - (to.x - from.x) / state.camera.zoom,
-      y: state.camera.center.y - (to.y - from.y) / state.camera.zoom
+      y: state.camera.center.y + (to.y - from.y) / state.camera.zoom
     };
     adjusted = true;
   }

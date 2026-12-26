@@ -2,7 +2,7 @@
 // A drawing: surfaces, clouds, flares and the grains of tails are made up. Computed are only the color of a body,
 // the side its light comes from, how active a comet is, and where its two tails point. How fast bodies turn follows
 // from measured times, see spin.js.
-import { worldToScreen } from "./camera.js";
+import { onScreen, worldToScreen } from "./camera.js";
 import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
 import { COMPACT, COMPACT_REACH, compactShader } from "./compact-glow.js";
 import { createSpin } from "./spin.js";
@@ -136,7 +136,7 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   bool ringed = kind == 5;
   bool above = sun.z == 0.0; // day and night as they are: we look along the axis of the orbit, and bodies turn in the plane of the map
   skin.xy = turned(skin.xy, ringed ? -LEAN : kind == 9 ? 0.0 : 0.3); // Jupiter leans already, see main
-  if (above) skin.xy = turned(n.xy, -sun.w);
+  if (above) skin.xy = turned(n.xy, sun.w);
   else skin.xz = spun(skin.xz);
   vec3 tone = own.rgb;
   float gloss = 0.0;
@@ -421,11 +421,12 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     const glyph = glyphOf(body);
     const shines = KINDS[glyph] < 2;
     const others = shines ? [] : lamps.filter(({ id }) => id !== body.id);
-    const found = others.length ? tailOf(others, body) : null;
+    const blown = others.length ? tailOf(others, body) : null;
+    const found = blown && { away: onScreen(blown.away), lean: -blown.lean };
     const radius = radiusOf(body) * swell(body, time);
     // Without a star on the map the light comes from the upper left, as in the plain drawing.
     const light = found ? [-found.away.x, -found.away.y, HEIGHT] : [-0.6, -0.6, 0.7];
-    const facing = sun && !shines && !found ? [sun.x - body.position.x, sun.y - body.position.y, 0] : light;
+    const facing = sun && !shines && !found ? [sun.x - body.position.x, body.position.y - sun.y, 0] : light;
     const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...facing, angleOf(body)];
     if (glyph !== "comet" || !(body.progress > 0)) return row;
     const { away, lean } = found ?? { away: { x: 0.83, y: -0.56 }, lean: 0.8 };

@@ -81,7 +81,7 @@ export function createSky() {
     const step = Math.max(1, Math.sqrt(width * height / MOST_POINTS));
     const [columns, rows] = [Math.ceil(width / step), Math.ceil(height / step)];
     const scale = step / camera.zoom;
-    const [left, top] = [camera.center.x - width / 2 / camera.zoom, camera.center.y - height / 2 / camera.zoom];
+    const [left, top] = [camera.center.x - width / 2 / camera.zoom, camera.center.y + height / 2 / camera.zoom];
     // Masses too light to be noticed are left out.
     const lenses = lensesOf(bodies, lens).filter(({ square }) => Math.sqrt(square) > 0.25 * scale);
     const key = [columns, rows, scale, left, top, lens.sky, ...lenses.flatMap(({ x, y, square }) => [x, y, square])].join();
@@ -93,7 +93,7 @@ export function createSky() {
       }
       const pixels = image.data;
       for (let row = 0, at = 0; row < rows; row += 1) {
-        const y = top + (row + 0.5) * scale;
+        const y = top - (row + 0.5) * scale;
         for (let column = 0; column < columns; column += 1, at += 4) {
           const x = left + (column + 0.5) * scale;
           // The same sum as seenAt in lens.js, written out here because it runs for every point of every frame.
@@ -106,7 +106,7 @@ export function createSky() {
             skyY -= pull * dy;
           }
           const u = skyX * unit + SIZE / 2 - 0.5;
-          const v = skyY * unit + SIZE / 2 - 0.5;
+          const v = -skyY * unit + SIZE / 2 - 0.5;
           pixels[at + 3] = 255;
           if (!(u >= 0 && v >= 0 && u < SIZE - 1 && v < SIZE - 1)) {
             pixels[at] = pixels[at + 1] = pixels[at + 2] = 5;

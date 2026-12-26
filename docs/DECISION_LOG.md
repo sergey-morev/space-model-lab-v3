@@ -3598,3 +3598,29 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances. Neither the turn nor the light acts on any motion.
 
 ---
+
+## D-v3-118: All maps are seen from the north
+
+Status: accepted by the owner
+Date: 2026-12-26
+
+Context: The y axis of every map ran down on the screen. So the Solar System was seen from the south and everything circled clockwise. Textbooks and NASA describe it from the north: counterclockwise.
+
+Decision:
+* camera.js draws a larger y higher. Bodies, speeds and copied links keep their numbers, so an old link opens the same start, drawn the other way up.
+* What is drawn by a direction and not by places follows: light and night, tails of comets, the sea, small moons, waves, streaks of meteors, torn-off gas, glowing discs, the sky behind a lens, the arms of galaxies. onScreen in camera.js is the one place that says how a direction is turned.
+* The disc of a black hole turns the same way as the map, so now its left side comes toward us and is the brighter one.
+* The Earth on the map Earth and Moon shows its northern half. The check against NASA is the same as before, with the same differences.
+* Objects side by side and pictures of nebulae stay as they were. The star of the Eagle Nebula keeps its place above the pillars, where the light in the picture comes from.
+* In the scene Asteroids Jupiter starts elsewhere, or the chart would cover it. That angle was invented before, too.
+* The words about the danger stand on the side of the planet away from the moon, which covered them otherwise.
+* north-check.js is the thirty-second check: orbits, fingers, light, sea, waves, streaks, arms, order of exhibits.
+
+Boundaries:
+* This is the north of the Solar System. Real galaxies are drawn alike and not as we see them on the sky.
+* The preview picture of the page and older pictures and videos show the maps the other way up.
+
+Supersedes the view from the south in D-v3-117.
+Not changed: physics core, integrator, time step, tolerances, format of links.
+
+---

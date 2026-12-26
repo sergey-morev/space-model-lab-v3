@@ -68,7 +68,7 @@ export function createComeClose(state, { world, view, opening }) {
       world.select(moon.id);
       const { width, height } = view.size();
       const zoom = FILLS * Math.min(width, height) / far;
-      view.centerOn({ x: put.planet.position.x, y: put.planet.position.y + RAISED * height / zoom });
+      view.centerOn({ x: put.planet.position.x, y: put.planet.position.y - RAISED * height / zoom });
       view.zoomBy(zoom / state.camera.zoom);
       const turn = 2 * Math.PI * Math.sqrt(far ** 3 / (planet.mass + moon.mass));
       const { timeStep } = APP_CONFIG.physics;
