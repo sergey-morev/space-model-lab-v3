@@ -1,4 +1,5 @@
 // Headless check of bodies torn apart by black holes and neutron stars. Run: node src/dev/tides-check.js
+import { createNews } from "../app/news.js";
 import { APP_CONFIG } from "../config.js";
 import { createObject } from "../objects/catalog.js";
 import { stretch } from "../render/beauty.js";
@@ -6,7 +7,7 @@ import { computeTotalEnergy } from "../simulation/diagnostics.js";
 import { setObject } from "../simulation/edit.js";
 import { getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
-import { createTides } from "../simulation/tides.js";
+import { createTides, stepTides } from "../simulation/tides.js";
 import { createAppState } from "../state.js";
 
 const results = [];
@@ -84,6 +85,23 @@ const heavy = start("neutron-disc", setObject(getScene("neutron-disc").bodies, "
   .map((body) => (body.id === "donor" ? { ...body, position: { x: body.position.x * 0.2, y: body.position.y * 0.2 } } : body)));
 for (let i = 0; i < 3000 && !heavy.simulation.tides.events; i += 1) stepSimulation(heavy);
 check("a neutron star that eats too much becomes a black hole", heavy.simulation.tides.last?.collapsed && heavy.simulation.bodies[0].object.kind === "black-hole", heavy.simulation.bodies[0].mass.toFixed(2));
+
+// Compact bodies that meet, on an ordinary map: what the new body weighs, and what the page says about the rest.
+const meet = (one, other) => {
+  const state = start("feeding", [one, other].map((object, i) => ({ ...first[0], id: `b${i}`, name: i ? "Small" : "Large", mass: object.mass, object, position: { x: 0.05 * i, y: 0 }, velocity: { x: 0, y: 0 } })));
+  const news = createNews(state);
+  const marks = news.marks();
+  stepTides(state.simulation, 1e-6); // the rule alone, before gravity throws anything around
+  news.tell(marks);
+  return { gain: state.simulation.bodies[0].mass - one.mass, left: state.simulation.bodies.length, hint: state.ui.hint };
+};
+const [giant, pulsar, hole] = [createObject("supermassive", { mass: 4e6 }), createObject("pulsar", { mass: 1.4 }), createObject("black-hole", { mass: 10 })];
+const whole = [pulsar, hole].map((object) => meet(giant, object));
+check("a giant hole gains all of a compact body except the waves", whole.every(({ gain, left }, i) => left === 1 && Math.abs(gain / [1.4, 10][i] - Math.sqrt(8 / 9)) < 1e-4), whole.map(({ gain }) => gain.toFixed(3)).join(" and "));
+const stars = meet(pulsar, createObject("neutron", { mass: 1.3 }));
+check("after two neutron stars merge the page names the gas and the waves", /About 0\.04 Suns were thrown out as glowing gas, the rest left as gravitational waves/.test(stars.hint) && /^Small and Large merged/.test(stars.hint) && /became a black hole/.test(stars.hint) && stars.gain < 1.26 && stars.gain > 1, stars.hint);
+const holes = meet(hole, createObject("black-hole", { mass: 8 }));
+check("two holes throw out nothing", !/gas/.test(holes.hint) && /gravitational waves/.test(holes.hint), holes.hint);
 
 // Gas is spread out in the picture only near a hole that is drawn too wide.
 const drawn = (x, most = 5) => stretch({ x, y: 0, vx: 1, vy: 1 }, most, 0.05);

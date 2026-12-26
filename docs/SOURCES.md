@@ -92,6 +92,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Cygnus X-1, its story | Found in 1964, first object widely accepted as a black hole | [Wikipedia, Cygnus X-1](https://en.wikipedia.org/wiki/Cygnus_X-1) | Text read on the live page |
 | Nobel prizes | 1993 for the pair of neutron stars, 2020 for the center of our Galaxy | [Wikipedia, List of Nobel laureates in Physics](https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics) | Text read on the live page |
 | Sirius B, discovery | Predicted by Bessel in 1844, seen by Clark in 1862 | [Bond et al., The Sirius System and its Astrophysical Puzzles](https://arxiv.org/abs/1703.10625), 2017 | Passage read in the paper |
+| Pulsars that evaporate a neighbour | Black widows and redbacks: radiation of a fast pulsar drives mass off a close companion | [Chen et al., Formation of black widows and redbacks: two distinct populations of eclipsing binary millisecond pulsars](https://arxiv.org/abs/1308.4107), 2013 | Abstract read |
 
 ## Gravitational waves
 
@@ -125,6 +126,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Size of the shadow | Light is caught within the square root of 27 gravitational radii, 2.6 horizon radii; first picture of a shadow, M87 | [Event Horizon Telescope Collaboration, First M87 Event Horizon Telescope Results. I](https://arxiv.org/abs/1906.11238), 2019 | Introduction read in the paper |
 | Look of the disc with Beauty on | Direction of bent light: 1 - cos(alpha) = (1 - cos(psi)) (1 - r_g / r), good from 2 r_g outward | [Beloborodov, Gravitational Bending of Light Near Compact Objects](https://arxiv.org/abs/astro-ph/0201117), 2002 | Sections 1 to 3 read in the paper |
 | Kinds of black holes | Almost every large galaxy has a giant one | [NASA, Black hole types](https://science.nasa.gov/universe/black-holes/types/) | Text read on the live page |
+| Half of a torn star is caught | In computed head-on encounters with holes heavier than the star, about half of the gas stays with the hole and half flies away; the same is typical at the end of repeated passages | [Kremer et al., Hydrodynamics of Collisions and Close Encounters between Stellar Black Holes and Main-sequence Stars](https://arxiv.org/abs/2201.12368), 2022 | Passage read in the paper |
+| How much of the caught half a giant hole swallows | In this model only 0.01 to 0.1 of it, the rest is blown out as a wind; it is an assumption of the authors, not a measurement | [Metzger and Stone, A Bright Year for Tidal Disruptions?](https://arxiv.org/abs/1506.03453), 2016 | Passage read in the paper |
 
 ## Life of stars
 
@@ -385,6 +388,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Compact stars, asteroids, brown dwarfs and the Objects tab with Beauty on | Craters, clouds, spots, beams, field lines and sizes in the cells | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | The nebulae with Beauty on | Threads, swirls, knots, small stars, colors, shimmer, the speed of the rings around the pulsar; the star in the middle half as large | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | The fastest turn that is drawn | 1.1 seconds, so that the beams of a pulsar flash less than twice a second | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Mass gained from a torn body | Half, at once, for holes and neutron stars and for every kind of body; compact bodies that fall into a giant hole lose only what waves carry away | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Beams and fields of pulsars and magnetars | Only drawn, without effect on other bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
