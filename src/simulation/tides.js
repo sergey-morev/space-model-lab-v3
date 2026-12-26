@@ -9,6 +9,8 @@ import { mergedMass, outcome } from "./waves.js";
 
 const EATERS = new Set(["black-hole", "supermassive", "quasar", "neutron", "pulsar", "magnetar"]);
 const PIECES = 160;
+const AHEAD = 70; // of them flow to the eater before the body is torn apart
+const FROM = 3.2; // the flow begins at so many times the distance at which the body is torn apart
 const MAX_PIECES = 900;
 const FADING = 0.4; // units of time, at the usual clock, in which gas goes out
 const STREAM_STEPS = 9;
@@ -23,7 +25,11 @@ export const NEAR_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012 
 // donor: [from, to], ids of a star that keeps losing gas and of the one that catches it.
 // start: how far along the line between them the gas is let go, sharing the turn of the pair there.
 // debris, heat, count of pieces so far: what was on the map before an edit goes on glowing.
-export const createTides = (config, { debris = [], heat = [], count = 0 } = {}) => ({ config, debris, count, heat: new Map(heat), events: 0, last: null });
+// shed: how many pieces a body on its way in has lost so far, by its id.
+export const createTides = (config, { debris = [], heat = [], count = 0, shed = [] } = {}) => ({ config, debris, count, heat: new Map(heat), shed: new Map(shed), events: 0, last: null });
+
+// How much of a body has not flowed away yet, 1 to 0. Only the picture uses it: the masses change when the body is torn apart.
+export const leftOf = (tides, id) => 1 - (tides?.shed.get(id) ?? 0) / PIECES;
 
 export const isEater = (body) => EATERS.has(body.object?.kind);
 const isHole = (body) => KINDS[body.object.kind].hole === true;
@@ -68,25 +74,71 @@ function fed(eater, body) {
   return { ...next, velocity: { x: mean("x"), y: mean("y") } };
 }
 
+// The oldest gas makes room for the new one: it starts to go out in time for the next body, or is dropped.
+function makeRoom(tides, wanted) {
+  tides.debris.splice(0, Math.max(0, tides.debris.length + wanted - MAX_PIECES));
+  tides.debris.slice(0, Math.max(0, tides.debris.length + wanted + PIECES - MAX_PIECES)).forEach((piece) => { piece.fade ??= 1; });
+}
+
+// Seen from the eater: place, speed, and the closest point of the orbit if nothing disturbs it.
+function approach(eater, body) {
+  const [x, y] = [body.position.x - eater.position.x, body.position.y - eater.position.y];
+  const [vx, vy] = [body.velocity.x - eater.velocity.x, body.velocity.y - eater.velocity.y];
+  const mass = eater.mass + body.mass;
+  const distance = Math.hypot(x, y) || 1e-9;
+  const spin = x * vy - y * vx;
+  const e = Math.sqrt(Math.max(0, 1 + (vx * vx + vy * vy - 2 * mass / distance) * (spin / mass) ** 2));
+  return { x, y, vx, vy, distance, spin, inward: x * vx + y * vy < 0, closest: spin * spin / mass / (1 + e) };
+}
+
+// A body that is going to be torn apart begins to lose gas on the near side. The gas falls ahead of it, and because
+// it all falls to one point, the flow is as wide as the body at the start and narrow at the end.
+function flow(tides, eater, body) {
+  const { radius } = tides.config;
+  const { x, y, vx, vy, distance, inward, closest } = approach(eater, body);
+  if (!inward || closest > 0.9 * radius || distance > FROM * radius) return;
+  const due = Math.floor(AHEAD * (FROM - distance / radius) / (FROM - 1));
+  const shed = tides.shed.get(body.id) ?? 0;
+  if (due <= shed) return;
+  makeRoom(tides, due - shed);
+  const fall = 0.9 * Math.sqrt(2 * eater.mass / distance); // how much faster than the body the gas sets off
+  for (let i = shed; i < due; i += 1) {
+    const across = 0.07 * radius * Math.sin(i * 2.4);
+    const near = 1 - 0.12 * radius / distance;
+    // Falls straight to the eater from wherever it starts, and keeps only a part of the sideways speed.
+    const [px, py] = [near * x - across * y / distance, near * y + across * x / distance];
+    const r = Math.hypot(px, py);
+    tides.debris.push({
+      number: (tides.count += 1), x: eater.position.x + px, y: eater.position.y + py,
+      vx: eater.velocity.x + 0.8 * vx - fall * px / r, vy: eater.velocity.y + 0.8 * vy - fall * py / r,
+      host: eater.id, bound: true, falling: true, color: body.color, heat: 0
+    });
+  }
+  tides.shed.set(body.id, due);
+}
+
+// The rest of the body. It is as compact as the body was, and pulled out along its path: the near half is slow enough
+// to be caught, the far half fast enough to get away, and the change from one to the other is gradual.
 function shred(tides, eater, body) {
-  const [dx, dy] = [eater.position.x - body.position.x, eater.position.y - body.position.y];
-  const distance = Math.hypot(dx, dy) || 1;
-  // The oldest gas makes room for the new one: it starts to go out in time for the next body, or is dropped.
-  tides.debris.splice(0, Math.max(0, tides.debris.length + PIECES - MAX_PIECES));
-  tides.debris.slice(0, Math.max(0, tides.debris.length + 2 * PIECES - MAX_PIECES)).forEach((piece) => { piece.fade ??= 1; });
-  for (let i = 0; i < PIECES; i += 1) {
-    // Stretched along the pull: the near half stays, the far half gets away.
-    const along = 2 * i / (PIECES - 1) - 1;
-    const across = 0.16 * Math.sin(i * 2.4) * (1 - along * along);
-    const spread = 0.45 * tides.config.radius;
+  const { x, y, vx, vy, distance, spin } = approach(eater, body);
+  const pieces = PIECES - (tides.shed.get(body.id) ?? 0);
+  tides.shed.delete(body.id);
+  makeRoom(tides, pieces);
+  const escape = Math.sqrt(2 * eater.mass / distance);
+  const turn = spin < 0 ? -1 : 1;
+  // A body that hardly moves is pushed a little to the side, or its gas would have no direction to go.
+  const [gx, gy] = [vx - 0.2 * escape * turn * y / distance, vy + 0.2 * escape * turn * x / distance];
+  const pace = Math.hypot(gx, gy) || 1;
+  for (let i = 0; i < pieces; i += 1) {
+    const along = 1 - 2 * i / Math.max(1, pieces - 1); // 1 on the near side, -1 on the far side
+    const across = 0.12 * tides.config.radius * Math.sin(i * 2.4) * Math.sqrt(1 - along * along);
+    const depth = 0.18 * tides.config.radius * along;
     const bound = along > 0;
-    const boost = bound ? 1 : 1.25 + 0.35 * -along;
+    const speed = bound ? Math.min(pace, escape) * (1 - 0.25 * along) : Math.max(pace, escape * (1.02 - 0.35 * along));
     tides.debris.push({
       number: (tides.count += 1),
-      x: body.position.x + spread * (along * dx - across * dy) / distance,
-      y: body.position.y + spread * (along * dy + across * dx) / distance,
-      vx: eater.velocity.x + (body.velocity.x - eater.velocity.x) * boost,
-      vy: eater.velocity.y + (body.velocity.y - eater.velocity.y) * boost,
+      x: body.position.x - (depth * x + across * y) / distance, y: body.position.y - (depth * y - across * x) / distance,
+      vx: eater.velocity.x + speed * gx / pace, vy: eater.velocity.y + speed * gy / pace,
       host: eater.id, bound, color: body.color, heat: 0
     });
   }
@@ -140,7 +192,9 @@ function moveGas(tides, bodies, dt, pace) {
     const pull = host.mass / r ** 3;
     piece.vx -= pull * x * dt;
     piece.vy -= pull * y * dt;
-    if (piece.bound) {
+    // A flow from a body falls freely. It meets the gas of the disc only close to the hole, or on its way out again.
+    if (piece.falling && (r < 0.6 * radius || x * (piece.vx - host.velocity.x) + y * (piece.vy - host.velocity.y) > 0)) piece.falling = false;
+    if (piece.bound && !piece.falling) {
       const round = Math.sqrt(host.mass / r);
       const turn = x * (piece.vy - host.velocity.y) - y * (piece.vx - host.velocity.x) < 0 ? -1 : 1;
       const sink = tides.config.sink + 0.6 * Math.max(0, Math.min(1, (r - radius) / radius));
@@ -160,9 +214,14 @@ function moveGas(tides, bodies, dt, pace) {
 export function stepTides(simulation, dt) {
   const { tides } = simulation;
   for (const body of simulation.bodies) {
+    const near = (item, reach) => Math.hypot(item.position.x - body.position.x, item.position.y - body.position.y) < reach * tides.config.radius;
     const eater = simulation.bodies.find((item) => isEater(item) && item !== body
-      && (!isEater(body) || (item.mass >= GIANT && body.mass < CRUMB * item.mass))
-      && Math.hypot(item.position.x - body.position.x, item.position.y - body.position.y) < tides.config.radius);
+      && (!isEater(body) || (item.mass >= GIANT && body.mass < CRUMB * item.mass)) && near(item, 1));
+    if (!eater && !isEater(body)) {
+      const next = simulation.bodies.find((item) => isEater(item) && near(item, FROM));
+      if (next) flow(tides, next, body);
+      else tides.shed.delete(body.id);
+    }
     if (!eater) continue;
     if (!isEater(body)) shred(tides, eater, body); // compact objects are swallowed whole
     const next = fed(eater, body);

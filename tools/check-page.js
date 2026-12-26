@@ -584,7 +584,7 @@ async function checkQuietly(browser) {
   await page.run(() => {
     const { bufferData } = WebGL2RenderingContext.prototype;
     WebGL2RenderingContext.prototype.bufferData = function noted(where, data, ...rest) {
-      if (data.length % 11 === 0) window.gas = [...data];
+      if (data.length % 12 === 0) window.gas = [...data];
       return bufferData.call(this, where, data, ...rest);
     };
   });
@@ -594,7 +594,7 @@ async function checkQuietly(browser) {
     await page.pump(20);
   }
   const [pieces, nearest] = await page.run(() => {
-    const bound = (window.gas ?? []).flatMap((x, i, all) => (i % 11 === 0 && all[i + 7] >= 0 ? [Math.hypot(x, all[i + 1])] : []));
+    const bound = (window.gas ?? []).flatMap((x, i, all) => (i % 12 === 0 && all[i + 7] >= 0 ? [Math.hypot(x, all[i + 1])] : []));
     return [bound.length, Math.min(...bound)];
   });
   if (!pieces || !(nearest > 5)) failed.push(`gas hides behind the hole on a wide map: ${pieces} pieces, the nearest at ${nearest} pixels`); // 10.4 now, 0.7 without stretching

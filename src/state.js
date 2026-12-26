@@ -39,7 +39,7 @@ export function createAppState() {
       trail: null, // how many points a trail keeps, where a scene wants more
       many: 1, // how many times the usual number of asteroids; 0 for none
       moony: false, // whether moons may be drawn on this map
-      moonClock: 0, // days the moons have moved
+      moonClocks: null, // days the moons have moved, for each planet
       sizable: false, // whether sizes can be drawn in proportion
       yardstick: 1, // radius all sizes are compared with then, in radii of the Sun; set when a scene opens
       still: false,

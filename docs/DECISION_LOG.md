@@ -3279,3 +3279,28 @@ A quick visitor can still lose Earth in the first experiment. The guide says wha
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+D-v3-106 - The Moon turns again, and gas falls the right way
+
+Status: proposed, accepted with the merge
+Date: 2026-12-26
+
+Context:
+The owner saw that the Moon had stopped, and that matter falling to a black hole came in the wrong order.
+* All drawn moons shared one clock, set for Io (D-v3-078). The Moon needed 55 seconds for a turn at speed 10, where the Earth goes around the Sun once a second, and 13 minutes at speed 1. The Moon added anywhere on the map also took away the drawn one.
+* A body vanished in one frame, and all its gas appeared as a wide column. Near a hole the picture moved gas outward, but not the body, so gas showed up behind the star it came from. A second enlargement of 1.7 in the shader did the same.
+
+Decision:
+* Every planet has its own clock for its moons. Its fastest large moon needs 3.5 seconds for a turn at speed 10 and 50 at speed 1, and never runs faster than the map. The rhythm of moons of one planet stays real; moons of two planets can no longer be compared.
+* A real body replaces a drawn moon only within a third of the Hill radius of the planet.
+* A body whose orbit leads close enough to be torn apart begins to lose gas on the near side, from 3.2 times that distance on. The gas falls ahead of it and gets narrower. The body gets smaller in the picture. Then the rest is torn: the near half is slowed, the far half gets away.
+* Outside 1.5 times the edge of the drawn disc, gas is drawn where it is computed. Gas is tilted into the disc only once it circles.
+
+Boundaries:
+* How early the flow begins, how much of the gas it takes (70 of 160 pieces), its width and its speed are chosen for the eye. The order follows the usual picture of such events: stretched toward the hole, part caught, part thrown out.
+* Masses change at the same moment and by the same amounts as before. Gas has no weight.
+* Bodies that pass by at a safe distance lose nothing here; in nature they may lose their outer layers.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---

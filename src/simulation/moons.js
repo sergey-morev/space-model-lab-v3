@@ -6,9 +6,10 @@ import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 
 const EARTHS_IN_SUN = 332946;
 const AU_KM = 1.495978707e8;
-// The most days per second at speed 10. It grows and shrinks with the root of the speed: Io needs 3.5 seconds for a turn
-// at 10 and 50 seconds at 1. A clock of their own, chosen for the eye.
-export const DAYS_PER_SECOND = 0.5;
+// Every planet has a clock of its own for its moons, chosen for the eye: at speed 10 its fastest large moon needs so many
+// seconds for a turn. The clock grows and shrinks with the root of the speed, so at speed 1 a turn takes 50 seconds.
+// With one clock for all, set for Io, our Moon would seem to stand still: it needs 15 times longer than Io.
+export const FASTEST_TURN = 3.5;
 export const LEVELS = Object.freeze(["off", "large", "all"]);
 
 // Name, period in days (negative: against the turn of the planets), radius in km, color, and the start in radians.
@@ -54,15 +55,28 @@ const lists = Object.fromEntries(Object.keys(MOONS).map((planet) => {
   return [planet, { off: [], large, all: [...large, ...small(planet)] }];
 }));
 
-// Moons to draw around a body. One that is on the map as a real body is not drawn twice.
+// Within a third of the reach of the planet's gravity (its Hill radius) a real body can be its moon.
+function circles(moon, planet, bodies) {
+  const apart = (body) => Math.hypot(body.position.x - planet.position.x, body.position.y - planet.position.y);
+  const heaviest = bodies.reduce((most, body) => (body.mass > most.mass ? body : most));
+  return heaviest === planet || apart(moon) < apart(heaviest) * Math.cbrt(planet.mass / (3 * heaviest.mass)) / 3;
+}
+
+// Moons to draw around a body. One that is there as a real body is not drawn twice. The same moon put somewhere else on
+// the map is one more body, and the planet keeps its own.
 export function moonsOf(body, bodies, level) {
   const list = lists[body.object?.named]?.[level] ?? [];
-  return list.filter(({ name }) => !name || !bodies.some((other) => other.object?.named === name.toLowerCase()));
+  return list.filter(({ name }) => !name || !bodies.some((other) => other.object?.named === name.toLowerCase() && circles(other, body, bodies)));
 }
 
 export const hasMoons = (bodies) => bodies.some((body) => MOONS[body.object?.named]);
 
 export const angleOf = ({ start, days }, clock) => start + 2 * Math.PI * clock / days;
 
-// How many days the moons move on in "seconds" of watching, where the map runs at "pace" days per second and makes "perTick" steps per tick.
-export const moonDays = (seconds, pace, perTick = 10) => seconds * Math.min(DAYS_PER_SECOND * Math.sqrt(perTick / 10), pace);
+// How many days the moons of a planet move on in "seconds" of watching, where the map runs at "pace" days per second and makes
+// "perTick" steps per tick. They are never faster than the map itself.
+const fastest = Object.fromEntries(Object.entries(MOONS).map(([planet, { large }]) => [planet, Math.min(...large.map(([, days]) => Math.abs(days)))]));
+export const moonDays = (planet, seconds, pace, perTick = 10) => seconds * Math.min(fastest[planet] / FASTEST_TURN * Math.sqrt(perTick / 10), pace);
+
+// The clocks of all planets a little later.
+export const laterMoons = (clocks, ...passed) => Object.fromEntries(Object.keys(MOONS).map((planet) => [planet, (clocks?.[planet] ?? 0) + moonDays(planet, ...passed)]));
