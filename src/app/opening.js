@@ -16,6 +16,7 @@ function showAbout({ about = "", source = null } = {}) {
 
 export function createOpening(state, { world, view, lives, reducedMotion }) {
   let origin = null; // the scene the bodies on the map came from, also after edits and links
+  let told = null; // the scene the text beside the map is about; null after a link
 
   // Some scenes open with a star life already playing.
   const playSceneLife = (scene) => lives.start(reducedMotion ? null : scene.life);
@@ -32,9 +33,10 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
   function loadScene(id) {
     const scene = getScene(id);
     origin = scene.id;
+    told = scene;
     Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rulesOf(scene), solver: scene.solver ?? state.ui.solver });
     state.ui.sceneGroup = scene.group;
-    showAbout(scene);
+    showAbout(told);
     world.select(null);
     state.ui.adding = Boolean(scene.adding);
     state.ui.zone = Boolean(scene.zone);
@@ -63,6 +65,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     origin = scene?.id ?? null;
     Object.assign(state.simulation, { presetId: "shared-link", note: scene?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(scene), solver, many });
     if (scene) state.ui.sceneGroup = scene.group;
+    told = null;
     showAbout();
     world.select(null);
     lives.stop();
@@ -86,6 +89,14 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     },
 
     loadLink,
+
+    // For a visit elsewhere: where the bodies came from, the text and the address, and later the same again.
+    leave: () => ({ origin, told, hash: location.hash }),
+    comeBack(left) {
+      ({ origin, told } = left);
+      showAbout(told ?? undefined);
+      if (location.hash !== left.hash) history.replaceState(null, "", left.hash || location.pathname);
+    },
 
     // The first thing on the map: the start in the address, or this scene if there is none.
     openFirst(id) {

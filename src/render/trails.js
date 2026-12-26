@@ -47,6 +47,14 @@ export function recordTrails(trails) {
         if (last && (last.x !== position.x || last.y !== position.y)) trail.cut = true; // it was put elsewhere
       }
       lastStep = -1;
+    },
+
+    // For a visit elsewhere: the lines of this map, and later the same ones again.
+    leave: () => ({ lines: [...trails], lastStep, leftBehind }),
+    comeBack(left) {
+      trails.clear();
+      for (const [id, trail] of left.lines) trails.set(id, trail);
+      ({ lastStep, leftBehind } = left);
     }
   };
 }

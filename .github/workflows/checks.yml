@@ -85,6 +85,9 @@ jobs:
       - name: Copied links
         if: ${{ !cancelled() }}
         run: node src/dev/links-check.js
+      - name: Visits to a planet
+        if: ${{ !cancelled() }}
+        run: node src/dev/worlds-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

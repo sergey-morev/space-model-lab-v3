@@ -24,6 +24,7 @@ import { countText, initSpeedPanel } from "./ui/speed-panel.js";
 import { initSpeedTable } from "./ui/speed-table.js";
 import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
+import { initWorldBar } from "./ui/world-bar.js";
 import { initBodyMenu } from "./ui/body-menu.js";
 import { initGestures } from "./app/gestures.js";
 import { createLives } from "./app/lives.js";
@@ -32,6 +33,7 @@ import { createNews } from "./app/news.js";
 import { createOpening } from "./app/opening.js";
 import { readVersion, versionText } from "./app/page-version.js";
 import { clampSpeed, createPassing } from "./app/passing.js";
+import { createPlanetWorlds } from "./app/planet-worlds.js";
 import { createSmoothness } from "./app/smoothness.js";
 import { SPEED, createSpeedSeries } from "./app/speed-series.js";
 import { createSpeedometer } from "./app/speedometer.js";
@@ -60,8 +62,12 @@ const world = createWorld(state, {
 });
 const { begin, bodyById, changeObject, edit, objectOf, restartDrift, select } = world;
 const lives = createLives({ state, bodyById, objectOf, changeObject });
-const { loadLink, loadScene, openFirst, openScene, playSceneLife, setNebulaYears, share } = createOpening(state, { world, view, lives, reducedMotion });
+const opening = createOpening(state, { world, view, lives, reducedMotion });
+const { loadLink, loadScene, openFirst, openScene, playSceneLife, setNebulaYears, share } = opening;
 const passing = createPassing(state, { world, view, news, setNebulaYears });
+
+const planetWorlds = createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer });
+const updateWorldBar = initWorldBar(document, { onEnter: planetWorlds.enter, onBack: planetWorlds.back });
 
 const bodyMenu = initBodyMenu(document);
 const gestures = initGestures({ canvas, state, view, edit, select, openMenu: bodyMenu.open, findBody: (point) => renderer.findBodyAtPoint(state, state.camera, point) });
@@ -212,6 +218,7 @@ const speedSeries = createSpeedSeries({
 });
 const updateSpeedTable = initSpeedTable(document, {
   onRun() {
+    planetWorlds.back(); // the tests open scenes of their own, and bring back the large map
     const { solver, speed, paused } = state.ui;
     const { many, presetId, edited, solver: used } = state.simulation;
     beforeTests = { ui: { solver, speed, paused }, many, used, scene: presetId, edited, own: world.start() };
@@ -293,6 +300,7 @@ function frame(nowMs) {
   renderer.draw(preview?.state ?? state, state.camera, preview?.overlay);
   const drawn = performance.now();
   controls.updateInspector();
+  updateWorldBar(planetWorlds.look());
   const { waves } = state.simulation;
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
   updateWavePanel(state.simulation, secondsPerUnit);

@@ -93,5 +93,13 @@ export function createView(canvas, state) {
   // Whether this place is on the visible part of the map.
   const sees = ({ x, y }) => Math.abs(x - state.camera.center.x) * state.camera.zoom < canvas.width / 2 && Math.abs(y - state.camera.center.y) * state.camera.zoom < canvas.height / 2;
 
-  return { size, sees, fit, fitScene, resize, zoomBy, panBy, centerOn, follow, isAdjusted: () => adjusted, worldAt: (point) => screenToWorld(point, state.camera, size()) };
+  // For a visit elsewhere: this view, and later the same one again, also if the map has changed its shape meanwhile.
+  const leave = () => ({ center: { ...state.camera.center }, zoom: state.camera.zoom, adjusted, pixelRatio, ...size() });
+  function comeBack(left) {
+    Object.assign(state.camera, { center: { ...left.center }, zoom: clampZoom(left.zoom * pixelRatio / left.pixelRatio) });
+    adjusted = left.adjusted;
+    if (!adjusted && (left.width !== canvas.width || left.height !== canvas.height)) fitScene();
+  }
+
+  return { leave, comeBack, size, sees, fit, fitScene, resize, zoomBy, panBy, centerOn, follow, isAdjusted: () => adjusted, worldAt: (point) => screenToWorld(point, state.camera, size()) };
 }

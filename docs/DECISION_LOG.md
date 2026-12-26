@@ -3359,3 +3359,30 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+D-v3-109 - A visit to Jupiter
+
+Status: ACCEPTED
+Date: 2026-12-26
+
+Context
+
+The Solar System and the moons of Jupiter were two scenes with no way from one to the other. Real orbits of moons need far smaller steps than the large map, so both cannot run on one clock.
+
+Decision
+
+* Close to Jupiter, or with Jupiter selected, a button leads into its own world. It does not open by itself: whoever only wants to zoom keeps control.
+* The world is the scene Moons of Jupiter. It opens from its own start and at speed 10, because at 1 the moons seem to stand still.
+* Meanwhile the large map is put aside whole. Only one map is computed. Nothing done inside acts on the large map, and the page says so.
+* The way back brings bodies, time, view, trails, selection, speed, way of computing, text and address as they were. worlds-check.js, the twenty-fourth check, compares a visited map with one nobody left, to the last digit, at once and later.
+* It is a module of its own, planet-worlds.js. Another planet needs one line there and a scene.
+
+Boundaries:
+* The way in is offered on maps of true scale with Jupiter on them: Solar System, Asteroids, Comets and Passing star.
+* The real Jupiter waits inside, also if its mass was changed on the large map.
+* Opening another scene from inside ends the visit, and the large map is gone, as with any change of scene. The back button of the browser does not lead back to it.
+* The flattening of Jupiter, tides that tear a moon apart, and a closer look at the planet are later steps.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---

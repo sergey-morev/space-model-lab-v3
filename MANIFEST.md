@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-108)
+Revision: 2026-12-26 (D-v3-109)
 
 ---
 
@@ -255,6 +255,7 @@ Simulation
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
 * src/dev/links-check.js - copied links, new, older and broken ones, authorized by D-v3-108.
+* src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
 * src/physics/solvers/index.js - list of the ways to compute gravity authorized by D-v3-062.
@@ -324,6 +325,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/world.js - the current experiment and its start.
 * src/app/opening.js - scenes and shared links.
 * src/app/shared-start.js - what a copied link says, and reading it, authorized by D-v3-108.
+* src/app/planet-worlds.js - the way into the world of a planet and back, authorized by D-v3-109.
 * src/app/passing.js - time, steps and the camera.
 * src/app/view.js
 * src/app/gestures.js
@@ -354,6 +356,7 @@ UI
 * src/ui/controls.js
 * src/ui/pointer.js - canvas gestures authorized by D-v3-037.
 * src/ui/wave-panel.js - wave record at the bottom of the map.
+* src/ui/world-bar.js - buttons and days of a visit to a planet, authorized by D-v3-109.
 * src/ui/sound.js - merger tone authorized by D-v3-045.
 * src/ui/picture.js - tall picture for phone stories authorized by D-v3-044.
 * src/ui/object-panel.js - object sliders and facts authorized by D-v3-038.

@@ -143,7 +143,7 @@ export const PASSING_STAR = {
 export const REAL_SYSTEMS = [
   {
     id: "solar-system", group: "planets", au: 5, sizes: true, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
-    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons. Halley's comet is on its way in.",
+    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap Jupiter to visit it. Halley's comet is on its way in.",
     about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. In true proportion even the Sun would be smaller than a dot here, so sizes are only compared: a body a thousand times wider is drawn ten times wider. The dots are asteroids, most of them between Mars and Jupiter. Moons appear when you zoom in. They keep their real order and periods, but they are drawn much too close to their planets and on a clock of their own, two days per second at most, because Io would otherwise turn hundreds of times a second.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
