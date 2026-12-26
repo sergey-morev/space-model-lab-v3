@@ -28,8 +28,8 @@ export function createWorld(state, { onBegin }) {
     state.diagnostics.current = current;
     const { reference } = state.diagnostics;
     const comparison = compareInvariantSnapshot(reference, current);
-    // Energy carried away by waves or by the stars of merging galaxies is not an error of the simulation.
-    const radiated = state.simulation.waves?.radiated ?? state.simulation.discs?.lost;
+    // Energy carried away by waves, by the stars of merging galaxies or by the pull of a Sun outside the map is not an error of the simulation.
+    const radiated = state.simulation.waves?.radiated ?? state.simulation.discs?.lost ?? -state.simulation.sunWork;
     state.diagnostics.comparison = radiated
       ? { ...comparison, relativeEnergyDrift: Math.abs((current.totalEnergy + radiated - reference.totalEnergy) / reference.totalEnergy) }
       : comparison;
@@ -71,6 +71,7 @@ export function createWorld(state, { onBegin }) {
     state.simulation.measure = null;
     if (state.simulation.waves) state.simulation.waves.radiated = 0;
     if (state.simulation.discs) state.simulation.discs.lost = 0;
+    state.simulation.sunWork = 0;
     state.diagnostics.reference = snapshotOf(state.simulation.bodies);
     updateDiagnosticsCurrent();
   }
@@ -100,17 +101,18 @@ export function createWorld(state, { onBegin }) {
 
   // Every edit starts a new experiment: time, twin and drift reference restart together.
   // "before": weightless things that stay where they were, such as the small galaxies of a cluster and the faint stars of a crowd.
-  // After an edit it is the whole simulation, and torn-off gas, waves, stars of galaxies, moons and trails go on as well.
+  // After an edit it is the whole simulation, and the Sun outside the map, torn-off gas, waves, stars of galaxies, moons and trails go on as well.
   function begin(given, twin, before = {}, goesOn = false) {
     const bodies = prepare(given, state.simulation);
     state.simulation.bodies = bodies;
-    start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd), rocks: rocksFor(state.simulation, before.rocks) };
+    start = { bodies, twin, cluster: clusterFor(state.simulation, before.cluster), crowd: crowdFor(state.simulation, before.crowd), rocks: rocksFor(state.simulation, before.rocks), sunLate: (before.sunLate ?? 0) + (before.time ?? 0) };
     if (state.simulation.lens) state.simulation.lens.history = [];
     state.simulation.cluster = clusterFor(state.simulation, start.cluster);
     state.simulation.crowd = crowdFor(state.simulation, start.crowd);
     state.simulation.rocks = rocksFor(state.simulation, start.rocks);
     state.simulation.twin = twin ? makeTwin(bodies) : null;
     state.simulation.time = 0;
+    Object.assign(state.simulation, { sunLate: start.sunLate, sunWork: 0 }); // the Sun goes on where it was, the clock starts anew
     state.simulation.stepCount = 0;
     state.simulation.owed = 0;
     state.simulation.waves = wavesFor(state.simulation, before);
@@ -137,6 +139,11 @@ export function createWorld(state, { onBegin }) {
     edit(bodies, before = state.simulation) {
       state.simulation.edited = true;
       begin(bodies, Boolean(state.simulation.twin), { ...before }, true);
+    },
+    // Sets a second map beside this one, or takes it away: a new start from what is there now.
+    toggleTwin() {
+      const { bodies, twin, sunLate, time } = state.simulation;
+      begin(bodies, !twin, { sunLate, time });
     },
     // Gives the map its asteroids anew, now and for the next restart.
     refillRocks() {

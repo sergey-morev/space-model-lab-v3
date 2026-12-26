@@ -368,6 +368,12 @@ async function checkControls(browser, screen, name, folder) {
     await press("world-back", "picture");
     if (await map() !== large) failed.push(`the large map changed during a visit: ${await map()} instead of ${large}`);
 
+    // The same for the Earth.
+    await set("measure-body", "Earth");
+    await press("world-enter", "picture");
+    if (!(await map()).endsWith("scene-earth-moon")) failed.push(`no visit to the Earth: ${await map()}`);
+    await press("world-back", "picture");
+
     await open("inner-planets");
     await fromMenu("toggle-zone", "picture");
 

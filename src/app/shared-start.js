@@ -1,5 +1,6 @@
 // What a copied link says: the scene a start came from, how gravity is computed, four switches, the bodies and who they are.
 // #start=v1/scene/solver/twin,asteroids,sizes,zone/bodies/names, and "none" where there is nothing to say.
+// A fifth number after the switches: days the Sun outside a map had been on its way, if any.
 // A link never ends with a comma: programs for messages cut it off.
 import { SOLVERS, solverOf } from "../physics/solvers/index.js";
 import { decodeBodies, encodeBodies, setObject } from "../simulation/edit.js";
@@ -16,11 +17,13 @@ const sceneOf = (id) => scenes.find((scene) => scene.id === id);
 const allFit = (bodies, rules) => bodies.every((body) => fits(body.object ?? {}, rules));
 
 // Returns the link, or null for a start that would not open again.
-export function writeStart(sceneId, { solver, many, sizes, zone }, { bodies, twin }) {
+export function writeStart(sceneId, { solver, many, sizes, zone }, { bodies, twin, sunLate = 0 }) {
   const scene = sceneOf(sceneId);
-  const used = solverOf({ ...rulesOf(scene), solver }).id;
+  const rules = rulesOf(scene);
+  const used = solverOf({ ...rules, solver }).id;
+  const late = rules.sun && sunLate ? [(sunLate * rules.daysPerUnit).toFixed(3)] : [];
   const link = PREFIX + [
-    scene?.id ?? NONE, used, [Number(Boolean(twin)), many, Number(Boolean(sizes)), Number(Boolean(zone))].join(","),
+    scene?.id ?? NONE, used, [Number(Boolean(twin)), many, Number(Boolean(sizes)), Number(Boolean(zone)), ...late].join(","),
     encodeBodies(bodies) || NONE, bodies.map((body) => body.id).join(",") || NONE
   ].join("/");
   return readStart(link) ? link : null;
@@ -44,15 +47,16 @@ function readNew(text) {
   const names = tail.join("/"); // 3I/ATLAS has the sign in its name
   const scene = sceneOf(sceneId);
   const rules = rulesOf(scene);
-  const [twin, many, sizes, zone, ...rest] = switches.split(",");
+  const [twin, many, sizes, zone, late = "0", ...rest] = switches.split(",");
   if ((!scene && sceneId !== NONE) || rules.still || rules.nebula) return null;
   if (!SOLVERS.some(({ id }) => id === solver) || solverOf({ ...rules, solver }).id !== solver) return null;
+  if (switches.split(",").length > (rules.sun ? 5 : 4) || !/^\d{1,7}(\.\d{1,3})?$/.test(late)) return null;
   if (rest.length || !ASTEROIDS.includes(many) || ![twin, sizes, zone].every((value) => value === "0" || value === "1")) return null;
   if (twin === "1" && !twinFits(rules)) return null;
   const rows = list === NONE ? [] : decodeBodies(list ?? "");
   const bodies = rows && named(rows, names === NONE ? [] : names.split(","), scene);
   if (!bodies || !allFit(bodies, rules)) return null;
-  return { scene, bodies, solver, twin: twin === "1", many: Number(many), sizes: sizes === "1", zone: zone === "1" };
+  return { scene, bodies, solver, twin: twin === "1", many: Number(many), sizes: sizes === "1", zone: zone === "1", sunLate: rules.sun ? Number(late) / rules.daysPerUnit : 0 };
 }
 
 // Links up to version 3.0.1 name no solver and no switches: #start=, #twin= or a scene, and the bodies.

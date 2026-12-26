@@ -161,7 +161,7 @@ const controls = initControls({
   },
   ...switches,
   onToggleTwin() {
-    begin(state.simulation.bodies, !state.simulation.twin);
+    world.toggleTwin();
   },
   async onSavePicture() {
     const title = sceneName();

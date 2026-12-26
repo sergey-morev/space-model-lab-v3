@@ -1,5 +1,5 @@
 // Headless check of the Measure panel: what a student reads from it obeys Kepler's third law. Run: node src/dev/measure-check.js
-import { PALETTE, describe, link, separate, setMass } from "../objects/catalog.js";
+import { PALETTE, createObject, describe, link, separate, setMass } from "../objects/catalog.js";
 import { solverOf } from "../physics/solvers/index.js";
 import { addBody, placeBody, removeBody, setObject } from "../simulation/edit.js";
 import { FARTHEST, averageOf, clearStopwatch, closest, createMeasure, elapsed, freePlace, pairOf, pressStopwatch, starOf, stepMeasure } from "../simulation/measure.js";
@@ -14,6 +14,7 @@ const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok, detail });
 const near = (a, b, share) => Math.abs(a / b - 1) < share;
 const rocky = PALETTE.find(({ object }) => object.kind === "rocky").object;
+const light = createObject("rocky", { ...rocky, mass: 1e-3 * rocky.mass });
 const YEAR = 365.25;
 
 function open(id, change = (bodies) => bodies) {
@@ -110,7 +111,8 @@ for (const { id } of measured) {
   const star = starOf(simulation);
   const far = closest(simulation, star);
   // The star alone, so that only the size of the step matters.
-  const pair = addBody([{ ...star, velocity: { x: 0, y: 0 } }], rocky, { x: star.position.x + far, y: star.position.y });
+  // The planet is light: next to the Earth a second Earth is no planet in orbit, and it is put there at rest.
+  const pair = addBody([{ ...star, velocity: { x: 0, y: 0 } }], light, { x: star.position.x + far, y: star.position.y });
   const widest = (solver, finer) => {
     let [bodies, most] = [pair, 0];
     for (let step = 0; step < 500 * finer; step += 1) {

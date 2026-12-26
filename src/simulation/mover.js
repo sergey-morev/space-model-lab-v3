@@ -1,16 +1,19 @@
 import { solverOf } from "../physics/solvers/index.js";
 import { clusterEnergy, moveCluster } from "./clusters.js";
 import { coreOf } from "./discs.js";
+import { moveUnderSun } from "./far-sun.js";
 import { flatEnergy, moveFlat } from "./flattening.js";
 import { moveThrough, throughEnergy } from "./through.js";
 
 // The force that moves the bodies of a map: clusters and galaxies seen from above have their own,
 // everywhere else it is the way to compute gravity chosen by the user.
-export function moveBodies(bodies, dt, simulation) {
+// when: for the Sun outside the map, the time on the clock of the map before this step.
+export function moveBodies(bodies, dt, simulation, when = { time: simulation.time ?? 0 }) {
   if (simulation.clusters) return moveCluster(bodies, dt);
   if (simulation.through) return moveThrough(bodies, dt, coreOf);
-  const step = (list) => solverOf(simulation).step(list, dt, simulation);
-  return simulation.flat ? moveFlat(bodies, dt, simulation.flat, step) : step(bodies);
+  const plain = (list) => solverOf(simulation).step(list, dt, simulation);
+  const step = simulation.flat ? (list) => moveFlat(list, dt, simulation.flat, plain) : plain;
+  return simulation.sun ? moveUnderSun(bodies, dt, simulation, when, step) : step(bodies);
 }
 
 // The energy that belongs to such a force, or null where the usual one holds.

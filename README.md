@@ -33,7 +33,7 @@ The **Beauty** switch lets the graphics card draw glowing stars, planets, discs 
 
 Ordinary bodies that meet become one, with all their mass; in nature they may also break up, or graze each other and part. On wide maps they join well before they would touch, because the time step cannot follow them closer and true sizes would hardly ever meet. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene of planets, stars and black holes where bodies move, at distances chosen for the picture. Galaxies have their own tabs and rules: heavy centers pull, stars follow as weightless points, and overlapping galaxies slow down and merge. In clusters of galaxies most of the pull comes from invisible mass, which is spread out and has a force of its own. Around giants the sandbox plays more slowly, so that the eye can follow, and the page shows by how much. This is not the slowing of time in relativity.
 
-On maps of the Solar System a button leads to Jupiter and its four large moons, a map of its own with true distances; the large map waits meanwhile. There a moon that comes too close to the planet is torn apart, at the distance published for bodies without firmness, and its pieces spread into a ring.
+On maps of the Solar System a button leads to Jupiter and its four large moons, a map of its own with true distances; the large map waits meanwhile. There a moon that comes too close to the planet is torn apart, at the distance published for bodies without firmness, and its pieces spread into a ring. The Earth and the Moon have such a world too. The Sun is outside that map but pulls on both, and with it the Moon stays within a third of a degree of the positions computed by NASA for two years; without it the Moon would be 57 degrees ahead after one.
 
 GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 
@@ -88,7 +88,7 @@ relative angular momentum drift: 3.213114654476e-15
 
 The baseline checks three things: conserved invariants, pairwise accelerations against hand-derived Newtonian values, and orbital motion against Kepler's angular rate. Invariants alone are not enough: a frozen or force-free world conserves them too. The other checks cover a longer three-body run, the interface and the scenes. A fault-injection check tests the physics checks themselves: it breaks the physics on purpose in temporary copies and requires every fault to be caught. The checks, not the screenshot, are the main evidence that the project is more than a visual demo.
 
-The model uses normalized educational units. Real systems are built from published masses and periods, but the page is not real ephemeris data, date-accurate astronomy, or a solar system with bodies drawn to scale.
+The model uses normalized educational units. Real systems are built from published masses and periods, but apart from the start of the worlds of Jupiter and of the Earth, taken from NASA for 1 January 2000, the page is not real ephemeris data, date-accurate astronomy, or a solar system with bodies drawn to scale.
 
 ## Releases And Citing
 

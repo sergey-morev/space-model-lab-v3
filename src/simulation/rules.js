@@ -9,6 +9,7 @@ import { daysPerUnit, lightSpeed } from "./real-systems.js";
 import { createDiscs } from "./discs.js";
 import { dressAll } from "./edit.js";
 import { warmPlanets } from "./starlight.js";
+import { sunOn } from "./far-sun.js";
 import { flatOn } from "./flattening.js";
 import { NEAR_TIDES, createTides } from "./tides.js";
 import { createWaves } from "./waves.js";
@@ -43,6 +44,8 @@ export const EXCEPTIONS = Object.freeze({
   einstein: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "bodies about to merge are too close for a first correction, and the scene has its own rule for the waves" : null),
   // The extra pull of a planet that is wider at its middle.
   flattening: (scene) => (scene?.flat ? null : "bodies are so far from the planets that it would change nothing one could see, or no flattened planet belongs here"),
+  // The pull of a Sun outside the map.
+  sun: (scene) => (scene?.sun ? null : scene?.sunlit ? "so close to a heavy planet the Sun changes nothing one could see" : "the stars that count here are on the map"),
   // Measuring a body by hand, in AU and days. It needs a true scale and something that goes around something.
   measuring: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "two bodies in their last second, with a line of their own for the distance" : scene?.lens ? "bodies pass in front of a far picture and circle nothing" : !scene?.au ? "an invented scene without a true scale" : null),
   // The stars of the backdrop bend around black holes.
@@ -72,6 +75,7 @@ export function rulesOf(scene) {
     crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
     measurable: !EXCEPTIONS.measuring(scene), au: scene?.au ?? null,
     flat: EXCEPTIONS.flattening(scene) ? null : flatOn(scene.au),
+    sun: EXCEPTIONS.sun(scene) ? null : sunOn(scene.au), turns: Boolean(scene?.sunlit),
     watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };

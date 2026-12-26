@@ -3495,3 +3495,30 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances, and the distances at which bodies are torn apart.
 
 ---
+
+## D-v3-114: The world of the Earth and the Moon, with the Sun outside it
+
+Status: accepted by the owner
+Date: 2026-12-26
+
+Context: Second step of the zoom. A trial showed that Earth and Moon alone are not enough: without the pull of the Sun the Moon is 57 degrees ahead of its real place after one year and 116 after two.
+
+Decision:
+* The map Earth and Moon starts from the real places of 1 January 2000 at noon (NASA JPL Horizons, DE441), laid flat as for Jupiter. The way in and back is that of D-v3-109, now for two planets. If both can be entered, the selected one counts, then the one nearer to the middle of the view.
+* far-sun.js adds the pull of the Sun on top of the chosen way to compute gravity: half a push before each step and half after it. The middle of the map falls around the Sun, so only the difference to the pull on the middle counts. The Sun itself runs on its Kepler orbit.
+* An edit sets the clock of the map to zero, but the Sun goes on from where it was. Restart brings it back to where it was at that start, and a copied link says it in days. Links from before stay valid.
+* The energy the Sun brings in or takes away is counted push by push, so the drift shown on the page stays that of the computation alone.
+* measure-check.js tries the smallest orbit with a light planet. Before, it took one as heavy as the Earth, which next to the Earth is put down at rest, as the rules for heavy newcomers say. The tolerance is the same.
+* A yellow arrow points to the Sun. Seen from far enough away it is a dot at its true place.
+* earth-check.js is the twenty-ninth check. For two years, with all three ways to compute gravity, the Moon stays within 0.2 degrees and 0.1% of the distance of NASA's places.
+
+Boundaries:
+* Left out: the tilt of the orbit by 5 degrees, so no eclipses; the other planets, the flattening of the Earth, and the slow effect of the tides, 3.8 cm a year.
+* The angular momentum on the page swings by about half a percent. That is real: the Sun turns the pair.
+* The Moon is torn apart at 18,500 km by the rule of D-v3-111. Drawn too big, the Earth covers that circle on the usual view; a later step takes care of it.
+* Nothing on the map acts back on the Sun. Whoever puts a second Sun there has two.
+* Tides of the ocean and the look of the Earth are later steps. A turn is never drawn faster than once in 2 seconds, so at high speed the Earth turns too slowly.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---

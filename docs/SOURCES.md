@@ -431,6 +431,15 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | PSR B1913+16 | 16.941 turns a second, so 59 milliseconds | [Weisberg and Huang, Relativistic Measurements from Timing the Binary Pulsar PSR B1913+16](https://arxiv.org/abs/1606.02744), 2016 | Table with the timing read |
 | PSR B1257+12 | 6.2185 milliseconds | [Konacki and Wolszczan, Masses and Orbital Inclinations of Planets in the PSR B1257+12 System](https://arxiv.org/abs/astro-ph/0305536), 2003 | Table with the timing read |
 
+## Earth and Moon
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Start: places and speeds of the Moon and the Sun | 1 January 2000, noon (TDB), in the plane of the orbit of the Earth, ephemeris DE441; laid flat here | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 26 December 2026 |
+| Test: places of the Moon and the Sun 1, 10, 100, 365 and 730 days later, and the distances in between | Moon 357,036 to 406,535 km away; the sandbox stays within 0.2 degrees | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 26 December 2026, one place a day |
+| Pull of the Earth, the Moon and the Sun | 398,600.435507, 4,902.800118 and 132,712,440,041.279 km3/s2 | [NASA JPL, Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Numbers read on the live page |
+| Distance, month and radius of the Moon | 384,400 km, 27.3217 days, 1,737.4 km; between 357,000 and 407,000 km from the Earth | [NASA NSSDCA, Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | Table read on the live page |
+
 ## Licenses
 
 Checked on 23 December 2026. This is a review by hand, not legal advice.

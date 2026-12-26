@@ -39,9 +39,10 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
     let late = false;
     let done = 0;
     for (; done < steps && !late; done += 1) {
+      const { time } = state.simulation;
       stepSimulation(state);
       if (state.simulation.twin) {
-        state.simulation.twin = moveBodies(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace, state.simulation);
+        state.simulation.twin = moveBodies(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace, state.simulation, { time });
       }
       // A slow device runs slower instead of freezing; physics steps are never enlarged.
       late = performance.now() > deadline;
