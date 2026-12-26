@@ -9,6 +9,7 @@ import { sunAt } from "./far-sun.js";
 const PLACES = 180; // looked at around the Earth, two degrees apart
 const WATER = [273, 373]; // K, at the pressure of our air
 const SMALL = 0.01; // of the radius: above this the sea no longer rests on a round Earth and the rule ends
+const COUNTS = 0.1; // of the tide of the Moon, chosen: a smaller share of the Sun is no longer told
 const LINED_UP = 22.5; // degrees; chosen, a quarter of the way from new Moon to half Moon
 
 // Height of the sea in radii of the planet. mass: compared with the planet. away: distance in radii of the planet.
@@ -48,9 +49,12 @@ export function tideOn({ sea, bodies, au, sun, sunLate, time }) {
   if (sun) pulls.push({ ...from("Sun", 1, sunAt(sun, sunLate + time)), outside: true });
   const moon = others.length === 1 && others[0].object?.named === "moon" ? pulls[0] : null;
   const range = rangeOf(meters, pulls);
+  const shares = pulls.map((pull) => ({ ...pull, spread: rangeOf(meters, [pull]).spread }));
+  // With the Moon brought close the Sun hardly counts, and spring and neap tide mean nothing any more.
+  const named = moon && sun && shares.at(-1).spread > COUNTS * shares[0].spread;
   return {
-    earth, pulls: pulls.map((pull) => ({ ...pull, spread: rangeOf(meters, [pull]).spread })), ...range,
-    beyond: range.high > SMALL * meters, phase: moon && sun ? phaseOf(moon.angle - pulls.at(-1).angle) : null,
+    earth, pulls: shares, ...range,
+    beyond: range.high > SMALL * meters, phase: named ? phaseOf(moon.angle - pulls.at(-1).angle) : null,
     heightAt: (angle) => seaAt(pulls, angle) * meters
   };
 }

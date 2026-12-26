@@ -321,7 +321,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     if (tides?.stones.length) drawStones(context, tides, renderCamera, ratio, ahead);
     const danger = dangerFor(state.simulation, state.ui.selectedBodyId);
-    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center), ratio);
+    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center), ratio, danger.km);
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }

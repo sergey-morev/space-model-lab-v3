@@ -1,5 +1,6 @@
 // Headless check of visits to a planet: the large map goes on as if nobody had left. Run: node src/dev/worlds-check.js
 // Two pages are run with a clock of their own. One visits a planet, the other stays, and both are compared to the last digit.
+import { createComeClose } from "../app/come-close.js";
 import { createLives } from "../app/lives.js";
 import { createNews } from "../app/news.js";
 import { createOpening } from "../app/opening.js";
@@ -9,6 +10,8 @@ import { createView } from "../app/view.js";
 import { createWorld } from "../app/world.js";
 import { createObject, setSlider } from "../objects/catalog.js";
 import { recordTrails } from "../render/trails.js";
+import { limitOf } from "../simulation/breakup.js";
+import { stepsPerTick } from "../simulation/clock.js";
 import { addBody, removeBody } from "../simulation/edit.js";
 import { SCENES } from "../simulation/scenes.js";
 import { createAppState } from "../state.js";
@@ -42,6 +45,7 @@ function openPage(scene, size = [1000, 600]) {
   const opening = createOpening(state, { world, view, lives, reducedMotion: false });
   passing = createPassing(state, { world, view, news, setNebulaYears: opening.setNebulaYears });
   const worlds = createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer });
+  const closer = createComeClose(state, { world, view, opening });
   opening.openScene(scene);
   let now = 0; // in whole milliseconds, so that a later hour is not rounded differently
   const run = (frames) => {
@@ -51,7 +55,7 @@ function openPage(scene, size = [1000, 600]) {
   };
   const known = (name) => state.simulation.bodies.find((body) => body.object?.named === name);
   const jupiter = () => known("jupiter");
-  return { state, world, view, lives, opening, worlds, trails, canvas, box, run, known, jupiter };
+  return { state, world, view, lives, opening, worlds, closer, trails, canvas, box, run, known, jupiter };
 }
 
 // Everything a visitor could notice, as text with all digits. The line at the top may differ.
@@ -229,6 +233,57 @@ const inside = () => { const page = openPage("solar-system"); page.world.select(
   const chosen = [earth, jupiter].map(({ id }) => { page.world.select(id); return page.worlds.look().enter; });
   const right = (list) => /Earth/.test(list[0]) && /Jupiter/.test(list[1]);
   check("of two planets the selected one is offered, or else the nearer one", [!right(offers) && `nearer: ${offers}`, !right(chosen) && `selected: ${chosen}`]);
+}
+
+// The button that brings a moon next to the place where it is torn apart, and back.
+for (const [scene, planetName, moonName] of [["earth-moon", "earth", "moon"], ["jupiter-moons", "jupiter", "io"]]) {
+  const page = openPage(scene);
+  const { state, closer, view, known } = page;
+  const fresh = openPage(scene);
+  const away = () => Math.hypot(known(moonName).position.x - known(planetName).position.x, known(moonName).position.y - known(planetName).position.y);
+  const middle = (key) => ["x", "y"].map((axis) => state.simulation.bodies.reduce((sum, body) => sum + body.mass * body[key][axis], 0) / state.simulation.bodies.reduce((sum, body) => sum + body.mass, 0));
+  const limit = limitOf(known(planetName), known(moonName), state.simulation.au);
+  const [bad, back, torn] = [[], [], []];
+  const said = closer.offer();
+  const [place, motion] = [middle("position"), middle("velocity")];
+  closer.press();
+  if (!/^Bring/.test(said) || !/^Put/.test(closer.offer())) bad.push(`${said}, then ${closer.offer()}`);
+  if (Math.abs(away() / limit - 1.35) > 1e-9) bad.push(`${away() / limit} limits away`);
+  if (Math.hypot(...middle("position").map((value, i) => value - place[i])) > 1e-15 || Math.hypot(...middle("velocity").map((value, i) => value - motion[i])) > 1e-15) bad.push("the center of mass moved");
+  if (!view.sees(known(moonName).position) || limit * state.camera.zoom < 100) bad.push(`the circle is ${(limit * state.camera.zoom).toFixed(0)} pixels wide`);
+  if (state.ui.selectedBodyId !== known(moonName).id) bad.push("the moon is not selected, so there is no circle");
+  const turn = 2 * Math.PI * Math.sqrt(away() ** 3 / known(planetName).mass);
+  const frames = (seconds) => Math.round(1000 * seconds / 16);
+  const lasts = turn / (60 * stepsPerTick(state.ui.speed) * 0.001 * state.simulation.pace);
+  if (lasts < 8 || lasts > 20) bad.push(`one turn takes ${lasts.toFixed(1)} s`);
+  const seen = [];
+  for (let i = 0; i < 20; i += 1) { page.run(frames(lasts / 4)); seen.push(known(moonName) ? away() / limit : 0); }
+  if (Math.min(...seen) < 1.25 || Math.max(...seen) > 1.45) bad.push(`its orbit runs from ${Math.min(...seen).toFixed(2)} to ${Math.max(...seen).toFixed(2)} limits`);
+  check(`${moonName}: brought close it circles in view, just outside the circle`, bad, `one turn in ${lasts.toFixed(0)} s, circle of ${(limit * state.camera.zoom).toFixed(0)} pixels, ${seen.at(-1).toFixed(2)} limits away after five turns`);
+
+  closer.press();
+  if (Math.abs(away() - Math.hypot(...["x", "y"].map((axis) => fresh.known(moonName).position[axis] - fresh.known(planetName).position[axis]))) > 0 || state.camera.zoom !== fresh.state.camera.zoom || state.ui.speed !== fresh.state.ui.speed || !/^Bring/.test(closer.offer())) back.push("not as at the beginning");
+  check(`${moonName}: put back, the map is as at the beginning`, back);
+
+  closer.press();
+  const planet = known(planetName).position;
+  page.world.edit(state.simulation.bodies.map((body) => (body === known(moonName) ? { ...body, position: { x: planet.x + 0.9 * (body.position.x - planet.x) / 1.35, y: planet.y + 0.9 * (body.position.y - planet.y) / 1.35 } } : body)));
+  page.run(10); // before its pieces can fall into the planet
+  if (known(moonName) || !state.simulation.tides.stones.length) torn.push("it is still whole");
+  if (!/^Put/.test(closer.offer())) torn.push(`the button says ${closer.offer()}`);
+  closer.press();
+  if (!known(moonName)) torn.push("it does not come back");
+  check(`${moonName}: pulled inside the circle it breaks up, and the button brings it back`, torn);
+}
+check("the button is on the two maps of planets only", SCENES.filter(({ id }) => Boolean(openPage(id).closer.offer()) !== ["earth-moon", "jupiter-moons"].includes(id)).map(({ id }) => id));
+{
+  const [visitor, home] = [openPage("solar-system"), openPage("solar-system")];
+  visitor.world.select(visitor.known("earth").id); home.world.select(home.known("earth").id);
+  visitor.worlds.enter();
+  visitor.closer.press(); visitor.run(50); visitor.closer.press(); visitor.closer.press(); visitor.run(50);
+  const inside = visitor.worlds.look().days !== null;
+  visitor.worlds.back();
+  check("on a visit the button leaves the way back and the large map alone", [!inside && "no way back", differ(visitor, home)]);
 }
 
 // The Sun outside the map of the Earth and the Moon, on the page.

@@ -36,7 +36,7 @@ export function dangerFor({ bodies, tides, au, pace = 1 }, id) {
   const body = tides && bodies.find((item) => item.id === id);
   if (!body) return null;
   const dt = APP_CONFIG.physics.timeStep * pace;
-  const found = bodies.filter((item) => item !== body).map((center) => ({ center, radius: limitOf(center, body, au) }))
+  const found = bodies.filter((item) => item !== body).map((center) => ({ center, radius: limitOf(center, body, au) })).map((item) => ({ ...item, km: item.radius * au * AU_KM }))
     .filter(({ center, radius }) => radius > contactOf(center, body, dt, au));
   return found.sort((a, b) => apart(a.center, body) - a.radius - apart(b.center, body) + b.radius)[0] ?? null;
 }

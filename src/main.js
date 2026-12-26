@@ -34,6 +34,7 @@ import { createNews } from "./app/news.js";
 import { createOpening } from "./app/opening.js";
 import { readVersion, versionText } from "./app/page-version.js";
 import { tideOn } from "./simulation/ocean-tides.js";
+import { createComeClose } from "./app/come-close.js";
 import { clampSpeed, createPassing } from "./app/passing.js";
 import { createPlanetWorlds } from "./app/planet-worlds.js";
 import { createSmoothness } from "./app/smoothness.js";
@@ -69,7 +70,8 @@ const { loadLink, loadScene, openFirst, openScene, playSceneLife, setNebulaYears
 const passing = createPassing(state, { world, view, news, setNebulaYears });
 
 const planetWorlds = createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer });
-const updateWorldBar = initWorldBar(document, { onEnter: planetWorlds.enter, onBack: planetWorlds.back });
+const comeClose = createComeClose(state, { world, view, opening });
+const updateWorldBar = initWorldBar(document, { onEnter: planetWorlds.enter, onBack: planetWorlds.back, onClose: comeClose.press });
 
 const bodyMenu = initBodyMenu(document);
 const gestures = initGestures({ canvas, state, view, edit, select, openMenu: bodyMenu.open, findBody: (point) => renderer.findBodyAtPoint(state, state.camera, point) });
@@ -303,7 +305,7 @@ function frame(nowMs) {
   renderer.draw(preview?.state ?? state, state.camera, preview?.overlay);
   const drawn = performance.now();
   controls.updateInspector();
-  updateWorldBar(planetWorlds.look());
+  updateWorldBar(planetWorlds.look(), comeClose.offer());
   const { waves } = state.simulation;
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
   updateWavePanel(state.simulation, secondsPerUnit);
