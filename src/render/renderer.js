@@ -8,7 +8,7 @@ import { drawShowcase } from "./showcase.js";
 import { drawMoons } from "./moons-view.js";
 import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
-import { drawCluster, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars } from "./effects.js";
+import { drawCluster, drawDanger, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
@@ -23,6 +23,8 @@ import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
+import { SOLID, dangerFor } from "../simulation/breakup.js";
+import { radiusOnMap } from "../simulation/contact.js";
 import { isEater, leftOf } from "../simulation/tides.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
@@ -42,11 +44,15 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   let behind = false; // whether a nebula of the graphics card stands behind a star, which would hide the brightest part
   let painted = false; // whether the graphics card draws what can glow in this frame
   let tides = null; // of the frame being drawn
+  let scale = { au: null, zoom: 1 }; // of the frame being drawn, zoom in pixels of the canvas
   let relative = null; // { yardstick, zoom } while sizes are drawn in proportion
   // A body whose gas flows to a black hole gets smaller.
   const bodyScreenRadius = (body) => fullScreenRadius(body) * (tides?.shed.size ? Math.cbrt(leftOf(tides, body.id)) : 1);
 
-  function fullScreenRadius(body) {
+  // A planet or a moon seen from very close is never drawn narrower than it is: rings and falling pieces have to end at its edge.
+  const fullScreenRadius = (body) => (SOLID.has(body.object?.kind) ? Math.max(chosenRadius(body), radiusOnMap(body, scale.au) * scale.zoom) : chosenRadius(body));
+
+  function chosenRadius(body) {
     if (relative) {
       const radius = relativeRadius(body, relative.yardstick, relative.zoom);
       // In proportion to a star a black hole or a neutron star would be a dot, and its disc could not be seen.
@@ -232,6 +238,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     };
     crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded?.count ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
     tides = state.simulation.tides;
+    scale = { au: state.simulation.au, zoom: camera.zoom };
     relative = state.ui.sizes && state.simulation.sizable ? { yardstick: state.simulation.yardstick, zoom: camera.zoom / ratio } : null;
     if (state.simulation.lens) {
       drawSky(context, state.simulation, camera);
@@ -305,6 +312,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);
     }
+    if (tides?.stones.length) drawStones(context, tides, renderCamera, ratio, ahead);
+    const danger = dangerFor(state.simulation, state.ui.selectedBodyId);
+    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center), ratio);
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }

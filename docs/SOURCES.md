@@ -278,6 +278,10 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Pull of Jupiter and of the Sun | 126,686,531.9 and 132,712,440,041.94 km3/s2 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service |
 | Flattening of Jupiter | J2 = 0.014736; 71,492 km to the equator, 66,854 km to the poles | [NASA NSSDCA, Jupiter Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | Table read on the live page |
 | The flattening is the strongest disturbance of the four moons | Needed even in a basic model | [Lari, A semi-analytical model of the Galilean satellites' dynamics](https://arxiv.org/abs/1802.07878), 2018 | Passage read in the paper |
+| Limit for a drop of fluid | 2.46 times the planet's radius times the cube root of the densities; 2.2 for computed heaps of rubble; stretched to about 2:1:1 and spread into a narrow ring | [Leinhardt et al., Tidal disruption of satellites and formation of narrow rings](https://arxiv.org/abs/1206.2677), 2012 | Passages with equation 6 and on the course of the disruption read |
+| Which bodies count as drops | Typically wider than 100 km: cohesion negligible against their own gravity | [Madeira et al., Exploring the recycling model of Phobos formation: rubble-pile satellites](https://arxiv.org/abs/2302.12556), 2023 | Passage read in the paper |
+| Io inside | Mostly solid mantle, no shallow ocean of magma; 3,643 km wide, 3,528 kg/m3 | [Park et al., Io's tidal response precludes a shallow magma ocean, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC11798835/), 2025 | Main text read; licence CC BY 4.0 |
+| Comet Shoemaker-Levy 9 | Broke up at 1.33 radii of Jupiter in July 1992 | [Movshovitz, Asphaug and Korycansky, Numerical modeling of the disruption of Comet Shoemaker-Levy 9](https://arxiv.org/abs/1207.3386), 2012 | Passage read in the paper |
 
 ## Playground
 

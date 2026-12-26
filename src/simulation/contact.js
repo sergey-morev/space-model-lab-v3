@@ -62,7 +62,7 @@ function grown(heavy, light, mass) {
   return inferObject(mass);
 }
 
-function become(a, b) {
+export function become(a, b) {
   const [heavy, light] = a.mass >= b.mass ? [a, b] : [b, a];
   const mass = a.mass + b.mass;
   const [next] = setObject([heavy], heavy.id, grown(heavy, light, mass));

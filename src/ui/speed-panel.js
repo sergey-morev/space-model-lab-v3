@@ -3,7 +3,7 @@ import { solverOf } from "../physics/solvers/index.js";
 import { speedText as positionText } from "../simulation/clock.js";
 
 // Weightless points that move: asteroids, faint stars, stars and gas of galaxies.
-export const dotsOf = ({ rocks, crowd, discs, cluster, tides }) => [rocks?.points, crowd?.points, discs?.stars, cluster?.small, tides?.debris].reduce((sum, list) => sum + (list?.length ?? 0), 0);
+export const dotsOf = ({ rocks, crowd, discs, cluster, tides }) => [rocks?.points, crowd?.points, discs?.stars, cluster?.small, tides?.debris, tides?.stones].reduce((sum, list) => sum + (list?.length ?? 0), 0);
 
 export const countText = (simulation) => `${simulation.bodies.length} ${simulation.bodies.length === 1 ? "body" : "bodies"} and ${dotsOf(simulation)} dots`;
 

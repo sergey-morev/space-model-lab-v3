@@ -98,6 +98,41 @@ export function drawGas(context, { debris }, camera, ratio, ahead = 0) {
   context.restore();
 }
 
+// Stones of a moon or a planet that was torn apart. Drawn over the planet, whose picture is wider than the planet itself.
+export function drawStones(context, { stones }, camera, ratio, ahead = 0) {
+  const size = { width: context.canvas.width, height: context.canvas.height };
+  const width = 1.7 * ratio;
+  context.save();
+  for (const stone of stones) {
+    const at = worldToScreen(pointAhead(stone, ahead), camera, size);
+    context.globalAlpha = 0.85 * (stone.fade ?? 1);
+    context.fillStyle = stone.color;
+    context.fillRect(at.x - width / 2, at.y - width / 2, width, width);
+  }
+  context.restore();
+}
+
+// Closer than this circle the selected moon or planet is torn apart. below: how far down the picture of the planet reaches.
+export function drawDanger(context, { x, y }, radius, below, ratio) {
+  if (radius < 4 * ratio) return;
+  context.save();
+  context.beginPath();
+  context.arc(x, y, radius, 0, 2 * Math.PI);
+  context.strokeStyle = "#000000b0"; // so it shows on a bright planet too
+  context.lineWidth = 4 * ratio;
+  context.stroke();
+  context.strokeStyle = "#ffb27a";
+  context.fillStyle = "#ffb27a";
+  context.lineWidth = 1.6 * ratio;
+  context.setLineDash([4 * ratio, 3 * ratio]);
+  context.stroke();
+  context.font = `${11 * ratio}px system-ui, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = "top";
+  context.fillText("torn apart inside", x, y + Math.max(radius, below) + 5 * ratio);
+  context.restore();
+}
+
 // Blue: invisible mass. Pink: hot gas. The same colors as in the famous picture of the Bullet Cluster.
 export function drawCluster(context, { bodies, cluster, ahead = 0 }, camera, ratio) {
   const size = { width: context.canvas.width, height: context.canvas.height };

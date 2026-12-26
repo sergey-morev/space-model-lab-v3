@@ -91,6 +91,9 @@ jobs:
       - name: Moons of Jupiter against NASA
         if: ${{ !cancelled() }}
         run: node src/dev/jupiter-check.js
+      - name: Moons torn apart
+        if: ${{ !cancelled() }}
+        run: node src/dev/breakup-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

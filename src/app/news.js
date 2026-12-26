@@ -3,8 +3,9 @@ const suns = (mass, digits) => Number(mass.toPrecision(digits));
 
 const thing = (label) => `${/^[AEIOU]/.test(label) ? "an" : "a"} ${label.toLowerCase()}`;
 
-function torn({ name, eater, merged, thrown, whole, collapsed, touched, alike, became }) {
+function torn({ name, eater, merged, thrown, whole, collapsed, touched, alike, became, ring, km }) {
   if (touched) return `${alike ? `${name} and ${eater} collided and became one body.` : `${name} fell into ${eater}.`}${became ? ` Together they are so heavy that they turned into ${thing(became)}.${became === "Black hole" ? " In nature this would be one very heavy star, but our stars end at 60 Suns." : ""}` : ""}`;
+  if (ring) return `${name} was torn apart ${suns(km, 3).toLocaleString("en-US")} km from the center of ${eater}. Its pieces spread into a ring, or fall in if it came in steeply. Zoom in to see them.`;
   if (merged) return `${name} and ${eater} merged into one body of ${suns(merged, 3).toLocaleString("en-US")} Suns. ${thrown ? `About ${thrown} Suns were thrown out as glowing gas, the rest` : "The rest"} left as gravitational waves.${collapsed ? " Together they were too heavy for a neutron star and became a black hole." : ""}`;
   if (whole) return `${name} was swallowed whole.`;
   return `${name} was torn apart. Half of its gas feeds the disc, the other half escapes.${collapsed ? " The neutron star grew too heavy and became a black hole." : ""}`;

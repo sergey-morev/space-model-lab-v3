@@ -2,7 +2,7 @@
 // nothing touches it and it costs no work, so it goes on exactly where it was left. Nothing done inside acts on it.
 // A world is a scene of its own. Another planet needs one more line here.
 const WORLDS = Object.freeze({
-  jupiter: { scene: "jupiter-moons", enter: "Visit Jupiter and its moons", hint: "Jupiter's own world. The large map waits, and nothing here acts on it. Drag a moon and see what follows." }
+  jupiter: { scene: "jupiter-moons", enter: "Visit Jupiter and its moons", hint: "Jupiter's own world. The large map waits, and nothing here acts on it. Select a moon, then drag it inside the dashed circle: it is torn apart." }
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
 const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];

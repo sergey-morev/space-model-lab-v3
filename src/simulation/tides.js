@@ -27,8 +27,9 @@ export const NEAR_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012 
 // donor: [from, to], ids of a star that keeps losing gas and of the one that catches it.
 // start: how far along the line between them the gas is let go, sharing the turn of the pair there.
 // debris, heat, count of pieces so far: what was on the map before an edit goes on glowing.
+// stones: what is left of moons and planets torn apart by a planet or a star, see breakup.js.
 // shed: how many pieces a body on its way in has lost so far, by its id.
-export const createTides = (config, { debris = [], heat = [], count = 0, shed = [] } = {}) => ({ config, debris, count, heat: new Map(heat), shed: new Map(shed), events: 0, last: null });
+export const createTides = (config, { debris = [], heat = [], count = 0, shed = [], stones = [] } = {}) => ({ config, debris, stones, count, heat: new Map(heat), shed: new Map(shed), events: 0, last: null });
 
 // How much of a body has not flowed away yet, 1 to 0. Only the picture uses it: the masses change when the body is torn apart.
 export const leftOf = (tides, id) => 1 - (tides?.shed.get(id) ?? 0) / PIECES;
