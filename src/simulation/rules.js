@@ -19,7 +19,7 @@ export const EXCEPTIONS = Object.freeze({
   // Planets take their temperature from the stars around them.
   light: (scene) => (scene?.galaxies || scene?.clusters ? "one planet is far too small for this map" : scene?.still ? "objects side by side have no distances" : scene?.nebula ? "one star and a cloud, no planets" : scene?.sunlit ? "the Sun that lights it is far outside the map" : null),
   // Bodies are torn apart near black holes and neutron stars, and compact ones merge when they touch.
-  // Ordinary bodies that touch become one, see contact.js.
+  // Ordinary bodies that touch become one, see contact.js. Moons and planets are torn apart by a planet or a star, see breakup.js.
   tearing: (scene) => (scene?.lens?.sky === "galaxy" ? "a map thousands of light-years wide" : scene?.clusters ? "a map of whole galaxies" : scene?.galaxies ? "galaxies have their own rule: tides on their stars, and mergers" : scene?.still ? "nothing moves" : scene?.nebula ? "nothing moves" : scene?.waves ? "a map of a few hundred kilometers has its own rule for mergers" : null),
   // Galaxies can be added. The other way round, everything smaller than a galaxy is left out where galaxies are.
   galaxies: (scene) => (scene?.galaxies || scene?.clusters ? null : "a galaxy is millions of times larger than this map"),
@@ -125,4 +125,4 @@ const manyOf = (rocky, many) => ({ ...rocky, ...(rocky.belt && { belt: many * ro
 
 // The twin compares two runs body by body, so nothing may disappear from it.
 export const tidesFor = ({ nearTides, bodies }, twin, before = null) => (nearTides && !twin
-  ? createTides(nearTides, before?.tides ? { debris: carried(before.tides.debris, before, bodies), heat: before.tides.heat, count: before.tides.count, shed: before.tides.shed } : {}) : null);
+  ? createTides(nearTides, before?.tides ? { debris: carried(before.tides.debris, before, bodies), stones: carried(before.tides.stones, before, bodies), heat: before.tides.heat, count: before.tides.count, shed: before.tides.shed } : {}) : null);

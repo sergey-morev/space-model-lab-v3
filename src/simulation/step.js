@@ -1,5 +1,6 @@
 import { APP_CONFIG, STATUS } from "../config.js";
 import { createObject } from "../objects/catalog.js";
+import { stepBreakup } from "./breakup.js";
 import { stepContacts } from "./contact.js";
 import { stepCluster } from "./clusters.js";
 import { stepCrowd } from "./crowd.js";
@@ -45,6 +46,7 @@ export function stepSimulation(state) {
   if (state.simulation.discs) stepDiscs(state.simulation, dt);
   if (state.simulation.tides) {
     stepTides(state.simulation, dt);
+    stepBreakup(state.simulation, dt);
     stepContacts(state.simulation, dt);
   }
   state.simulation.lastStepStatus = STATUS.ok;

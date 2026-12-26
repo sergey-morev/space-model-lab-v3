@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-110)
+Revision: 2026-12-26 (D-v3-111)
 
 ---
 
@@ -255,6 +255,7 @@ Simulation
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
 * src/dev/links-check.js - copied links, new, older and broken ones, authorized by D-v3-108.
+* src/dev/breakup-check.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/dev/jupiter-check.js - the moons of Jupiter against positions from NASA, authorized by D-v3-110.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
@@ -285,6 +286,7 @@ Simulation
 * src/render/gas.js - drawings of clouds where stars are born authorized by D-v3-057.
 * src/ui/nebula-panel.js - timeline of a nebula authorized by D-v3-047.
 * src/simulation/through.js - galaxies that pass through each other from above authorized by D-v3-072.
+* src/simulation/breakup.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/simulation/flattening.js - the extra pull of a planet wider at its middle, authorized by D-v3-110.
 * src/simulation/jupiter-start.js - places and speeds of the four moons on 1 January 2000, authorized by D-v3-110.
 * src/simulation/mover.js - choice of the force that moves the bodies of a map authorized by D-v3-072.

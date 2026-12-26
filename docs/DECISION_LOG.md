@@ -3414,3 +3414,32 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+D-v3-111 - A moon too close to its planet is torn apart
+
+Status: ACCEPTED
+Date: 2026-12-26
+
+Context
+
+A moon could be put right above the clouds of Jupiter and went on circling. In nature the near side is pulled more than the far side, and closer than the Roche limit a body held together by its own gravity breaks up. The distances of tides.js are chosen for the picture and do not fit planets.
+
+Decision
+
+* The limit is that of a drop of fluid: 2.46 times the radius of the planet times the cube root of the ratio of densities (Leinhardt et al. 2012). For Io 124,000 km from the center of Jupiter.
+* Bodies wider than about 100 km count as drops, because their firmness is negligible against their gravity (Madeira et al. 2023). Smaller ones are left out.
+* No scene is named in the rule. It follows from mass and size, and works wherever the limit lies outside the place where two bodies touch on the map: now around Jupiter and around TRAPPIST-1.
+* The pieces are 300 weightless points. They fill a body stretched to 2:1:1 that turns once per orbit, and gravity alone spreads them into a ring. Their mass counts at the planet; mass, momentum and center of mass stay. Pieces that reach the planet are gone.
+* While a moon in reach of the rule is selected or held, a dashed circle shows the limit, over the planet, whose picture is wider than the planet. From very close no planet or moon is drawn narrower than it is.
+* breakup-check.js is the twenty-sixth check.
+
+Boundaries:
+* Io is mostly solid (Park et al. 2025). For heaps of rubble the estimates differ: a factor of 2.2 in the computed runs of Leinhardt et al., about 1.5 in Agrusa and Michel (2025), for Io 111,000 and 76,000 km. So the true limit is uncertain by up to 40 percent. The page says so.
+* The limit is meant for circular orbits. A body that only dips below it for a short time may survive in nature; here it does not.
+* A body with a dense core may lose only its mantle; here it breaks up whole.
+* The pieces feel only their planet, as a ball, and do not collide.
+* Comets and asteroids less than 100 km wide stay whole, although Jupiter tore comet Shoemaker-Levy 9 apart in 1992.
+
+Not changed: physics core, integrator, time step, tolerances, the rules of black holes and neutron stars.
+
+---
