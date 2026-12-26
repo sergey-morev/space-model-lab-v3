@@ -94,6 +94,9 @@ jobs:
       - name: The Moon under the pull of the Sun against NASA
         if: ${{ !cancelled() }}
         run: node src/dev/earth-check.js
+      - name: Tides on the Earth
+        if: ${{ !cancelled() }}
+        run: node src/dev/tide-check.js
       - name: Moons torn apart
         if: ${{ !cancelled() }}
         run: node src/dev/breakup-check.js

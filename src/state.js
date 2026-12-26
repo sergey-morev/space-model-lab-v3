@@ -35,6 +35,7 @@ export function createAppState() {
       sun: null, // the orbit of a Sun outside the map that pulls on it, see far-sun.js
       sunLate: 0, // how long it had been on its way when the clock of the map was at zero
       sunWork: 0, // energy it has brought in since the drift is measured
+      sea: false, // whether the tide of the sea is shown, see ocean-tides.js
       turns: false, // whether bodies turn by the clock of the map, as in the world of a planet
       watch: null, // id of the body whose orbit is measured when none is selected
       turning: null, // how far that orbit has turned, see turning.js
