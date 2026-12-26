@@ -2,7 +2,7 @@
 
 // Published, in hours; below 0 for bodies that turn backwards. NASA fact sheets; the moons keep one side to Jupiter.
 const KNOWN = {
-  "the-sun": 609.12, mercury: 1407.6, venus: -5832.5, earth: 23.9, moon: 655.7, mars: 24.6, vesta: 5.342, phaethon: 3.604, ceres: 9.074, jupiter: 9.9,
+  "the-sun": 609.12, mercury: 1407.6, venus: -5832.5, earth: 23.9, moon: 655.7, mars: 24.6, vesta: 5.342, phaethon: 3.604, ceres: 9.074, jupiter: 9.925,
   io: 24 * 1.769, europa: 24 * 3.551, ganymede: 24 * 7.155, callisto: 24 * 16.69, saturn: 10.7, uranus: -17.2, neptune: 16.1, pluto: -153.3, "comet-67p": 12.4
 };
 // Pulsars slow down with age, so these hold for now: 29.947 turns a second in 1991, 16.941 turns a second, and 6.2185 milliseconds.

@@ -3443,3 +3443,31 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances, the rules of black holes and neutron stars.
 
 ---
+
+D-v3-112 - Jupiter has its own face, and turns by the clock of its map
+
+Status: ACCEPTED
+Date: 2026-12-26
+
+Context
+
+Jupiter was drawn as any gas giant: round, with invented bands and an invented storm. In its own world it is the largest thing on the screen, and its real shape and turn are part of what the map explains.
+
+Decision
+
+* jupiter-look.js holds what is measured, once for the drawing with Beauty and for the plain one: 71,492 km to the equator and 66,854 to the poles, a lean of 3.13 degrees, the edges of the Equatorial Zone, of the North and South Equatorial Belts and of the tropical zones (Fletcher et al. 2021), and place and size of the Great Red Spot (Harkett et al. 2024).
+* The two papers count latitude in different ways, from the center of the planet and by the tilt of the ground. The Red Spot at 22.5 degrees by the second is at 19.9 by the first. All numbers are converted to the first.
+* It is one more look of a known body, like the rings of Saturn, so Jupiter has it on every map, in the Objects tab and in the panel.
+* On the map Moons of Jupiter bodies turn by the clock of the map: Jupiter once in 9.925 hours, a large moon once per orbit. They stand still while the map is paused, and never turn more often than once in 2 seconds. Other maps keep the compressed turns of D-v3-086.
+* look-check.js is the twenty-seventh check. It computes the places on the planet back from the drawing.
+
+Boundaries:
+* The weather is drawn, not computed, and the page says so: colors, swirls, the bright ring around the spot and all fainter stripes. Edges of belts are winds; real colors do not follow them exactly.
+* The size of the spot is that of 2018. It has been shrinking for a long time.
+* The map looks down on the pole, Jupiter is shown from the side.
+* The spot does not drift, and the light comes from the upper left, as for every planet on a map without a star.
+* On the plain map Jupiter does not turn.
+
+Not changed: physics core, integrator, time step, tolerances. Beauty changes no number.
+
+---

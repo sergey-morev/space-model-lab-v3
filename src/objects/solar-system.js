@@ -44,7 +44,7 @@ export const SOLAR_SYSTEM = Object.freeze({
     fact: "The largest body of the asteroid belt and a dwarf planet, less than 1,000 km across. The Dawn spacecraft found bright salt left by water from below."
   },
   jupiter: {
-    name: "Jupiter", kind: "gas", earths: 317.83, km: 69911, days: 4332.589, e: 0.0487, color: "#d9a878", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Jupiter", kind: "gas", earths: 317.83, km: 69911, days: 4332.589, e: 0.0487, color: "#d9a878", glyph: "jupiter", source: ["Jupiter, NASA", "https://science.nasa.gov/jupiter/jupiter-facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Heavier than all other planets together. Its pull shapes the asteroid belt and changes the paths of comets, 67P among them."
   },
   io: {

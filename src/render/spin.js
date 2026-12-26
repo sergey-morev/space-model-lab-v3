@@ -15,15 +15,28 @@ const paceOf = (body, before) => {
   return turn ? 1 / secondsPerTurn(turn) : 0;
 };
 
+// By the clock of a map bodies turn as long as they really do, and stand still while it is paused. A fast clock would make
+// them flicker, so none turns more often than once in LEAST seconds.
+const LEAST = 2;
+const byClock = (body, passed, seconds) => {
+  const turns = 24 * Math.max(0, passed) / body.turn; // after a restart the clock is back at 0
+  return Math.sign(turns) * Math.min(Math.abs(turns), seconds / LEAST);
+};
+
 // Each frame adds a little to what was there. A body whose size or age changes turns on from where it is, only faster or slower.
-// Returns the angle of a body in radians.
+// days: the clock of the map, or nothing where turns are compressed as above. Returns the angle of a body in radians.
 export function createSpin() {
-  let seen = new Map();
-  return (bodies, time) => {
+  let [seen, clock] = [new Map(), null];
+  return (bodies, time, days = null) => {
+    if ((days === null) !== (clock === null)) seen = new Map(); // into the world of a planet or out of it: Jupiter opens with its Red Spot in front
+    const passed = days === null ? null : days - (clock ?? days);
+    clock = days;
     const next = new Map(bodies.map((body) => {
       const before = seen.get(body.id);
       const pace = paceOf(body, before); // turns in one second
-      const share = before ? before.share + Math.max(0, time - before.time) * pace : time * pace;
+      const seconds = before ? Math.max(0, time - before.time) : 0;
+      const real = passed !== null && body.turn;
+      const share = !before ? (real ? 0 : time * pace) : before.share + (real ? byClock(body, passed, seconds) : seconds * pace);
       return [body.id, { share: share % 1, time, pace, mass: body.mass }];
     }));
     seen = next;

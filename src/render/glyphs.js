@@ -1,6 +1,8 @@
 // Small drawings of space objects. Presentation only: sizes and shapes are symbolic.
 // Each drawing gets a radius in canvas pixels, a color, stage progress 0..1 and a clock in seconds.
 
+import { BELTS, heightOf, LEAN as JUPITER_LEAN, SPOT, TALL, WIDE } from "./jupiter-look.js";
+
 const TAU = Math.PI * 2;
 
 function disc(c, x, y, r, fill, alpha = 1) {
@@ -137,6 +139,27 @@ const DRAW = {
     disc(c, x, y, r, color);
     bands(c, x, y, r, 0.22);
     shade(c, x, y, r);
+  },
+  // Wider than tall, with its great belts and the Great Red Spot at their real places. It does not turn here.
+  jupiter(c, { x, y, r, color }) {
+    c.translate(x, y);
+    c.rotate(-JUPITER_LEAN);
+    c.scale(WIDE, TALL);
+    c.save();
+    disc(c, 0, 0, r, color);
+    c.clip();
+    for (const [from, to, dark] of BELTS) {
+      c.globalAlpha = 0.35 * Math.abs(dark);
+      c.fillStyle = dark > 0 ? "#5a2f18" : "#fff6e6";
+      c.fillRect(-r, heightOf(from) * r, 2 * r, (heightOf(to) - heightOf(from)) * r);
+    }
+    c.restore();
+    c.globalAlpha = 0.9;
+    c.beginPath();
+    c.ellipse(0.25 * r, heightOf(SPOT.at) * r, SPOT.wide / 2 / WIDE * r, SPOT.high / 2 / TALL * r, 0, 0, TAU);
+    c.fillStyle = "#c05a3c";
+    c.fill();
+    shade(c, 0, 0, r);
   },
   // Rings: the far half behind the planet, the near half in front.
   ringed(c, { x, y, r, color }) {

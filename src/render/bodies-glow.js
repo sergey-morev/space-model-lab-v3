@@ -6,11 +6,13 @@ import { worldToScreen } from "./camera.js";
 import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
 import { COMPACT, COMPACT_REACH, compactShader } from "./compact-glow.js";
 import { createSpin } from "./spin.js";
+import { JUPITER_SHADER } from "./jupiter-look.js";
 import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
-const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8 };
-const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2]; // of the drawing, in radii
+const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9 };
+const RARELY = new Set([KINDS.asteroid, KINDS.brown]); // drawn by a program of their own
+const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2, 1.35]; // of the drawing, in radii
 const HEIGHT = 0.8; // how far the light stands above the map, so that a planet is not half black
 const TAIL = 175; // pixels of the page for a fully active comet
 
@@ -72,6 +74,7 @@ ${PATTERNS}
 vec2 spun(vec2 p) { return mat2(spin.x, spin.y, -spin.y, spin.x) * p; }`;
 
 const SURFACE = `${HEAD}
+${JUPITER_SHADER}
 // Rings: how dense they are at a distance from the middle.
 float ringAt(float r) {
   float band = smoothstep(1.24, 1.36, r) * (1.0 - smoothstep(2.2, 2.3, r));
@@ -129,11 +132,13 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   if (d > 1.0) n = vec3(p / d, 0.0);
   vec3 skin = n;
   bool ringed = kind == 5;
-  skin.xy = turned(skin.xy, ringed ? -LEAN : 0.3);
+  skin.xy = turned(skin.xy, ringed ? -LEAN : kind == 9 ? 0.0 : 0.3); // Jupiter leans already, see main
   skin.xz = spun(skin.xz);
   vec3 tone = own.rgb;
   float gloss = 0.0;
-  if (kind == 4 || ringed) {
+  if (kind == 9) {
+    tone = jupiter(skin, edge, fine);
+  } else if (kind == 4 || ringed) {
     float wind = 0.10 * (rough(vec3(3.0 * skin.x, 9.0 * skin.y, 3.0 * skin.z + 0.05 * time) + own.w) - 0.5);
     float lat = skin.y + fine * wind;
     float belt = noise(vec3(6.5 * lat, own.w, 2.0)) * 0.65 + noise(vec3(17.0 * lat, own.w, 5.0)) * 0.35;
@@ -199,11 +204,12 @@ vec4 nucleus(vec2 p, float edge, float fine) {
 }
 
 void main() {
-  float d = length(at);
+  int kind = int(body.w);
+  vec2 p = kind == 9 ? turned(at, JUPITER_LEAN) / PRESSED : at; // Jupiter is wider than it is tall
+  float d = length(p);
   float edge = 0.8 / body.z;
   float fine = detail * smoothstep(3.5, 11.0, body.z / ratio); // a small disc has no room for a pattern
-  int kind = int(body.w);
-  color = kind < 2 ? star(at, d, edge, fine, kind == 1) : kind == 6 ? nucleus(at, edge, fine) : planet(at, d, edge, fine, kind);
+  color = kind < 2 ? star(p, d, edge, fine, kind == 1) : kind == 6 ? nucleus(p, edge, fine) : planet(p, d, edge, fine, kind);
 }`;
 
 // Asteroids and brown dwarfs have a program of their own. A program is built when it is first used, and without a graphics
@@ -388,8 +394,8 @@ export function drawShells(context, bodies, camera, { ratio, time, scaleOf = () 
 }
 
 // scaleOf: pixels for one of the drawing where it is not as large as its body, for tails and thrown-off gas (second argument true).
-// lit: whether stars light the other bodies. simple: for a slow device, with fewer pixels, fewer grains and without patterns.
-export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, simple = false }) {
+// days: the clock of the map, where bodies turn by it. lit: whether stars light the other bodies. simple: for a slow device, with fewer pixels, fewer grains and without patterns.
+export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, days = null, simple = false }) {
   const clouds = bodies.filter(isCloud);
   const compact = bodies.filter(isCompact);
   const mine = bodies.filter((body) => glyphOf(body) in KINDS);
@@ -399,7 +405,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
   const { faces, rare, gas, compact: remnants, tails, empty, list } = tools;
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const area = [size.width, size.height];
-  const angleOf = spin([...mine, ...compact], time);
+  const angleOf = spin([...mine, ...compact], time, days);
   const lamps = lit ? lampsOf(bodies) : [];
 
   const rows = mine.map((body) => {
@@ -432,8 +438,8 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     ...shells.map((body) => shellRow(body, at(body), scaleOf(body, true), numberOf(body.id) / 10)),
     ...clouds.map((body) => rowOf(body, at(body), radiusOf(body), scaleOf(body), rgb(body.color), numberOf(body.id) / 10))
   ], values);
-  drawRows(gl, faces, list, rows.filter((row) => row[3] < KINDS.asteroid), values);
-  drawRows(gl, rare, list, rows.filter((row) => row[3] >= KINDS.asteroid), values);
+  drawRows(gl, faces, list, rows.filter((row) => !RARELY.has(row[3])), values);
+  drawRows(gl, rare, list, rows.filter((row) => RARELY.has(row[3])), values);
   drawRows(gl, remnants, list, compact.map((body) => {
     const { x, y } = at(body);
     return [x, y, radiusOf(body), COMPACT[glyphOf(body)], ...rgb(body.color), numberOf(body.id) / 10, 0, 0, 1, angleOf(body)];
