@@ -5,7 +5,7 @@ import { placeMoons } from "../render/moons-view.js";
 import { relativeRadius, trueRadius, yardstickOf } from "../render/proportions.js";
 import { addBody } from "../simulation/edit.js";
 import { SLOWEST, stepsPerTick } from "../simulation/clock.js";
-import { DAYS_PER_SECOND, LEVELS, MOONS, angleOf, distanceKm, hasMoons, moonDays, moonsOf } from "../simulation/moons.js";
+import { FASTEST_TURN, LEVELS, MOONS, angleOf, distanceKm, hasMoons, laterMoons, moonDays, moonsOf } from "../simulation/moons.js";
 import { EXCEPTIONS, prepare, rocksFor, rulesOf } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
 
@@ -33,11 +33,19 @@ const line = (clock) => angleOf(io, clock) - 3 * angleOf(europa, clock) + 2 * an
 check("Io, Europa and Ganymede keep their rhythm", [0, 5, 10].every((clock) => Math.cos(line(clock)) < -0.95));
 check("Triton moves against the planets", moonsOf(body("neptune"), bodies, "large")[0].days < 0);
 
-const withMoon = addBody(bodies, object("moon"), { x: 3, y: 3 });
-check("a moon added as a real body is not drawn twice", !moonsOf(withMoon.find((item) => item.object.named === "earth"), withMoon, "large").length);
-check("moons keep the clock of the map when it is slow, and their own when it is fast", moonDays(3, 0.4) === 3 * 0.4 && moonDays(3, 400) === 3 * DAYS_PER_SECOND);
-const ioTurn = (speed) => 1.769 / moonDays(1, 400, stepsPerTick(speed)); // seconds
-check("moons slow down with the slider: Io needs less than 4 seconds at 10 and more than 45 at 1", ioTurn(10) < 4 && ioTurn(1) > 45 && ioTurn(SLOWEST) > 4 * ioTurn(1), `${[10, 1, SLOWEST].map((speed) => ioTurn(speed).toFixed(1)).join(", ")} s`);
+const moonsWith = (place) => {
+  const all = addBody(bodies, object("moon"), place);
+  return moonsOf(all.find((item) => item.object.named === "earth"), all, "large").length;
+};
+const { x: earthX, y: earthY } = body("earth").position;
+check("a moon that circles its planet as a real body is not drawn twice", moonsWith({ x: earthX + 0.0005, y: earthY }) === 0);
+check("the Moon put somewhere else on the map does not take away the Moon of the Earth", moonsWith({ x: 3, y: 3 }) === 1 && moonsWith({ x: earthX + 0.05, y: earthY }) === 1);
+check("moons keep the clock of the map when it is slow, and their own when it is fast", planets.every((planet) => moonDays(planet, 3, 1e-3) === 3e-3 && moonDays(planet, 3, 400) < 1200));
+const turn = (planet, speed) => Math.min(...MOONS[planet].large.map(([, days]) => Math.abs(days))) / moonDays(planet, 1, 400, stepsPerTick(speed)); // seconds
+check("moons can be seen to move at every planet: the fastest needs 3.5 seconds at 10, 50 at 1, and longer below", planets.every((planet) => Math.abs(turn(planet, 10) - FASTEST_TURN) < 1e-9 && Math.abs(turn(planet, 1) - 49.5) < 1 && turn(planet, SLOWEST) > 4 * turn(planet, 1)),
+  `${[10, 1, SLOWEST].map((speed) => turn("earth", speed).toFixed(1)).join(", ")} s for the Moon`);
+const later = laterMoons(laterMoons(null, 2, 400), 1, 400);
+check("every planet has a clock of its own, and it goes on", planets.every((planet) => Math.abs(later[planet] - moonDays(planet, 3, 400)) < 1e-12) && later.earth > 10 * later.jupiter);
 
 const planet = { x: 0, y: 0, r: 8, reach: 1 };
 const options = { clock: 0, ratio: 1 };

@@ -23,7 +23,7 @@ export function placeMoons(moons, planet, { room, clock, ratio, zoom = Infinity,
   };
 }
 
-export function drawMoons(context, { bodies, moonClock = 0 }, level, { screenOf, radiusOf, reachOf, ratio, zoom, growth, selected }) {
+export function drawMoons(context, { bodies, moonClocks }, level, { screenOf, radiusOf, reachOf, ratio, zoom, growth, selected }) {
   const heaviest = bodies.reduce((most, body) => (!most || body.mass > most.mass ? body : most), null);
   if (!heaviest) return;
   const middle = screenOf(heaviest);
@@ -33,7 +33,7 @@ export function drawMoons(context, { bodies, moonClock = 0 }, level, { screenOf,
     if (!moons.length) continue;
     const { x, y } = screenOf(body);
     const room = body === heaviest ? Infinity : 0.7 * Math.hypot(x - middle.x, y - middle.y);
-    const { step, dots } = placeMoons(moons, { x, y, r: radiusOf(body), reach: reachOf(body.glyph) }, { room, clock: moonClock, ratio, zoom, growth });
+    const { step, dots } = placeMoons(moons, { x, y, r: radiusOf(body), reach: reachOf(body.glyph) }, { room, clock: moonClocks?.[body.object.named] ?? 0, ratio, zoom, growth });
     const withNames = step >= NAMES_FROM * ratio || (body.id === selected && step > 4 * ratio);
     context.lineWidth = 0.7 * ratio;
     context.font = `${10 * ratio}px system-ui, sans-serif`;

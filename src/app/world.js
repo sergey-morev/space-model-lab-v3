@@ -117,7 +117,7 @@ export function createWorld(state, { onBegin }) {
     state.simulation.discs = discsFor(state.simulation, before);
     state.simulation.turning = null;
     state.simulation.measure = null;
-    state.simulation.moonClock = before.moonClock ?? 0;
+    state.simulation.moonClocks = before.moonClocks ?? null;
     setPace();
     if (!bodies.some((body) => body.id === state.ui.selectedBodyId)) {
       select(null);

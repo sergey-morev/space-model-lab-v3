@@ -23,7 +23,7 @@ import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
-import { isEater } from "../simulation/tides.js";
+import { isEater, leftOf } from "../simulation/tides.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 
 export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio = null, trails = new Map(), picture = false } = {}) {
@@ -41,8 +41,12 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   let glowing = null; // the holes drawn with beauty, by id, with the radius of their shadow in pixels
   let behind = false; // whether a nebula of the graphics card stands behind a star, which would hide the brightest part
   let painted = false; // whether the graphics card draws what can glow in this frame
+  let tides = null; // of the frame being drawn
   let relative = null; // { yardstick, zoom } while sizes are drawn in proportion
-  function bodyScreenRadius(body) {
+  // A body whose gas flows to a black hole gets smaller.
+  const bodyScreenRadius = (body) => fullScreenRadius(body) * (tides?.shed.size ? Math.cbrt(leftOf(tides, body.id)) : 1);
+
+  function fullScreenRadius(body) {
     if (relative) {
       const radius = relativeRadius(body, relative.yardstick, relative.zoom);
       // In proportion to a star a black hole or a neutron star would be a dot, and its disc could not be seen.
@@ -227,6 +231,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
     crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded?.count ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
+    tides = state.simulation.tides;
     relative = state.ui.sizes && state.simulation.sizable ? { yardstick: state.simulation.yardstick, zoom: camera.zoom / ratio } : null;
     if (state.simulation.lens) {
       drawSky(context, state.simulation, camera);

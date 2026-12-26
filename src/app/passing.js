@@ -3,7 +3,7 @@ import { APP_CONFIG } from "../config.js";
 import { solverOf } from "../physics/solvers/index.js";
 import { aheadOf } from "../simulation/ahead.js";
 import { FASTEST, SLOWEST, createTickClock, stepsPerTick } from "../simulation/clock.js";
-import { moonDays } from "../simulation/moons.js";
+import { laterMoons } from "../simulation/moons.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 import { warmPlanets } from "../simulation/starlight.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -73,7 +73,7 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
       const perTick = stepsPerTick(clampSpeed(state.ui.speed));
       if (state.simulation.moony && state.simulation.daysPerUnit) {
         const { ticksPerSecond } = APP_CONFIG.simulation;
-        state.simulation.moonClock += moonDays(ticks / ticksPerSecond, ticksPerSecond * perTick * APP_CONFIG.physics.timeStep * state.simulation.pace * state.simulation.daysPerUnit, perTick);
+        state.simulation.moonClocks = laterMoons(state.simulation.moonClocks, ticks / ticksPerSecond, ticksPerSecond * perTick * APP_CONFIG.physics.timeStep * state.simulation.pace * state.simulation.daysPerUnit, perTick);
       }
       const before = cameraTarget();
       const { simulation } = state;

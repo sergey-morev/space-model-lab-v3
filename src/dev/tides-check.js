@@ -41,6 +41,39 @@ check("the hole gains half of what it tore apart", Math.abs(simulation.bodies.fi
 check("energy holds between the events", drift <= APP_CONFIG.tolerances.relativeEnergyDrift, drift.toExponential(2));
 check("the gas stays finite and limited, and heats the disc", finite && most <= 900 && hottest > 0.1, `${most} pieces, heat ${hottest.toFixed(2)}`);
 
+// Order of events: gas leaves the near side of a body, runs ahead of it to the hole and gets narrower; only then the body is torn.
+const flowing = start("feeding");
+const [behind, wide, narrow] = [[], [], []];
+let [untouched, safe, before] = [true, true, 0];
+while (has(flowing, "star") && flowing.simulation.time < 12) {
+  stepSimulation(flowing);
+  const { bodies, tides: { debris, shed } } = flowing.simulation;
+  safe &&= !shed.has("safe");
+  const [hole, star] = ["hole", "star"].map((id) => bodies.find((body) => body.id === id));
+  if (!star || !shed.get("star")) continue;
+  before += 1;
+  untouched &&= star.mass === first.find((body) => body.id === "star").mass;
+  const [dx, dy] = ["x", "y"].map((axis) => star.position[axis] - hole.position[axis]);
+  const distance = Math.hypot(dx, dy);
+  for (const piece of debris.filter(({ falling, color }) => falling && color === star.color)) {
+    const [x, y] = [piece.x - hole.position.x, piece.y - hole.position.y];
+    const along = (x * dx + y * dy) / distance;
+    behind.push(along - distance);
+    // Thickness: how far a piece is from the middle of the flow at its distance; the flow bends, so only the scatter counts.
+    (along > 0.85 * distance ? wide : along < 0.5 * distance ? narrow : []).push([flowing.simulation.stepCount, (x * dy - y * dx) / distance]);
+  }
+}
+const scatter = (list) => {
+  const steps = Object.values(Object.groupBy(list, ([step]) => step)).filter((group) => group.length > 4).map((group) => {
+    const middle = group.reduce((sum, [, value]) => sum + value, 0) / group.length;
+    return Math.sqrt(group.reduce((sum, [, value]) => sum + (value - middle) ** 2, 0) / group.length);
+  });
+  return steps.reduce((sum, value) => sum + value, 0) / steps.length;
+};
+check("gas flows to the hole before a body is torn apart, and none of it starts behind the body", before > 50 && behind.length > 0 && Math.max(...behind) < 0, `${before} steps`);
+check("the flow gets narrower on its way", scatter(narrow) < 0.8 * scatter(wide), `${scatter(wide).toFixed(4)} at the body, ${scatter(narrow).toFixed(4)} near the hole`);
+check("a flowing body keeps its mass until it is torn, and a planet on a safe orbit loses no gas", untouched && safe);
+
 const disc = start("neutron-disc");
 const masses = disc.simulation.bodies.map((body) => body.mass).join();
 for (let i = 0; i < 12000; i += 1) stepSimulation(disc);
@@ -53,9 +86,9 @@ for (let i = 0; i < 3000 && !heavy.simulation.tides.events; i += 1) stepSimulati
 check("a neutron star that eats too much becomes a black hole", heavy.simulation.tides.last?.collapsed && heavy.simulation.bodies[0].object.kind === "black-hole", heavy.simulation.bodies[0].mass.toFixed(2));
 
 // Gas is spread out in the picture only near a hole that is drawn too wide.
-const drawn = (x, most = 5) => stretch({ x, y: 0, vx: 1, vy: 1 }, most, 0.16);
-const places = Array.from({ length: 400 }, (_, i) => 0.005 * (i + 1));
-check("the picture leaves gas alone where nothing needs to be spread", drawn(0.3, 1).x === 0.3);
+const drawn = (x, most = 5) => stretch({ x, y: 0, vx: 1, vy: 1 }, most, 0.05);
+const places = Array.from({ length: 400 }, (_, i) => 0.005 * (i + 0.7));
+check("the picture leaves gas alone where nothing needs to be spread", drawn(0.3, 1).x === 0.3 && drawn(0.4).x === 0.4);
 check("spread gas keeps its order", places.every((x, i) => !i || drawn(x).x > drawn(places[i - 1]).x));
 check("gas right at the hole is spread by the full amount, and far away hardly", Math.abs(drawn(1e-5).x / 1e-5 - 5) < 0.01 && drawn(20).x / 20 < 1.05, (drawn(20).x / 20).toFixed(3));
 check("the drawn speed is the pace of the drawn place", places.every((x) => Math.abs((drawn(x + 1e-6).x - drawn(x - 1e-6).x) / 2e-6 - drawn(x).vx) < 1e-4));

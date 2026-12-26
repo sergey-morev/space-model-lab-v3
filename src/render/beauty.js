@@ -13,7 +13,7 @@ const TILT = 1.4; // radians; 0 would be the view from above, as on the rest of 
 const GRAINS = 26000;
 const LARGER = 1.7; // the hole and what is close to it, compared with the map: otherwise a few pixels on the whole map
 const PER_PIECE = 26; // grains for one piece of torn-off gas
-const FIELDS = 11; // numbers for one piece
+const FIELDS = 12; // numbers for one piece
 
 const COMMON = `#version 300 es
 precision highp float;
@@ -86,7 +86,7 @@ void main() {
 const GAS = `${COMMON}
 layout(location = 0) in vec4 piece; // place and speed seen from the hole, in pixels and pixels per unit of time
 layout(location = 1) in vec4 look;  // its own color, and its heat; below 0 for gas that gets away
-layout(location = 2) in vec3 self;  // its number, which never changes, how far it has settled into a round orbit, and 1 to 0 while it goes out
+layout(location = 2) in vec4 self;  // its number, which never changes, how far it has settled into a round orbit, 1 to 0 while it goes out, and how many times farther out it is drawn
 uniform float frame;                // unit of time that passes in one frame
 uniform float pull;                 // mass of the hole, in pixels cubed per unit of time squared
 uniform float trail;                // unit of time
@@ -95,12 +95,13 @@ void main() {
   uint id = uint(self.x) * ${PER_PIECE}u + uint(gl_VertexID);
   float back = trail * chance(id * 3u + 1u);
   float far = max(length(piece.xy), 1.0);
-  vec2 path = piece.xy - piece.zw * back - 0.5 * pull * piece.xy / (far * far * far) * back * back;
+  float near_ = pull * self.w * self.w * self.w; // the pull where the piece is drawn
+  vec2 path = piece.xy - piece.zw * back - 0.5 * near_ * piece.xy / (far * far * far) * back * back;
   // Gas in a round orbit may jump so far from one frame to the next that the eye sees jerks instead of a turn.
   // There its grains keep their computed distance but circle at the pace of the drawn disc.
-  float jump = sqrt(pull / (far * far * far)) * frame;
+  float jump = sqrt(near_ / (far * far * far)) * frame;
   if (unit > 0.0 && chance(id * 3u + 11u) < self.y * smoothstep(0.07, 0.2, jump)) {
-    float turn = 6.2831853 * chance(id * 3u + 12u) + sign(piece.x * piece.w - piece.y * piece.z) * 7.0 * time * pow(max(far * ${LARGER} / unit, ${INNER.toFixed(1)}), -1.5);
+    float turn = 6.2831853 * chance(id * 3u + 12u) + sign(piece.x * piece.w - piece.y * piece.z) * 7.0 * time * pow(max(far / unit, ${INNER.toFixed(1)}), -1.5);
     path = far * vec2(cos(turn), sin(turn));
   }
   float speed = max(length(piece.zw), 1e-3);
@@ -111,11 +112,11 @@ void main() {
   float heat = max(look.w, 0.75 * near);
   float gain = 1.0;
   if (unit > 0.0) {
-    vec2 flat_ = path * ${LARGER} / unit;
+    vec2 flat_ = path / unit;
     float r = length(flat_);
-    flat_ *= mix(1.0, 1.0 / ${LARGER}, smoothstep(${OUTER.toFixed(1)}, ${(2.5 * OUTER).toFixed(1)}, r));
-    float tilt = ${TILT} * (1.0 - smoothstep(${INNER.toFixed(1)} + 1.5, ${(1.6 * OUTER).toFixed(1)}, r));
-    // Far out the gas lies on the map as computed; near the hole it goes over into the tilted disc.
+    // Far out the gas lies on the map as computed; near the hole it goes over into the tilted disc. Gas that still falls
+    // does so only at the edge of the shadow, or the flow from a star would break off halfway.
+    float tilt = ${TILT} * (1.0 - smoothstep(mix(1.5, ${INNER.toFixed(1)} + 1.5, self.y), mix(3.2, ${(1.6 * OUTER).toFixed(1)}, self.y), r));
     vec2 at = mix(flat_, seen(flat_, tilt), smoothstep(0.0, 0.3, tilt));
     gain = mix(1.0, shift(max(r, 2.0), at.x, tilt), smoothstep(0.0, 0.3, tilt));
     path = unit * at;
@@ -143,7 +144,7 @@ void main() {
 // The programs of this file and the list of pieces, made once for a drawing surface.
 register("holes", (gl) => {
   const made = { disc: build(gl, DISC, SOFT), gas: build(gl, GAS, SOFT), empty: gl.createVertexArray() };
-  return { ...made, pieces: listOf(gl, [4, 4, 3]) };
+  return { ...made, pieces: listOf(gl, [4, 4, 4]) };
 });
 
 const SPREAD = 0.4; // the least brightness of stretched gas, which lies over the drawn disc and would burn out to white
@@ -159,15 +160,18 @@ export function unitOf(body, radius, { inner, zoom, large }) {
   return large ? Math.max(plain, inner * zoom / INNER) : LARGER * Math.max(plain, inner * zoom / INNER);
 }
 
-// On wide maps the hole and its disc are drawn far larger than the place where bodies are torn apart, so the gas would
-// stay hidden behind the hole. Close to it distances are stretched until the gas reaches the drawn disc; far away they stay as computed.
-// Returns the stretched place and speed, seen from the hole, and how many times farther out the place is (across). most: how many times distances grow right at the hole.
-export function stretch({ x, y, vx, vy }, most, reach) {
-  if (most <= 1) return { x, y, vx, vy, across: 1 };
+// On wide maps the hole and its disc are drawn far larger than the place where gas disappears, so the gas would stay hidden
+// behind the hole. Near the hole distances are stretched until gas on its last turn runs along the edge of the drawn disc.
+// Outside, the gas is where it was computed, or it would show up behind the star that it comes from.
+// Returns the stretched place and speed, seen from the hole, and how many times farther out the place is (across).
+// most: how many times distances grow at the hole. inner: where gas disappears.
+const CALM = 1.5; // from so many times the edge of the drawn disc on, nothing is stretched
+export function stretch({ x, y, vx, vy }, most, inner) {
+  const [edge, calm] = [most * inner, CALM * most * inner];
   const r = Math.hypot(x, y) || 1e-9;
-  const fall = Math.exp(-r / reach);
-  const across = 1 + (most - 1) * reach * (1 - fall) / r;
-  const along = 1 + (most - 1) * fall;
+  if (most <= 1 || r >= calm) return { x, y, vx, vy, across: 1 };
+  const along = r < inner ? most : (calm - edge) / (calm - inner);
+  const across = r < inner ? most : (edge + (r - inner) * along) / r;
   const inward = (x * vx + y * vy) / r ** 2 * (along - across);
   return { x: x * across, y: y * across, vx: vx * across + x * inward, vy: vy * across + y * inward, across };
 }
@@ -187,7 +191,6 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
   const { gl, share, size, show, tools: { disc, gas, empty, pieces } } = surfaceFor(context.canvas, "holes", { cover: 1, simple });
   gl.blendFunc(gl.ONE, gl.ONE);
   const units = new Map(holes.map(({ body, unit }) => [body.id, unit]));
-  const still = new Set(holes.filter(({ large }) => large).map(({ body }) => body.id)); // wide enough, so nothing is stretched
   const common = (body) => {
     const { x, y } = worldToScreen(body.position, camera, size);
     return { size: [size.width, size.height], hole: [x, y], unit: units.get(body.id) ?? 0, ratio, share };
@@ -216,21 +219,21 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     const unit = units.get(id) ?? host.unit;
     // Gas that has lost its hole goes out around the place where the hole was.
     hosts.set(id, { id, position: host.position, velocity: { x: 0, y: 0 }, mass: 0, unit });
-    const { inner, radius } = tides.config;
-    const most = still.has(host.id) ? 1 : Math.max(1, (unit ? INNER * unit / LARGER : host.glyph ? 1.5 * radiusOf(host) : 0) / (inner * camera.zoom));
+    const { inner } = tides.config;
+    const most = Math.max(1, (unit ? INNER * unit : host.glyph ? 1.5 * radiusOf(host) : 0) / (inner * camera.zoom));
     const data = new Float32Array(FIELDS * list.length);
     list.forEach((piece, i) => {
       const { x, y, vx, vy, across } = stretch({
         x: piece.x + ahead * piece.vx - host.position.x, y: piece.y + ahead * piece.vy - host.position.y,
         vx: piece.vx - host.velocity.x, vy: piece.vy - host.velocity.y
-      }, most, radius);
+      }, most, inner);
       // Grows while the piece moves round the hole and not to or from it.
       const round = Math.abs(x * vx + y * vy) < 0.35 * Math.hypot(x, y) * Math.hypot(vx, vy);
       const settled = Math.max(0, Math.min(1, (settledBefore.get(piece.number) ?? 0) + (round ? 0.025 : -0.05)));
       settledNow.set(piece.number, settled);
       data.set([x * camera.zoom, y * camera.zoom, vx * camera.zoom, vy * camera.zoom,
         ...rgb(piece.color), piece.bound ? piece.heat : -1, piece.number, settled,
-        (piece.fade ?? 1) * Math.max(SPREAD, 1 / across)], FIELDS * i);
+        (piece.fade ?? 1) * Math.max(SPREAD, 1 / across), across], FIELDS * i);
     });
     gl.bindVertexArray(pieces.array);
     gl.bindBuffer(gl.ARRAY_BUFFER, pieces.buffer);
@@ -239,7 +242,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
       const base = { ...common(host), unit: unit ?? 0 };
       // On a small disc the same grains lie closer together, and most of all around a neutron star.
       const crowd = base.unit ? Math.min(1, (base.unit / (16 * ratio)) ** 1.2) : 0.3;
-      gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * (most * camera.zoom) ** 3, trail: 0.025, time, frame: frameTime });
+      gas.use({ ...base, grain, strength: strength * crowd, pull: host.mass * camera.zoom ** 3, trail: 0.025, time, frame: frameTime });
       gl.drawArraysInstanced(gl.POINTS, 0, count, list.length);
     }
   }

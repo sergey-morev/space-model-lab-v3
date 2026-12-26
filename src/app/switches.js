@@ -34,7 +34,7 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, loa
     },
     onMoons(level) {
       state.ui.moons = level;
-      if (level !== "off") state.ui.hint = `Zoom in on a planet${level === "all" ? ": small dots are moons of invented places" : ""}. Moons are drawn too close to it and on a slower clock of their own, and gravity of other bodies does not move them.`;
+      if (level !== "off") state.ui.hint = `Zoom in on a planet${level === "all" ? ": small dots are moons of invented places" : ""}. Moons are drawn too close to it and on a slower clock of each planet, and gravity of other bodies does not move them.`;
     },
     onMany(value) {
       const { simulation } = state;
