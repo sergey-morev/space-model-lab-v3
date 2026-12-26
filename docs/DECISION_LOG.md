@@ -3471,3 +3471,26 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances. Beauty changes no number.
 
 ---
+
+## D-v3-113: Repairs after the eighth revision of the code
+
+Status: accepted by the owner
+Date: 2026-12-26
+
+Context: The code merged from PR #66 to #77 was read again, and 27 errors were put into copies of it on purpose. The page itself was right; 17 errors were caught and 10 were not. One step of the Solar System took about half as long again as at the last revision.
+
+Decision:
+* breakup.js works out once per body and step how close it may come, instead of once for every pair, and tides.js skips its search where there is no black hole or neutron star. Solar System, measured side by side: 28.6 millionths of a second at the last revision, about 41 before this repair, 33.9 now; the crowd of stars 56.6, 67 and 51.7.
+* draw-check.js is the twenty-eighth check: a planet seen from close by is as wide as it is, the circle of tearing lies where the rule works, a body that loses gas shrinks, the line to a name does not cross the body. New lines in worlds-check.js, breakup-check.js and tides-check.js close the other gaps. Eight of the ten errors are caught now. The other two change nothing a visitor could see: a shower of meteors that is remembered after a visit, since no map has both, and a clock that is not set back, since it runs on during a visit.
+* The line from a body to its name starts at the edge of the body. Before, it crossed Jupiter seen from close by.
+* The Earth weighs 1/332,946 of the Sun, in one place for objects and moons (NASA JPL). Before, the catalogue had it rounded, 0.016% too light.
+* The kilometers of an astronomical unit stand once, in config.js, instead of in five files.
+* How to play and README tell of the visit to Jupiter and of moons that are torn apart.
+
+Boundaries:
+* Added and drawn planets given in Earths are heavier by 0.016%. Links copied before keep the mass written in them.
+* The numbers of time are from one machine.
+
+Not changed: physics core, integrator, time step, tolerances, and the distances at which bodies are torn apart.
+
+---

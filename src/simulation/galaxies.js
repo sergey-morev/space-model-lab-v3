@@ -1,3 +1,4 @@
+import { AU_KM } from "../config.js";
 import { PALETTE } from "../objects/catalog.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { UNIT_AU } from "./discs.js";
@@ -23,7 +24,7 @@ function approach([a], [b], { q, e = 0.9, from, angle = 2.4 }) {
 
 // One galaxy falls onto another from above, out of the map, and goes through its middle.
 // "from" is the height at the start, km the speed in km/s, lean how far the path leans over, in degrees.
-export const KM_PER_SECOND = daysPerUnit(UNIT_AU) * 86400 / (UNIT_AU * 1.495978707e8); // in units of the map
+export const KM_PER_SECOND = daysPerUnit(UNIT_AU) * 86400 / (UNIT_AU * AU_KM); // in units of the map
 function dive([target], [companion], { from, km, lean }) {
   const angle = lean * Math.PI / 180;
   const speed = km * KM_PER_SECOND;

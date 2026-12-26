@@ -97,6 +97,9 @@ jobs:
       - name: The face of Jupiter
         if: ${{ !cancelled() }}
         run: node src/dev/look-check.js
+      - name: What the map draws around torn bodies
+        if: ${{ !cancelled() }}
+        run: node src/dev/draw-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

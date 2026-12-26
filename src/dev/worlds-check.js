@@ -69,6 +69,7 @@ const HABITS = {
   "edited, at speed 23, map moved": (page) => { page.world.edit(addBody(page.state.simulation.bodies, createObject("star", { mass: 0.3 }), { x: 6, y: 5 })); page.state.ui.speed = 23; page.view.zoomBy(3, { x: 100, y: 50 }); },
   "with a twin": (page) => { const { bodies, twin } = page.world.start(); page.world.begin(bodies, !twin); },
   "a planet followed, precise gravity, measured": (page) => { page.state.simulation.solver = "precise"; page.state.ui.solver = "precise"; page.world.select("Earth"); page.state.ui.following = true; page.state.ui.measuring = true; page.world.restartDrift(); },
+  "Jupiter followed": (page) => { page.world.select(page.jupiter().id); page.state.ui.following = true; },
   "a star growing old": (page) => { const { id } = page.state.simulation.bodies[0]; page.world.changeObject(id, setSlider(page.world.objectOf(id), "life", 0.1)); page.lives.start([id]); }
 };
 // What a visitor may do inside.
@@ -124,6 +125,30 @@ const inside = () => { const page = openPage("solar-system"); page.world.select(
   const home = page.state.simulation;
   page.worlds.back();
   check("a second press changes nothing", [!same && "entered twice", page.state.simulation !== home && "came back twice", home.presetId !== "solar-system" && home.presetId]);
+}
+{
+  // The page went to a screen with twice as many pixels while the visitor was inside.
+  const page = openPage("solar-system");
+  page.view.zoomBy(3);
+  const { zoom } = page.state.camera;
+  page.world.select("Jupiter");
+  page.worlds.enter();
+  window.devicePixelRatio = 2;
+  page.view.resize();
+  page.worlds.back();
+  check("a finer screen shows the same part of the map after a visit", [Math.abs(page.state.camera.zoom / zoom - 2) > 1e-12 && `${page.state.camera.zoom / zoom} times instead of 2`]);
+  window.devicePixelRatio = 1;
+}
+{
+  // The speed test opens the link again and brings back what was chosen after it.
+  const page = openPage("solar-system");
+  await page.opening.share();
+  page.opening.loadLink({ solver: "precise", many: 5 });
+  const chosen = [page.state.simulation.solver, page.state.simulation.many].join();
+  page.opening.loadLink();
+  const written = [page.state.simulation.solver, page.state.simulation.many].join();
+  check("a choice made after a link was opened wins over the link", [chosen !== "precise,5" && chosen, written !== "newton,1" && written]);
+  location.hash = "";
 }
 {
   const page = inside();

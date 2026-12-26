@@ -36,6 +36,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Pluto and Neptune | Three turns of Neptune to two of Pluto | [Wikipedia, Pluto](https://en.wikipedia.org/wiki/Pluto) | Text read on the live page |
 | Core of Vesta | Iron core about 140 miles wide | [NASA, Dawn: Vesta](https://science.nasa.gov/mission/dawn/science/vesta/) | Text read on the live page |
 | Collisions of planets | Cratering, merging, disruption, hit-and-run, by mass ratio, angle and speed | [Leinhardt and Stewart, Collisions between gravity-dominated bodies: 1](https://arxiv.org/abs/1106.6084), 2012 | Abstract read. The sandbox knows merging only |
+| Mass of the Earth in Suns | The Sun weighs 332,946 times as much as the Earth: 1.32712440041e20 divided by 3.98600435507e14 m3/s2 | [NASA JPL, Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Both numbers read on the live page, 26 December 2026; the ratio is computed from them |
 
 ## Comets
 
