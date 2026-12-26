@@ -7,13 +7,14 @@ import { build, listOf, register, rgb, surfaceFor } from "./surface.js";
 import { COMPACT, COMPACT_REACH, compactShader } from "./compact-glow.js";
 import { createSpin } from "./spin.js";
 import { JUPITER_SHADER } from "./jupiter-look.js";
+import { EARTH_SHADER, groundTexture } from "./earth-look.js";
 import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
-const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9 };
+const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9, earth: 10 };
 const RARELY = new Set([KINDS.asteroid, KINDS.brown]); // drawn by a program of their own
-const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2, 1.35]; // of the drawing, in radii
-const HEIGHT = 0.8; // how far the light stands above the map, so that a planet is not half black
+const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2, 1.35, 1.35]; // of the drawing, in radii
+const HEIGHT = 0.8; // how far the light stands above the map, so that a planet is not half black. In the plane of the map only where the Sun is told apart, see drawBodies
 const TAIL = 175; // pixels of the page for a fully active comet
 
 const NOISE = `
@@ -75,6 +76,7 @@ vec2 spun(vec2 p) { return mat2(spin.x, spin.y, -spin.y, spin.x) * p; }`;
 
 const SURFACE = `${HEAD}
 ${JUPITER_SHADER}
+${EARTH_SHADER}
 // Rings: how dense they are at a distance from the middle.
 float ringAt(float r) {
   float band = smoothstep(1.24, 1.36, r) * (1.0 - smoothstep(2.2, 2.3, r));
@@ -132,12 +134,17 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   if (d > 1.0) n = vec3(p / d, 0.0);
   vec3 skin = n;
   bool ringed = kind == 5;
+  bool above = sun.z == 0.0; // day and night as they are: we look along the axis of the orbit, and bodies turn in the plane of the map
   skin.xy = turned(skin.xy, ringed ? -LEAN : kind == 9 ? 0.0 : 0.3); // Jupiter leans already, see main
-  skin.xz = spun(skin.xz);
+  if (above) skin.xy = turned(n.xy, -sun.w);
+  else skin.xz = spun(skin.xz);
   vec3 tone = own.rgb;
   float gloss = 0.0;
   if (kind == 9) {
     tone = jupiter(skin, edge, fine);
+  } else if (kind == 10) {
+    tone = earth(n, sun.w, above, fine, body.z, gloss);
+    gloss *= 0.22;
   } else if (kind == 4 || ringed) {
     float wind = 0.10 * (rough(vec3(3.0 * skin.x, 9.0 * skin.y, 3.0 * skin.z + 0.05 * time) + own.w) - 0.5);
     float lat = skin.y + fine * wind;
@@ -158,7 +165,7 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
     }
   }
   float facing = dot(n, sunward);
-  float day = smoothstep(-0.22, 1.05, facing);
+  float day = above ? smoothstep(-0.05, 0.12, facing) * (0.62 + 0.38 * facing) : smoothstep(-0.22, 1.05, facing);
   if (ringed) {
     // The shadow of the rings on the planet.
     vec3 q = vec3(turned(n.xy, -LEAN), n.z);
@@ -168,11 +175,11 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
     if (t > 0.0) day *= 1.0 - 0.75 * ringAt(length(q + t * to));
   }
   vec3 half_ = normalize(sunward + vec3(0.0, 0.0, 1.0));
-  vec3 face = tone * (0.24 + 0.92 * day) + gloss * pow(max(0.0, dot(n, half_)), 24.0) * day;
+  vec3 face = tone * ((above ? 0.09 : 0.24) + (above ? 1.1 : 0.92) * day) + gloss * pow(max(0.0, dot(n, half_)), 24.0) * day;
   // A thin shine of air at the edge that faces the light.
   float rim = pow(1.0 - n.z, 2.5);
-  vec3 air = mix(own.rgb, vec3(0.62, 0.80, 1.0), kind == 3 || kind == 2 ? 0.55 : 0.15);
-  face += air * rim * (0.10 + 0.62 * day);
+  vec3 air = mix(own.rgb, vec3(0.62, 0.80, 1.0), kind == 3 || kind == 2 || kind == 10 ? 0.55 : 0.15);
+  face += air * rim * ((above ? 0.03 : 0.10) + 0.62 * day);
   face = 1.12 * face / (1.0 + 0.25 * face * face); // soft, so that nothing burns out
   vec4 result = vec4(min(face, 1.0), 1.0) * inside;
   float veil = exp(-9.0 * max(0.0, d - 1.0)) * smoothstep(-0.2, 0.9, facing) * 0.42 * (1.0 - smoothstep(0.2, 0.33, d - 1.0));
@@ -354,7 +361,7 @@ void main() {
 
 register("bodies", (gl) => {
   const made = { faces: build(gl, quad(REACH), SURFACE), rare: build(gl, quad(REACH), RARE), gas: build(gl, quad([1, 1, 1, 1]), cloudsShader(PATTERNS)),
-    compact: build(gl, quad(COMPACT_REACH), compactShader(PATTERNS)), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray() };
+    compact: build(gl, quad(COMPACT_REACH), compactShader(PATTERNS)), tails: build(gl, TAILS, GRAIN), empty: gl.createVertexArray(), ground: groundTexture(gl) };
   return { ...made, list: listOf(gl, [4, 4, 4]) };
 });
 
@@ -393,16 +400,17 @@ export function drawShells(context, bodies, camera, { ratio, time, scaleOf = () 
   show(context);
 }
 
+// sun: the place of a Sun far outside the map, which then lights exactly the half of a body that faces it.
 // scaleOf: pixels for one of the drawing where it is not as large as its body, for tails and thrown-off gas (second argument true).
 // days: the clock of the map, where bodies turn by it. lit: whether stars light the other bodies. simple: for a slow device, with fewer pixels, fewer grains and without patterns.
-export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, days = null, simple = false }) {
+export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, days = null, sun = null, simple = false }) {
   const clouds = bodies.filter(isCloud);
   const compact = bodies.filter(isCompact);
   const mine = bodies.filter((body) => glyphOf(body) in KINDS);
   const shells = bodies.filter((body) => body.shell && !underHole(body));
   if (!mine.length && !compact.length && !clouds.length && !shells.length) return;
   const { gl, share, size, show, tools } = surfaceFor(context.canvas, "bodies", { cover: 0, simple });
-  const { faces, rare, gas, compact: remnants, tails, empty, list } = tools;
+  const { faces, rare, gas, compact: remnants, tails, empty, ground, list } = tools;
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const area = [size.width, size.height];
   const angleOf = spin([...mine, ...compact], time, days);
@@ -417,7 +425,8 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     const radius = radiusOf(body) * swell(body, time);
     // Without a star on the map the light comes from the upper left, as in the plain drawing.
     const light = found ? [-found.away.x, -found.away.y, HEIGHT] : [-0.6, -0.6, 0.7];
-    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...light, angleOf(body)];
+    const facing = sun && !shines && !found ? [sun.x - body.position.x, sun.y - body.position.y, 0] : light;
+    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), numberOf(body.id) / 10, ...facing, angleOf(body)];
     if (glyph !== "comet" || !(body.progress > 0)) return row;
     const { away, lean } = found ?? { away: { x: 0.83, y: -0.56 }, lean: 0.8 };
     const base = {
@@ -438,6 +447,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     ...shells.map((body) => shellRow(body, at(body), scaleOf(body, true), numberOf(body.id) / 10)),
     ...clouds.map((body) => rowOf(body, at(body), radiusOf(body), scaleOf(body), rgb(body.color), numberOf(body.id) / 10))
   ], values);
+  gl.bindTexture(gl.TEXTURE_2D, ground);
   drawRows(gl, faces, list, rows.filter((row) => !RARELY.has(row[3])), values);
   drawRows(gl, rare, list, rows.filter((row) => RARELY.has(row[3])), values);
   drawRows(gl, remnants, list, compact.map((body) => {

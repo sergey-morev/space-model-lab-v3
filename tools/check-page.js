@@ -372,6 +372,7 @@ async function checkControls(browser, screen, name, folder) {
     await set("measure-body", "Earth");
     await press("world-enter", "picture");
     if (!(await map()).endsWith("scene-earth-moon")) failed.push(`no visit to the Earth: ${await map()}`);
+    if (!/^(New|First|Full|Third|Waxing|Waning) \w+, \d+% lit$/.test(await text("phase-text"))) failed.push(`no phase of the Moon: ${await text("phase-text")}`);
     if (!/tide.* m from low to high water/.test(await text("tide-panel"))) failed.push(`no tide on the Earth: ${await text("tide-panel")}`);
     // The button that brings the Moon next to the place where it is torn apart, and back.
     await press("world-close", "picture");

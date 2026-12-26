@@ -1,6 +1,7 @@
 // Small drawings of space objects. Presentation only: sizes and shapes are symbolic.
 // Each drawing gets a radius in canvas pixels, a color, stage progress 0..1 and a clock in seconds.
 
+import { drawGround } from "./earth-look.js";
 import { BELTS, heightOf, LEAN as JUPITER_LEAN, SPOT, TALL, WIDE } from "./jupiter-look.js";
 
 const TAU = Math.PI * 2;
@@ -51,7 +52,16 @@ export function drawJets(context, { x, y, length, light, time }) {
   context.restore();
 }
 
-function shade(c, x, y, r) {
+// night: the direction of the Sun on a map that tells day from night, radians. The other half is dark then.
+function shade(c, x, y, r, night) {
+  if (night !== undefined) {
+    c.globalAlpha = 0.8;
+    c.beginPath();
+    c.arc(x, y, r * 1.01, night + Math.PI / 2, night + 1.5 * Math.PI);
+    c.fillStyle = "#000000";
+    c.fill();
+    return;
+  }
   const gradient = c.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.2, x, y, r * 1.05);
   gradient.addColorStop(0, "#ffffff38");
   gradient.addColorStop(0.45, "#00000000");
@@ -126,22 +136,30 @@ const DRAW = {
     disc(c, x + 0.35 * r, y - 0.25 * r, 0.14 * r, "#000000", 0.28);
     shade(c, x, y, r * 0.95);
   },
-  rocky(c, { x, y, r, color }) {
+  rocky(c, { x, y, r, color, night }) {
     disc(c, x, y, r, color);
-    shade(c, x, y, r);
+    shade(c, x, y, r, night);
   },
-  ice(c, { x, y, r, color }) {
+  // view: how it is seen, see earth-look.js. Without it from the side, and it does not turn.
+  earth(c, { x, y, r, color, night, view }) {
     disc(c, x, y, r, color);
-    shade(c, x, y, r);
+    disc(c, x, y, r, "#123a78", 0.6);
+    c.globalAlpha = 1;
+    drawGround(c, x, y, r, view);
+    shade(c, x, y, r, night);
+  },
+  ice(c, { x, y, r, color, night }) {
+    disc(c, x, y, r, color);
+    shade(c, x, y, r, night);
     ellipse(c, x, y, r * 1.7, r * 0.45, -1.1, color, Math.max(1, r * 0.09), 0.6);
   },
-  gas(c, { x, y, r, color }) {
+  gas(c, { x, y, r, color, night }) {
     disc(c, x, y, r, color);
     bands(c, x, y, r, 0.22);
-    shade(c, x, y, r);
+    shade(c, x, y, r, night);
   },
   // Wider than tall, with its great belts and the Great Red Spot at their real places. It does not turn here.
-  jupiter(c, { x, y, r, color }) {
+  jupiter(c, { x, y, r, color, night }) {
     c.translate(x, y);
     c.rotate(-JUPITER_LEAN);
     c.scale(WIDE, TALL);
@@ -159,7 +177,7 @@ const DRAW = {
     c.ellipse(0.25 * r, heightOf(SPOT.at) * r, SPOT.wide / 2 / WIDE * r, SPOT.high / 2 / TALL * r, 0, 0, TAU);
     c.fillStyle = "#c05a3c";
     c.fill();
-    shade(c, 0, 0, r);
+    shade(c, 0, 0, r, night);
   },
   // Rings: the far half behind the planet, the near half in front.
   ringed(c, { x, y, r, color }) {

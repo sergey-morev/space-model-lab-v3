@@ -15,6 +15,7 @@ import { drawBarycenterMarker, drawFarSun, drawLabels, drawOffscreenMarkers, wit
 import { drawNebula } from "./nebula.js";
 import { drawNebulaGlow } from "./nebula-glow.js";
 import { createSky } from "./sky.js";
+import { createSpin } from "./spin.js";
 import { glowsNow } from "./surface.js";
 import { drawZone } from "./zone.js";
 import { timePerTick } from "../simulation/clock.js";
@@ -36,6 +37,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   const drawSky = createSky();
   const clear = createBackdrop();
   const record = recordTrails(trails);
+  const spin = createSpin(); // for the plain drawing
+  let [sunPlace, turnedBy] = [null, null]; // of the frame being drawn: a Sun far outside the map, and how far bodies have turned under it
   function pixelRatio() {
     if (fixedRatio) return fixedRatio;
     const cssWidth = canvas.clientWidth || canvas.width || 1;
@@ -179,8 +182,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     context.restore();
     if (glowing?.has(body.id) || (painted && glows(body))) return;
+    const night = sunPlace && Math.atan2(sunPlace.y - body.position.y, sunPlace.x - body.position.x);
     drawGlyph(context, camera.cores && body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
-      x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera)
+      x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera),
+      ...(sunPlace && { night, view: { above: true, turned: turnedBy(body) } })
     });
   }
 
@@ -310,8 +315,12 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     const tide = tideOn(state.simulation);
     if (tide && !tide.dry) drawSea(context, tide, projectBody(tide.earth, renderCamera), bodyScreenRadius(tide.earth), ratio); // under the Earth
+    const { sun, sunLate } = state.simulation;
+    sunPlace = sun ? sunAt(sun, sunLate + time) : null;
+    const days = state.simulation.turns ? (sunLate + time) * state.simulation.daysPerUnit : null; // around a planet the clock runs slowly enough to see real turns
+    turnedBy = sun && !painted ? spin(state.simulation.bodies, glyphTime(), days) : null;
     if (painted) drawBodies(context, state.simulation.bodies, renderCamera, {
-      days: state.simulation.turns ? time * state.simulation.daysPerUnit : null, // around a planet the clock runs slowly enough to see real turns
+      days, sun: sunPlace,
       ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });
     if (!painted) {
       for (const body of state.simulation.bodies.filter(({ shell }) => shell)) drawShell(context, body.shell, { ...projectBody(body, renderCamera), ratio });
@@ -339,9 +348,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => !glowing?.has(body.id) };
     drawLabels(context, state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), marks);
     if (picture) return;
-    const { sun, sunLate } = state.simulation;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);
-    if (sun) drawFarSun(context, marks.screenOf({ position: sunAt(sun, sunLate + time) }), ratio);
+    if (sun) drawFarSun(context, marks.screenOf({ position: sunPlace }), ratio);
     if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, ratio);
   }
 
