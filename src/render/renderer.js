@@ -6,6 +6,7 @@ import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, drawShells, glows } from "./bodies-glow.js";
 import { drawShowcase } from "./showcase.js";
 import { drawMoons } from "./moons-view.js";
+import { drawSea } from "./sea.js";
 import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
 import { drawCluster, drawDanger, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
@@ -20,6 +21,7 @@ import { timePerTick } from "../simulation/clock.js";
 import { recordTrails } from "./trails.js";
 import { shown } from "../simulation/ahead.js";
 import { sunAt } from "../simulation/far-sun.js";
+import { tideOn } from "../simulation/ocean-tides.js";
 import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
@@ -306,6 +308,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
         screenOf: (body) => projectBody(body, camera), radiusOf: bodyScreenRadius, reachOf, ratio, zoom: camera.zoom / ratio, growth: growth(camera.zoom / ratio), selected: state.ui.selectedBodyId
       });
     }
+    const tide = tideOn(state.simulation);
+    if (tide && !tide.dry) drawSea(context, tide, projectBody(tide.earth, renderCamera), bodyScreenRadius(tide.earth), ratio); // under the Earth
     if (painted) drawBodies(context, state.simulation.bodies, renderCamera, {
       days: state.simulation.turns ? time * state.simulation.daysPerUnit : null, // around a planet the clock runs slowly enough to see real turns
       ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });

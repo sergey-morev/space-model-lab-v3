@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-114)
+Revision: 2026-12-26 (D-v3-115)
 
 ---
 
@@ -258,6 +258,7 @@ Simulation
 * src/dev/breakup-check.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/dev/look-check.js - the drawn Jupiter against published numbers, and turns by the clock of the map, authorized by D-v3-112.
 * src/dev/draw-check.js - width of planets, circle of tearing, shrinking bodies and lines to names as the map draws them, authorized by D-v3-113.
+* src/dev/tide-check.js - height of the tide, two bulges, spring and neap tides on the days NASA gives, authorized by D-v3-115.
 * src/dev/earth-check.js - the Moon under the pull of the Sun against positions from NASA, authorized by D-v3-114.
 * src/dev/jupiter-check.js - the moons of Jupiter against positions from NASA, authorized by D-v3-110.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
@@ -291,6 +292,7 @@ Simulation
 * src/simulation/through.js - galaxies that pass through each other from above authorized by D-v3-072.
 * src/simulation/breakup.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/simulation/flattening.js - the extra pull of a planet wider at its middle, authorized by D-v3-110.
+* src/simulation/ocean-tides.js - height of the tide on a calm Earth covered by water, authorized by D-v3-115.
 * src/simulation/far-sun.js - the pull of a Sun outside the map on the Earth and the Moon, authorized by D-v3-114.
 * src/simulation/earth-start.js - places and speeds of the Moon and the Sun on 1 January 2000, authorized by D-v3-114.
 * src/simulation/lay-flat.js - real places and speeds laid into the flat map, authorized by D-v3-114.
@@ -332,6 +334,7 @@ Application, taken out of main.js by D-v3-063
 * src/render/rocks-glow.js - asteroids and meteor streams drawn by the graphics card, authorized by D-v3-084.
 * src/render/jupiter-look.js - shape, bands and Red Spot of Jupiter for both ways of drawing, authorized by D-v3-112.
 * src/render/spin.js - how far each body has turned on the screen, authorized by D-v3-086.
+* src/render/sea.js - the sea around the Earth, drawn far too high, authorized by D-v3-115.
 * src/render/surface.js - the one drawing surface of the graphics card, authorized by D-v3-082.
 * src/app/smoothness.js - draws simpler, then plainly, on a slow device, authorized by D-v3-077 and D-v3-082.
 * src/app/world.js - the current experiment and its start.
@@ -369,6 +372,7 @@ UI
 * src/ui/pointer.js - canvas gestures authorized by D-v3-037.
 * src/ui/wave-panel.js - wave record at the bottom of the map.
 * src/ui/world-bar.js - buttons and days of a visit to a planet, authorized by D-v3-109.
+* src/ui/tide-panel.js - the tide in meters on the map and in the Inspector, authorized by D-v3-115.
 * src/ui/sound.js - merger tone authorized by D-v3-045.
 * src/ui/picture.js - tall picture for phone stories authorized by D-v3-044.
 * src/ui/object-panel.js - object sliders and facts authorized by D-v3-038.

@@ -22,6 +22,7 @@ import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
 import { countText, initSpeedPanel } from "./ui/speed-panel.js";
 import { initSpeedTable } from "./ui/speed-table.js";
+import { initTidePanel } from "./ui/tide-panel.js";
 import { initTurnPanel } from "./ui/turn-panel.js";
 import { initWavePanel } from "./ui/wave-panel.js";
 import { initWorldBar } from "./ui/world-bar.js";
@@ -32,6 +33,7 @@ import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
 import { createOpening } from "./app/opening.js";
 import { readVersion, versionText } from "./app/page-version.js";
+import { tideOn } from "./simulation/ocean-tides.js";
 import { clampSpeed, createPassing } from "./app/passing.js";
 import { createPlanetWorlds } from "./app/planet-worlds.js";
 import { createSmoothness } from "./app/smoothness.js";
@@ -231,6 +233,7 @@ const updateSpeedTable = initSpeedTable(document, {
 const sound = createSound();
 const updateSolverGuide = initSolverGuide(document, SOLVERS);
 const updateTurnPanel = initTurnPanel(document);
+const updateTidePanel = initTidePanel(document);
 const updateWavePanel = initWavePanel(document, sound);
 const updateLensPanel = initLensPanel(document);
 
@@ -307,6 +310,7 @@ function frame(nowMs) {
   updateNebulaPanel(state.simulation);
   updateLensPanel(state.simulation);
   updateTurnPanel(state.simulation);
+  updateTidePanel(tideOn((preview?.state ?? state).simulation), !document.getElementById("turn-panel").hidden);
   measuring.follow();
   updateMeasurePanel();
   updateSolverGuide(state.simulation);

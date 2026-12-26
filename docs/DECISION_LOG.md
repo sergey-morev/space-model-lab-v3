@@ -3522,3 +3522,28 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+## D-v3-115: Tides of the sea on the Earth
+
+Status: accepted by the owner
+Date: 2026-12-26
+
+Context: Third step of the zoom, on top of D-v3-114. A visitor should see what the Moon and the Sun do to the sea, and by how much.
+
+Decision:
+* ocean-tides.js computes how high the sea would stand on a calm Earth covered by water: tidal potential divided by gravity (Balbus 2014). The potential is taken whole (Furno and Kuehn 2007), because the usual first term is too rough once the Moon is brought close. All bodies on the map count, and the Sun outside it.
+* The page tells the height from low to high water in meters, the share of each body, and at new, full and half Moon the name of the tide. Within 22.5 degrees of a line or a right angle counts as spring or neap tide; that limit is chosen.
+* The numbers follow a body while it is held, before it is let go.
+* The sea is drawn far too high, and strong tides flatter than weak ones: a quarter of the drawn radius at 1 meter, never more than half. The page says so.
+* An Earth colder than 273 K or hotter than 373 K has no sea. If the sea would rise by more than 1% of the radius of the Earth, the page says that the rule ends.
+* tide-check.js is the thirtieth check: heights by hand from NASA's fact sheets, water neither made nor lost, and spring and neap tides within an hour (17 minutes at most today) of the days computed from NASA's positions, over two years.
+
+Boundaries:
+* Real tides differ from coast to coast. Shores, depth, friction, the yielding ground and the turning of the Earth are left out, and high water stands right under the Moon, which it does not in nature.
+* The tide does nothing to the motion: the Moon does not move away by 3.8 cm a year here.
+* The map is flat: the tilts of the axis of the Earth and of the orbit of the Moon are left out.
+* On other maps the Earth has no tide: the Moon there is only drawn and has no mass of its own.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---

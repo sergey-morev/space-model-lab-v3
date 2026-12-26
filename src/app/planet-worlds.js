@@ -2,7 +2,7 @@
 // nothing touches it and it costs no work, so it goes on exactly where it was left. Nothing done inside acts on it.
 // A world is a scene of its own. Another planet needs one more line here.
 const WORLDS = Object.freeze({
-  earth: { scene: "earth-moon", enter: "Visit the Earth and the Moon", hint: "The world of the Earth and the Moon. The large map waits meanwhile. The yellow arrow points to the Sun, which pulls on both." },
+  earth: { scene: "earth-moon", enter: "Visit the Earth and the Moon", hint: "Drag the Moon closer: the sea rises, drawn far too high here. The large map waits; the yellow arrow points to the Sun." },
   jupiter: { scene: "jupiter-moons", enter: "Visit Jupiter and its moons", hint: "Jupiter's own world. The large map waits, and nothing here acts on it. Select a moon, then drag it inside the dashed circle: it is torn apart." }
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.

@@ -372,6 +372,7 @@ async function checkControls(browser, screen, name, folder) {
     await set("measure-body", "Earth");
     await press("world-enter", "picture");
     if (!(await map()).endsWith("scene-earth-moon")) failed.push(`no visit to the Earth: ${await map()}`);
+    if (!/tide.* m from low to high water/.test(await text("tide-panel"))) failed.push(`no tide on the Earth: ${await text("tide-panel")}`);
     await press("world-back", "picture");
 
     await open("inner-planets");
