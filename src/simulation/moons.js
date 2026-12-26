@@ -2,10 +2,10 @@
 // Published: periods, radii and how many are known (docs/SOURCES.md). Distances follow from the periods.
 // Invented: where each moon starts, and the paths of the small ones without a name here.
 // Real gravity for them would need steps of minutes; the scene Moons of Jupiter has it.
+import { AU_KM } from "../config.js";
+import { EARTHS_IN_SUN } from "../objects/catalog.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 
-const EARTHS_IN_SUN = 332946;
-const AU_KM = 1.495978707e8;
 // Every planet has a clock of its own for its moons, chosen for the eye: at speed 10 its fastest large moon needs so many
 // seconds for a turn. The clock grows and shrinks with the root of the speed, so at speed 1 a turn takes 50 seconds.
 // With one clock for all, set for Io, our Moon would seem to stand still: it needs 15 times longer than Io.

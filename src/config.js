@@ -1,3 +1,5 @@
+export const AU_KM = 1.495978707e8; // kilometers in one astronomical unit, by definition
+
 export const APP_CONFIG = Object.freeze({
   name: "Space Model Lab v3",
   scaffoldStatus: "PHYSICS_KERNEL_ACTIVE",

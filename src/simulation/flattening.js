@@ -2,8 +2,9 @@
 // the term J2 of its gravity. Every orbit on such a map lies above the equator, because the map is flat.
 // On top of the chosen way to compute gravity, half a push before each step and half after it. The bodies pull back.
 // Published: J2 and the width of the planet (docs/SOURCES.md). Another planet needs one more line here.
+import { AU_KM } from "../config.js";
+
 const FLATTENED = Object.freeze({ jupiter: { j2: 0.014736, km: 71492 } });
-const AU_KM = 1.495978707e8;
 
 // For the rules of a map: how strong and how wide each such planet is, in units of the map.
 export const flatOn = (au) => Object.fromEntries(Object.entries(FLATTENED).map(([named, { j2, km }]) => [named, { j2, wide: km / AU_KM / au }]));

@@ -18,7 +18,8 @@ import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYe
 // For planets, temperature is what starlight alone would give; their own heat comes on top.
 // Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
 
-const EARTH_MASS = 3.003e-6;
+export const EARTHS_IN_SUN = 332946; // published: docs/SOURCES.md
+const EARTH_MASS = 1 / EARTHS_IN_SUN;
 const JUPITER_MASS = 9.546e-4;
 const SUN_KM = 695700;
 const EARTH_RADIUS = 6371 / SUN_KM;

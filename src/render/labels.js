@@ -65,9 +65,11 @@ export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiu
     context.strokeStyle = body.color ?? "#c7d3e1";
     context.lineWidth = ratio;
     context.beginPath();
-    context.moveTo(screen.x, screen.y);
+    const far = Math.hypot(anchor.x - screen.x, anchor.y - screen.y);
+    const edge = radiusOf(body) / far; // the line starts at the edge, or it would cross a planet seen from close by
+    context.moveTo(screen.x + edge * (anchor.x - screen.x), screen.y + edge * (anchor.y - screen.y));
     context.lineTo(anchor.x, anchor.y);
-    if (plain(body)) context.stroke(); // no line across a drawn disc
+    if (edge < 1 && plain(body)) context.stroke(); // no line across a drawn disc
     context.globalAlpha = selected ? 1 : 0.85;
     context.lineWidth = 3 * ratio;
     context.strokeStyle = "#090909";

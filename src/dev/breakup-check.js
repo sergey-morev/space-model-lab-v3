@@ -104,6 +104,13 @@ const dragged = (id, name, center, times) => open(id, (bodies) => {
   check("also when something swallowed the planet", eaten.tides.stones.length > 0 && run(alone, 1000).tides.stones.length === 0);
 }
 
+// All moons torn apart one after the other: the oldest stones make room.
+{
+  const state = open("trappist-1", (bodies) => { const star = named(bodies, "TRAPPIST-1"); const { au } = rulesOf(getScene("trappist-1")); return bodies.reduce((list, body, i) => (body === star ? list : moveBody(list, body.id, { x: star.position.x + 0.9 * limitOf(star, body, au) * Math.cos(i), y: star.position.y + 0.9 * limitOf(star, body, au) * Math.sin(i) })), bodies); });
+  const { tides } = run(state, 12);
+  check("many torn bodies leave no more stones than a phone can draw", tides.events > 4 && tides.stones.length <= 1200 && tides.stones.length > 900, `${tides.events} bodies, ${tides.stones.length} stones`);
+}
+
 // Straight down: torn apart first, and then the stones fall into the planet.
 {
   const state = open("jupiter-moons", (bodies) => bodies.map((body) => (body.name === "Io" ? { ...body, position: { x: 0.4, y: 0 }, velocity: { x: -0.02, y: 0 } } : body)));
