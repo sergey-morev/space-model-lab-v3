@@ -273,6 +273,11 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Periods | 1.769, 3.551, 7.155 and 16.69 days | [University of Nevada, Las Vegas, Galilean moons](https://www.physics.unlv.edu/~jeffery/astro/jupiter/moons/galilean_moons_table.html) | Search extract |
 | Radii | 1,821.6, 1,560.8, 2,631 and 2,410 km | [NASA NSSDCA, Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | Table read on the live page: equal to within 1 km |
 | Discovery | Seen by Galileo in 1610 | [NASA, Jupiter Moons](https://science.nasa.gov/jupiter/jupiter-moons/) | Text read on the live page |
+| Start: places and speeds of the four large moons | 1 January 2000, noon (TDB), in the plane of Jupiter's equator, ephemeris JUP365; laid flat here | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 26 December 2026 |
+| Test: places of the moons 1, 10, 100, 365 and 730 days later | The sandbox stays within a third of a degree | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 26 December 2026 |
+| Pull of Jupiter and of the Sun | 126,686,531.9 and 132,712,440,041.94 km3/s2 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service |
+| Flattening of Jupiter | J2 = 0.014736; 71,492 km to the equator, 66,854 km to the poles | [NASA NSSDCA, Jupiter Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | Table read on the live page |
+| The flattening is the strongest disturbance of the four moons | Needed even in a basic model | [Lari, A semi-analytical model of the Galilean satellites' dynamics](https://arxiv.org/abs/1802.07878), 2018 | Passage read in the paper |
 
 ## Playground
 

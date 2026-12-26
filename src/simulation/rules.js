@@ -9,6 +9,7 @@ import { daysPerUnit, lightSpeed } from "./real-systems.js";
 import { createDiscs } from "./discs.js";
 import { dressAll } from "./edit.js";
 import { warmPlanets } from "./starlight.js";
+import { flatOn } from "./flattening.js";
 import { NEAR_TIDES, createTides } from "./tides.js";
 import { createWaves } from "./waves.js";
 
@@ -40,6 +41,8 @@ export const EXCEPTIONS = Object.freeze({
   solvers: (scene) => (scene?.still || scene?.nebula ? "nothing moves" : scene?.galaxies || scene?.clusters ? "galaxies are soft clouds with a force of their own" : null),
   // Einstein's correction, which needs a true scale and slow motion compared with light.
   einstein: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "bodies about to merge are too close for a first correction, and the scene has its own rule for the waves" : null),
+  // The extra pull of a planet that is wider at its middle.
+  flattening: (scene) => (scene?.flat ? null : "bodies are so far from the planets that it would change nothing one could see, or no flattened planet belongs here"),
   // Measuring a body by hand, in AU and days. It needs a true scale and something that goes around something.
   measuring: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "two bodies in their last second, with a line of their own for the distance" : scene?.lens ? "bodies pass in front of a far picture and circle nothing" : !scene?.au ? "an invented scene without a true scale" : null),
   // The stars of the backdrop bend around black holes.
@@ -68,6 +71,7 @@ export function rulesOf(scene) {
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
     crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
     measurable: !EXCEPTIONS.measuring(scene), au: scene?.au ?? null,
+    flat: EXCEPTIONS.flattening(scene) ? null : flatOn(scene.au),
     watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };

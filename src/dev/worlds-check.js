@@ -174,6 +174,16 @@ const inside = () => { const page = openPage("solar-system"); page.world.select(
   check("the way in shows up on coming close, and only while Jupiter is on view", [far && "offered from afar", !close && "not offered close by", moved && "a view chosen by hand is lost after a visit", page.worlds.look().enter && "offered out of sight"]);
 }
 
+{
+  const page = openPage("jupiter-moons");
+  page.state.simulation.twin = page.state.simulation.bodies.map((body) => ({ ...body }));
+  page.state.ui.speed = 10;
+  page.run(120);
+  const { bodies, twin } = page.state.simulation;
+  check("a twin feels the same pull as the first map", bodies.map((body, i) => (body.position.x !== twin[i].position.x || body.position.y !== twin[i].position.y) && body.id));
+  check("the page finds no loss of energy around a flattened planet", [!(page.state.diagnostics.comparison.relativeEnergyDrift < 3e-9) && String(page.state.diagnostics.comparison.relativeEnergyDrift)], page.state.diagnostics.comparison.relativeEnergyDrift.toExponential(1));
+}
+
 let failed = 0;
 for (const { name, bad, detail } of results) {
   if (bad.length) failed += 1;

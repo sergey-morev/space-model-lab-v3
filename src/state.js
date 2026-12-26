@@ -31,6 +31,7 @@ export function createAppState() {
       solver: "newton", // how gravity is computed, see physics/solvers
       solvable: true, // whether this map lets one choose
       lightSpeed: null, // in units of the map; null where Einstein's correction has no meaning
+      flat: null, // planets whose flattening counts here, see flattening.js
       watch: null, // id of the body whose orbit is measured when none is selected
       turning: null, // how far that orbit has turned, see turning.js
       measurable: false, // whether distances and times can be measured in AU and days

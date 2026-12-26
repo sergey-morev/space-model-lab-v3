@@ -3386,3 +3386,31 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+D-v3-110 - Jupiter is flattened, and its moons start where they were
+
+Status: ACCEPTED
+Date: 2026-12-26
+
+Context
+
+In the scene Moons of Jupiter the planet pulled as a ball, and the moons started at invented places on circles. The rhythm of Io, Europa and Ganymede, an angle that stays near 180 degrees, wandered up to 197 within two years. Lari (2018) calls the flattening the strongest disturbance of these moons.
+
+Decision
+
+* The term J2 of Jupiter's gravity is added on this map to any of the three ways to compute gravity: half a push before each step, half after it. The bodies pull back, and the energy on the page counts it. It lives in flattening.js, beside the other forces of single maps.
+* The moons start at their places and speeds of 1 January 2000, noon, from NASA JPL Horizons. Mean orbits, as planned at first, are not meant for positions; the page that lists them says so.
+* Their orbits are tilted by up to half a degree. They are laid flat with distance and speed kept. Leaving out the height instead made Europa run 3.6 degrees ahead within two years.
+* On this map Jupiter has the mass that follows from the same source. The usual one is 0.016 percent lighter, because the mass of the Earth is rounded in the catalogue, and Io would fall about 47 degrees behind within two years.
+* jupiter-check.js is the twenty-fifth check. After two years, 412 turns of Io, all moons are within a third of a degree of the positions from NASA, in all three ways, and the rhythm keeps the same limits, 176 to 184 degrees. Without the flattening Io is off by half a turn.
+
+Boundaries:
+* Drawn flat. Left out: the pull of the Sun, the small moons, the term J4, tides.
+* Only Jupiter on this map. On maps of whole planetary systems the effect is far below what can be seen.
+* If its mass is changed, the shape stays as a share of it.
+* Round orbits and new bodies get the speed for a round planet, so their orbits are very slightly oval.
+* A link copied earlier keeps its places and speeds, and now feels the flattening too.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---
