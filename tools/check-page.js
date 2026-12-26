@@ -410,6 +410,9 @@ async function checkControls(browser, screen, name, folder) {
     await fromMenu("share-link");
     const address = await page.run(() => location.hash);
     const shared = await openPage(browser, screen, address);
+    const choices = (tab) => tab.run(() => [...["gravity-solver", "rocks-level"].map((key) => document.getElementById(key).value), ...["toggle-sizes", "toggle-twin", "toggle-zone"].map((key) => document.getElementById(key).getAttribute("aria-pressed"))].join(" "));
+    const [chosen, carried] = [await choices(page), await choices(shared)];
+    if (chosen !== carried || !chosen.startsWith("precise 0")) failed.push(`a copied link loses choices: ${carried} instead of ${chosen}`);
     const [there, id] = await shared.run(() => [document.getElementById("footer-bodies").textContent, document.querySelector("button[id^=scene-][aria-pressed=true]")?.id]);
     if (!address.startsWith("#start=") || Number(there) !== bodies || id) failed.push(`a copied link does not open the same start: ${address.slice(0, 20)}, ${there} bodies instead of ${bodies}, tab ${id}`);
     // The speed test opens other scenes. After it a shared start and a speed chosen by hand come back.
@@ -609,6 +612,8 @@ async function checkBadLinks(browser) {
     const page = await openPage(browser, COMPUTER, address);
     await page.pump(10);
     const [bodies, problem] = await page.run(() => [Number(document.getElementById("footer-bodies").textContent), !document.getElementById("start-problem").hidden]);
+    const told = await page.run(() => document.getElementById("scene-hint").textContent.startsWith("This link cannot be opened"));
+    if (told !== address.startsWith("#")) failed.push(`${address} ${told ? "is called" : "is not called"} a broken link`);
     if (!bodies || problem || page.errors.length) failed.push([address, ...page.errors].join(" "));
     await page.close();
   }

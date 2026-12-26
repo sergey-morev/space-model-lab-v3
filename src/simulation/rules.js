@@ -73,6 +73,9 @@ export function rulesOf(scene) {
   };
 }
 
+// Whether the same start can run beside itself with one body moved.
+export const twinFits = ({ still, nebula, waves, galaxies, nearTides }) => !(still || nebula || waves || galaxies || nearTides?.donor);
+
 // The speed a scene opens at. Events open faster, or the wait would be too long: at speed 1 two black holes need two hours to merge.
 const EVENT_SPEED = 10;
 export const speedOf = (scene) => (scene?.group === "events" ? EVENT_SPEED : APP_CONFIG.simulation.defaultSpeed);

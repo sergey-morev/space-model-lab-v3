@@ -82,6 +82,9 @@ jobs:
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js
+      - name: Copied links
+        if: ${{ !cancelled() }}
+        run: node src/dev/links-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

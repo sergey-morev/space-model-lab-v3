@@ -1,10 +1,11 @@
 // Opens a scene or a shared link, and moves a nebula through its years.
 import { yardstickOf } from "../render/proportions.js";
-import { decodeBodies, dressAll, encodeBodies } from "../simulation/edit.js";
+import { dressAll } from "../simulation/edit.js";
 import { NEBULAE, ageCenter, storyAt } from "../simulation/nebulae.js";
-import { fits, rulesOf, speedOf } from "../simulation/rules.js";
-import { RETIRED, SCENES, getScene } from "../simulation/scenes.js";
+import { rulesOf, speedOf } from "../simulation/rules.js";
+import { getScene } from "../simulation/scenes.js";
 import { showSources } from "../ui/source-links.js";
+import { readStart, writeStart } from "./shared-start.js";
 
 function showAbout({ about = "", source = null } = {}) {
   document.getElementById("scene-about").hidden = !about;
@@ -14,6 +15,8 @@ function showAbout({ about = "", source = null } = {}) {
 }
 
 export function createOpening(state, { world, view, lives, reducedMotion }) {
+  let origin = null; // the scene the bodies on the map came from, also after edits and links
+
   // Some scenes open with a star life already playing.
   const playSceneLife = (scene) => lives.start(reducedMotion ? null : scene.life);
 
@@ -28,6 +31,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
 
   function loadScene(id) {
     const scene = getScene(id);
+    origin = scene.id;
     Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rulesOf(scene), solver: scene.solver ?? state.ui.solver });
     state.ui.sceneGroup = scene.group;
     showAbout(scene);
@@ -46,6 +50,31 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     view.fit(scene.view);
   }
 
+  // Opens the start in the address. Returns false if there is none, or a broken one.
+  // kept: a way of computing and a number of asteroids chosen after the link was opened.
+  function loadLink(kept = {}) {
+    const start = readStart(location.hash);
+    if (!start) {
+      if (location.hash) state.ui.hint = "This link cannot be opened. The map shows another start.";
+      return false;
+    }
+    const { scene, bodies, twin, sizes, zone, old } = start;
+    const { solver = scene?.solver ?? state.ui.solver, many = state.simulation.many } = { ...start, ...kept };
+    origin = scene?.id ?? null;
+    Object.assign(state.simulation, { presetId: "shared-link", note: scene?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(scene), solver, many });
+    if (scene) state.ui.sceneGroup = scene.group;
+    showAbout();
+    world.select(null);
+    lives.stop();
+    Object.assign(state.ui, { adding: !bodies.length, zone, sizes, speed: speedOf(scene) });
+    state.ui.hint = old ? "Opened from an older link, which does not say how gravity was computed."
+      : bodies.length ? "Opened from a link. Drag any body to a new place." : "Opened from a link: an empty map. Tap it to place a body.";
+    state.simulation.yardstick = yardstickOf(dressAll(scene?.bodies ?? bodies)); // a link looks as the map it was copied from
+    world.begin(bodies, twin);
+    view.fit();
+    return true;
+  }
+
   return {
     loadScene, playSceneLife, setNebulaYears,
 
@@ -56,41 +85,28 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       state.ui.speed = speedOf(getScene(id));
     },
 
-    // Opens the start in the address. Returns false if there is none, or a broken one.
-    loadLink() {
-      const match = /^#([a-z0-9-]+)=(.+)$/.exec(location.hash);
-      let bodies = null;
-      try {
-        bodies = match && decodeBodies(decodeURIComponent(match[2]));
-      } catch {
-        // A malformed escape is treated as an invalid link.
-      }
-      const plain = match && ["start", "twin"].includes(match[1]);
-      const rules = match && [...SCENES, ...RETIRED].find((scene) => scene.id === (match[1] === "waves" ? "merger" : match[1]) && rulesOf(scene).rules);
-      if (!bodies || (!plain && !rules) || !bodies.every((body) => fits(body.object ?? {}, rulesOf(rules)))) {
-        return false;
-      }
-      Object.assign(state.simulation, { presetId: "shared-link", note: rules?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(rules), solver: rules?.solver ?? state.ui.solver });
-      showAbout();
-      world.select(null);
-      lives.stop();
-      state.ui.adding = false;
-      state.ui.zone = Boolean(rules?.zone);
-      state.ui.sizes = Boolean(rules?.sizes);
-      state.ui.speed = speedOf(rules);
-      state.ui.hint = "Opened from a link. Drag any body to a new place.";
-      state.simulation.yardstick = yardstickOf(dressAll(rules?.bodies ?? bodies)); // a link looks as the map it was copied from
-      world.begin(bodies, match[1] === "twin");
-      view.fit();
-      return true;
+    loadLink,
+
+    // The first thing on the map: the start in the address, or this scene if there is none.
+    openFirst(id) {
+      if (loadLink()) return;
+      const { hint } = state.ui;
+      loadScene(id);
+      if (location.hash) state.ui.hint = hint;
     },
 
     // Puts the present start into the address and offers it for copying.
     async share() {
-      const start = world.start();
+      const { many, solver } = state.simulation;
+      const { sizes, zone } = state.ui;
+      const hash = writeStart(origin, { solver, many, sizes, zone }, world.start());
+      if (!hash) {
+        state.ui.hint = "No link was copied: something here is too far away, too fast or too heavy for a link.";
+        return;
+      }
       const url = new URL(location.href);
       url.search = "";
-      url.hash = start.bodies.length ? `${start.twin ? "twin" : state.simulation.rules ?? "start"}=${encodeBodies(start.bodies)}` : "";
+      url.hash = hash;
       history.replaceState(null, "", url);
       try {
         await navigator.clipboard.writeText(url.href);

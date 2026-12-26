@@ -3330,3 +3330,32 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+D-v3-108 - Copied links keep the whole start
+
+Status: ACCEPTED
+Date: 2026-12-26
+
+Context
+
+A copied link lost part of the start. Einstein's correction became plain Newton, the number of asteroids went back to the usual one, a map with the twin lost the scale and the rules of its scene, and an emptied Solar System opened as the first scene of the page. The bodies lost their identity: the scene of Mercury no longer knew whose orbit to watch.
+
+Decision
+
+* A link now names the scene the bodies came from, the way of computing, the twin, the number of asteroids, Sizes, Habitable zone, the bodies and who they are. It starts with a version of its own, v1, which has nothing to do with the version of the lab.
+* Who a body is comes from the scene or the catalogue. A link that names an unknown or a doubled body is refused.
+* Links made up to version 3.0.1 still open, and the page says that they do not tell how gravity was computed.
+* A link that cannot be opened says so. A start that would not open again gives no link.
+* A way of computing that came with a link holds for that map only. The next scene opens with the visitor's own choice.
+* The rule for the twin has one home, in rules.js. links-check.js is the twenty-third check. It tries every scene with every way of computing and every switch.
+* This replaces two boundaries: that a link does not carry the switches (D-v3-061) and the way of computing (D-v3-062).
+
+Boundaries:
+* A link opens the start, not the present moment.
+* Not kept: speed, the part of the map on view, how moons are drawn, and Beauty. Asteroids, gas and small galaxies start anew.
+* The number of asteroids stays as the link set it when another scene is opened. The list on the page shows it.
+* A page still open in an older version cannot read the new links.
+
+Not changed: physics core, integrator, time step, tolerances.
+
+---
