@@ -3434,7 +3434,7 @@ Decision
 * breakup-check.js is the twenty-sixth check.
 
 Boundaries:
-* Io is mostly solid (Park et al. 2025). Computed heaps of rubble held out to a factor of 2.2, for Io about 111,000 km. The page says so.
+* Io is mostly solid (Park et al. 2025). For heaps of rubble the estimates differ: a factor of 2.2 in the computed runs of Leinhardt et al., about 1.5 in Agrusa and Michel (2025), for Io 111,000 and 76,000 km. So the true limit is uncertain by up to 40 percent. The page says so.
 * The limit is meant for circular orbits. A body that only dips below it for a short time may survive in nature; here it does not.
 * A body with a dense core may lose only its mantle; here it breaks up whole.
 * The pieces feel only their planet, as a ball, and do not collide.

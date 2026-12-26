@@ -282,6 +282,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Which bodies count as drops | Typically wider than 100 km: cohesion negligible against their own gravity | [Madeira et al., Exploring the recycling model of Phobos formation: rubble-pile satellites](https://arxiv.org/abs/2302.12556), 2023 | Passage read in the paper |
 | Io inside | Mostly solid mantle, no shallow ocean of magma; 3,643 km wide, 3,528 kg/m3 | [Park et al., Io's tidal response precludes a shallow magma ocean, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC11798835/), 2025 | Main text read; licence CC BY 4.0 |
 | Comet Shoemaker-Levy 9 | Broke up at 1.33 radii of Jupiter in July 1992 | [Movshovitz, Asphaug and Korycansky, Numerical modeling of the disruption of Comet Shoemaker-Levy 9](https://arxiv.org/abs/1207.3386), 2012 | Passage read in the paper |
+| Limit for loose rubble | Factor about 1.5 for a body without cohesion, friction angle 35 degrees | [Agrusa and Michel, The Influence of Central Body Tides on Catastrophic Disruptions of Close-in Planetary Satellites](https://arxiv.org/abs/2510.06044), 2025 | Passage read in the paper; licence CC BY 4.0 |
 
 ## Playground
 
