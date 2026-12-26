@@ -33,6 +33,7 @@ import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
 import { createOpening } from "./app/opening.js";
 import { readVersion, versionText } from "./app/page-version.js";
+import { moonPhase } from "./simulation/moon-phase.js";
 import { tideOn } from "./simulation/ocean-tides.js";
 import { createComeClose } from "./app/come-close.js";
 import { clampSpeed, createPassing } from "./app/passing.js";
@@ -312,7 +313,8 @@ function frame(nowMs) {
   updateNebulaPanel(state.simulation);
   updateLensPanel(state.simulation);
   updateTurnPanel(state.simulation);
-  updateTidePanel(tideOn((preview?.state ?? state).simulation), !document.getElementById("turn-panel").hidden);
+  const { simulation: seen } = preview?.state ?? state;
+  updateTidePanel(tideOn(seen), moonPhase(seen), !document.getElementById("turn-panel").hidden);
   measuring.follow();
   updateMeasurePanel();
   updateSolverGuide(state.simulation);

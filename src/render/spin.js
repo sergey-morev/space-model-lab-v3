@@ -1,5 +1,6 @@
 // How far each body has turned on the screen (D-v3-086). How long a turn really takes comes from objects/turning.js.
 import { describe, inferObject } from "../objects/catalog.js";
+import { turnedAt } from "./earth-look.js";
 
 // Real turns take from half a second to dozens of years. Here ten times longer looks 1.6 times slower, so that one can
 // see at a glance that Jupiter turns faster than Earth. hours: below 0 for a body that turns backwards.
@@ -23,6 +24,17 @@ const byClock = (body, passed, seconds) => {
   return Math.sign(turns) * Math.min(Math.abs(turns), seconds / LEAST);
 };
 
+// The Earth stands where it really was. From another time it turns on until it is there, never more often than once in EARTH_LEAST
+// seconds: at the usual speed of its map it turns a little more than once a second.
+const EARTH_LEAST = 0.75;
+const isEarth = (body) => body.object?.named === "earth";
+function towardsTruth(share, days, passed, seconds) {
+  const most = seconds / EARTH_LEAST;
+  if (Math.abs(passed) > most) return share + most;
+  const missing = (((turnedAt(days) - share) % 1) + 1) % 1;
+  return share + (missing > 1 - 1e-6 ? 0 : Math.min(missing, most));
+}
+
 // Each frame adds a little to what was there. A body whose size or age changes turns on from where it is, only faster or slower.
 // days: the clock of the map, or nothing where turns are compressed as above. Returns the angle of a body in radians.
 export function createSpin() {
@@ -36,7 +48,7 @@ export function createSpin() {
       const pace = paceOf(body, before); // turns in one second
       const seconds = before ? Math.max(0, time - before.time) : 0;
       const real = passed !== null && body.turn;
-      const share = !before ? (real ? 0 : time * pace) : before.share + (real ? byClock(body, passed, seconds) : seconds * pace);
+      const share = real && isEarth(body) ? (before ? towardsTruth(before.share, days, passed, seconds) : turnedAt(days)) : !before ? (real ? 0 : time * pace) : before.share + (real ? byClock(body, passed, seconds) : seconds * pace);
       return [body.id, { share: share % 1, time, pace, mass: body.mass }];
     }));
     seen = next;

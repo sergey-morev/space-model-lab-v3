@@ -3571,3 +3571,30 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances, the rule of tearing.
 
 ---
+
+## D-v3-117: The Earth has its own face, day and night, and the Moon its phases
+
+Status: accepted by the owner
+Date: 2026-12-26
+
+Context: The Earth was drawn as any rocky planet, with invented land. Both it and the Moon were lit from the upper left, although an arrow on their own map points to the Sun.
+
+Decision:
+* earth-look.js holds what is measured, once for the drawing with Beauty and for the plain one: the coasts of Natural Earth (public domain), the tilt of the axis of 23.44 degrees, and the angle by which the Earth has turned (Kaplan 2005, equation 2.10).
+* On the map Earth and Moon we look along the axis of the orbit, as the map does. Its y axis runs down, so we look from the south: everything circles clockwise and Antarctica faces us. Every place stands where it really was, counted from 1 January 2000 at noon.
+* There the Sun lights exactly the half of the Earth, of the Moon and of any added planet that faces it.
+* On all other maps, in the Objects tab and in the panel the Earth is seen from the side with north up, as Jupiter is, and light falls as before.
+* The Earth turns at most once in 0.75 seconds on its map, so that it keeps up at the usual speed. On a faster clock it lags behind and comes back to the right place when the clock slows down. Other bodies keep the limit of 2 seconds.
+* The Moon as seen from the northern half of the Earth is drawn in the Inspector with its name and lit share, and small beside the line about the tide.
+* That line now says medium tide instead of between spring and neap tide, because it has to fit on a phone beside the picture.
+* earth-look-check.js is the thirty-first check. It compares the place where the Sun stands overhead with NASA on five days of two years.
+
+Boundaries:
+* Colors, deserts and clouds are drawn, not computed. Greenland and Antarctica are all white, and sea ice is left out. Lights of cities are left out.
+* It is the Earth of today. Where its water would freeze or boil away it looks like any rocky planet.
+* The map is flat: the Moon would pass the shadow of the Earth every month. The page says that it shows no eclipses.
+* The surface of the Moon is still invented.
+
+Not changed: physics core, integrator, time step, tolerances. Neither the turn nor the light acts on any motion.
+
+---

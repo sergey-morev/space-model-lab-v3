@@ -103,6 +103,9 @@ jobs:
       - name: The face of Jupiter
         if: ${{ !cancelled() }}
         run: node src/dev/look-check.js
+      - name: The face of the Earth and the phases of the Moon
+        if: ${{ !cancelled() }}
+        run: node src/dev/earth-look-check.js
       - name: What the map draws around torn bodies
         if: ${{ !cancelled() }}
         run: node src/dev/draw-check.js

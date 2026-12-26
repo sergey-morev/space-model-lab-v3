@@ -363,7 +363,8 @@ export function describe(object) {
     const limit = OWN_COLOR_UP_TO[object.kind];
     view.color = stopColor([[limit, known.color], [1.6 * limit, view.color]], view.temperature);
   }
-  if (known?.glyph) view.glyph = known.glyph;
+  // The face of the Earth is that of today. Where its water would freeze or boil away it is any rocky planet.
+  if (known?.glyph && (known.glyph !== "earth" || (view.temperature > 273 && view.temperature < 373))) view.glyph = known.glyph;
   const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
   if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
   view = Object.freeze({ ...view, name: known?.name ?? null, fact: known?.fact && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });

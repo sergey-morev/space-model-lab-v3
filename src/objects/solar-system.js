@@ -17,7 +17,7 @@ export const SOLAR_SYSTEM = Object.freeze({
     fact: "Almost a twin of Earth in size, but its thick carbon dioxide keeps the surface at about 465 °C. The temperature here assumes air like Earth's, so it shows much less."
   },
   earth: {
-    name: "Earth", kind: "rocky", earths: 1, km: 6371, days: 365.256, e: 0.0167, source: ["Earth, NASA", "https://science.nasa.gov/earth/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    name: "Earth", kind: "rocky", earths: 1, km: 6371, days: 365.256, e: 0.0167, glyph: "earth", source: ["Earth, NASA", "https://science.nasa.gov/earth/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "The only place where life is known. About 71% of it is covered by oceans, and its air adds about 33 degrees of warmth."
   },
   moon: {
