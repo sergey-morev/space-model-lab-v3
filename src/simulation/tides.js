@@ -217,12 +217,14 @@ function moveGas(tides, bodies, dt, pace) {
 
 export function stepTides(simulation, dt) {
   const { tides } = simulation;
-  for (const body of simulation.bodies) {
+  const eaters = simulation.bodies.filter(isEater);
+  if (!eaters.length) tides.shed.clear();
+  for (const body of eaters.length ? simulation.bodies : []) {
     const near = (item, reach) => Math.hypot(item.position.x - body.position.x, item.position.y - body.position.y) < reach * tides.config.radius;
-    const eater = simulation.bodies.find((item) => isEater(item) && item !== body
+    const eater = eaters.find((item) => item !== body
       && (!isEater(body) || (item.mass >= GIANT && body.mass < CRUMB * item.mass)) && near(item, 1));
     if (!eater && !isEater(body)) {
-      const next = simulation.bodies.find((item) => isEater(item) && near(item, FROM));
+      const next = eaters.find((item) => near(item, FROM));
       if (next) flow(tides, next, body);
       else tides.shed.delete(body.id);
     }

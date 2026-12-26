@@ -75,6 +75,22 @@ check("gas flows to the hole before a body is torn apart, and none of it starts 
 check("the flow gets narrower on its way", scatter(narrow) < 0.8 * scatter(wide), `${scatter(wide).toFixed(4)} at the body, ${scatter(narrow).toFixed(4)} near the hole`);
 check("a flowing body keeps its mass until it is torn, and a planet on a safe orbit loses no gas", untouched && safe);
 
+// A visitor pulls the body away again: next time it starts whole.
+{
+  const saved = start("feeding");
+  const { tides } = saved.simulation;
+  const { id } = saved.simulation.bodies.find((body) => body.id === "star");
+  tides.shed.set(id, 40);
+  const away = (bodies) => bodies.map((body) => (body.id === id ? { ...body, position: { x: 30, y: 30 }, velocity: { x: 0, y: 0 } } : body));
+  saved.simulation.bodies = away(saved.simulation.bodies);
+  stepTides(saved.simulation, 1e-6);
+  const far = tides.shed.size;
+  tides.shed.set(id, 40);
+  saved.simulation.bodies = saved.simulation.bodies.filter((body) => body.id === id);
+  stepTides(saved.simulation, 1e-6);
+  check("a body that got away, or whose hole is gone, is whole again", far === 0 && tides.shed.size === 0);
+}
+
 const disc = start("neutron-disc");
 const masses = disc.simulation.bodies.map((body) => body.mass).join();
 for (let i = 0; i < 12000; i += 1) stepSimulation(disc);

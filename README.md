@@ -33,6 +33,8 @@ The **Beauty** switch lets the graphics card draw glowing stars, planets, discs 
 
 Ordinary bodies that meet become one, with all their mass; in nature they may also break up, or graze each other and part. On wide maps they join well before they would touch, because the time step cannot follow them closer and true sizes would hardly ever meet. Near a black hole or a neutron star they are torn apart, and two such compact bodies merge when they touch. This holds in every scene of planets, stars and black holes where bodies move, at distances chosen for the picture. Galaxies have their own tabs and rules: heavy centers pull, stars follow as weightless points, and overlapping galaxies slow down and merge. In clusters of galaxies most of the pull comes from invisible mass, which is spread out and has a force of its own. Around giants the sandbox plays more slowly, so that the eye can follow, and the page shows by how much. This is not the slowing of time in relativity.
 
+On maps of the Solar System a button leads to Jupiter and its four large moons, a map of its own with true distances; the large map waits meanwhile. There a moon that comes too close to the planet is torn apart, at the distance published for bodies without firmness, and its pieces spread into a ring.
+
 GitHub Pages is the public presentation path. It is served from the root of `main` and does not replace local baseline validation.
 
 ## Run Locally

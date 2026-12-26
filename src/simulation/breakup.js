@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "../config.js";
+import { APP_CONFIG, AU_KM } from "../config.js";
 import { contactOf, become, radiusOnMap } from "./contact.js";
 import { isEater } from "./tides.js";
 
@@ -13,17 +13,21 @@ const WIDE_KM = 100;
 const LIGHT = 0.1; // the formula is meant for a light body next to a heavy one
 // Stars lose their gas in another way.
 export const SOLID = new Set(["rocky", "ice", "gas", "asteroid", "comet"]);
-const AU_KM = 1.495978707e8;
 const STONES = 300; // drawn for one body
 const MOST = 1200;
 const FADING = 0.4; // units of time, at the usual clock, in which stones go out that have lost their planet
 
-// How close to the heavy body the light one can come, in units of the map; 0 if the rule does not apply.
-export function limitOf(heavy, light, au) {
-  if (!au || isEater(heavy) || !SOLID.has(light.object?.kind) || light.mass > LIGHT * heavy.mass) return 0;
+// How close this body could come to one of mass 1; 0 if it cannot be torn apart.
+function reachOf(light, au) {
+  if (!au || !SOLID.has(light.object?.kind)) return 0;
   const radius = radiusOnMap(light, au);
-  return 2 * radius * au * AU_KM < WIDE_KM ? 0 : DROP * radius * Math.cbrt(heavy.mass / light.mass);
+  return 2 * radius * au * AU_KM < WIDE_KM ? 0 : DROP * radius / Math.cbrt(light.mass);
 }
+
+// How close to the heavy body the light one can come, in units of the map; 0 if the rule does not apply.
+// reach: known already where one light body is compared with all others in every step.
+export const limitOf = (heavy, light, au, reach = reachOf(light, au)) =>
+  (!reach || light.mass > LIGHT * heavy.mass || isEater(heavy) ? 0 : reach * Math.cbrt(heavy.mass));
 
 const apart = (a, b) => Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
 
@@ -91,8 +95,9 @@ export function stepBreakup(simulation, dt) {
   if (tides.stones.length) moveStones(tides, bodies, dt, simulation);
   if (!au) return;
   for (const light of bodies) {
-    const heavy = bodies.find((item) => {
-      const limit = item === light ? 0 : limitOf(item, light, au);
+    const reach = reachOf(light, au);
+    const heavy = reach && bodies.find((item) => {
+      const limit = item === light ? 0 : limitOf(item, light, au, reach);
       return limit && apart(item, light) < limit && limit > contactOf(item, light, dt, au);
     });
     if (!heavy) continue;
