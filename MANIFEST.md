@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-107)
+Revision: 2026-12-26 (D-v3-108)
 
 ---
 
@@ -254,6 +254,7 @@ Simulation
 * src/render/nebula.js - drawings of the nebulae authorized by D-v3-047.
 * src/simulation/rocks.js - asteroids and meteor streams as weightless points authorized by D-v3-060.
 * src/render/belt-chart.js - chart of asteroid orbits authorized by D-v3-060.
+* src/dev/links-check.js - copied links, new, older and broken ones, authorized by D-v3-108.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
 * src/physics/solvers/index.js - list of the ways to compute gravity authorized by D-v3-062.
@@ -322,6 +323,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/smoothness.js - draws simpler, then plainly, on a slow device, authorized by D-v3-077 and D-v3-082.
 * src/app/world.js - the current experiment and its start.
 * src/app/opening.js - scenes and shared links.
+* src/app/shared-start.js - what a copied link says, and reading it, authorized by D-v3-108.
 * src/app/passing.js - time, steps and the camera.
 * src/app/view.js
 * src/app/gestures.js

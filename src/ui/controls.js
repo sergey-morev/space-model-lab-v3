@@ -2,6 +2,7 @@ import { speedText, stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
 import { hasMoons } from "../simulation/moons.js";
 import { canRound } from "../simulation/round.js";
+import { twinFits } from "../simulation/rules.js";
 
 export function initControls(options) {
   const {
@@ -160,7 +161,7 @@ export function initControls(options) {
     element("toggle-beauty").setAttribute("aria-pressed", String(Boolean(state.ui.beauty)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
     const fixed = Boolean(simulation.still || simulation.nebula);
-    element("toggle-twin").disabled = Boolean(simulation.waves || simulation.galaxies || simulation.nearTides?.donor || fixed);
+    element("toggle-twin").disabled = !twinFits(simulation);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
     element("toggle-run").disabled = Boolean(simulation.still);

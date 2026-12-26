@@ -60,7 +60,7 @@ const world = createWorld(state, {
 });
 const { begin, bodyById, changeObject, edit, objectOf, restartDrift, select } = world;
 const lives = createLives({ state, bodyById, objectOf, changeObject });
-const { loadLink, loadScene, openScene, playSceneLife, setNebulaYears, share } = createOpening(state, { world, view, lives, reducedMotion });
+const { loadLink, loadScene, openFirst, openScene, playSceneLife, setNebulaYears, share } = createOpening(state, { world, view, lives, reducedMotion });
 const passing = createPassing(state, { world, view, news, setNebulaYears });
 
 const bodyMenu = initBodyMenu(document);
@@ -184,10 +184,10 @@ const speedSeries = createSpeedSeries({
     && state.ui.speed === SPEED && !state.ui.paused && !state.simulation.edited && !state.simulation.twin && !gestures.holdsBody(),
   describe: () => countText(state.simulation),
   restore() {
-    const { ui, many, scene, edited, own } = beforeTests;
+    const { ui, many, used, scene, edited, own } = beforeTests;
     state.simulation.many = many;
     Object.assign(state.ui, ui);
-    if (scene !== "shared-link" || !loadLink()) loadScene(scene);
+    if (scene !== "shared-link" || !loadLink({ solver: used, many })) loadScene(scene);
     state.ui.speed = ui.speed; // a link opens at a speed of its own
     if (edited && scene !== "shared-link") {
       state.simulation.edited = true;
@@ -213,8 +213,8 @@ const speedSeries = createSpeedSeries({
 const updateSpeedTable = initSpeedTable(document, {
   onRun() {
     const { solver, speed, paused } = state.ui;
-    const { many, presetId, edited } = state.simulation;
-    beforeTests = { ui: { solver, speed, paused }, many, scene: presetId, edited, own: world.start() };
+    const { many, presetId, edited, solver: used } = state.simulation;
+    beforeTests = { ui: { solver, speed, paused }, many, used, scene: presetId, edited, own: world.start() };
     speedSeries.start();
     readVersion().then((version) => { document.getElementById("speed-version").textContent = versionText(version); });
   },
@@ -326,9 +326,7 @@ initHowToPlay(document, new URLSearchParams(location.search).has("how"));
 const askedTest = new URLSearchParams(location.search).get("speed"); // ?speed shows the numbers, ?speed=all runs all tests
 state.ui.speedTest = askedTest !== null && askedTest !== "all";
 view.resize();
-if (!loadLink()) {
-  loadScene(SCENES[0].id);
-}
+openFirst(SCENES[0].id);
 if (askedTest === "all") document.getElementById("speed-test-all").click();
-window.addEventListener("hashchange", loadLink);
+window.addEventListener("hashchange", () => loadLink());
 requestAnimationFrame(frame);
