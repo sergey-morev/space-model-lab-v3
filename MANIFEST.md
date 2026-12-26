@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-115)
+Revision: 2026-12-26 (D-v3-116)
 
 ---
 
@@ -341,6 +341,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/opening.js - scenes and shared links.
 * src/app/shared-start.js - what a copied link says, and reading it, authorized by D-v3-108.
 * src/app/planet-worlds.js - the way into the world of a planet and back, authorized by D-v3-109.
+* src/app/come-close.js - the button that brings a moon next to the place where it is torn apart, and back, authorized by D-v3-116.
 * src/app/passing.js - time, steps and the camera.
 * src/app/view.js
 * src/app/gestures.js

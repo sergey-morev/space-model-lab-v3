@@ -373,6 +373,11 @@ async function checkControls(browser, screen, name, folder) {
     await press("world-enter", "picture");
     if (!(await map()).endsWith("scene-earth-moon")) failed.push(`no visit to the Earth: ${await map()}`);
     if (!/tide.* m from low to high water/.test(await text("tide-panel"))) failed.push(`no tide on the Earth: ${await text("tide-panel")}`);
+    // The button that brings the Moon next to the place where it is torn apart, and back.
+    await press("world-close", "picture");
+    if (await text("world-close") !== "Put the Moon back" || await text("footer-selected") !== "Moon") failed.push(`the Moon does not come close: ${await text("world-close")}`);
+    await press("world-close", "picture");
+    if (await text("world-close") !== "Bring the Moon close") failed.push(`the Moon does not go back: ${await text("world-close")}`);
     await press("world-back", "picture");
 
     await open("inner-planets");

@@ -58,6 +58,7 @@ const line = Math.atan2(away.y, away.x);
 const [spring, opposite, neap] = [0, Math.PI, Math.PI / 2].map((turn) => at(384400, line + turn));
 // Almost: the lowest places of the two do not fall exactly together.
 check("in line the two tides add up, across they work against each other", near(spring.spread, moon.spread + sunSpread, 1e-3) && near(neap.spread, moon.spread - sunSpread, 0.03), `${spring.spread.toFixed(2)} and ${neap.spread.toFixed(2)} m`);
+check("next to a very close Moon the Sun is not told", at(25000).phase === null && at(384400).phase !== null, tideText(at(25000)));
 check("and the page names them", [spring, opposite, neap].map(({ phase }) => `${phase.tide} ${phase.moon}`).join() === "spring new Moon,spring full Moon,neap half Moon", [spring, opposite, neap].map(tideText).join(" | "));
 
 {

@@ -443,6 +443,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Whole potential instead of its first term; heights of two bodies add up | Equation 6; for a close moon the first term alone is not enough | [Furno and Kuehn, Tidal pattern instabilities on multi-moon planets](https://arxiv.org/abs/physics/0701301), 2007 | Equations 4 to 8 and the passage on adding heights read, 26 December 2026 |
 | Two bulges, spring and neap tides, why coasts differ | Spring tides at new and full Moon, neap tides at half Moon; high tides do not line up exactly with the Moon | [NASA, Tides](https://science.nasa.gov/moon/tides/) | Passages read, 26 December 2026 |
 | Test: days of new, half and full Moon | First new Moon 5.26, first full Moon 19.70 days after 1 January 2000, noon | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Directions of Moon and Sun, one place a day, days in between computed by us |
+| The Moon moves away, and why its past cannot be counted back at the same rate | 3.830 +- 0.008 cm a year; simple models bring it to the Earth less than 1.6 billion years ago, but its age is 4.425 +- 0.025 billion years | [Farhat et al., The resonant tidal evolution of the Earth-Moon distance](https://arxiv.org/abs/2207.00438), 2022 | Abstract, introduction and section 4 read, 26 December 2026; licence CC BY 4.0 |
 
 ## Licenses
 

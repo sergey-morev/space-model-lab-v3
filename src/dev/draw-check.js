@@ -51,7 +51,7 @@ function open(id, zoom, change = (bodies) => bodies) {
 // The circle inside which the selected moon is torn apart.
 {
   const map = open("jupiter-moons", 300);
-  const circle = () => map.draw().filter(([what]) => what === "fillText").some(([, text]) => text === "torn apart inside");
+  const circle = () => map.draw().filter(([what]) => what === "fillText").some(([, text]) => /^torn apart inside 12[34],\d00 km$|^torn apart inside 12[34],000 km$/.test(text));
   const before = circle();
   map.state.ui.selectedBodyId = "Io";
   const shown = circle();

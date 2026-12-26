@@ -3547,3 +3547,27 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances.
 
 ---
+
+## D-v3-116: The Moon too close, and its past in words
+
+Status: accepted by the owner
+Date: 2026-12-26
+
+Context: The rule of D-v3-111 already tears the Moon apart at 18,500 km. But on the usual view that circle is a few pixels wide and lies under the Earth, which is drawn too big. The same holds for Io at Jupiter.
+
+Decision:
+* A button on the maps Earth and Moon and Moons of Jupiter brings the Moon, or Io, to 1.35 times that distance on a round orbit, selects it, so that the dashed circle shows, and comes so close that planet and circle have true proportions. The center of mass of the pair keeps its place and motion.
+* It chooses the speed so that one turn takes 8 to 16 seconds on the screen: a moon that fast can still be taken hold of.
+* The same button puts the moon back, also after it was torn apart: the map opens anew, with the speed chosen before.
+* The dashed circle tells its distance in kilometers.
+* With the Moon so close that the Sun makes less than a tenth of its tide, the page no longer names spring or neap tide.
+* The past of the Moon is told in words, in the field guide: it moves away by 3.83 cm a year, and this rate cannot be counted back (Farhat et al. 2022). There is no slider into the past.
+
+Boundaries:
+* The button moves the Moon by hand. No force of nature would bring it there.
+* All boundaries of D-v3-111 hold: the limit is that of a drop of fluid, and a loose heap or a firm body would hold out closer.
+* With a second map beside it the button is not offered, because nothing is torn apart there.
+
+Not changed: physics core, integrator, time step, tolerances, the rule of tearing.
+
+---

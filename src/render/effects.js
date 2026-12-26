@@ -113,7 +113,8 @@ export function drawStones(context, { stones }, camera, ratio, ahead = 0) {
 }
 
 // Closer than this circle the selected moon or planet is torn apart. below: how far down the picture of the planet reaches.
-export function drawDanger(context, { x, y }, radius, below, ratio) {
+// km: the same distance in nature.
+export function drawDanger(context, { x, y }, radius, below, ratio, km) {
   if (radius < 4 * ratio) return;
   context.save();
   context.beginPath();
@@ -129,7 +130,7 @@ export function drawDanger(context, { x, y }, radius, below, ratio) {
   context.font = `${11 * ratio}px system-ui, sans-serif`;
   context.textAlign = "center";
   context.textBaseline = "top";
-  context.fillText("torn apart inside", x, y + Math.max(radius, below) + 5 * ratio);
+  context.fillText(`torn apart inside ${Number(km.toPrecision(3)).toLocaleString("en-US")} km`, x, y + Math.max(radius, below) + 5 * ratio);
   context.restore();
 }
 
