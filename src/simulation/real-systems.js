@@ -3,6 +3,7 @@ import { AGING, settledLife } from "../objects/aging.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
+import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
 // Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
@@ -76,6 +77,16 @@ const sun = () => body("sun", "Sun", "star", PALETTE.find((item) => item.id === 
 // Planets of the Sun by name, each with the direction in which it starts.
 const aroundSun = (au, angles) => Object.entries(angles).reduce((bodies, [id, angle]) =>
   orbit(au, bodies, known(id), { days: SOLAR_SYSTEM[id].days, e: SOLAR_SYSTEM[id].e, angle }), sun());
+
+// Jupiter and its four large moons, from where they really were.
+const aroundJupiter = (au) => {
+  const jupiter = known("jupiter");
+  const { object } = jupiter[0];
+  return inRestFrame([
+    ...setObject(jupiter, jupiter[0].id, createObject(object.kind, { ...object, mass: JUPITER_IN_SUNS })),
+    ...["io", "europa", "ganymede", "callisto"].flatMap((id) => shift(known(id), 1, moonStart(id, au, daysPerUnit(au))))
+  ]);
+};
 
 // A comet on its way in: q is the closest distance in AU, from the distance where it starts,
 // angle the direction of the closest point, turn -1 for a path against the planets. Works for e above 1 too.
@@ -158,12 +169,12 @@ export const REAL_SYSTEMS = [
     bodies: aroundSun(1, { mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8 })
   },
   {
-    id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
+    id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, flat: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },
     hint: "Io goes around four times while Europa does it twice and Ganymede once.",
-    about: "The four moons Galileo found in 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. Real masses and periods; the orbits are drawn as circles, which they almost are. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
-    source: ["Lari 2018, motion of the Galilean moons", arxiv("1802.07878"), "Jupiter's moons, NASA", "https://science.nasa.gov/jupiter/jupiter-moons/"],
-    bodies: orbit(0.00282, orbit(0.00282, orbit(0.00282, orbit(0.00282, known("jupiter"),
-      known("io"), { days: 1.769, angle: 2.14 }), known("europa"), { days: 3.551, angle: 1 }), known("ganymede"), { days: 7.155, angle: 2 }), known("callisto"), { days: 16.69, angle: 5 })
+    about: "The four moons Galileo found in 1610, the first bodies known to circle something other than the Earth or the Sun. The inner three keep a rhythm of 1:2:4, so they never line up on one side. They start where they really were on 1 January 2000 at noon. Jupiter turns so fast that it is 7 percent wider across its middle than from pole to pole, and the extra pull of that belt counts here: without it Io would fall behind by half a turn within two years. Left alone, the four agree with the positions computed by NASA to a third of a degree after two years. Jupiter and the moons are drawn too big. The clock runs 32 times faster here than on the other maps, because Jupiter is a thousand times lighter than the Sun.",
+    source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Jupiter fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html", "Lari 2018, motion of the Galilean moons", arxiv("1802.07878")],
+    note: "Published masses, and the real start of 1 January 2000, drawn flat. Real orbits are tilted by up to half a degree. The pull of the Sun and of small moons is left out.",
+    bodies: aroundJupiter(0.00282)
   },
   {
     id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },

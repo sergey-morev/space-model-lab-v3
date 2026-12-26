@@ -4,7 +4,7 @@ import { inferObject } from "../objects/catalog.js";
 import { compareInvariantSnapshot, computeRelativeMotion, createInvariantSnapshot } from "../simulation/diagnostics.js";
 import { refreshDiscs } from "../simulation/discs.js";
 import { largestSeparation, makeTwin, setObject } from "../simulation/edit.js";
-import { energyOf } from "../simulation/mover.js";
+import { energyOf, extraEnergyOf } from "../simulation/mover.js";
 import { paceOf } from "../simulation/pace.js";
 import { clusterFor, crowdFor, discsFor, prepare, rocksFor, tidesFor, wavesFor } from "../simulation/rules.js";
 import { lampsOf, lightAt, warm, warmPlanets } from "../simulation/starlight.js";
@@ -18,6 +18,7 @@ export function createWorld(state, { onBegin }) {
     const snapshot = createInvariantSnapshot(bodies, { softeningLength: solverOf(state.simulation).softeningLength });
     snapshot.totalEnergy = energyOf(bodies, state.simulation) ?? snapshot.totalEnergy;
     Object.assign(snapshot, solverOf(state.simulation).invariants?.(bodies, state.simulation));
+    snapshot.totalEnergy += extraEnergyOf(bodies, state.simulation);
     snapshot.relativeMotionByBodyId = computeRelativeMotion(bodies);
     return snapshot;
   }

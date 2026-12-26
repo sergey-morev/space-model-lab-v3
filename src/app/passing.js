@@ -1,9 +1,9 @@
 // Turns the time of the browser into steps of the simulation, and keeps the camera with what moves.
 import { APP_CONFIG } from "../config.js";
-import { solverOf } from "../physics/solvers/index.js";
 import { aheadOf } from "../simulation/ahead.js";
 import { FASTEST, SLOWEST, createTickClock, stepsPerTick } from "../simulation/clock.js";
 import { laterMoons } from "../simulation/moons.js";
+import { moveBodies } from "../simulation/mover.js";
 import { NEBULAE } from "../simulation/nebulae.js";
 import { warmPlanets } from "../simulation/starlight.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -41,7 +41,7 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
     for (; done < steps && !late; done += 1) {
       stepSimulation(state);
       if (state.simulation.twin) {
-        state.simulation.twin = solverOf(state.simulation).step(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace, state.simulation);
+        state.simulation.twin = moveBodies(state.simulation.twin, APP_CONFIG.physics.timeStep * state.simulation.pace, state.simulation);
       }
       // A slow device runs slower instead of freezing; physics steps are never enlarged.
       late = performance.now() > deadline;
