@@ -33,7 +33,9 @@ export function stepSimulation(state) {
   }
 
   const dt = APP_CONFIG.physics.timeStep * (state.simulation.pace ?? 1);
-  state.simulation.bodies = moveBodies(state.simulation.bodies, dt, state.simulation);
+  const when = { time: state.simulation.time, work: 0 };
+  state.simulation.bodies = moveBodies(state.simulation.bodies, dt, state.simulation, when);
+  if (state.simulation.sun) state.simulation.sunWork += when.work;
   state.simulation.time += dt;
   state.simulation.stepCount += 1;
   if (state.simulation.turning) stepTurning(state.simulation);

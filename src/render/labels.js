@@ -104,6 +104,35 @@ export function drawOffscreenMarkers(context, bodies, { ratio, screenOf }) {
   context.restore();
 }
 
+// A Sun far outside the map: an arrow towards it, below the line of hints. Seen from far away it is a dot at its place.
+export function drawFarSun(context, screen, ratio) {
+  const { width, height } = context.canvas;
+  const [dx, dy] = [screen.x - width / 2, screen.y - height / 2];
+  const inset = 52 * ratio;
+  const scale = Math.min(1, (width / 2 - inset) / Math.abs(dx || 1e-9), (height / 2 - inset) / Math.abs(dy || 1e-9));
+  const [x, y] = [width / 2 + dx * scale, height / 2 + dy * scale];
+  context.save();
+  context.fillStyle = "#ffd76a";
+  context.translate(x, y);
+  context.save();
+  context.rotate(Math.atan2(dy, dx));
+  context.beginPath();
+  if (scale < 1) {
+    context.moveTo(10 * ratio, 0);
+    context.lineTo(-5 * ratio, 6 * ratio);
+    context.lineTo(-5 * ratio, -6 * ratio);
+  } else {
+    context.arc(0, 0, 5 * ratio, 0, 2 * Math.PI);
+  }
+  context.fill();
+  context.restore();
+  context.font = `${12 * ratio}px system-ui, sans-serif`;
+  context.textBaseline = "middle";
+  context.textAlign = dx > 0 ? "right" : "left"; // towards the middle of the map
+  context.fillText("Sun", (dx > 0 ? -14 : 14) * ratio, 0);
+  context.restore();
+}
+
 export function drawBarycenterMarker(context, barycenter, camera, ratio) {
   if (!barycenter?.finite) {
     return;

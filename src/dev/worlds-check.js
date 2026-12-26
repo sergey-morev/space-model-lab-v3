@@ -1,5 +1,5 @@
 // Headless check of visits to a planet: the large map goes on as if nobody had left. Run: node src/dev/worlds-check.js
-// Two pages are run with a clock of their own. One visits Jupiter, the other stays, and both are compared to the last digit.
+// Two pages are run with a clock of their own. One visits a planet, the other stays, and both are compared to the last digit.
 import { createLives } from "../app/lives.js";
 import { createNews } from "../app/news.js";
 import { createOpening } from "../app/opening.js";
@@ -49,33 +49,42 @@ function openPage(scene, size = [1000, 600]) {
     passing.move(now);
     for (let i = 0; i < frames; i += 1) { now += 16; lives.play(now); passing.move(now); record.update(state.simulation); }
   };
-  const jupiter = () => state.simulation.bodies.find((body) => body.object?.named === "jupiter");
-  return { state, world, view, lives, opening, worlds, trails, canvas, box, run, jupiter };
+  const known = (name) => state.simulation.bodies.find((body) => body.object?.named === name);
+  const jupiter = () => known("jupiter");
+  return { state, world, view, lives, opening, worlds, trails, canvas, box, run, known, jupiter };
 }
 
 // Everything a visitor could notice, as text with all digits. The line at the top may differ.
 const all = ({ state, trails, view, world, lives }) => JSON.stringify([state.simulation, state.diagnostics, state.camera, { ...state.ui, hint: "" }, [...trails], world.start(), view.isAdjusted(), lives.leave()], (_, value) => (value instanceof Map ? [...value] : value instanceof Set ? [...value] : Object.is(value, -0) ? "-0" : typeof value === "number" && !Number.isFinite(value) ? String(value) : value));
 const differ = (a, b) => { const [x, y] = [all(a), all(b)]; if (x === y) return null; const at = [...x].findIndex((sign, i) => sign !== y[i]); return `${x.slice(Math.max(0, at - 60), at + 40)} | ${y.slice(at, at + 40)}`; };
 
-const waysIn = SCENES.filter(({ id }) => { const page = openPage(id); const planet = page.jupiter(); if (!planet) return false; page.world.select(planet.id); return page.worlds.look().enter; }).map(({ id }) => id);
-check("the way in is there on maps of the Solar System with Jupiter, and only there", [
-  ...["solar-system", "asteroids", "passing-star"].map((id) => !waysIn.includes(id) && `missing in ${id}`),
-  ...["jupiter-moons"].map((id) => waysIn.includes(id) && `offered in ${id}`)
-], waysIn.join(", "));
+// Each planet with a world: the scene it leads to, a body that is deleted there, and maps that must have the way in.
+const PLANETS = { jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]] };
+const waysIn = Object.keys(PLANETS).flatMap((name) => SCENES.filter(({ id }) => {
+  const page = openPage(id);
+  const planet = page.known(name);
+  if (!planet) return false;
+  page.world.select(planet.id);
+  return page.worlds.look().enter;
+}).map(({ id }) => ({ id, name })));
+check("the way in is there on maps of the Solar System with that planet, and only there", Object.entries(PLANETS).flatMap(([name, [inside, , maps]]) => [
+  ...maps.map((map) => !waysIn.some((way) => way.name === name && way.id === map) && `${name}: missing in ${map}`),
+  waysIn.some(({ id }) => id === inside) && `offered in ${inside}`
+]), waysIn.map(({ id, name }) => `${name} in ${id}`).join(", "));
 
 // What a visitor may have done to the large map before leaving.
 const HABITS = {
   "as it opens": () => {},
   "edited, at speed 23, map moved": (page) => { page.world.edit(addBody(page.state.simulation.bodies, createObject("star", { mass: 0.3 }), { x: 6, y: 5 })); page.state.ui.speed = 23; page.view.zoomBy(3, { x: 100, y: 50 }); },
-  "with a twin": (page) => { const { bodies, twin } = page.world.start(); page.world.begin(bodies, !twin); },
+  "with a twin": (page) => page.world.toggleTwin(),
   "a planet followed, precise gravity, measured": (page) => { page.state.simulation.solver = "precise"; page.state.ui.solver = "precise"; page.world.select("Earth"); page.state.ui.following = true; page.state.ui.measuring = true; page.world.restartDrift(); },
-  "Jupiter followed": (page) => { page.world.select(page.jupiter().id); page.state.ui.following = true; },
+  "the planet itself followed": (page, planet) => { page.world.select(page.known(planet).id); page.state.ui.following = true; },
   "a star growing old": (page) => { const { id } = page.state.simulation.bodies[0]; page.world.changeObject(id, setSlider(page.world.objectOf(id), "life", 0.1)); page.lives.start([id]); }
 };
 // What a visitor may do inside.
-const PLAY = (page) => {
+const PLAY = (page, lost) => {
   page.run(60);
-  page.world.edit(removeBody(page.state.simulation.bodies, "Io"));
+  page.world.edit(removeBody(page.state.simulation.bodies, lost));
   page.world.edit(addBody(page.state.simulation.bodies, createObject("black-hole", { mass: 5 }), { x: 2, y: 1 }));
   Object.assign(page.state.ui, { speed: 30, solver: "einstein", zone: true, sizes: false, paused: true, adding: true, measuring: false });
   page.state.simulation.solver = "einstein";
@@ -85,27 +94,28 @@ const PLAY = (page) => {
 };
 
 let tried = 0;
-check("after a visit the large map is the same to the last digit, then and later", waysIn.flatMap((id) => Object.entries(HABITS).flatMap(([name, prepare]) => {
+check("after a visit the large map is the same to the last digit, then and later", waysIn.flatMap(({ id, name: planetName }) => Object.entries(HABITS).flatMap(([name, prepare]) => {
   if (name.startsWith("a planet") && !openPage(id).world.bodyById("Earth")) return [];
   tried += 1;
   const pages = [openPage(id), openPage(id)];
-  for (const page of pages) { prepare(page); page.run(90); }
+  for (const page of pages) { prepare(page, planetName); page.run(90); }
   const [guest, home] = pages;
   const bad = [differ(guest, home) && "the two pages differ before the visit"];
-  const planet = guest.jupiter();
+  const planet = guest.known(planetName);
+  const [scene, lost] = PLANETS[planetName];
   const { selectedBodyId, following } = guest.state.ui;
-  if (!guest.worlds.look().enter) { for (const page of pages) { page.world.select(planet.id); page.view.centerOn(planet.position); } }
+  if (selectedBodyId !== planet.id || !guest.worlds.look().enter) { for (const page of pages) { page.world.select(planet.id); page.view.centerOn(planet.position); } }
   if (!guest.worlds.look().enter) return [`${id}, ${name}: no way in`];
   guest.worlds.enter();
-  if (guest.state.simulation.presetId !== "jupiter-moons") return [`${id}, ${name}: not inside`];
-  PLAY(guest);
+  if (guest.state.simulation.presetId !== scene) return [`${id}, ${name}: not inside ${scene}`];
+  PLAY(guest, lost);
   guest.worlds.back();
   bad.push(differ(guest, home));
   // A life is played by the clock on the wall, so it starts anew on both.
   for (const page of pages) { page.world.select(selectedBodyId); page.state.ui.following = following; page.lives.start(page.lives.leave()); page.run(90); }
   bad.push(differ(guest, home));
   return bad.map((found) => found && `${id}, ${name}: ${found}`);
-})), `${tried} visits to ${waysIn.length} maps`);
+})), `${tried} visits from ${waysIn.length} places`);
 
 const inside = () => { const page = openPage("solar-system"); page.world.select("Jupiter"); page.run(30); page.worlds.enter(); return page; };
 {
@@ -207,6 +217,58 @@ const inside = () => { const page = openPage("solar-system"); page.world.select(
   const { bodies, twin } = page.state.simulation;
   check("a twin feels the same pull as the first map", bodies.map((body, i) => (body.position.x !== twin[i].position.x || body.position.y !== twin[i].position.y) && body.id));
   check("the page finds no loss of energy around a flattened planet", [!(page.state.diagnostics.comparison.relativeEnergyDrift < 3e-9) && String(page.state.diagnostics.comparison.relativeEnergyDrift)], page.state.diagnostics.comparison.relativeEnergyDrift.toExponential(1));
+}
+
+{
+  // A very wide screen holds both planets from close by.
+  const page = openPage("solar-system", [4000, 500]);
+  const [earth, jupiter] = ["earth", "jupiter"].map((name) => page.known(name));
+  page.view.zoomBy(280 / (Math.hypot(earth.position.x, earth.position.y) * page.state.camera.zoom));
+  const offers = [earth, jupiter].map(({ position }) => { page.view.centerOn(position); return page.worlds.look().enter; });
+  page.view.centerOn({ x: (earth.position.x + jupiter.position.x) / 2, y: (earth.position.y + jupiter.position.y) / 2 });
+  const chosen = [earth, jupiter].map(({ id }) => { page.world.select(id); return page.worlds.look().enter; });
+  const right = (list) => /Earth/.test(list[0]) && /Jupiter/.test(list[1]);
+  check("of two planets the selected one is offered, or else the nearer one", [!right(offers) && `nearer: ${offers}`, !right(chosen) && `selected: ${chosen}`]);
+}
+
+// The Sun outside the map of the Earth and the Moon, on the page.
+const place = (page, name) => page.world.bodyById(name).position;
+{
+  const page = openPage("earth-moon");
+  page.state.simulation.twin = page.state.simulation.bodies.map((body) => ({ ...body }));
+  page.state.ui.speed = 10;
+  page.run(600);
+  const { bodies, twin, sunWork } = page.state.simulation;
+  const { relativeEnergyDrift: drift, relativeAngularMomentumDrift: spin } = page.state.diagnostics.comparison;
+  check("a twin feels the same Sun as the first map", bodies.map((body, i) => (body.position.x !== twin[i].position.x || body.position.y !== twin[i].position.y) && body.id));
+  check("the energy that the Sun brings in is no error", [!(drift < 1e-6) && String(drift), !sunWork && "no work was counted"], `${drift.toExponential(1)}, angular momentum ${spin.toExponential(1)}`);
+
+  // An edit sets the clock back to zero, but not the Sun. Two pages, one edited in a way that changes nothing.
+  const [edited, whole] = [openPage("earth-moon"), openPage("earth-moon")];
+  for (const other of [edited, whole]) { other.state.ui.speed = 10; other.run(600); }
+  edited.world.edit(edited.state.simulation.bodies);
+  const late = edited.state.simulation.sunLate;
+  for (const other of [edited, whole]) other.run(600);
+  const apart = Math.hypot(place(edited, "Moon").x - place(whole, "Moon").x, place(edited, "Moon").y - place(whole, "Moon").y);
+  check("after an edit the Sun goes on from where it was", [!(late > 0) && "it went back to January", !(apart < 1e-9) && `the Moon is off by ${apart}`]);
+
+  whole.world.toggleTwin();
+  check("a twin that is switched on later finds the Sun where it is", [Math.abs(whole.state.simulation.sunLate - 2 * late) > 1e-6 * late && `${whole.state.simulation.sunLate} instead of ${2 * late}`]);
+
+  const { start } = edited.world;
+  edited.world.begin(start().bodies, start().twin, start());
+  check("Restart puts the Sun where it was at that start", [Math.abs(edited.state.simulation.sunLate - late) > 1e-9 && `${edited.state.simulation.sunLate} instead of ${late}`]);
+  await edited.opening.share();
+  const { hash } = location;
+  const guest = openPage("solar-system"); // which clears the address
+  location.hash = hash;
+  guest.opening.loadLink();
+  const { sunLate, daysPerUnit } = guest.state.simulation;
+  check("a link says where the Sun was", [Math.abs(sunLate - late) * daysPerUnit > 1e-3 && `${sunLate} instead of ${late}`]);
+  const switches = hash.split("/")[3];
+  const refused = ["-5", "x", "1e9", "", "99999999", "3,4"].filter((wrong) => { location.hash = hash.replace(switches, `${switches.split(",").slice(0, 4)},${wrong}`); return guest.opening.loadLink(); });
+  check("a link with a wrong place of the Sun is refused", refused);
+  location.hash = "";
 }
 
 let failed = 0;

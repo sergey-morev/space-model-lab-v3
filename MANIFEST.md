@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-113)
+Revision: 2026-12-26 (D-v3-114)
 
 ---
 
@@ -258,6 +258,7 @@ Simulation
 * src/dev/breakup-check.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/dev/look-check.js - the drawn Jupiter against published numbers, and turns by the clock of the map, authorized by D-v3-112.
 * src/dev/draw-check.js - width of planets, circle of tearing, shrinking bodies and lines to names as the map draws them, authorized by D-v3-113.
+* src/dev/earth-check.js - the Moon under the pull of the Sun against positions from NASA, authorized by D-v3-114.
 * src/dev/jupiter-check.js - the moons of Jupiter against positions from NASA, authorized by D-v3-110.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
@@ -290,6 +291,9 @@ Simulation
 * src/simulation/through.js - galaxies that pass through each other from above authorized by D-v3-072.
 * src/simulation/breakup.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/simulation/flattening.js - the extra pull of a planet wider at its middle, authorized by D-v3-110.
+* src/simulation/far-sun.js - the pull of a Sun outside the map on the Earth and the Moon, authorized by D-v3-114.
+* src/simulation/earth-start.js - places and speeds of the Moon and the Sun on 1 January 2000, authorized by D-v3-114.
+* src/simulation/lay-flat.js - real places and speeds laid into the flat map, authorized by D-v3-114.
 * src/simulation/jupiter-start.js - places and speeds of the four moons on 1 January 2000, authorized by D-v3-110.
 * src/simulation/mover.js - choice of the force that moves the bodies of a map authorized by D-v3-072.
 * src/simulation/discs.js - stars, slowing and merging of galaxies authorized by D-v3-052.

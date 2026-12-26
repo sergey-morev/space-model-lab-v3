@@ -45,7 +45,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
     const dt = APP_CONFIG.physics.timeStep * (waves ? 1 : paceOf(bodies, calm, heavy, quick));
     let future = bodies;
     for (let step = 1; step <= FORECAST_STEPS && performance.now() < deadline; step += 1) {
-      future = moveBodies(future, dt, state.simulation);
+      future = moveBodies(future, dt, state.simulation, { time: state.simulation.time + (step - 1) * dt });
       if (waves) future = radiate(future, dt, waves.config).bodies;
       if (step % 10 === 0) path.push(future[index].position);
     }

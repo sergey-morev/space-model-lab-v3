@@ -60,7 +60,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       if (location.hash) state.ui.hint = "This link cannot be opened. The map shows another start.";
       return false;
     }
-    const { scene, bodies, twin, sizes, zone, old } = start;
+    const { scene, bodies, twin, sizes, zone, old, sunLate } = start;
     const { solver = scene?.solver ?? state.ui.solver, many = state.simulation.many } = { ...start, ...kept };
     origin = scene?.id ?? null;
     Object.assign(state.simulation, { presetId: "shared-link", note: scene?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(scene), solver, many });
@@ -73,7 +73,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     state.ui.hint = old ? "Opened from an older link, which does not say how gravity was computed."
       : bodies.length ? "Opened from a link. Drag any body to a new place." : "Opened from a link: an empty map. Tap it to place a body.";
     state.simulation.yardstick = yardstickOf(dressAll(scene?.bodies ?? bodies)); // a link looks as the map it was copied from
-    world.begin(bodies, twin);
+    world.begin(bodies, twin, { sunLate });
     view.fit();
     return true;
   }

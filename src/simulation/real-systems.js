@@ -3,6 +3,7 @@ import { AGING, settledLife } from "../objects/aging.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
+import { EARTH_IN_SUNS, MOON_IN_SUNS, moonOfEarth } from "./earth-start.js";
 import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
@@ -88,6 +89,14 @@ const aroundJupiter = (au) => {
   ]);
 };
 
+// Earth and Moon from where they really were, with their center of mass at rest in the middle of the map.
+const aroundEarth = (au) => {
+  const weighing = (id, mass) => { const [plain] = known(id); return setObject([plain], plain.id, createObject(plain.object.kind, { ...plain.object, mass })); };
+  const [earth, moon, start] = [weighing("earth", EARTH_IN_SUNS), weighing("moon", MOON_IN_SUNS), moonOfEarth(au, daysPerUnit(au))];
+  const share = MOON_IN_SUNS / (EARTH_IN_SUNS + MOON_IN_SUNS);
+  return [...shift(earth, -share, start), ...shift(moon, 1 - share, start)];
+};
+
 // A comet on its way in: q is the closest distance in AU, from the distance where it starts,
 // angle the direction of the closest point, turn -1 for a path against the planets. Works for e above 1 too.
 export function incoming(au, bodies, comet, { q, e, from, angle, turn }) {
@@ -154,7 +163,7 @@ export const PASSING_STAR = {
 export const REAL_SYSTEMS = [
   {
     id: "solar-system", group: "planets", au: 5, sizes: true, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
-    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap Jupiter to visit it. Halley's comet is on its way in.",
+    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth or Jupiter to visit them. Halley's comet is on its way in.",
     about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. In true proportion even the Sun would be smaller than a dot here, so sizes are only compared: a body a thousand times wider is drawn ten times wider. The dots are asteroids, most of them between Mars and Jupiter. Moons appear when you zoom in. They keep their real order and periods, but they are drawn much too close to their planets and on a clock of their own, two days per second at most, because Io would otherwise turn hundreds of times a second.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
@@ -167,6 +176,14 @@ export const REAL_SYSTEMS = [
     about: "Mercury, Venus, Earth and Mars. The green belt is where a planet with the right air could keep liquid water: from 0.95 to 1.68 times the distance of Earth. Temperatures assume air like Earth's. Real Venus is about 465 °C hot because of its thick carbon dioxide, and Mars has almost no air. As the Sun brightens, the belt moves outwards.",
     source: ["Kopparapu et al. 2014", arxiv("1404.5292")],
     bodies: aroundSun(1, { mercury: 0.6, venus: 2.6, earth: 4.6, mars: 5.8 })
+  },
+  {
+    id: "earth-moon", group: "planets", au: 0.00257, sizes: true, sunlit: true, sun: true, calm: EARTH, quick: 256, view: { x: 1.35, y: 1.25 },
+    hint: "The Moon needs a month for one turn. The yellow arrow points to the Sun, which pulls on both.",
+    about: "Earth and Moon at their true distance, 60 times the radius of the Earth. They start where they really were on 1 January 2000 at noon. The Sun is 390 times farther away than the Moon and still pulls on it more than twice as hard as the Earth does. It does not take the Moon away, because it pulls on the Earth almost as much, and both fall around it together. The small difference that is left makes the orbit wider, narrower and faster in turn, and it counts here: without it the Moon would be 57 degrees ahead after one year. With it the Moon agrees with the positions computed by NASA to a third of a degree after two years. Brought closer to the Earth than about 18,500 km, counted as a drop of fluid, the Moon would be torn apart and become a ring. Earth and Moon are drawn too big. The tides of the ocean are not shown yet. The clock runs 256 times faster here than on the large maps, because the Earth is so much lighter than the Sun.",
+    source: ["Positions of Moon and Sun, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Masses, NASA JPL", "https://ssd.jpl.nasa.gov/astro_par.html", "Moon fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"],
+    note: "Published masses, and the real start of 1 January 2000, drawn flat. The real orbit of the Moon is tilted by 5 degrees. The pull of the other planets, the flattening of the Earth and the slow effect of the tides are left out.",
+    bodies: aroundEarth(0.00257)
   },
   {
     id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, flat: true, calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },

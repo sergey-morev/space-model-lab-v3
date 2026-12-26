@@ -10,7 +10,7 @@ import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
 import { drawCluster, drawDanger, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
-import { drawBarycenterMarker, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
+import { drawBarycenterMarker, drawFarSun, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
 import { drawNebulaGlow } from "./nebula-glow.js";
 import { createSky } from "./sky.js";
@@ -19,6 +19,7 @@ import { drawZone } from "./zone.js";
 import { timePerTick } from "../simulation/clock.js";
 import { recordTrails } from "./trails.js";
 import { shown } from "../simulation/ahead.js";
+import { sunAt } from "../simulation/far-sun.js";
 import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
@@ -306,7 +307,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       });
     }
     if (painted) drawBodies(context, state.simulation.bodies, renderCamera, {
-      days: state.simulation.flat ? time * state.simulation.daysPerUnit : null, // around a planet the clock runs slowly enough to see real turns
+      days: state.simulation.turns ? time * state.simulation.daysPerUnit : null, // around a planet the clock runs slowly enough to see real turns
       ratio, time: glyphTime(), radiusOf: bodyScreenRadius, simple: state.ui.simple });
     if (!painted) {
       for (const body of state.simulation.bodies.filter(({ shell }) => shell)) drawShell(context, body.shell, { ...projectBody(body, renderCamera), ratio });
@@ -334,7 +335,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => !glowing?.has(body.id) };
     drawLabels(context, state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), marks);
     if (picture) return;
+    const { sun, sunLate } = state.simulation;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);
+    if (sun) drawFarSun(context, marks.screenOf({ position: sunAt(sun, sunLate + time) }), ratio);
     if (state.simulation.rocks?.config.chart) drawBeltChart(context, sizesOf(state.simulation, state.simulation.rocky.au), { width: canvas.width, height: canvas.height }, ratio);
   }
 
