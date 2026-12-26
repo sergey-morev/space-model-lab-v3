@@ -34,6 +34,8 @@ export function createLives({ state, bodyById, objectOf, changeObject }) {
     play,
     start: (ids) => { life = ids ? { ids, lastMs: null } : null; },
     stop: () => { life = null; },
+    // Whose lives are played, to start them again later.
+    leave: () => life?.ids ?? null,
     isPlaying: (id) => Boolean(life?.ids.includes(id))
   };
 }

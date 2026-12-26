@@ -130,6 +130,9 @@ export function createWorld(state, { onBegin }) {
   return {
     begin, bodyById, changeObject, lightOn, objectOf, restartDrift, select, updateDiagnosticsCurrent,
     start: () => start,
+    // For a visit elsewhere: the start of this map, and later the same start again.
+    leave: () => start,
+    comeBack: (left) => { start = left; },
     edit(bodies, before = state.simulation) {
       state.simulation.edited = true;
       begin(bodies, Boolean(state.simulation.twin), { ...before }, true);

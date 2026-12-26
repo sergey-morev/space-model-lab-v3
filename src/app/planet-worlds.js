@@ -1,0 +1,80 @@
+// Worlds of single planets, entered from a large map. While a visitor is inside, the large map is put aside whole:
+// nothing touches it and it costs no work, so it goes on exactly where it was left. Nothing done inside acts on it.
+// A world is a scene of its own. Another planet needs one more line here.
+const WORLDS = Object.freeze({
+  jupiter: { scene: "jupiter-moons", enter: "Visit Jupiter and its moons", hint: "Jupiter's own world. The large map waits, and nothing here acts on it. Drag a moon and see what follows." }
+});
+// What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
+const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];
+const SPEED = 10; // Io goes around in about ten seconds; at 1 the moons would seem to stand still
+const CLOSE = 0.5; // the way to the heaviest body is longer than this part of the map
+
+export function createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer }) {
+  let waiting = null; // the large map, while a visitor is inside
+
+  const isClose = (body) => {
+    const heaviest = state.simulation.bodies.reduce((most, other) => (other.mass > most.mass ? other : most));
+    const { width, height } = view.size();
+    const away = Math.hypot(body.position.x - heaviest.position.x, body.position.y - heaviest.position.y);
+    return heaviest === body || away * state.camera.zoom > CLOSE * Math.min(width, height);
+  };
+
+  // The planet whose world can be entered now: on view, and selected or seen from close by.
+  function offered() {
+    const { bodies, moony, au } = state.simulation;
+    if (waiting || !moony || !au) return null;
+    const near = bodies.filter((body) => Object.hasOwn(WORLDS, body.object?.named ?? "") && view.sees(body.position)
+      && (body.id === state.ui.selectedBodyId || isClose(body)));
+    return near.length ? WORLDS[near[0].object.named] : null;
+  }
+
+  // Opening any other scene or a link is a way out too, and then there is no way back.
+  function forgetIfLeft() {
+    if (waiting && state.simulation.presetId !== waiting.inside) waiting = null;
+  }
+
+  return {
+    enter() {
+      forgetIfLeft();
+      const planet = offered();
+      if (!planet) return;
+      waiting = {
+        inside: planet.scene,
+        simulation: state.simulation, diagnostics: state.diagnostics,
+        ui: Object.fromEntries(OF_THE_MAP.map((key) => [key, state.ui[key]])),
+        world: world.leave(), view: view.leave(), opening: opening.leave(), lives: lives.leave(),
+        trails: renderer.leaveTrails()
+      };
+      state.simulation = { ...state.simulation };
+      state.diagnostics = { ...state.diagnostics };
+      passing.judgeAnew();
+      opening.openScene(planet.scene);
+      Object.assign(state.ui, { speed: SPEED, hint: planet.hint });
+    },
+
+    back() {
+      forgetIfLeft();
+      if (!waiting) return;
+      const left = waiting;
+      waiting = null;
+      Object.assign(state, { simulation: left.simulation, diagnostics: left.diagnostics });
+      Object.assign(state.ui, left.ui);
+      world.comeBack(left.world);
+      opening.comeBack(left.opening);
+      lives.start(left.lives);
+      renderer.trailsBack(left.trails);
+      view.comeBack(left.view);
+      news.forgetShower();
+      passing.judgeAnew();
+      passing.rest();
+      state.ui.hint = "The large map goes on from where you left it.";
+    },
+
+    // For the page: what to offer, and how many days have passed inside.
+    look() {
+      forgetIfLeft();
+      const { time, daysPerUnit } = state.simulation;
+      return { enter: offered()?.enter ?? null, days: waiting ? time * daysPerUnit : null };
+    }
+  };
+}

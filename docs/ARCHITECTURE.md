@@ -88,6 +88,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 * src/app/world.js: the current experiment: its bodies, the start it goes back to, every change of it, and the numbers measured against the start.
 * src/app/opening.js: opening a scene or a shared link, copying a link, the years of a nebula.
 * src/app/shared-start.js: what a copied link says, and reading new and older links.
+* src/app/planet-worlds.js: visits to a planet. The large map is put aside whole and comes back as it was. The files it asks to do so offer leave and comeBack.
 * src/app/passing.js: turns the time of the browser into steps, and moves the camera along.
 * src/app/view.js: size of the canvas, zoom, center, following.
 * src/app/gestures.js: moving, adding and throwing bodies, with a forecast by the chosen solver. The simulation waits while a body is held.

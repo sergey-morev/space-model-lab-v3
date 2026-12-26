@@ -356,6 +356,18 @@ async function checkControls(browser, screen, name, folder) {
     await write("star-mass-value", "2");
     await write("star-mass-value", "3", "star-mass button");
 
+    // A visit to Jupiter: the large map comes back with its bodies, its time and the selected planet.
+    await open("solar-system");
+    await page.pump(30);
+    await set("measure-body", "Jupiter");
+    const map = () => page.run(() => [...["footer-bodies", "footer-time", "footer-selected", "speed-value", "zoom-value"].map((key) => document.getElementById(key).textContent), document.querySelector("button[id^=scene-][aria-pressed=true]").id].join(" | "));
+    const large = await map();
+    await press("world-enter", "picture");
+    await page.pump(60);
+    if (!(await map()).endsWith("scene-jupiter-moons") || !/^Day 0\.[1-9]/.test(await text("world-days"))) failed.push(`no visit to Jupiter: ${await map()}, ${await text("world-days")}`);
+    await press("world-back", "picture");
+    if (await map() !== large) failed.push(`the large map changed during a visit: ${await map()} instead of ${large}`);
+
     await open("inner-planets");
     await fromMenu("toggle-zone", "picture");
 
