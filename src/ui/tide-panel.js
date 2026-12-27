@@ -18,7 +18,7 @@ export function tideText(tide) {
   return `${name}: ${heightText(spread)} from low to high water`;
 }
 
-export const phaseText = ({ name, lit }) => `${name}, ${Math.round(100 * lit)}% lit`;
+const phaseText = ({ name, lit }) => `${name}, ${Math.round(100 * lit)}% lit`;
 
 export function initTidePanel(document) {
   const [part, picture, mark, told, sentence] = ["phase-section", "phase-picture", "phase-mark", "phase-text", "tide-line"].map((id) => document.getElementById(id));

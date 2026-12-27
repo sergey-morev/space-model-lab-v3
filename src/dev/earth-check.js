@@ -23,7 +23,7 @@ const NASA = [
 const [NEAREST, FARTHEST] = [357036, 406535]; // in the same two years, one value a day
 
 const scene = getScene("earth-moon");
-const map = { ...rulesOf(scene), solver: "newton", sunLate: 0 };
+const map = { ...rulesOf(scene), solver: "newton", clockBefore: 0 };
 const start = prepare(scene.bodies, map);
 const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
 const day = 1 / map.daysPerUnit;

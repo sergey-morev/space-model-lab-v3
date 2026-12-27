@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-122)
+Revision: 2026-12-27 (D-v3-123)
 
 ---
 
@@ -252,7 +252,7 @@ The following must not be implemented without explicit future decision:
 * black-hole-specific physics
 * wormholes
 * relativistic effects beyond those listed in docs/PHYSICS_CONTRACT.md, "What the code does now"
-* real ephemerides
+* real ephemerides, beyond the start of moons on one fixed day listed in docs/PHYSICS_CONTRACT.md
 * eclipse prediction
 * mission planning
 * 3D
@@ -372,7 +372,7 @@ Constraints that still hold:
 
 * normalized Newtonian 2D gravity with G=1, dt=0.001 and softening=0.001
 * Velocity Verlet / Kick-Drift-Kick integration with fixed integer steps per 60 Hz tick (D-v3-032)
-* no real ephemerides; compact bodies tear others apart and merge (D-v3-049), ordinary bodies that touch become one, without fragments (D-v3-097)
+* no real ephemerides: the moons of four planets start from places of NASA for 1 January 2000 and are computed here from then on (D-v3-110, D-v3-114, D-v3-119, D-v3-122); compact bodies tear others apart and merge (D-v3-049), ordinary bodies that touch become one, without fragments (D-v3-097)
 * Newton's law is the default; Einstein's first correction can be chosen (D-v3-065), and the tab Bent light shows lensing
 * a black hole or quasar on the page is a heavy Newtonian body with a drawing (D-v3-038)
 * no framework, dependencies, build system or packaging

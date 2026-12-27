@@ -12,7 +12,7 @@ export function moveBodies(bodies, dt, simulation, when = { time: simulation.tim
   if (simulation.clusters) return moveCluster(bodies, dt);
   if (simulation.through) return moveThrough(bodies, dt, coreOf);
   const plain = (list) => solverOf(simulation).step(list, dt, simulation);
-  const step = simulation.flat ? (list) => moveFlat(list, dt, simulation.flat, plain, (simulation.sunLate ?? 0) + when.time, when) : plain;
+  const step = simulation.flat ? (list) => moveFlat(list, dt, simulation.flat, plain, (simulation.clockBefore ?? 0) + when.time, when) : plain;
   return simulation.sun ? moveUnderSun(bodies, dt, simulation, when, step) : step(bodies);
 }
 

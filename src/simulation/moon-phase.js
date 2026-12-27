@@ -5,11 +5,11 @@ import { sunAt } from "./far-sun.js";
 const NAMES = ["New Moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full Moon", "Waning gibbous", "Third quarter", "Waning crescent"];
 
 // lit: share of the disc. null: the map has no Sun outside, or not both the Earth and the Moon.
-export function moonPhase({ bodies, sun, sunLate, time }) {
+export function moonPhase({ bodies, sun, clockBefore, time }) {
   if (!sun) return null;
   const [earth, moon] = ["earth", "moon"].map((name) => bodies.find(({ object }) => object?.named === name));
   if (!earth || !moon) return null;
-  const place = sunAt(sun, sunLate + time);
+  const place = sunAt(sun, clockBefore + time);
   const angle = (from, to) => Math.atan2(to.y - from.y, to.x - from.x);
   const ahead = angle(earth.position, moon.position) - angle(earth.position, place); // of the Sun, in the sky
   const part = ((ahead / (2 * Math.PI)) % 1 + 1) % 1;

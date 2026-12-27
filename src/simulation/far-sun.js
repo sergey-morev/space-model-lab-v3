@@ -45,7 +45,7 @@ function push(bodies, sun, time, dt, when) {
 
 // step: moves the bodies by everything else. when.time: the time on the clock of the map before this step.
 // late: how long the Sun had been on its way when that clock was set to zero, as after every edit.
-export function moveUnderSun(bodies, dt, { sun, sunLate }, when, step) {
-  const time = sunLate + when.time;
+export function moveUnderSun(bodies, dt, { sun, clockBefore }, when, step) {
+  const time = clockBefore + when.time;
   return push(step(push(bodies, sun, time, dt / 2, when)), sun, time + dt, dt / 2, when);
 }

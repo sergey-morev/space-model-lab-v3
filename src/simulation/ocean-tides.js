@@ -3,11 +3,11 @@
 // first term, so it holds for a close Moon too (Furno and Kuehn 2007, equation 6). Heights of several bodies add up.
 // Coasts, depth, friction and the turning of the Earth make real tides very different. Nothing here acts back on the motion.
 import { AU_KM } from "../config.js";
+import { hasSea } from "../objects/catalog.js";
 import { radiusOnMap } from "./contact.js";
 import { sunAt } from "./far-sun.js";
 
 const PLACES = 180; // looked at around the Earth, two degrees apart
-const WATER = [273, 373]; // K, at the pressure of our air
 const SMALL = 0.01; // of the radius: above this the sea no longer rests on a round Earth and the rule ends
 const COUNTS = 0.1; // of the tide of the Moon, chosen: a smaller share of the Sun is no longer told
 const LINED_UP = 22.5; // degrees; chosen, a quarter of the way from new Moon to half Moon
@@ -33,11 +33,11 @@ function rangeOf(earth, pulls) {
 const seaAt = (pulls, angle) => pulls.reduce((sum, pull) => sum + heightAt(pull.mass, pull.away, angle - pull.angle), 0);
 
 // The Earth of a map and the tide on it now, in meters. null: no Earth with a sea is there.
-export function tideOn({ sea, bodies, au, sun, sunLate, time }) {
+export function tideOn({ sea, bodies, au, sun, clockBefore, time }) {
   if (!sea) return null;
   const earth = bodies.filter(({ object }) => object?.named === "earth").reduce((most, body) => (body.mass > (most?.mass ?? 0) ? body : most), null);
   if (!earth) return null;
-  if (!(earth.object.temperature > WATER[0] && earth.object.temperature < WATER[1])) return { earth, dry: true };
+  if (!hasSea(earth.object)) return { earth, dry: true };
   const radius = radiusOnMap(earth, au);
   const meters = radius * au * AU_KM * 1000;
   const from = (name, mass, { x, y }) => {
@@ -46,7 +46,7 @@ export function tideOn({ sea, bodies, au, sun, sunLate, time }) {
   };
   const others = bodies.filter((body) => body !== earth);
   const pulls = others.map((body) => from(body.name, body.mass, body.position));
-  if (sun) pulls.push({ ...from("Sun", 1, sunAt(sun, sunLate + time)), outside: true });
+  if (sun) pulls.push({ ...from("Sun", 1, sunAt(sun, clockBefore + time)), outside: true });
   const moon = others.length === 1 && others[0].object?.named === "moon" ? pulls[0] : null;
   const range = rangeOf(meters, pulls);
   const shares = pulls.map((pull) => ({ ...pull, spread: rangeOf(meters, [pull]).spread }));

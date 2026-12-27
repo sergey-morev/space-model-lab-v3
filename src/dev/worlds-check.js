@@ -7,6 +7,7 @@ import { createOpening } from "../app/opening.js";
 import { createPassing } from "../app/passing.js";
 import { createPlanetWorlds } from "../app/planet-worlds.js";
 import { createView } from "../app/view.js";
+import { writeStart } from "../app/shared-start.js";
 import { createWorld } from "../app/world.js";
 import { createObject, setSlider } from "../objects/catalog.js";
 import { recordTrails } from "../render/trails.js";
@@ -276,6 +277,56 @@ for (const [scene, planetName, moonName] of [["earth-moon", "earth", "moon"], ["
   check(`${moonName}: pulled inside the circle it breaks up, and the button brings it back`, torn);
 }
 check("the button is on the three maps of planets only", SCENES.filter(({ id }) => Boolean(openPage(id).closer.offer()) !== ["earth-moon", "jupiter-moons", "saturn-moons"].includes(id)).map(({ id }) => id));
+// A moon moved by hand to a number of limits away from its planet.
+const moveTo = ({ state, world, known }, planetName, moonName, limits) => {
+  const [planet, moon] = [known(planetName), known(moonName)];
+  const [x, y] = ["x", "y"].map((axis) => moon.position[axis] - planet.position[axis]);
+  const share = limits * limitOf(planet, moon, state.simulation.au) / Math.hypot(x, y);
+  world.edit(state.simulation.bodies.map((body) => (body === moon ? { ...body, position: { x: planet.position.x + share * x, y: planet.position.y + share * y } } : body)));
+};
+{
+  // The speed that comes back is the one chosen on this map, before this moon was brought close.
+  const after = (between) => {
+    const page = openPage("jupiter-moons");
+    page.state.ui.speed = 20;
+    page.closer.press();
+    between(page);
+    page.state.ui.speed = 12;
+    const [planetName, moonName] = page.known("earth") ? ["earth", "moon"] : ["jupiter", "io"];
+    moveTo(page, planetName, moonName, 1.5);
+    page.closer.press();
+    return page.state.ui.speed;
+  };
+  const other = after((page) => page.opening.openScene("earth-moon"));
+  const same = after((page) => { page.opening.openScene("jupiter-moons"); page.closer.offer(); });
+  check("a moon put back brings no speed from another map or an earlier try", [other !== 12 && `${other} after another map`, same !== 12 && `${same} on the same map`]);
+
+  const page = openPage("earth-moon");
+  page.closer.press();
+  page.world.toggleTwin();
+  const said = page.closer.offer();
+  page.closer.press();
+  const alone = openPage("earth-moon");
+  alone.world.toggleTwin();
+  check("beside a second map a moon brought close can go back, and none can be brought close", [said !== "Put the Moon back" && `the button says ${said}`, page.state.simulation.twin && "the second map stays", Math.abs(page.known("moon").position.x - openPage("earth-moon").known("moon").position.x) > 0 && "not back", alone.closer.offer() && "offered although nothing is torn apart there"]);
+
+  const back = openPage("earth-moon");
+  const turnOf = () => { const [p, m] = [back.known("earth"), back.known("moon")]; return (m.position.x - p.position.x) * (m.velocity.y - p.velocity.y) - (m.position.y - p.position.y) * (m.velocity.x - p.velocity.x); };
+  const mirror = (body) => ({ ...body, velocity: { x: -body.velocity.x, y: -body.velocity.y } });
+  back.world.edit(back.state.simulation.bodies.map(mirror));
+  const before = turnOf();
+  back.closer.press();
+  check("a moon that goes around the other way still does when it is brought close", [!(before < 0 && turnOf() < 0) && `${before}, then ${turnOf()}`]);
+
+  const marked = ["scene", "link"].filter((way) => {
+    const guest = openPage("saturn-moons");
+    guest.state.ui.rhythm = true;
+    if (way === "scene") guest.opening.openScene("jupiter-moons");
+    else { location.hash = writeStart("jupiter-moons", guest.state.simulation, { bodies: openPage("jupiter-moons").state.simulation.bodies }); guest.opening.loadLink(); location.hash = ""; }
+    return guest.state.ui.rhythm || guest.state.simulation.bodies.some(({ object }) => object.named === "saturn");
+  });
+  check("the mark in the rings is not carried to another map", marked);
+}
 {
   const [visitor, home] = [openPage("solar-system"), openPage("solar-system")];
   visitor.world.select(visitor.known("earth").id); home.world.select(home.known("earth").id);
@@ -293,16 +344,16 @@ const place = (page, name) => page.world.bodyById(name).position;
   page.state.simulation.twin = page.state.simulation.bodies.map((body) => ({ ...body }));
   page.state.ui.speed = 10;
   page.run(600);
-  const { bodies, twin, sunWork } = page.state.simulation;
+  const { bodies, twin, outsideWork } = page.state.simulation;
   const { relativeEnergyDrift: drift, relativeAngularMomentumDrift: spin } = page.state.diagnostics.comparison;
   check("a twin feels the same Sun as the first map", bodies.map((body, i) => (body.position.x !== twin[i].position.x || body.position.y !== twin[i].position.y) && body.id));
-  check("the energy that the Sun brings in is no error", [!(drift < 1e-6) && String(drift), !sunWork && "no work was counted"], `${drift.toExponential(1)}, angular momentum ${spin.toExponential(1)}`);
+  check("the energy that the Sun brings in is no error", [!(drift < 1e-6) && String(drift), !outsideWork && "no work was counted"], `${drift.toExponential(1)}, angular momentum ${spin.toExponential(1)}`);
 
   // An edit sets the clock back to zero, but not the Sun. Two pages, one edited in a way that changes nothing.
   const [edited, whole] = [openPage("earth-moon"), openPage("earth-moon")];
   for (const other of [edited, whole]) { other.state.ui.speed = 10; other.run(600); }
   edited.world.edit(edited.state.simulation.bodies);
-  const late = edited.state.simulation.sunLate;
+  const late = edited.state.simulation.clockBefore;
   for (const other of [edited, whole]) other.run(600);
   const apart = Math.hypot(place(edited, "Moon").x - place(whole, "Moon").x, place(edited, "Moon").y - place(whole, "Moon").y);
   check("after an edit the Sun goes on from where it was", [!(late > 0) && "it went back to January", !(apart < 1e-9) && `the Moon is off by ${apart}`]);
@@ -319,23 +370,23 @@ const place = (page, name) => page.world.bodyById(name).position;
   const reader = openPage("solar-system");
   location.hash = copied;
   reader.opening.loadLink();
-  const turned = (reader.state.simulation.sunLate - cut.state.simulation.sunLate) * cut.state.simulation.daysPerUnit;
-  check("after an edit and in a copied link Mars and its lump go on turning from where they were", [!(cut.state.simulation.sunLate > 0) && "back to January", !(gap < 1e-9) && `Phobos is off by ${gap}`, !(Math.abs(turned) < 1e-3) && `the link is ${turned} days off`]);
-  check("the energy that the lump brings in is no error", [!(energy < 1e-6) && String(energy), !uncut.state.simulation.sunWork && "no work was counted"], energy.toExponential(1));
+  const turned = (reader.state.simulation.clockBefore - cut.state.simulation.clockBefore) * cut.state.simulation.daysPerUnit;
+  check("after an edit and in a copied link Mars and its lump go on turning from where they were", [!(cut.state.simulation.clockBefore > 0) && "back to January", !(gap < 1e-9) && `Phobos is off by ${gap}`, !(Math.abs(turned) < 1e-3) && `the link is ${turned} days off`]);
+  check("the energy that the lump brings in is no error", [!(energy < 1e-6) && String(energy), !uncut.state.simulation.outsideWork && "no work was counted"], energy.toExponential(1));
 
   whole.world.toggleTwin();
-  check("a twin that is switched on later finds the Sun where it is", [Math.abs(whole.state.simulation.sunLate - 2 * late) > 1e-6 * late && `${whole.state.simulation.sunLate} instead of ${2 * late}`]);
+  check("a twin that is switched on later finds the Sun where it is", [Math.abs(whole.state.simulation.clockBefore - 2 * late) > 1e-6 * late && `${whole.state.simulation.clockBefore} instead of ${2 * late}`]);
 
   const { start } = edited.world;
   edited.world.begin(start().bodies, start().twin, start());
-  check("Restart puts the Sun where it was at that start", [Math.abs(edited.state.simulation.sunLate - late) > 1e-9 && `${edited.state.simulation.sunLate} instead of ${late}`]);
+  check("Restart puts the Sun where it was at that start", [Math.abs(edited.state.simulation.clockBefore - late) > 1e-9 && `${edited.state.simulation.clockBefore} instead of ${late}`]);
   await edited.opening.share();
   const { hash } = location;
   const guest = openPage("solar-system"); // which clears the address
   location.hash = hash;
   guest.opening.loadLink();
-  const { sunLate, daysPerUnit } = guest.state.simulation;
-  check("a link says where the Sun was", [Math.abs(sunLate - late) * daysPerUnit > 1e-3 && `${sunLate} instead of ${late}`]);
+  const { clockBefore, daysPerUnit } = guest.state.simulation;
+  check("a link says where the Sun was", [Math.abs(clockBefore - late) * daysPerUnit > 1e-3 && `${clockBefore} instead of ${late}`]);
   const switches = hash.split("/")[3];
   const refused = ["-5", "x", "1e9", "", "99999999", "3,4"].filter((wrong) => { location.hash = hash.replace(switches, `${switches.split(",").slice(0, 4)},${wrong}`); return guest.opening.loadLink(); });
   check("a link with a wrong place of the Sun is refused", refused);

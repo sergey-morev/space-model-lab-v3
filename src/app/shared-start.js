@@ -17,11 +17,11 @@ const sceneOf = (id) => scenes.find((scene) => scene.id === id);
 const allFit = (bodies, rules) => bodies.every((body) => fits(body.object ?? {}, rules));
 
 // Returns the link, or null for a start that would not open again.
-export function writeStart(sceneId, { solver, many, sizes, zone }, { bodies, twin, sunLate = 0 }) {
+export function writeStart(sceneId, { solver, many, sizes, zone }, { bodies, twin, clockBefore = 0 }) {
   const scene = sceneOf(sceneId);
   const rules = rulesOf(scene);
   const used = solverOf({ ...rules, solver }).id;
-  const late = rules.turns && sunLate ? [(sunLate * rules.daysPerUnit).toFixed(3)] : [];
+  const late = rules.turns && clockBefore ? [(clockBefore * rules.daysPerUnit).toFixed(3)] : [];
   const link = PREFIX + [
     scene?.id ?? NONE, used, [Number(Boolean(twin)), many, Number(Boolean(sizes)), Number(Boolean(zone)), ...late].join(","),
     encodeBodies(bodies) || NONE, bodies.map((body) => body.id).join(",") || NONE
@@ -56,7 +56,7 @@ function readNew(text) {
   const rows = list === NONE ? [] : decodeBodies(list ?? "");
   const bodies = rows && named(rows, names === NONE ? [] : names.split(","), scene);
   if (!bodies || !allFit(bodies, rules)) return null;
-  return { scene, bodies, solver, twin: twin === "1", many: Number(many), sizes: sizes === "1", zone: zone === "1", sunLate: rules.turns ? Number(late) / rules.daysPerUnit : 0 };
+  return { scene, bodies, solver, twin: twin === "1", many: Number(many), sizes: sizes === "1", zone: zone === "1", clockBefore: rules.turns ? Number(late) / rules.daysPerUnit : 0 };
 }
 
 // Links up to version 3.0.1 name no solver and no switches: #start=, #twin= or a scene, and the bodies.

@@ -40,7 +40,7 @@ function drawn(zoom, change) {
   const told = [];
   const canvas = { width: 1000, height: 600, clientWidth: 1000 };
   let wide = 0;
-  const own = { canvas, measureText: (text) => ({ width: 7 * text.length }), createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }), arc: (x, y, r) => told.push(["arc", r]), stroke: () => told.push(["stroke", wide]), fillText: (text) => told.push(["text", text]) };
+  const own = { canvas, measureText: (text) => ({ width: 7 * text.length }), createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }), arc: (x, y, r) => told.push(["arc", r]), stroke: () => told.push(["stroke", wide, own.globalAlpha]), fillText: (text) => told.push(["text", text]) };
   const pen = new Proxy(own, { get: (all, key) => (key in all ? all[key] : () => {}), set: (all, key, value) => { if (key === "lineWidth") wide = value; else if (key !== "canvas") all[key] = value; return true; } });
   canvas.getContext = () => pen;
   globalThis.document = { createElement: () => ({ ...canvas, getContext: () => pen }) };
@@ -49,7 +49,7 @@ function drawn(zoom, change) {
   const renderer = createRenderer(canvas);
   renderer.draw(state, { center: { x: 0, y: 0 }, zoom });
   const km = kmOf(1, state.simulation.au) / zoom; // of one pixel
-  const lines = told.flatMap(([what, r], i) => (what === "arc" && told[i + 1]?.[0] === "stroke" ? [[(r - told[i + 1][1] / 2) * km, (r + told[i + 1][1] / 2) * km]] : []));
+  const lines = told.flatMap(([what, r], i) => (what === "arc" && told[i + 1]?.[0] === "stroke" ? [[(r - told[i + 1][1] / 2) * km, (r + told[i + 1][1] / 2) * km, told[i + 1][2]]] : []));
   return { lines, words: told.filter(([what]) => what === "text").map(([, text]) => text), width: renderer.radiusOf(named(state.simulation.bodies, "saturn")) * km, circle: told.filter(([what]) => what === "arc").map(([, r]) => r * km) };
 }
 {
@@ -60,6 +60,8 @@ function drawn(zoom, change) {
     return [...edges.filter((pair) => !has(...pair)).map((pair) => `${zoom}: ${pair}`), circle.some((r) => Math.abs(r - EQUATOR) < 5) ? "" : `${zoom}: planet`];
   }).filter(Boolean);
   check("the plain drawing puts every ring at its place on the map, at any zoom, and the planet inside", !bad.length, bad.join("; "));
+  const thick = Object.fromEntries(Object.entries(NASA).map(([name, [from]]) => [name, drawn(156).lines.find(([a]) => Math.abs(a - from) < 5)?.[2]]));
+  check("B is the densest ring, then A, C and the division", thick.B > thick.A && thick.A > thick.C && thick.C > thick["Cassini Division"] && thick["Cassini Division"] > 0, JSON.stringify(thick));
   check("the letters appear when there is room for them", drawn(24).words.every((text) => !["A", "B", "C"].includes(text)) && ["A", "B", "C"].every((text) => drawn(400).words.includes(text)));
   const [off, on] = [drawn(150), drawn(150, { rhythm: true })];
   const rhythm = on.words.find((text) => /^2 turns for 1 of Mimas/.test(text));

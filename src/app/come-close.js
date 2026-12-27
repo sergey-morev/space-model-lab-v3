@@ -13,7 +13,7 @@ const RAISED = 0.04; // of the height of the map: the planet stands a little abo
 
 // The moon on a round orbit at this distance, in the same direction and with the same sense. Seen from outside the pair stays as it was:
 // its center of mass keeps place and speed.
-export function roundAt(planet, moon, far) {
+function roundAt(planet, moon, far) {
   const { gravitationalConstant: G, softeningLength } = APP_CONFIG.physics;
   const mass = planet.mass + moon.mass;
   const between = (key) => ["x", "y"].map((axis) => moon[key][axis] - planet[key][axis]);
@@ -30,15 +30,18 @@ export function roundAt(planet, moon, far) {
 }
 
 export function createComeClose(state, { world, view, opening }) {
-  let before = null; // the speed the visitor had chosen
+  let before = null; // the speed the visitor had chosen, and on which map; only as long as the moon stays close
 
   function pair() {
     const { rules, bodies, tides, au } = state.simulation;
     const names = rules && getScene(rules).close;
-    if (!names || !tides) return null;
+    if (!names || (before && before.scene !== rules)) before = null;
+    if (!names) return null;
     const [planet, moon] = names.map((name) => bodies.find(({ object }) => object?.named === name));
     const limit = planet && moon ? limitOf(planet, moon, au) : 0;
     const near = !limit || Math.hypot(moon.position.x - planet.position.x, moon.position.y - planet.position.y) < CLOSE * limit;
+    if (!near) before = null;
+    if (!near && !tides) return null; // beside a second map nothing is torn apart, but a moon brought close before can go back
     return { planet, moon, limit, near, scene: rules, name: names[1] === "moon" ? "the Moon" : names[1][0].toUpperCase() + names[1].slice(1) };
   }
 
@@ -54,13 +57,13 @@ export function createComeClose(state, { world, view, opening }) {
       if (!found) return;
       const { planet, moon, limit, near, scene } = found;
       if (near) {
-        const speed = before ?? state.ui.speed;
+        const speed = before?.speed ?? state.ui.speed;
         before = null;
         opening.openScene(scene);
         state.ui.speed = speed;
         return;
       }
-      before = state.ui.speed;
+      before = { scene, speed: state.ui.speed };
       const far = OUTSIDE * limit;
       const put = roundAt(planet, moon, far);
       state.ui.following = false;

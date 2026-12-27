@@ -50,11 +50,11 @@ export function computeTotalMomentum(bodies) {
   );
 }
 
-export function computeMomentumMagnitude(momentum) {
+function computeMomentumMagnitude(momentum) {
   return Math.hypot(momentum?.x ?? NaN, momentum?.y ?? NaN);
 }
 
-export function computeAngularMomentum(bodies) {
+function computeAngularMomentum(bodies) {
   if (!Array.isArray(bodies)) {
     throw new TypeError("computeAngularMomentum requires an array of bodies.");
   }
@@ -120,7 +120,7 @@ function isFiniteBody(body) {
     && (!body.acceleration || (Number.isFinite(body.acceleration.x) && Number.isFinite(body.acceleration.y)));
 }
 
-export function allBodiesFinite(bodies) {
+function allBodiesFinite(bodies) {
   return Array.isArray(bodies) && bodies.every(isFiniteBody);
 }
 

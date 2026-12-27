@@ -73,7 +73,7 @@ const plain = createSpin();
 const angles = [0, 1].map((time) => plain([jupiter], time)(jupiter));
 check("on other maps it turns as before, compressed", near((angles[1] - angles[0]) / (2 * Math.PI) * 14 * (9.925 / 24) ** 0.2, 1, 1e-6));
 const renderer = readFileSync(new URL("../render/renderer.js", import.meta.url), "utf8");
-check("the clock is used only on the map of a planet", /const days = state\.simulation\.turns \? \(sunLate \+ time\) \* state\.simulation\.daysPerUnit : null;/.test(renderer));
+check("the clock is used only on the map of a planet", /const days = state\.simulation\.turns \? \(clockBefore \+ time\) \* state\.simulation\.daysPerUnit : null;/.test(renderer));
 
 // Saturn. NASA NSSDCA, Saturn Fact Sheet: 60,268 and 54,364 km, volume of a ball of 58,232 km, one turn in 10.656 hours.
 {

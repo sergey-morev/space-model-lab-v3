@@ -15,7 +15,7 @@ const REACH = {
   nebula: (radius, ratio, progress) => 1.15 * (14 + 34 * progress) * ratio,
   supernova: (radius, ratio, progress) => 1.3 * (radius + 70 * ratio * Math.sqrt(progress))
 };
-export const reachOfCloud = (body, radius, ratio) => REACH[body.glyph](radius, ratio, body.progress ?? 0);
+const reachOfCloud = (body, radius, ratio) => REACH[body.glyph](radius, ratio, body.progress ?? 0);
 
 // One row of numbers for one body: middle, reach, kind; color, number; radius as a part of the reach, progress.
 export const rowOf = (body, { x, y }, radius, ratio, color, number) => {

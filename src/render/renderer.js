@@ -321,9 +321,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     const tide = tideOn(state.simulation);
     if (tide && !tide.dry) drawSea(context, tide, projectBody(tide.earth, renderCamera), bodyScreenRadius(tide.earth), ratio); // under the Earth
-    const { sun, sunLate } = state.simulation;
-    sunPlace = sun ? sunAt(sun, sunLate + time) : null;
-    const days = state.simulation.turns ? (sunLate + time) * state.simulation.daysPerUnit : null; // around a planet the clock runs slowly enough to see real turns
+    const { sun, clockBefore } = state.simulation;
+    sunPlace = sun ? sunAt(sun, clockBefore + time) : null;
+    const days = state.simulation.turns ? (clockBefore + time) * state.simulation.daysPerUnit : null; // around a planet the clock runs slowly enough to see real turns
     turnedBy = sun && !painted ? spin(state.simulation.bodies, glyphTime(), days) : null;
     if (painted) drawBodies(context, state.simulation.bodies, renderCamera, {
       days, sun: sunPlace,

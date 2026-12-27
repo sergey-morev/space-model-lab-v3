@@ -19,7 +19,7 @@ const check = (name, passed, detail = "") => {
 const near = (value, wanted, share) => Math.abs(value / wanted - 1) < share;
 
 const scene = getScene("earth-moon");
-const map = { ...rulesOf(scene), sunLate: 0, time: 0 };
+const map = { ...rulesOf(scene), clockBefore: 0, time: 0 };
 const start = prepare(scene.bodies, map);
 const KM = AU_KM * map.au;
 // The Moon at a distance in km and in a direction, the Sun where it is or left out.
@@ -62,9 +62,9 @@ check("next to a very close Moon the Sun is not told", at(25000).phase === null 
 check("and the page names them", [spring, opposite, neap].map(({ phase }) => `${phase.tide} ${phase.moon}`).join() === "spring new Moon,spring full Moon,neap half Moon", [spring, opposite, neap].map(tideText).join(" | "));
 
 {
-  // An edit sets the clock to zero, and sunLate says how long the Sun had been on its way.
+  // An edit sets the clock to zero, and clockBefore says how long the Sun had been on its way.
   const [earth, days] = [start[0], 60 / map.daysPerUnit];
-  const [edited, running] = [{ sunLate: days, time: 0 }, { sunLate: 0, time: days }].map((clock) => tideOn({ ...map, ...clock, bodies: [earth] }));
+  const [edited, running] = [{ clockBefore: days, time: 0 }, { clockBefore: 0, time: days }].map((clock) => tideOn({ ...map, ...clock, bodies: [earth] }));
   check("after an edit the tide of the Sun goes on from where it was", edited.pulls[0].angle === running.pulls[0].angle && Math.abs(edited.pulls[0].angle - tideOn({ ...map, bodies: [earth] }).pulls[0].angle) > 0.5);
 }
 
@@ -109,6 +109,10 @@ check("without an Earth there is no tide", said([start[1]]) === null && said([])
 check("a frozen or boiling Earth has no sea", [200, 900].every((temperature) => { const tide = said([{ ...start[0], object: { ...start[0].object, temperature } }, start[1]]); return tide.dry && /freeze or boil/.test(tideText(tide)); }));
 const hole = said(setObject(start, start[1].id, { kind: "black-hole", mass: 10 }));
 check("next to a black hole the page says that the rule ends", hole.beyond && /rule ends/.test(tideText(hole)) && Number.isFinite(hole.spread), heightText(hole.spread));
+const heavy = [1000, 4000].map((times) => said([start[0], { ...start[1], mass: times * start[0].mass }]));
+check("the rule ends where the sea would rise by a hundredth of the radius", !heavy[0].beyond && heavy[1].beyond && heavy.every(({ high }) => near(high, 63710, 1)), heavy.map(({ high }) => heightText(high)).join(", "));
+const light = { ...start[0], id: "light", mass: start[0].mass / 2, position: { x: 3, y: 0 } };
+check("of two Earths the heavier one has the sea", [[light, ...start], [...start, light]].every((bodies) => said(bodies).earth.id === start[0].id));
 const inside = said([start[0], { ...start[1], position: start[0].position }]);
 check("a body in the same place gives no endless height", Number.isFinite(inside.spread) && Number.isFinite(reachOfSea(inside, 1)));
 const wide = [neap, moon, spring, at(192200), hole].map((tide) => Math.max(...Array.from({ length: 72 }, (_, i) => reachOfSea(tide, i * Math.PI / 36))));

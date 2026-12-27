@@ -86,6 +86,10 @@ const leaves = (mass) => describe(createObject("star", { mass, life: 0.4 })).det
 check("from 15 Suns the panel is not sure what a star leaves", [1, 10, 15, 30].map(leaves).join() === "a white dwarf,a neutron star,probably a neutron star,probably a black hole");
 check("a time taken from another body is called an example", ["rocky", "halley", "pulsar", "red-giant", "white-dwarf"].every((id) => rowsFor(inPalette(id), "One turn, for example") === 1));
 check("what a star leaves behind has one row for its turn", rowsFor(describe(star(12, 0.95)), "One turn, for example") === 1);
+// The Moon has no time for its orbit in the catalogue: 27.3217 days, Moon fact sheet of NASA.
+const locked = ["moon", "phobos", "deimos", "io", "europa", "ganymede", "callisto", "mimas", "enceladus", "tethys", "dione", "rhea", "titan"];
+const loose = locked.filter((id) => !near(turnFor(id), 24 * (SOLAR_SYSTEM[id].days ?? 27.3217), 1e-3));
+check("large and close moons turn once while they go around once", loose.length === 0, loose.join(", "));
 const order = measured.toSorted((a, b) => Math.abs(turnFor(a)) - Math.abs(turnFor(b))).map((id) => [turnFor(id), secondsPerTurn(turnFor(id))]);
 check("on the screen the order from fast to slow and the direction stay", order.every(([hours, seconds], i) => Math.sign(hours) === Math.sign(seconds) && (!i || Math.abs(seconds) >= Math.abs(order[i - 1][1]))));
 const pulsars = ["crab", "pulsar-planets", "hulse-taylor"].map((id) => describe(getScene(id).bodies[0].object));

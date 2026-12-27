@@ -80,4 +80,4 @@ These checks cover a finite time. They do not show permanent stability. Both acc
 
 6. Out of scope without a new accepted decision
 
-Bouncing or breaking bodies outside the rules for tides and mergers, wormholes, real ephemerides, eclipse or mission planning, a 3D view, accounts or a server, a framework, a build step, dependencies of the project.
+Bouncing or breaking bodies outside the rules for tides and mergers, wormholes, positions for a date the visitor chooses (four worlds of planets start from places of NASA for 1 January 2000), eclipse or mission planning, a 3D view, accounts or a server, a framework, a build step, dependencies of the project.
