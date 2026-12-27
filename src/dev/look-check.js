@@ -1,7 +1,9 @@
-// The drawn Jupiter against published numbers, and turns by the clock of the map (D-v3-112). Colors and swirls are made up and not tested.
+// The drawn Jupiter and Saturn against published numbers, and turns by the clock of the map (D-v3-112, D-v3-121). Colors and swirls are made up and not tested.
 import { readFileSync } from "node:fs";
 import { createSpin } from "../render/spin.js";
 import { BELTS, heightOf, JUPITER_SHADER, LEAN, SPOT, TALL, WIDE } from "../render/jupiter-look.js";
+import { WIDE as SATURN_WIDE } from "../render/rings-look.js";
+import { BANDS, DOWN, HEXAGON, SATURN_SHADER, TALL as SATURN_TALL, heightOf as saturnHeight } from "../render/saturn-look.js";
 import { GLYPHS } from "../render/glyphs.js";
 import { glows } from "../render/bodies-glow.js";
 import { describe } from "../objects/catalog.js";
@@ -72,5 +74,29 @@ const angles = [0, 1].map((time) => plain([jupiter], time)(jupiter));
 check("on other maps it turns as before, compressed", near((angles[1] - angles[0]) / (2 * Math.PI) * 14 * (9.925 / 24) ** 0.2, 1, 1e-6));
 const renderer = readFileSync(new URL("../render/renderer.js", import.meta.url), "utf8");
 check("the clock is used only on the map of a planet", /const days = state\.simulation\.turns \? \(sunLate \+ time\) \* state\.simulation\.daysPerUnit : null;/.test(renderer));
+
+// Saturn. NASA NSSDCA, Saturn Fact Sheet: 60,268 and 54,364 km, volume of a ball of 58,232 km, one turn in 10.656 hours.
+{
+  const [equator, pole] = [60268, 54364];
+  // Its outline, found by trying every direction on the planet: how far it reaches beside and above the middle of the drawing.
+  const open = 0.31; // the rings: height by width
+  let high = 0;
+  for (let at = 0; at < 90; at += 0.01) high = Math.max(high, pole * Math.sin(at * rad) * Math.sqrt(1 - open ** 2) + equator * Math.cos(at * rad) * open);
+  check("Saturn is as wide and as tall as it looks from a little above its rings", near(SATURN_WIDE, equator / 58232, 1e-9) && near(SATURN_TALL, high / 58232, 1e-6), (SATURN_TALL / SATURN_WIDE).toFixed(4));
+  check("on the pressed ball the equator lies in the plane of the rings", near(DOWN * SATURN_TALL, open * SATURN_WIDE, 1e-9));
+  // Sánchez-Lavega et al. 2014: corners at 74.7 degrees from the center, sides of 14,500 km, 2.8 degrees wide.
+  const seenAt = (out) => Math.atan2(pole * Math.sqrt(1 - out * out), equator * out) / rad;
+  check("the hexagon has its corners at 74.7 degrees north", near(seenAt(HEXAGON.corner), 74.7, 0.01) && near(seenAt(HEXAGON.inner) - seenAt(HEXAGON.outer), 2.8, 0.01), seenAt(HEXAGON.corner).toFixed(2));
+  const side = HEXAGON.corner * equator; // in a hexagon as long as from the middle to a corner
+  check("its sides come out as long as they were measured, 14,500 km", near(side, 14500, 100), side.toFixed(0));
+  check("the eye of the storm is 2,000 km wide", near(2 * HEXAGON.eye * equator, 2000, 1));
+  check("the bands do not overlap and end before the hexagon", BANDS.every(([from, to], i) => from < to && from === (BANDS[i - 1]?.[1] ?? 0)) && BANDS.at(-1)[1] < seenAt(HEXAGON.outer));
+  check("the shader of Saturn has the same numbers", BANDS.every(([from, to, dark]) => SATURN_SHADER.includes(`vec3(${[saturnHeight(from), saturnHeight(to), dark].map((value) => value.toFixed(5)).join(", ")})`))
+    && [SATURN_TALL, DOWN, 1 / HEXAGON.corner, 1 / HEXAGON.eye].every((value) => SATURN_SHADER.includes(value.toFixed(5))));
+  const saturn = getScene("saturn-moons").bodies.find(({ object }) => object.named === "saturn");
+  const hexagon = (10 + 39 / 60 + 23.01 / 3600) / 24;
+  const turn = turnsOf(saturn, { days: hexagon, seconds: 20 });
+  check("Saturn and its hexagon turn once in 10 h 39 min 23 s of the map", near(turn, 1, 1e-4), turn.toFixed(5));
+}
 
 process.exitCode = failed ? 1 : 0;

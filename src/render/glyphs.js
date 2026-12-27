@@ -4,6 +4,7 @@
 import { drawGround } from "./earth-look.js";
 import { BELTS, heightOf, LEAN as JUPITER_LEAN, SPOT, TALL, WIDE } from "./jupiter-look.js";
 import { LEAN, OPEN, REACH as RINGS_REACH, WIDE as SATURN_WIDE, drawRings } from "./rings-look.js";
+import { TALL as SATURN_TALL, drawFromAbove, drawFromSide } from "./saturn-look.js";
 
 const TAU = Math.PI * 2;
 
@@ -184,7 +185,14 @@ const DRAW = {
   ringed(c, { x, y, r, color }) {
     const ring = (from, to) => drawRings(c, { x, y, r, open: OPEN, lean: LEAN, from, to });
     ring(Math.PI, TAU);
-    DRAW.gas(c, { x, y, r, color });
+    c.save();
+    c.translate(x, y);
+    c.rotate(LEAN);
+    c.scale(SATURN_WIDE, SATURN_TALL);
+    disc(c, 0, 0, r, color);
+    drawFromSide(c, r);
+    shade(c, 0, 0, r);
+    c.restore();
     ring(0, Math.PI);
   },
   // The same from above, on the map of its moons: true circles, and the bands of the planet run around its pole.
@@ -192,7 +200,7 @@ const DRAW = {
     drawRings(c, { x, y, r, km });
     const wide = r * SATURN_WIDE;
     disc(c, x, y, wide, color);
-    for (const [size, tint] of [[0.93, "#a98a58"], [0.8, "#fff2d2"], [0.62, "#a98a58"], [0.42, "#fff2d2"], [0.2, "#8d7a5a"]]) ellipse(c, x, y, wide * size, wide * size, 0, tint, wide * 0.09, 0.3);
+    drawFromAbove(c, { x, y, r: wide });
     shade(c, x, y, wide);
   },
   brown(c, { x, y, r, color }) {

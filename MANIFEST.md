@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-120)
+Revision: 2026-12-27 (D-v3-121)
 
 ---
 
@@ -342,6 +342,7 @@ Application, taken out of main.js by D-v3-063
 * src/render/rocks-glow.js - asteroids and meteor streams drawn by the graphics card, authorized by D-v3-084.
 * src/render/jupiter-look.js - shape, bands and Red Spot of Jupiter for both ways of drawing, authorized by D-v3-112.
 * src/render/rings-look.js - the rings of Saturn for both ways of drawing, authorized by D-v3-120.
+* src/render/saturn-look.js - shape, bands and hexagon of Saturn for both ways of drawing, authorized by D-v3-121.
 * src/render/earth-look.js - coasts, tilt and turn of the Earth for both ways of drawing, authorized by D-v3-117.
 * src/render/land.js - coastlines, made by tools/build-land.js, authorized by D-v3-117.
 * src/render/phase.js - the Moon as seen from the Earth, authorized by D-v3-117.
