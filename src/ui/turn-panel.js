@@ -52,13 +52,13 @@ function turnText({ turning, bodies, daysPerUnit }) {
 export function initTurnPanel(document) {
   const panel = document.getElementById("turn-panel");
   const readout = document.getElementById("turn-readout");
-  return function update(simulation) {
+  return function update(simulation, chosen) {
     const solver = solverOf(simulation);
     const beside = SOLVERS.find(({ id }) => id === simulation.twinLaw);
     const trouble = solver.trouble?.(simulation.bodies, simulation) || beside?.trouble?.(simulation.twin, simulation);
     const text = simulation.waves || simulation.lens || simulation.nebula ? ""
       : trouble ? trouble
-        : simulation.turning && (simulation.watch || solver.id !== "newton") ? (beside ? compareText : turnText)(simulation) : "";
+        : simulation.turning && (simulation.watch || beside || solver.id === "einstein" || (chosen && solver.id === "precise")) ? (beside ? compareText : turnText)(simulation) : "";
     panel.hidden = !text;
     if (readout.textContent !== text) readout.textContent = text;
   };

@@ -75,7 +75,7 @@ export const precise = Object.freeze({
   id: "precise",
   name: "Newton, precise",
   what: "The same law without softening. Each step is split into 17 parts whose errors cancel, and into more where bodies come close.",
-  why: "Orbits stay where they belong, so tiny real effects can be seen. Close encounters come out right far more often. It is the ground for the next level, Einstein's correction.",
+  why: "Orbits stay where they belong, so tiny real effects can be seen. Close encounters come out right far more often. It is the ground for the next level, Einstein's correction. Maps with real distances open with it.",
   limits: "It is still Newton: gravity acts at once and the speed of light sets no limit, so Mercury misses the 43 arcseconds per century that Einstein explains. Direct hits stay beyond it. Asteroids and other dots are computed the simple way.",
   price: "Two to four times more work for the bodies, more in close encounters. No problem for a computer or a recent phone in most scenes; with dozens of bodies at a high speed time may run slower.",
   softeningLength: SOFTENING,

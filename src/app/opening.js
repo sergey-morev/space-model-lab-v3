@@ -33,9 +33,10 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
 
   function loadScene(id) {
     const scene = getScene(id);
+    const rules = rulesOf(scene);
     origin = scene.id;
     told = scene;
-    Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rulesOf(scene), solver: scene.solver ?? state.ui.solver });
+    Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rules, solver: scene.solver ?? state.ui.solver ?? rules.solver });
     state.ui.sceneGroup = scene.group;
     showAbout(told);
     world.select(null);
@@ -63,9 +64,10 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       return false;
     }
     const { scene, bodies, twin, sizes, zone, old, clockBefore } = start;
-    const { solver = scene?.solver ?? state.ui.solver, many = state.simulation.many } = { ...start, ...kept };
+    const rules = rulesOf(scene);
+    const { solver = scene?.solver ?? state.ui.solver ?? rules.solver, many = state.simulation.many } = { ...start, ...kept };
     origin = scene?.id ?? null;
-    Object.assign(state.simulation, { presetId: "shared-link", note: scene?.note ?? "Opened from a shared link.", edited: true, ...rulesOf(scene), solver, many });
+    Object.assign(state.simulation, { presetId: "shared-link", note: scene?.note ?? "Opened from a shared link.", edited: true, ...rules, solver, many });
     if (scene) state.ui.sceneGroup = scene.group;
     told = null;
     showAbout();

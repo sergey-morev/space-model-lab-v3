@@ -1,6 +1,7 @@
 import { KINDS, createObject, describe, inferObject, withMass } from "../objects/catalog.js";
 import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
+import { nearest } from "./encounter.js";
 import { isEater } from "./tides.js";
 
 // Ordinary bodies that touch become one: planets, stars, white dwarfs and small bodies, in every scene where bodies
@@ -31,14 +32,6 @@ export function radiusOnMap(body, au) {
 
 export const contactOf = (a, b, dt, au) => Math.max(
   isSmall(a) || isSmall(b) ? 0 : TOUCH, radiusOnMap(a, au) + radiusOnMap(b, au), RESOLVED * Math.cbrt((a.mass + b.mass) * dt * dt));
-
-// How close two bodies came during the last step.
-function nearest(a, b, dt) {
-  const [x, y] = [a.position.x - b.position.x, a.position.y - b.position.y];
-  const [u, v] = [(a.velocity.x - b.velocity.x) * dt, (a.velocity.y - b.velocity.y) * dt];
-  const back = Math.max(0, Math.min(1, (x * u + y * v) / (u * u + v * v || 1)));
-  return Math.hypot(x - back * u, y - back * v);
-}
 
 const weighs = (object, mass) => Math.abs(viewOf(object).mass / mass - 1) < 1e-6;
 

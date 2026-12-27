@@ -1,6 +1,7 @@
 import { KINDS, createObject, withMass } from "../objects/catalog.js";
 import { setObject } from "./edit.js";
 import { HEAVIEST_NEUTRON_STAR } from "../objects/stellar.js";
+import { nearest } from "./encounter.js";
 import { mergedMass, outcome } from "./waves.js";
 
 // What happens to things that come too close to a black hole or a neutron star, in every scene where bodies move (see rules.js).
@@ -51,12 +52,12 @@ function join(a, b) {
   return { base, other: base === a ? b : a, collapses, thrown, next: { ...next, position: at("position"), velocity: at("velocity") } };
 }
 
-function mergeCompact(simulation) {
+function mergeCompact(simulation, dt) {
   const { tides, bodies } = simulation;
   for (let i = 0; i < bodies.length; i += 1) {
     for (let j = i + 1; j < bodies.length; j += 1) {
       const [a, b] = [bodies[i], bodies[j]];
-      if (!isEater(a) || !isEater(b) || Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) >= tides.config.inner) continue;
+      if (!isEater(a) || !isEater(b) || nearest(a, b, dt) >= tides.config.inner) continue;
       const { base, other, collapses, thrown, next } = join(a, b);
       simulation.bodies = bodies.filter((item) => item !== other).map((item) => (item === base ? next : item));
       tides.heat.set(next.id, 1);
@@ -236,7 +237,7 @@ export function stepTides(simulation, dt) {
     tides.last = { name: body.name, eater: next.name, collapsed: next.object.kind !== eater.object.kind, whole: isEater(body) };
     break;
   }
-  mergeCompact(simulation);
+  mergeCompact(simulation, dt);
   if (tides.config.donor && simulation.stepCount % STREAM_STEPS === 0) pour(tides, simulation.bodies, dt);
   moveGas(tides, simulation.bodies, dt, simulation.pace);
 }

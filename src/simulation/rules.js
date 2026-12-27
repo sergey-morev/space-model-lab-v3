@@ -63,6 +63,9 @@ export const EXCEPTIONS = Object.freeze({
   lens: (scene) => (scene?.lens ? null : "a ring of true size needs something far behind the map")
 });
 
+// The way to compute gravity a map opens with. With real distances the simple way would let planets arrive at a wrong place after some turns.
+const lawOf = (scene) => scene?.solver ?? (EXCEPTIONS.measuring(scene) ? "newton" : "precise");
+
 // Special rules of a scene, for the simulation state. Works without a scene, for shared links.
 export function rulesOf(scene) {
   return {
@@ -76,7 +79,7 @@ export function rulesOf(scene) {
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
-    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
+    crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), solver: lawOf(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
     measurable: !EXCEPTIONS.measuring(scene), compared: EXCEPTIONS.comparing(scene) ? null : scene.compare, au: scene?.au ?? null,
     flat: EXCEPTIONS.flattening(scene) ? null : flatOn(scene.au),
     sun: EXCEPTIONS.sun(scene) ? null : sunOn(scene.au), turns: Boolean(scene?.sunlit), sea: !EXCEPTIONS.sea(scene),

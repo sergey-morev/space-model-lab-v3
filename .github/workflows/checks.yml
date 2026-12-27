@@ -73,6 +73,9 @@ jobs:
       - name: Einstein's correction
         if: ${{ !cancelled() }}
         run: node src/dev/einstein-check.js
+      - name: Real maps put bodies where they belong
+        if: ${{ !cancelled() }}
+        run: node src/dev/accuracy-check.js
       - name: Measuring by hand and Kepler's law
         if: ${{ !cancelled() }}
         run: node src/dev/measure-check.js
