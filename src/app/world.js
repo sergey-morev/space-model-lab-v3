@@ -1,4 +1,5 @@
 // The experiment on the map: its bodies, the start it goes back to, and the numbers measured against that start.
+import { comparable } from "../simulation/apart.js";
 import { solverOf } from "../physics/solvers/index.js";
 import { inferObject } from "../objects/catalog.js";
 import { LAW, compareHint, lawName, makeCopy, otherLaw } from "../simulation/compare.js";
@@ -114,6 +115,7 @@ export function createWorld(state, { onBegin }) {
     state.simulation.rocks = rocksFor(state.simulation, start.rocks);
     state.simulation.twin = twin === LAW ? makeCopy(bodies) : twin ? makeTwin(bodies) : null;
     Object.assign(state.simulation, twin === LAW ? { twinLaw: otherLaw(state.simulation), twinTurning: null } : { twinLaw: null, twinTurning: null, lawBefore: null });
+    state.simulation.apart = null;
     state.simulation.time = 0;
     Object.assign(state.simulation, { clockBefore: start.clockBefore, outsideWork: 0 }); // the Sun goes on where it was, the clock starts anew
     state.simulation.stepCount = 0;
@@ -158,8 +160,8 @@ export function createWorld(state, { onBegin }) {
       if (twinLaw) lawBack();
       begin(bodies, !twin || Boolean(twinLaw), { clockBefore, time });
     },
-    // The same with a second map that follows another law. The simple way of computing has errors of its own, so Einstein takes its place meanwhile;
-    // and where nobody has chosen a law, Einstein is the one in color on every map.
+    // The same with a second map that follows another law. Where nobody has chosen a law, Einstein is the one in color.
+    // The simple way of computing stays: the precise one beside it shows its errors.
     toggleComparison() {
       const { simulation } = state;
       if (simulation.twinLaw) {
@@ -169,14 +171,15 @@ export function createWorld(state, { onBegin }) {
         return;
       }
       const { id } = solverOf(simulation);
-      if (id === "newton" || (id === "precise" && !state.ui.solver)) Object.assign(simulation, { lawBefore: simulation.solver, solver: "einstein" });
+      if (id === "precise" && !state.ui.solver) Object.assign(simulation, { lawBefore: simulation.solver, solver: "einstein" });
       compareAnew();
     },
     // After another choice of the law both start again together.
     lawChosen() {
       if (!state.simulation.twinLaw) return;
       state.simulation.lawBefore = null;
-      compareAnew();
+      if (comparable(state.simulation)) compareAnew();
+      else begin(state.simulation.bodies, false);
     },
     // Gives the map its asteroids anew, now and for the next restart.
     refillRocks() {

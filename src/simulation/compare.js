@@ -29,5 +29,5 @@ export const paleBodies = ({ twinLaw, twin }) => (twinLaw && twin ? twin.map((bo
 
 export function compareHint(simulation) {
   const simple = solverOf(simulation).id === "newton";
-  return `The same start twice: in color by ${simple ? "Newton, the simple way" : lawName(solverOf(simulation).id)}, pale by ${lawName(simulation.twinLaw)}. ${simple ? "What differs is an error of computing, not nature." : simulation.compared}`;
+  return `The same start twice: in color by ${simple ? "Newton, the simple way" : lawName(solverOf(simulation).id)}, pale by ${lawName(simulation.twinLaw)}. ${simple ? "What differs is an error of computing, not nature. The line below measures it; a higher speed shows it sooner." : simulation.compared}`;
 }

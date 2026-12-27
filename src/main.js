@@ -322,7 +322,7 @@ function frame(nowMs) {
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
   updateLensPanel(state.simulation);
-  updateTurnPanel(state.simulation, state.ui.solver);
+  updateTurnPanel(state.simulation, state.ui.solver, state.ui.selectedBodyId);
   const { simulation: seen } = preview?.state ?? state;
   updateTidePanel(tideOn(seen), moonPhase(seen), !document.getElementById("turn-panel").hidden);
   measuring.follow();

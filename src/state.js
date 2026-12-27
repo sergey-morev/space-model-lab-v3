@@ -13,7 +13,8 @@ export function createAppState() {
       twinLaw: null, // the law of gravity the second map follows, where two laws are compared, see compare.js
       twinTurning: null, // how far the orbit of the copy has turned
       lawBefore: null, // the way to compute gravity that comes back when the comparison ends
-      compared: null, // what a visitor should know about the comparison here; null where it is not offered
+      compared: null, // what a visitor should know about Einstein beside Newton here; null where no orbit shows it
+      apart: null, // how far bodies computed the simple way are from their places, see apart.js
       daysPerUnit: null,
       pace: 1, // how fast the clock runs; below 1 around giants, see pace.js
       heavy: 0, // mass the clock always counts with

@@ -327,6 +327,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Used for | Value or claim | Reference | How it was checked |
 | --- | --- | --- | --- |
 | Composition of order 8 from 17 leapfrog steps | Constants of the 17-stage scheme | [Kahan and Li, Composition constants for raising the orders of unconventional schemes for ordinary differential equations, Math. Comp. 66, 1089](https://www.ams.org/mcom/1997-66-219/S0025-5718-97-00873-9/), 1997 | Paper found by search; its table was not seen. The constants pass a measurement: half the step, 240 times smaller error |
+| Whether a small error of the energy proves a computed orbit | No: a method with three orders of magnitude smaller energy error got the slow turning of orbits no better, over 20 million years | [Rein, Brown and Tamayo, On the accuracy of symplectic integrators for secularly evolving planetary systems, MNRAS](https://arxiv.org/abs/1908.03468), 2019 | Abstract, results on the energy error and conclusions read in full text |
+| How the errors of such methods grow | The energy error is periodic, the error of the place grows linearly with time | [Chin, The physics of symplectic integrators: perihelion advances and symplectic corrector algorithms, Phys. Rev. E 75, 036701](https://arxiv.org/abs/math-ph/0608012), 2007 | Abstract and introduction read in full text |
 
 ## Einstein's correction
 

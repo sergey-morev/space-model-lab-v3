@@ -5,6 +5,7 @@
 import { SOLVERS, solverOf } from "../physics/solvers/index.js";
 import { LAW } from "../simulation/compare.js";
 import { decodeBodies, encodeBodies, setObject } from "../simulation/edit.js";
+import { comparable } from "../simulation/apart.js";
 import { fits, rulesOf, twinFits } from "../simulation/rules.js";
 import { RETIRED, SCENES } from "../simulation/scenes.js";
 
@@ -53,7 +54,7 @@ function readNew(text) {
   if (!SOLVERS.some(({ id }) => id === solver) || solverOf({ ...rules, solver }).id !== solver) return null;
   if (switches.split(",").length > (rules.turns ? 5 : 4) || !/^\d{1,7}(\.\d{1,3})?$/.test(late)) return null;
   if (rest.length || !ASTEROIDS.includes(many) || !["0", "1", "2"].includes(twin) || ![sizes, zone].every((value) => value === "0" || value === "1")) return null;
-  if ((twin === "1" && !twinFits(rules)) || (twin === "2" && !rules.compared)) return null;
+  if ((twin === "1" && !twinFits(rules)) || (twin === "2" && !comparable({ ...rules, solver }))) return null;
   const rows = list === NONE ? [] : decodeBodies(list ?? "");
   const bodies = rows && named(rows, names === NONE ? [] : names.split(","), scene);
   if (!bodies || !allFit(bodies, rules)) return null;

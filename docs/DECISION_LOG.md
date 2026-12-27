@@ -3938,3 +3938,26 @@ Boundaries:
 Not changed: physics core, integrator, the precise way itself, the step, tolerances.
 
 ---
+
+## D-v3-132: Is energy enough?
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Second part of the work on numerical accuracy. Energy is the usual test of a computed orbit, and the page shows it. D-v3-131 measured that the simple way keeps the energy to one part in a million while Mercury is far from its place. Published work says the same: Rein, Brown and Tamayo 2019 (energy alone is not a sufficient measure), Chin 2007 (the energy error stays periodic, the error of the place grows).
+
+Decision:
+* Whoever chooses the simple Newton can press Compare on every map with real distances. The map goes on the simple way in color, the pale copy runs the precise way from the same start.
+* One line at the bottom names a body, how many degrees it is behind or ahead of its pale copy, and the largest error of the energy since the start. It tells of the chosen body, or else of the one that is farthest from its place.
+* The angle is seen from what the body circles and counts on past a full turn.
+* Compare no longer puts Einstein in the place of a simple way chosen by hand. Where nobody has chosen, the four maps of D-v3-128 show Einstein beside Newton as before.
+* The field guide has an entry with both papers.
+
+Boundaries:
+* The precise copy stands for the right place. Its own error is below a millionth of a degree after 3,000 steps on these maps, except after very close encounters (D-v3-131). It is right for our equations, not a forecast.
+* The energy is measured once per picture, so a short peak between two pictures can be missed.
+* The number holds for the step and the softening of this page, not for simple methods in general.
+
+Not changed: physics core, integrator, both ways of computing, the way a map opens.
+
+---

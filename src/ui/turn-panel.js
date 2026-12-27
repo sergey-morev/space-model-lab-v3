@@ -1,5 +1,6 @@
 // The line at the bottom of the map: how far an orbit has turned, and how far Einstein's formula says it should.
 import { SOLVERS, solverOf } from "../physics/solvers/index.js";
+import { farthestApart } from "../simulation/apart.js";
 import { lawName } from "../simulation/compare.js";
 
 const CENTURY = 36525; // days
@@ -37,6 +38,17 @@ function compareText(simulation) {
   return `${name}, its orbit turns · ${lawName(solverOf(simulation).id)}: ${rate(own)} · ${lawName(twinLaw)} (pale): ${rate(other)} · seen over ${passes} ${passes === 1 ? "turn" : "turns"}`;
 }
 
+// The simple way beside the precise one: how far a body is from where it belongs, and what the energy says about it.
+function apartText(simulation, selected) {
+  const found = farthestApart(simulation, selected ?? simulation.watch);
+  if (!found) return "Nothing here circles anything, so there is no place to compare";
+  const { energy } = simulation.apart;
+  const place = angleText(Math.abs(found.angle));
+  const parts = energy > 1e-12 ? Number((1 / energy).toPrecision(2)) : Infinity;
+  const told = parts === Infinity ? "the energy has not changed" : parts < 10 ? "the energy is wrong too" : `the energy was never wrong by more than 1 part in ${parts.toLocaleString("en-US", parts < 1e6 ? {} : { notation: "compact", compactDisplay: "long" })}`;
+  return `${found.name} is ${place === "0″" ? "where it belongs" : `${place} ${found.angle < 0 ? "behind" : "ahead of"} its pale copy`} · ${told}`;
+}
+
 function turnText({ turning, bodies, daysPerUnit }) {
   const name = bodies.find(({ id }) => id === turning.id)?.name;
   if (!name || !turning.last) return "";
@@ -52,12 +64,13 @@ function turnText({ turning, bodies, daysPerUnit }) {
 export function initTurnPanel(document) {
   const panel = document.getElementById("turn-panel");
   const readout = document.getElementById("turn-readout");
-  return function update(simulation, chosen) {
+  return function update(simulation, chosen, selected = null) {
     const solver = solverOf(simulation);
     const beside = SOLVERS.find(({ id }) => id === simulation.twinLaw);
     const trouble = solver.trouble?.(simulation.bodies, simulation) || beside?.trouble?.(simulation.twin, simulation);
     const text = simulation.waves || simulation.lens || simulation.nebula ? ""
       : trouble ? trouble
+        : simulation.apart ? apartText(simulation, selected)
         : simulation.turning && (simulation.watch || beside || solver.id === "einstein" || (chosen && solver.id === "precise")) ? (beside ? compareText : turnText)(simulation) : "";
     panel.hidden = !text;
     if (readout.textContent !== text) readout.textContent = text;

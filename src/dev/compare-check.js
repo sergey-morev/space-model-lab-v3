@@ -6,6 +6,7 @@ import { createSwitches } from "../app/switches.js";
 import { createView } from "../app/view.js";
 import { createWorld } from "../app/world.js";
 import { createObject } from "../objects/catalog.js";
+import { comparable, farthestApart, measureApart } from "../simulation/apart.js";
 import { LAW, paleBodies } from "../simulation/compare.js";
 import { addBody } from "../simulation/edit.js";
 import { rulesOf } from "../simulation/rules.js";
@@ -38,7 +39,7 @@ function openPage(id, solver = null) {
   const run = (frames) => { passing.rest(); passing.move(now); for (let i = 0; i < frames; i += 1) { now += 16; passing.move(now); } };
   // Until the orbit has turned that many times on both maps.
   const turns = (count) => { for (let i = 0; i < 400 && !(state.simulation.twinTurning?.passes >= count && state.simulation.turning.passes >= count); i += 1) run(50); };
-  const line = () => { readTurn(state.simulation); return paper["turn-readout"].textContent; };
+  const line = () => { readTurn(state.simulation, state.ui.solver, state.ui.selectedBodyId); return paper["turn-readout"].textContent; };
   return { state, world, switches, run, turns, line };
 }
 const places = (bodies) => JSON.stringify(bodies.map(({ id, position, velocity }) => [id, position, velocity]));
@@ -126,6 +127,61 @@ check("a copied link opens the comparison", ids.map((id) => {
   const opened = readStart(writeStart(id, { solver: law, many, sizes: false, zone: false }, from.world.start()));
   return !(opened?.twin === LAW && opened.solver === "einstein" && opened.scene.id === id) && `${id}: ${opened?.twin} ${opened?.solver}`;
 }));
+
+// Is energy enough? The simple way beside the precise one, on every map with real distances.
+const chosen = (id) => { const own = openPage(id, "newton"); own.state.ui.solver = "newton"; own.world.toggleComparison(); return own; };
+const real = SCENES.filter((scene) => rulesOf(scene).measurable).map(({ id }) => id);
+check("whoever chooses the simple way can compare it with the precise one on every map with real distances", real.map((id) => {
+  const own = chosen(id);
+  own.run(20);
+  const { solver: law, twinLaw: other } = own.state.simulation;
+  return !(comparable(own.state.simulation) && law === "newton" && other === "precise" && /^.+ is .+ pale copy · the energy |where it belongs · the energy /.test(own.line())) && `${id}: ${law} ${other} ${own.line()}`;
+}), `${real.length} maps`);
+check("elsewhere, and with another way, it is not offered", SCENES.flatMap((scene) => {
+  const rules = rulesOf(scene);
+  return [!rules.measurable && comparable({ ...rules, solver: "newton" }) && `${scene.id}: invented`, !rules.compared && ["precise", "einstein"].some((law) => comparable({ ...rules, solver: law })) && `${scene.id}: precise`];
+}));
+
+const lesson = chosen("solar-system");
+const [simple, exact] = ["newton", "precise"].map((law) => { const own = openPage("solar-system", law); own.state.simulation.tides = null; return own; });
+while (lesson.state.simulation.stepCount < 6000) for (const own of [lesson, simple, exact]) own.run(25);
+const direction = ({ state: { simulation: { bodies } } }, name) => { const [sun, body] = ["Sun", name].map((wanted) => bodies.find((item) => item.name === wanted)); return Math.atan2(body.position.y - sun.position.y, body.position.x - sun.position.x); };
+const behind = (name) => { const turn = direction(exact, name) - direction(simple, name); return Math.atan2(Math.sin(turn), Math.cos(turn)) * 180 / Math.PI; };
+const told = lesson.line();
+const degrees = Number(told.match(/^Mercury is ([0-9.]+)° behind/)?.[1]);
+const share = lesson.state.simulation.apart.energy;
+check("in the Solar System Mercury is far behind, by as much as two maps of their own say, and energy tells nothing", [!(Math.abs(degrees - behind("Mercury")) < 0.06) && `${degrees} instead of ${behind("Mercury")}`, !(degrees > 16 && degrees < 18) && "not the number of the guide", !(share > 0 && share < 1 / 8e5) && `energy ${share}`], told);
+lesson.world.select(lesson.state.simulation.bodies.find(({ name }) => name === "Earth").id);
+check("the line follows the chosen body", [!lesson.line().startsWith("Earth is ") && lesson.line()]);
+lesson.world.select(lesson.state.simulation.bodies.find(({ name }) => name === "Sun").id);
+check("and tells of the farthest one when the chosen body circles nothing", [!lesson.line().startsWith("Mercury is ") && lesson.line()]);
+
+// Bodies led by hand: the angle goes on past a full turn, on both ways around.
+const led = (way) => {
+  const at = (angle) => ({ position: { x: Math.cos(angle), y: Math.sin(angle) }, velocity: { x: -way * Math.sin(angle), y: way * Math.cos(angle) } });
+  const sun = { id: "sun", name: "Sun", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+  const map = { solver: "newton", twinLaw: "precise", apart: null };
+  for (let i = 0; i <= 50; i += 1) {
+    const [late, right] = [way * i * 0.8, way * i].map((angle) => [sun, { id: "p", name: "P", mass: 1e-6, ...at(angle) }]);
+    Object.assign(map, { bodies: late, twin: right });
+    measureApart(map, i === 10 ? 1e-3 : 1e-9);
+  }
+  return map;
+};
+check("the angle counts on past a full turn, on both ways around, and the largest error of the energy is kept", [1, -1].flatMap((way) => { const map = led(way); const { angle } = farthestApart(map); return [Math.abs(angle + 10) > 1e-9 && `${way}: ${angle}`, map.apart.energy !== 1e-3 && `energy ${map.apart.energy}`]; }));
+const alone = led(1);
+alone.twin = alone.twin.slice(0, 1);
+measureApart(alone, 0);
+check("a body that is gone on one of the two maps is not compared", [farthestApart(alone)]);
+
+lesson.world.edit(addBody(lesson.state.simulation.bodies, createObject("rocky"), { x: 90, y: 0 }));
+check("an edit begins the count anew", [lesson.state.simulation.apart && "goes on", lesson.state.simulation.twinLaw !== "precise" && "ended"]);
+lesson.switches.onSolver("precise");
+check("where Einstein beside Newton shows nothing, the precise way ends the comparison", [lesson.state.simulation.twinLaw, lesson.state.simulation.solver !== "precise" && lesson.state.simulation.solver]);
+const sent = chosen("solar-system");
+const link = writeStart("solar-system", { solver: "newton", many: sent.state.simulation.many, sizes: false, zone: false }, sent.world.start());
+const opened = readStart(link);
+check("a link opens it, and one that asks for it with the precise way is refused", [!(opened?.twin === LAW && opened.solver === "newton") && "not opened", !link.includes("/newton/") && "no way named", readStart(link.replace("/newton/", "/precise/")) && "opened"]);
 
 const pale = openPage("rosette");
 const none = paleBodies(pale.state.simulation).length;

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-131)
+Revision: 2026-12-27 (D-v3-132)
 
 ---
 
@@ -320,6 +320,7 @@ Simulation
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
 * src/simulation/encounter.js - how close two bodies came within one step, authorized by D-v3-131.
 * src/dev/accuracy-check.js - real maps put bodies where they belong, and compact bodies never fall through each other, authorized by D-v3-131.
+* src/simulation/apart.js - how far bodies computed the simple way are from their places, authorized by D-v3-132.
 * src/simulation/weigh.js - the mass of what a body circles, from one turn, authorized by D-v3-129.
 * src/simulation/compare.js - the same start by a second law of gravity, authorized by D-v3-128.
 * src/simulation/ahead.js - the picture between two steps authorized by D-v3-078.
