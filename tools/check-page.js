@@ -367,6 +367,15 @@ async function checkControls(browser, screen, name, folder) {
     if (!/^Invented star\b/.test(await text("turn-readout"))) failed.push(`no line under the comparison: ${await text("turn-readout")}`);
     await press("toggle-compare", "picture");
 
+    // The simple way chosen by hand is offered beside the precise one, also in the Solar System.
+    await open("solar-system");
+    await set("gravity-solver", "newton");
+    await press("toggle-compare", "picture");
+    await page.pump(30);
+    if (!/pale copy · the energy/.test(await text("turn-readout"))) failed.push(`nothing about energy and place: ${await text("turn-readout")}`);
+    await set("gravity-solver", "precise");
+    if (await page.run(() => !document.getElementById("toggle-compare").hidden || !document.getElementById("turn-panel").hidden && /pale copy/.test(document.getElementById("turn-readout").textContent))) failed.push("the comparison stays with the precise way");
+
     // A visit to Jupiter: the large map comes back with its bodies, its time and the selected planet.
     await open("solar-system");
     await page.pump(30);

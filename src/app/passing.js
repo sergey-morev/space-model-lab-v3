@@ -1,4 +1,5 @@
 // Turns the time of the browser into steps of the simulation, and keeps the camera with what moves.
+import { measureApart } from "../simulation/apart.js";
 import { APP_CONFIG } from "../config.js";
 import { aheadOf } from "../simulation/ahead.js";
 import { mapOfCopy, measureCopy } from "../simulation/compare.js";
@@ -61,6 +62,7 @@ export function createPassing(state, { world, view, news, setNebulaYears }) {
       world.restartDrift();
     }
     world.updateDiagnosticsCurrent();
+    measureApart(state.simulation, state.diagnostics.comparison?.relativeEnergyDrift);
     return done;
   }
 

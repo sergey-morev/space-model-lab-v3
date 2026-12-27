@@ -1,4 +1,5 @@
 // The switches of the toolbar that change what is shown or how it is computed, each with a line that says what it means.
+import { comparable } from "../simulation/apart.js";
 import { SOLVERS } from "../physics/solvers/index.js";
 import { canGlow } from "../render/surface.js";
 
@@ -50,7 +51,7 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, law
       restring();
       restartDrift();
       const { name, price, notice } = SOLVERS.find((solver) => solver.id === id);
-      state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. ${notice ?? "More in the panel: How gravity is computed."}`;
+      state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. ${notice ?? (id === "newton" && comparable(state.simulation) ? "Compare shows how far bodies drift from their places." : "More in the panel: How gravity is computed.")}`;
       lawChosen();
     }
   };

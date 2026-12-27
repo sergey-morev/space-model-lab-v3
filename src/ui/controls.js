@@ -2,6 +2,7 @@ import { speedText, stepsPerTick } from "../simulation/clock.js";
 import { APP_CONFIG } from "../config.js";
 import { hasMoons } from "../simulation/moons.js";
 import { canRound } from "../simulation/round.js";
+import { comparable } from "../simulation/apart.js";
 import { twinFits } from "../simulation/rules.js";
 
 export function initControls(options) {
@@ -176,7 +177,7 @@ export function initControls(options) {
     element("toggle-beauty").hidden = !simulation.beautiful;
     element("toggle-beauty").setAttribute("aria-pressed", String(Boolean(state.ui.beauty)));
     element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin && !simulation.twinLaw)));
-    element("toggle-compare").hidden = !simulation.compared;
+    element("toggle-compare").hidden = !comparable(simulation);
     element("toggle-compare").setAttribute("aria-pressed", String(Boolean(simulation.twinLaw)));
     const fixed = Boolean(simulation.still || simulation.nebula);
     element("toggle-twin").disabled = !twinFits(simulation);
