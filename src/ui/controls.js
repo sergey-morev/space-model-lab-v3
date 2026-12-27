@@ -23,6 +23,7 @@ export function initControls(options) {
     onDelete,
     onDuplicate,
     onToggleTwin,
+    onToggleCompare = () => {},
     onToggleZone,
     onToggleSizes,
     onRound,
@@ -103,7 +104,7 @@ export function initControls(options) {
     });
   }
   for (const [id, handler] of [
-    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["duplicate-body", onDuplicate], ["round-orbits", onRound], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
+    ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["duplicate-body", onDuplicate], ["round-orbits", onRound], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-compare", onToggleCompare], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
   ]) {
     element(id).addEventListener("click", () => {
       handler();
@@ -174,7 +175,9 @@ export function initControls(options) {
     element("toggle-sizes").setAttribute("aria-pressed", String(Boolean(state.ui.sizes)));
     element("toggle-beauty").hidden = !simulation.beautiful;
     element("toggle-beauty").setAttribute("aria-pressed", String(Boolean(state.ui.beauty)));
-    element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin)));
+    element("toggle-twin").setAttribute("aria-pressed", String(Boolean(simulation.twin && !simulation.twinLaw)));
+    element("toggle-compare").hidden = !simulation.compared;
+    element("toggle-compare").setAttribute("aria-pressed", String(Boolean(simulation.twinLaw)));
     const fixed = Boolean(simulation.still || simulation.nebula);
     element("toggle-twin").disabled = !twinFits(simulation);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.

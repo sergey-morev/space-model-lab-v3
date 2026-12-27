@@ -5,7 +5,7 @@ Space Model Lab v3 is both:
 * an educational browser-based 2D Newtonian N-body sandbox
 * a controlled multi-agent LLM development case study with reproducible baseline verification
 
-It runs in the browser: pick a ready-made scene, move bodies around and watch what gravity does. By default gravity is a softened Newtonian force with a fixed-step Velocity Verlet integrator. Where it makes sense, a menu offers a more precise way to compute it and Einstein's first correction; a few scenes start with the correction. Scenes may add effects on top, such as energy loss to gravitational waves or the pull of dark matter, and say so. Live readouts show how well energy and momentum are conserved. [docs/SOURCES.md](docs/SOURCES.md) lists where the numbers come from and which are our own choices.
+It runs in the browser: pick a ready-made scene, move bodies around and watch what gravity does. By default gravity is a softened Newtonian force with a fixed-step Velocity Verlet integrator. Where it makes sense, a menu offers a more precise way to compute it and Einstein's first correction; a few scenes start with the correction. On four maps Compare runs the same start by Einstein and by Newton at once. Scenes may add effects on top, such as energy loss to gravitational waves or the pull of dark matter, and say so. Live readouts show how well energy and momentum are conserved. [docs/SOURCES.md](docs/SOURCES.md) lists where the numbers come from and which are our own choices.
 
 ## Why This Is Reviewable
 

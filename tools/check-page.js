@@ -357,6 +357,15 @@ async function checkControls(browser, screen, name, folder) {
     await write("star-mass-value", "2");
     await write("star-mass-value", "3", "star-mass button");
 
+    // Two laws of gravity at once, with both numbers in one line.
+    if (await page.run(() => !document.getElementById("toggle-compare").hidden)) failed.push("Compare is offered where it has nothing to teach");
+    await open("rosette");
+    await press("toggle-compare", "picture");
+    if (!(await text("scene-hint")).startsWith("The same start twice")) failed.push(`Compare says nothing: ${await text("scene-hint")}`);
+    await page.pump(30);
+    if (!/^Invented star\b/.test(await text("turn-readout"))) failed.push(`no line under the comparison: ${await text("turn-readout")}`);
+    await press("toggle-compare", "picture");
+
     // A visit to Jupiter: the large map comes back with its bodies, its time and the selected planet.
     await open("solar-system");
     await page.pump(30);

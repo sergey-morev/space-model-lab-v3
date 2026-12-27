@@ -5,6 +5,7 @@ import { MAX_BODIES, copyBody, removeBody } from "./simulation/edit.js";
 import { radiusOnMap } from "./simulation/contact.js";
 import { roundOrbits } from "./simulation/round.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
+import { compareHint, paleBodies } from "./simulation/compare.js";
 import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { zoneSeen } from "./render/zone.js";
@@ -61,7 +62,7 @@ const news = createNews(state);
 const world = createWorld(state, {
   onBegin(goesOn) {
     news.forgetShower();
-    renderer.resetPresentation(goesOn ? state.simulation.bodies : null);
+    renderer.resetPresentation(goesOn ? [...state.simulation.bodies, ...paleBodies(state.simulation)] : null);
     passing.rest();
   }
 });
@@ -91,6 +92,7 @@ const switches = createSwitches(state, {
     news.forgetShower();
   },
   restring: world.restring,
+  lawChosen: world.lawChosen,
   loadChanged: passing.judgeAnew,
   zoneSeen: () => zoneSeen(state.simulation.bodies, state.simulation.lightAu, state.camera, view.size(), window.devicePixelRatio || 1, renderer.radiusOf)
 });
@@ -108,6 +110,7 @@ const controls = initControls({
     const start = world.start();
     begin(start.bodies, start.twin, start);
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
+    if (state.simulation.twinLaw) state.ui.hint = compareHint(state.simulation);
     if (!view.isAdjusted() || state.simulation.still) view.fitScene();
   },
   onGroupChange(group) {
@@ -170,6 +173,10 @@ const controls = initControls({
   onToggleTwin() {
     world.toggleTwin();
   },
+  onToggleCompare() {
+    world.toggleComparison();
+    passing.judgeAnew();
+  },
   async onSavePicture() {
     const title = sceneName();
     await savePicture(drawPicture(state, { title, trails: renderer.trails, mapSize: view.size(), glyphTime }), `space-model-lab-${state.simulation.presetId}`);
@@ -203,7 +210,7 @@ const speedSeries = createSpeedSeries({
     if (scene !== "shared-link" || !loadLink({ solver: used, many })) loadScene(scene);
     state.ui.speed = ui.speed; // a link opens at a speed of its own
     if (edited && scene !== "shared-link") {
-      state.simulation.edited = true;
+      Object.assign(state.simulation, { edited: true, solver: used });
       begin(own.bodies, own.twin, own);
       view.fit();
     }

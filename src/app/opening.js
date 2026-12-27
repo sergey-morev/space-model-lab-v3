@@ -1,5 +1,6 @@
 // Opens a scene or a shared link, and moves a nebula through its years.
 import { yardstickOf } from "../render/proportions.js";
+import { compareHint } from "../simulation/compare.js";
 import { dressAll } from "../simulation/edit.js";
 import { NEBULAE, ageCenter, storyAt } from "../simulation/nebulae.js";
 import { rulesOf, speedOf } from "../simulation/rules.js";
@@ -75,6 +76,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       : bodies.length ? "Opened from a link. Drag any body to a new place." : "Opened from a link: an empty map. Tap it to place a body.";
     state.simulation.yardstick = yardstickOf(dressAll(scene?.bodies ?? bodies)); // a link looks as the map it was copied from
     world.begin(bodies, twin, { clockBefore });
+    if (state.simulation.twinLaw) state.ui.hint = compareHint(state.simulation);
     view.fit();
     return true;
   }

@@ -19,6 +19,7 @@ import { createSpin } from "./spin.js";
 import { glowsNow } from "./surface.js";
 import { drawZone } from "./zone.js";
 import { timePerTick } from "../simulation/clock.js";
+import { paleBodies } from "../simulation/compare.js";
 import { recordTrails } from "./trails.js";
 import { shown } from "../simulation/ahead.js";
 import { sunAt } from "../simulation/far-sun.js";
@@ -245,7 +246,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
   function draw(given, camera, overlay = null) {
-    if (!picture && !given.simulation.still) record.update(given.simulation);
+    if (!picture && !given.simulation.still) record.update({ ...given.simulation, bodies: [...given.simulation.bodies, ...paleBodies(given.simulation)] });
     const ratio = pixelRatio();
     const now = shown(given.simulation);
     tides = now.tides;
@@ -351,8 +352,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (ringed) drawHexagonName(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) * SATURN_WIDE, ratio);
     const threaded = state.simulation.bodies.find((body) => body.glyph in THIN_RINGS);
     if (threaded) THIN_RINGS[threaded.glyph].drawNames(context, projectBody(threaded, renderCamera), bodyScreenRadius(threaded) / threaded.km, { ratio, above: Boolean(danger) && projectBody(chosen, renderCamera).y <= projectBody(threaded, renderCamera).y });
+    const pale = paleBodies(state.simulation);
     if (state.simulation.twin) {
-      drawTwin(state.simulation.twin, renderCamera);
+      drawTwin(state.simulation.twinLaw ? pale : state.simulation.twin, renderCamera);
     }
     if (overlay) {
       const size = { width: canvas.width, height: canvas.height };
@@ -366,7 +368,9 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const fewAdded = state.simulation.bodies.filter(({ id }) => id.startsWith("added-")).length <= 5;
     const named = ({ id, mass }) => id === state.ui.selectedBodyId || (fewAdded && id.startsWith("added-")) || (clusters ? mass >= 1e12 : !names || names.includes(id) || mass >= 1e5);
     const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => body !== ringed && !glowing?.has(body.id) };
-    drawLabels(context, state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), marks);
+    // The copy gets its name once the two can be told apart.
+    const parted = pale.filter((body, i) => { const [a, b] = [body, state.simulation.bodies[i]].map((item) => projectBody(item, renderCamera)); return Math.hypot(a.x - b.x, a.y - b.y) > 14 * ratio; });
+    drawLabels(context, [...state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), ...parted], marks);
     if (picture) return;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);
     if (sun) drawFarSun(context, marks.screenOf({ position: sunPlace }), ratio);
