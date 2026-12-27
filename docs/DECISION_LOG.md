@@ -3650,3 +3650,29 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of Jupiter.
 
 ---
+
+## D-v3-120: The rings of Saturn at their true width
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Fourth step of the zoom. The rings were an old drawing, tilted and too narrow in places, also on the map of the moons, which looks straight down on the equator of Saturn.
+
+Decision:
+* rings.js holds the edges of the C, B and A rings from the fact sheet of NASA NSSDCA. On the map Moons of Saturn the planet and its rings have their true size and are seen from above. Everywhere else Saturn stays a sign, now with the same edges seen from the side.
+* The place where a piece of ice goes around about twice while Mimas does it once is computed at every moment from the pull and the flattening of Saturn and from the present orbit of Mimas. Because of the flattening it is not a plain 2:1: what must fit is the swing of the ice in and out, so that Mimas pulls at the same point of the swing again. The result, 117,550 km, is 0.04 % from the outer edge of the B ring in the table. A plain 2:1 would give 117,036.
+* The button Rhythm of the rings marks this place and brings the view close. Without Mimas on an orbit there is no mark.
+* Moons are torn apart in the rings by the rule of D-v3-111, unchanged: Titan at 102,000 km, inside the B ring, Mimas at 121,000.
+* The age of the rings is told as an open question with both views: at most a few hundred million years, or several billion.
+* rings-check.js is the thirty-fourth check. It compares the edges with its own copy of the table and lets a stone run at the computed place, to count its turns and swings.
+
+Boundaries:
+* The rings pull nothing and nothing disturbs them. That Mimas clears the edge is told, not simulated.
+* Bringing Titan close moves the mark by about 300 km. The common center of both keeps its place, so Saturn moves by some 260 km at once, and the orbit of Mimas changes.
+* Colors, grooves, shadows and the direction of the light are drawn. The D, F, G and E rings are left out. Moons are still drawn too big.
+* The width of the Encke gap is given as 325 km by one page of NASA and as about 270 by another. The first is used.
+* The full look of Saturn, its bands and the hexagon at the pole, is a step of its own.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the moons.
+
+---

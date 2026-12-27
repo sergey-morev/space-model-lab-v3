@@ -40,6 +40,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     world.select(null);
     state.ui.adding = Boolean(scene.adding);
     state.ui.zone = Boolean(scene.zone);
+    state.ui.rhythm = false;
     state.ui.sizes = Boolean(scene.sizes);
     state.ui.hint = scene.hint;
     state.simulation.yardstick = yardstickOf(dressAll(scene.bodies));
@@ -69,7 +70,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     showAbout();
     world.select(null);
     lives.stop();
-    Object.assign(state.ui, { adding: !bodies.length, zone, sizes, speed: speedOf(scene) });
+    Object.assign(state.ui, { adding: !bodies.length, zone, rhythm: false, sizes, speed: speedOf(scene) });
     state.ui.hint = old ? "Opened from an older link, which does not say how gravity was computed."
       : bodies.length ? "Opened from a link. Drag any body to a new place." : "Opened from a link: an empty map. Tap it to place a body.";
     state.simulation.yardstick = yardstickOf(dressAll(scene?.bodies ?? bodies)); // a link looks as the map it was copied from

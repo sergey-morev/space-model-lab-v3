@@ -1,5 +1,6 @@
 // What is on the map besides bodies: waves, gas, stars of galaxies, asteroids. Everything here only reads and draws.
 import { pointAhead } from "../simulation/ahead.js";
+import { RINGS } from "../simulation/rings.js";
 import { onScreen, worldToScreen } from "./camera.js";
 
 const RIPPLE_CHUNK = 6;
@@ -132,6 +133,49 @@ export function drawDanger(context, { x, y }, radius, below, ratio, km, from) {
   const side = from?.y > y ? -1 : 1;
   context.textBaseline = side > 0 ? "top" : "bottom";
   context.fillText(`torn apart inside ${Number(km.toPrecision(3)).toLocaleString("en-US")} km`, x, y + side * (Math.max(radius, below) + 5 * ratio));
+  context.restore();
+}
+
+// The letters of the rings, as soon as they are wide enough for one. scale: pixels for one km.
+export function drawRingNames(context, { x, y }, scale, ratio) {
+  const [left, down] = [-Math.SQRT1_2, Math.SQRT1_2];
+  context.save();
+  context.font = `600 ${11 * ratio}px system-ui, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineWidth = 3 * ratio;
+  context.strokeStyle = "#17120a";
+  context.fillStyle = "#fff6e0";
+  for (const { name, from, to } of RINGS) {
+    if (name.length > 1 || (to - from) * scale < 13 * ratio) continue;
+    const far = (from + to) / 2 * scale;
+    context.strokeText(name, x + left * far, y + down * far);
+    context.fillText(name, x + left * far, y + down * far);
+  }
+  context.restore();
+}
+
+// Where a stone keeps time with Mimas. reach: of the rings in pixels. above: on which side the words stand; those about the danger take the other one.
+export function drawRhythm(context, { x, y }, { radius, km }, { zoom, reach, ratio, above }) {
+  const far = radius * zoom;
+  context.save();
+  context.beginPath();
+  context.arc(x, y, far, 0, 2 * Math.PI);
+  context.strokeStyle = "#000000b0";
+  context.lineWidth = 3.4 * ratio;
+  context.stroke();
+  context.strokeStyle = "#8edbc8";
+  context.lineWidth = 1.4 * ratio;
+  context.stroke();
+  context.font = `${11 * ratio}px system-ui, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = above ? "bottom" : "top";
+  context.lineWidth = 3 * ratio;
+  context.strokeStyle = "#090909";
+  context.fillStyle = "#8edbc8";
+  const words = [`2 turns for 1 of Mimas: ${(50 * Math.round(km / 50)).toLocaleString("en-US")} km`, x, y + (above ? -1 : 1) * (Math.max(far, reach) + 6 * ratio)];
+  context.strokeText(...words);
+  context.fillText(...words);
   context.restore();
 }
 

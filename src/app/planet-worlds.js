@@ -7,7 +7,7 @@ const WORLDS = Object.freeze({
   saturn: { scene: "saturn-moons", enter: "Visit Saturn and its moons", hint: "Saturn's own world, with six of its moons. The large map waits, and nothing here acts on it. Drag a moon close to Saturn: it is torn apart." }
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
-const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];
+const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "rhythm", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];
 const SPEED = 10; // Io goes around in about ten seconds, our Moon in about 25; at 1 the moons would seem to stand still
 const CLOSE = 0.5; // the way to the heaviest body is longer than this part of the map
 

@@ -413,6 +413,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | The fastest turn that is drawn | 1.1 seconds, so that the beams of a pulsar flash less than twice a second | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Mass gained from a torn body | Half, at once, for holes and neutron stars and for every kind of body; compact bodies that fall into a giant hole lose only what waves carry away | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Beams and fields of pulsars and magnetars | Only drawn, without effect on other bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Look of Saturn's rings | Colors, fine grooves, how much light each ring lets through (in the order of the measured densities), direction of the light and the letters | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -471,6 +472,11 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Flattening of Saturn | 0.098, more than Jupiter with 0.065, Uranus and Neptune | [NASA NSSDCA, Saturn Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) | Tables of the four planets read on the live pages, 27 December 2026 |
 | Gravity of Saturn, J2 and J4 | 16290.573 and -935.314 millionths | [Fortney et al., Saturn's Interior After the Cassini Grand Finale](https://arxiv.org/abs/2304.09215), 2023 | Table 4.1 read, 27 December 2026; CC BY 4.0 |
 | Radius that J2 and J4 belong to | 60,330 km | [Militzer et al., Models of Saturn's Interior Constructed with Accelerated Concentric Maclaurin Spheroid Method](https://arxiv.org/abs/1905.08907), 2019 | Passage read, 27 December 2026; only the number is used |
+| Edges of the rings | C 74,658; B 91,975 to 117,507; A 122,340 to 136,780 km; Encke gap from 133,410 km | [NASA NSSDCA, Saturnian Rings Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html), 2022 | Table read on the live page, 27 December 2026 |
+| Width of the Encke gap | 325 km | [NASA, Encke Waves](https://science.nasa.gov/photojournal/encke-waves/) | Text read, 27 December 2026; another NASA page gives about 270 km |
+| Edges held by moons; origin of the rings | Outer edge of the B ring: 2:1 with Mimas; of the A ring: 7:6 with Janus and Epimetheus; origin open | [Charnoz et al., The Origin of Planetary Ring Systems](https://arxiv.org/abs/1703.09741), 2017 | Abstract and passages read, 27 December 2026; only facts are used |
+| Age of the rings: young | At most a few hundred million years | [Estrada and Durisen, Constraints on the initial mass, age and lifetime of Saturn's rings](https://arxiv.org/abs/2305.13609), 2023 | Abstract read, 27 December 2026; CC BY-NC-ND 4.0, only facts are used |
+| Age of the rings: open | Several billion years possible; the dirt may not tell the age | [Ricerchi and Crida, Saturn's rings age I](https://arxiv.org/abs/2603.04102), 2026 | Abstract read, 27 December 2026; CC BY 4.0 |
 
 ## Licenses
 

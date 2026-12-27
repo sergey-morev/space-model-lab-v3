@@ -8,7 +8,7 @@ import { getScene } from "../simulation/scenes.js";
 const OUTSIDE = 1.35; // times the limit: safe, and one short pull away from it
 const CLOSE = 2; // closer than this many limits the moon counts as brought close
 const TURN = 8; // seconds on the screen for one turn, or a little more: slow enough to take hold of the moon
-const FILLS = 0.29; // of the shorter side of the map, from the planet to the moon
+const FILLS = 0.27; // of the shorter side of the map, from the planet to the moon
 const RAISED = 0.04; // of the height of the map: the planet stands a little above the middle, away from the buttons
 
 // The moon on a round orbit at this distance, in the same direction and with the same sense. Seen from outside the pair stays as it was:

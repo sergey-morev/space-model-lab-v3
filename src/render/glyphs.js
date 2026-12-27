@@ -3,6 +3,7 @@
 
 import { drawGround } from "./earth-look.js";
 import { BELTS, heightOf, LEAN as JUPITER_LEAN, SPOT, TALL, WIDE } from "./jupiter-look.js";
+import { LEAN, OPEN, REACH as RINGS_REACH, WIDE as SATURN_WIDE, drawRings } from "./rings-look.js";
 
 const TAU = Math.PI * 2;
 
@@ -181,13 +182,18 @@ const DRAW = {
   },
   // Rings: the far half behind the planet, the near half in front.
   ringed(c, { x, y, r, color }) {
-    const ring = (from, to) => {
-      ellipse(c, x, y, r * 1.62, r * 0.5, -0.35, "#d8c49a", r * 0.3, 0.75, from, to);
-      ellipse(c, x, y, r * 2.05, r * 0.63, -0.35, "#b7a27c", r * 0.24, 0.65, from, to);
-    };
+    const ring = (from, to) => drawRings(c, { x, y, r, open: OPEN, lean: LEAN, from, to });
     ring(Math.PI, TAU);
     DRAW.gas(c, { x, y, r, color });
     ring(0, Math.PI);
+  },
+  // The same from above, on the map of its moons: true circles, and the bands of the planet run around its pole.
+  saturn(c, { x, y, r, color, km }) {
+    drawRings(c, { x, y, r, km });
+    const wide = r * SATURN_WIDE;
+    disc(c, x, y, wide, color);
+    for (const [size, tint] of [[0.93, "#a98a58"], [0.8, "#fff2d2"], [0.62, "#a98a58"], [0.42, "#fff2d2"], [0.2, "#8d7a5a"]]) ellipse(c, x, y, wide * size, wide * size, 0, tint, wide * 0.09, 0.3);
+    shade(c, x, y, wide);
   },
   brown(c, { x, y, r, color }) {
     glow(c, x, y, r * 1.9, color, 0.4);
@@ -315,7 +321,7 @@ const DRAW = {
 };
 
 // How far a drawing reaches, in radii: marks and labels stay outside of a disc.
-const REACH = { ringed: 2.2, "black-hole": 2.35, quasar: 2.7 };
+const REACH = { ringed: RINGS_REACH, saturn: RINGS_REACH, "black-hole": 2.35, quasar: 2.7 };
 export const REACH_NAMES = Object.freeze(Object.keys(REACH));
 export const reachOf = (name) => REACH[name] ?? 1;
 

@@ -94,6 +94,9 @@ jobs:
       - name: Moons of Saturn against NASA
         if: ${{ !cancelled() }}
         run: node src/dev/saturn-check.js
+      - name: The rings of Saturn and the rhythm of Mimas
+        if: ${{ !cancelled() }}
+        run: node src/dev/rings-check.js
       - name: The Moon under the pull of the Sun against NASA
         if: ${{ !cancelled() }}
         run: node src/dev/earth-check.js
