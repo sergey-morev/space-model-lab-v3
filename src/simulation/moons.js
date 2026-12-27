@@ -23,7 +23,7 @@ export const MOONS = Object.freeze({
   saturn: {
     known: 293,
     large: [["Mimas", 0.942, 198.2, "#b9b9b9"], ["Enceladus", 1.37, 252.1, "#f2f6f8"], ["Tethys", 1.8878, 531, "#d9d9d6"], ["Dione", 2.737, 561.4, "#c9c7c2"],
-      ["Rhea", 4.518, 763.5, "#bcb8b0"], ["Titan", 15.9454, 2574.8, "#dba64e"], ["Iapetus", 79.331, 734.3, "#8a7c6a"]]
+      ["Rhea", 4.518, 763.5, "#bcb8b0"], ["Titan", 15.9454, 2574.8, "#cf9a3e"], ["Iapetus", 79.331, 734.3, "#8a7c6a"]]
   },
   uranus: {
     known: 29,

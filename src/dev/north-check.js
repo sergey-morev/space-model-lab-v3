@@ -53,7 +53,7 @@ check("a point of the screen and its place on the map belong together", [[0, 0],
 
 // Real systems turn as seen from the north: all their planets and moons one way.
 const FLYBY = new Set(["1I/ʻOumuamua", "2I/Borisov", "3I/ATLAS", "Halley's comet"]); // these really go the other way, or only pass
-const orbits = ["solar-system", "inner-planets", "earth-moon", "jupiter-moons", "asteroids", "mercury", "trappist-1", "meteors"].flatMap((id) => {
+const orbits = ["solar-system", "inner-planets", "earth-moon", "jupiter-moons", "saturn-moons", "asteroids", "mercury", "trappist-1", "meteors"].flatMap((id) => {
   const { bodies } = open(id).simulation;
   const heavy = bodies.reduce((most, body) => (body.mass > most.mass ? body : most));
   return bodies.filter((body) => body !== heavy && !FLYBY.has(body.name)).map((body) => {

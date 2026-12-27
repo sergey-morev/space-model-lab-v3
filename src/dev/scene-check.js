@@ -85,6 +85,7 @@ for (const [id, inner, outer, days, au, merged] of [
   ["solar-system", [0], [1], 87.969, 0.3871], ["solar-system", [0, 1, 2, 3, 4, 5], [6], 4332.589, 5.203], ["solar-system", [0, 1, 2, 3, 4, 5, 6], [7], 10755.7, 9.58],
   ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7], [8], 30685, 19.2], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8], [9], 60189, 30.18], ["solar-system", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10], 90560, 39.48],
   ["jupiter-moons", [0], [1], 1.769, 0.00282], ["jupiter-moons", [0, 1], [2], 3.551, 0.00449], ["jupiter-moons", [0, 1, 2], [3], 7.155, 0.00716], ["jupiter-moons", [0, 1, 2, 3], [4], 16.69, 0.01259],
+  ["saturn-moons", [0], [1], 0.942, 0.001243], ["saturn-moons", [0, 1], [2], 1.37, 0.001594], ["saturn-moons", [0, 1, 2], [3], 1.888, 0.001972], ["saturn-moons", [0, 1, 2, 3], [4], 2.737, 0.002525], ["saturn-moons", [0, 1, 2, 3, 4], [5], 4.518, 0.003524], ["saturn-moons", [0, 1, 2, 3, 4, 5], [6], 15.945, 0.008168],
   ["asteroids", [0, 1, 2], [3], 1325, 2.362],
   ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 225.7, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
@@ -92,7 +93,8 @@ for (const [id, inner, outer, days, au, merged] of [
   ["triple-star", [0], [1], 1.8, null], ["triple-star", [0, 1], [2], 24.5, null], ["cygnus-x1", [0], [1], 5.6, 0.244],
   ["gaia-bh1", [0], [1], 185.387, null], ["galactic-center", [0], [1], 16.0518 * 365.25, 1034.2], ["hulse-taylor", [0], [1], 0.322997, null], ["black-holes", [0], [1], 0.02476, 1e6 / 149597870.7]
 ]) {
-  const { au: unit, bodies: listed } = scene(id);
+  const { au: unit, bodies: listed, quick = 1 } = scene(id);
+  const dt = APP_CONFIG.physics.timeStep * quick; // around a planet the clock runs faster, as on the page
   const bodies = merged ? [center(inner.map((i) => listed[i])), listed[outer[0]]] : listed;
   const pair = (list) => merged ? list : [center(inner.map((i) => list[i])), center(outer.map((i) => list[i]))];
   const heading = ([p, q]) => Math.atan2(q.position.y - p.position.y, q.position.x - p.position.x);
@@ -110,7 +112,7 @@ for (const [id, inner, outer, days, au, merged] of [
     if (turned + change >= 2 * Math.PI) period = (step - 1 + (2 * Math.PI - turned) / change) * dt * daysPerUnit(unit);
     turned += change;
     last = next;
-  });
+  }, { dt });
   check(`${id}${merged ? " with merged suns" : ""}: one simulated turn takes ${Number(days.toPrecision(5))} days`, period && Math.abs(period / days - 1) < 0.01, period?.toPrecision(5));
 }
 {

@@ -3624,3 +3624,29 @@ Supersedes the view from the south in D-v3-117.
 Not changed: physics core, integrator, time step, tolerances, format of links.
 
 ---
+
+## D-v3-119: The world of Saturn and six of its moons
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Third step of the zoom. A trial showed that the way of Jupiter is not enough here. Saturn is the flattest planet and Mimas is close to it: with the first term of the flattening alone Mimas is 11 degrees off after two years.
+
+Decision:
+* The map Moons of Saturn starts Mimas, Enceladus, Tethys, Dione, Rhea and Titan from their real places of 1 January 2000 at noon (NASA JPL Horizons, SAT441), laid flat as for Jupiter. The way in and back is that of D-v3-109, now for three planets.
+* flattening.js counts a second term, J4, where a planet has one. Only Saturn does. J2 and J4 were measured by Cassini and belong to a radius of 60,330 km, not to the 60,268 km of the fact sheet.
+* The six moons are known bodies now, with cards of their own, and can be added on any map where planets can.
+* Mimas and Enceladus are lighter and smaller than the sliders of a rocky planet go. lightest and smallest in catalog.js let known bodies keep their published values. The sliders stay as they were.
+* The button that brings a moon close takes Titan here. Mimas is so near to its limit already that the button would only offer to put it back.
+* scene-check.js times a turn around a planet with the step of the page. With its old step, 96 times shorter, Titan alone took three minutes.
+* saturn-check.js is the thirty-third check. For two years, with all three ways to compute gravity, five moons stay within half a degree of NASA's places and Mimas within 1.75.
+
+Boundaries:
+* The last 1.6 degrees of Mimas are the price of a flat map. In a separate calculation in three dimensions, with the tilt of its orbit, it ends up within half a degree. On the page with the simple way it is 0.5, because the error of the step happens to go the other way.
+* Left out: Iapetus, whose orbit is tilted by 15 degrees, Hyperion and all small moons, the pull of the rings and of the Sun.
+* Any rocky body may now be as light as a millionth of the Earth. Before, a lighter one was raised to a ten-thousandth.
+* The rings are still the old drawing, tilted and without true width. Rings and the look of Saturn are steps of their own.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of Jupiter.
+
+---

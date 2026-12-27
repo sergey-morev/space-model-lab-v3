@@ -39,6 +39,12 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Mass of the Earth in Suns | The Sun weighs 332,946 times as much as the Earth: 1.32712440041e20 divided by 3.98600435507e14 m3/s2 | [NASA JPL, Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Both numbers read on the live page, 26 December 2026; the ratio is computed from them |
 | Which way planets circle, seen from the north | Counterclockwise, as viewed from above the north pole of the Sun | [NASA, Orbits and Kepler's Laws](https://science.nasa.gov/solar-system/orbits-and-keplers-laws/) | Page read, 26 December 2026 |
 | Who goes the other way | The Sun turns the same way as the planets circle; most natural satellites follow, Triton does not | [Wikipedia, Retrograde and prograde motion](https://en.wikipedia.org/wiki/Retrograde_and_prograde_motion) | Page read, 26 December 2026; text CC BY-SA, only the facts are used |
+| Card: Mimas | Mean radius 198.2 km, 2.50349 km3/s2; crater Herschel a third as wide as the moon | [NASA, Mimas](https://science.nasa.gov/saturn/moons/mimas/) | Text read on the live page, 27 December 2026 |
+| Card: Enceladus | Sprays its ocean into space; the grains form the E ring; two turns for one of Dione | [NASA, Enceladus](https://science.nasa.gov/saturn/moons/enceladus/) | Text read on the live page, 27 December 2026 |
+| Card: Tethys | Almost all ice; Telesto and Calypso share its orbit | [NASA, Tethys](https://science.nasa.gov/saturn/moons/tethys/) | Text read on the live page, 27 December 2026 |
+| Card: Dione | Ice around a dense core, probably rock | [NASA, Dione](https://science.nasa.gov/saturn/moons/dione/) | Text read on the live page, 27 December 2026 |
+| Card: Rhea | Three quarters ice, one quarter rock; less than a third the radius of Titan | [NASA, Rhea](https://science.nasa.gov/saturn/moons/rhea/) | Text read on the live page, 27 December 2026 |
+| Card: Titan | Larger than Mercury, thick air, rain and seas of methane and ethane | [NASA, Titan: Facts](https://science.nasa.gov/saturn/moons/titan/facts/) | Text read on the live page, 27 December 2026 |
 
 ## Comets
 
@@ -416,6 +422,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Time for one turn: the Sun | 609.12 hours at 16 degrees of latitude | [NASA NSSDCA, Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html) | Table read on the live page |
 | Time for one turn: Vesta and Ceres; Vesta is the example for asteroids | 5.342 and 9.074 hours | [NASA NSSDCA, Asteroid Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/asteroidfact.html) | Table read on the live page |
 | Four large moons of Jupiter | They turn once per orbit | [NASA NSSDCA, Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | Note under the table read on the live page |
+| Six moons of Saturn | They keep one side to Saturn: one turn per orbit | [NASA, Rhea](https://science.nasa.gov/saturn/moons/rhea/) | Text read on the live page of each of the six moons, 27 December 2026 |
 | Time for one turn: Phaethon | 3.603958 hours | [Hanus et al., Near-Earth asteroid (3200) Phaethon. Characterization of its orbit, spin state, and thermophysical parameters](https://arxiv.org/abs/1605.05205), 2016 | Search extract or abstract |
 | Time for one turn: 67P; the example for comets | 12.404 hours in March 2014, 12.055 hours in September 2016; the sandbox uses 12.4 | [ESA, Comet rotation period, Rosetta](https://sci.esa.int/web/rosetta/-/58367-comet-rotation-period) | Search extract or abstract |
 | Example for brown dwarfs | 4.87 hours for Luhman 16 B | [Gillon et al., Fast-evolving weather for the coolest of our two new substellar neighbours](https://arxiv.org/abs/1304.0481), 2013 | Passage read in the paper |
@@ -451,6 +458,19 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Test: where on the Earth the Sun stands overhead, and which part of the Moon is lit | 1.1 degrees east and 23.2 south on 1 January 2000, noon, after taking off the 8 minutes light needs; four more days in 2000 and 2001; Moon 23.0 percent lit | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed there, 26 December 2026 |
 | Phases of the Moon and their names | The Sun always lights half of the Moon; eight phases from new Moon to waning crescent | [NASA, Moon Phases](https://science.nasa.gov/moon/moon-phases/) | Read, 26 December 2026 |
 | Angle by which the Earth has turned | 0.7790572732640 + 1.00273781191135448 x days, in turns (equation 2.10) | [Kaplan, The IAU Resolutions on Astronomical Reference Systems, Time Scales, and Earth Rotation Models](https://arxiv.org/abs/astro-ph/0602086), 2005 | Equations 2.10 and 2.11 read in the PDF, 26 December 2026; arXiv licence, only the numbers are used |
+
+## Moons of Saturn
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Masses and radii of six moons | GM from 2.50349 (Mimas) to 8978.1371 (Titan) km3/s2; mean radii 198.2 to 2574.76 km | [NASA JPL, Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Table read on the live page, 27 December 2026 |
+| Periods and sizes of the orbits, for the check | 0.942422 to 15.945448 days; 186,000 to 1,221,900 km | [NASA JPL, Planetary Satellite Mean Elements](https://ssd.jpl.nasa.gov/sats/elem/) | Table read on the live page, 27 December 2026 |
+| Start: places and speeds of six moons | 1 January 2000, noon (TDB), in the plane of Saturn's equator, ephemeris SAT441; laid flat here | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 26 December 2026 |
+| Test: places of the moons 1, 10, 100, 365 and 730 days later | The sandbox stays within half a degree, Mimas within 1.75 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 26 December 2026 |
+| Pull of Saturn | 37,931,206.234 km3/s2 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service |
+| Flattening of Saturn | 0.098, more than Jupiter with 0.065, Uranus and Neptune | [NASA NSSDCA, Saturn Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) | Tables of the four planets read on the live pages, 27 December 2026 |
+| Gravity of Saturn, J2 and J4 | 16290.573 and -935.314 millionths | [Fortney et al., Saturn's Interior After the Cassini Grand Finale](https://arxiv.org/abs/2304.09215), 2023 | Table 4.1 read, 27 December 2026; CC BY 4.0 |
+| Radius that J2 and J4 belong to | 60,330 km | [Militzer et al., Models of Saturn's Interior Constructed with Accelerated Concentric Maclaurin Spheroid Method](https://arxiv.org/abs/1905.08907), 2019 | Passage read, 27 December 2026; only the number is used |
 
 ## Licenses
 

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-118)
+Revision: 2026-12-27 (D-v3-119)
 
 ---
 
@@ -264,6 +264,7 @@ Simulation
 * src/dev/tide-check.js - height of the tide, two bulges, spring and neap tides on the days NASA gives, authorized by D-v3-115.
 * src/dev/earth-check.js - the Moon under the pull of the Sun against positions from NASA, authorized by D-v3-114.
 * src/dev/jupiter-check.js - the moons of Jupiter against positions from NASA, authorized by D-v3-110.
+* src/dev/saturn-check.js - the moons of Saturn against positions from NASA, authorized by D-v3-119.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
@@ -318,6 +319,7 @@ Simulation
 * src/simulation/ahead.js - the picture between two steps authorized by D-v3-078.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
+* src/simulation/saturn-start.js - places and speeds of six moons on 1 January 2000, authorized by D-v3-119.
 
 Render
 

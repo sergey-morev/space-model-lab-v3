@@ -68,6 +68,30 @@ export const SOLAR_SYSTEM = Object.freeze({
     source: ["Saturn fact sheet, NASA", `${SHEET}saturnfact.html`, "Saturn, NASA", "https://science.nasa.gov/saturn/facts/"],
     fact: "Less dense than water. Its rings are countless pieces of ice, from dust to house-sized, in a layer that is mostly only about 10 meters thick."
   },
+  mimas: {
+    name: "Mimas", kind: "rocky", earths: 6.2807e-06, km: 198.2, days: 0.942, color: "#b9b9b9", source: ["Mimas, NASA", "https://science.nasa.gov/saturn/moons/mimas/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The innermost of the large moons of Saturn, almost all ice. One crater, Herschel, is a third as wide as the moon itself: the impact came close to breaking it apart."
+  },
+  enceladus: {
+    name: "Enceladus", kind: "rocky", earths: 1.8089e-05, km: 252.1, days: 1.37, color: "#f2f6f8", source: ["Enceladus, NASA", "https://science.nasa.gov/saturn/moons/enceladus/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "It sprays water from an ocean under its ice into space. The grains spread along its orbit and form a wide, faint ring of Saturn, the E ring."
+  },
+  tethys: {
+    name: "Tethys", kind: "rocky", earths: 0.0001034, km: 531.1, days: 1.888, color: "#d9d9d6", source: ["Tethys, NASA", "https://science.nasa.gov/saturn/moons/tethys/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "Lighter than water, so almost all ice. Two small moons share its orbit, one 60 degrees ahead of it and one 60 degrees behind."
+  },
+  dione: {
+    name: "Dione", kind: "rocky", earths: 0.00018343, km: 561.4, days: 2.737, color: "#c9c7c2", source: ["Dione, NASA", "https://science.nasa.gov/saturn/moons/dione/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "Ice around a core of rock. It goes around once while Enceladus goes around twice, and its pull keeps the orbit of Enceladus stretched."
+  },
+  rhea: {
+    name: "Rhea", kind: "rocky", earths: 0.00038621, km: 763.5, days: 4.518, color: "#bcb8b0", source: ["Rhea, NASA", "https://science.nasa.gov/saturn/moons/rhea/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The second largest moon of Saturn, still less than a third as wide as Titan. A cold, cratered ball, three quarters ice and one quarter rock."
+  },
+  titan: {
+    name: "Titan", kind: "rocky", earths: 0.022524, km: 2574.76, days: 15.945, color: "#cf9a3e", source: ["Titan, NASA", "https://science.nasa.gov/saturn/moons/titan/facts/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "Larger than Mercury, and the only moon with thick air. Rain, rivers, lakes and seas are there, but of methane and ethane instead of water."
+  },
   uranus: {
     name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685.4, e: 0.0469, color: "#9fdce0", source: ["Uranus, NASA", "https://science.nasa.gov/uranus/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "It rolls around the Sun on its side, perhaps after a collision. It was the first planet found with a telescope, by William Herschel in 1781."
