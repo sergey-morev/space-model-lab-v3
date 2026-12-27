@@ -528,6 +528,17 @@ async function checkControls(browser, screen, name, folder) {
       document.getElementById(key).value = to;
       document.getElementById(key).dispatchEvent(new Event(name, { bubbles: true }));
     }, id, value, event);
+    // Nobody has chosen a way to compute gravity here: each map opens with its own, also when a speed test is left.
+    await clickShared("speed-test-all");
+    await shared.pump(5);
+    const ways = [];
+    for (const id of ["asteroids", "chaos", "mercury", "trappist-1"]) {
+      await clickShared(`scene-${id}`);
+      await shared.pump(5);
+      ways.push(await shared.run(() => document.getElementById("gravity-solver").value));
+    }
+    await clickShared("speed-close");
+    if (ways.join() !== "precise,newton,einstein,precise") failed.push(`maps open with a wrong way to compute gravity: ${ways}`);
     const solver = () => shared.run(() => document.getElementById("gravity-solver").value);
     const interrupted = async (touch) => {
       await change("gravity-solver", "einstein");

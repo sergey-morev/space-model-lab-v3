@@ -3915,3 +3915,26 @@ Decision:
 Not changed: what is checked, the limit of ten minutes, the patience for one answer of the browser.
 
 ---
+
+## D-v3-131: Real maps open with the precise way
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: The simple way keeps the energy well, but bodies slowly arrive at a wrong place. Measured on the 25 maps with real distances: in the Solar System Mercury was 16 degrees off after 10.7 years, while energy had changed by one part in a million. The step in time and the softening of the force cause about half of it each, so a shorter step alone would not help. The precise way of D-v3-062 removes both.
+
+Decision:
+* A map with real distances opens with "Newton, precise", unless the scene names Einstein's correction. Invented maps, the two accepted presets, mergers and lenses open as before.
+* A choice made in the list goes with the visitor from map to map, as before. A link that names a way opens with it; an old link that names none opens like the map.
+* Compare still shows Einstein in color and precise Newton pale, unless the visitor has chosen the law by hand.
+* The line about the turning of an orbit appears where it did before, not for every selected body.
+* Two black holes or neutron stars that come close within one step now become one. Before, two giants could fall through each other between two looks and fly apart with a false speed. Ordinary bodies had this rule since D-v3-097.
+
+Boundaries:
+* Precise computing is not a forecast. The maps are flat, some start values are rounded and small bodies are missing. The page only solves its own equations well.
+* Bodies cost one to three times the work of the simple way. With the processor held back six times, the Solar System at speed 30 ran at two thirds of its former pace; it was already too slow for that speed before. That pace is enough for speed 9.
+* Swarms and other weightless points are still computed the simple way.
+
+Not changed: physics core, integrator, the precise way itself, the step, tolerances.
+
+---

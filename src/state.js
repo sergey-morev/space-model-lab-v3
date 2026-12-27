@@ -76,7 +76,7 @@ export function createAppState() {
       speedTest: false, // whether the map shows how fast the page runs
       measuring: false, // whether the Measure panel is open
       zone: false, // whether the habitable zone is drawn
-      solver: "newton", // the way to compute gravity the user has chosen
+      solver: null, // the way to compute gravity the user has chosen, or null: each map opens with its own, see rules.js
       moons: "large", // off, large or all
       beauty: true, // whether the graphics card draws what can glow
       simple: false, // whether it does so with less detail and fewer pixels, for a slow device

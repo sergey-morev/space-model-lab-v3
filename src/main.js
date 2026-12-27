@@ -4,6 +4,7 @@ import { resetSimulation } from "./simulation/reset.js";
 import { MAX_BODIES, copyBody, removeBody } from "./simulation/edit.js";
 import { radiusOnMap } from "./simulation/contact.js";
 import { roundOrbits } from "./simulation/round.js";
+import { rulesOf } from "./simulation/rules.js";
 import { SCENES, getScene } from "./simulation/scenes.js";
 import { compareHint, paleBodies } from "./simulation/compare.js";
 import { createCamera } from "./render/camera.js";
@@ -220,11 +221,11 @@ const speedSeries = createSpeedSeries({
     const { simulation } = state;
     const { hint } = state.ui;
     const scene = simulation.presetId === test.scene ? null : getScene(simulation.presetId);
-    if (scene?.solver) {
-      if (state.ui.solver === test.solver) state.ui.solver = ui.solver; // this scene has its own way to compute gravity
-    } else if (simulation.solver === test.solver && ui.solver !== test.solver) {
-      switches.onSolver(ui.solver);
-    }
+    const open = scene ?? getScene(test.scene);
+    const before = ui.solver ?? rulesOf(open).solver;
+    const chosen = state.ui.solver !== test.solver; // by the visitor, during the test
+    if (!open.solver && simulation.solver === test.solver && before !== test.solver) switches.onSolver(before); // other scenes have a way of their own
+    if (!chosen) state.ui.solver = ui.solver;
     if (simulation.many === test.many && many !== test.many) switches.onMany(many);
     if (!scene && state.ui.speed === SPEED) state.ui.speed = ui.speed; // another scene opens at a speed of its own
     state.ui.hint = hint;
@@ -321,7 +322,7 @@ function frame(nowMs) {
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
   updateLensPanel(state.simulation);
-  updateTurnPanel(state.simulation);
+  updateTurnPanel(state.simulation, state.ui.solver);
   const { simulation: seen } = preview?.state ?? state;
   updateTidePanel(tideOn(seen), moonPhase(seen), !document.getElementById("turn-panel").hidden);
   measuring.follow();

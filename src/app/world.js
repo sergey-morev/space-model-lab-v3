@@ -158,7 +158,8 @@ export function createWorld(state, { onBegin }) {
       if (twinLaw) lawBack();
       begin(bodies, !twin || Boolean(twinLaw), { clockBefore, time });
     },
-    // The same with a second map that follows another law. The simple way of computing has errors of its own, so Einstein takes its place meanwhile.
+    // The same with a second map that follows another law. The simple way of computing has errors of its own, so Einstein takes its place meanwhile;
+    // and where nobody has chosen a law, Einstein is the one in color on every map.
     toggleComparison() {
       const { simulation } = state;
       if (simulation.twinLaw) {
@@ -167,7 +168,8 @@ export function createWorld(state, { onBegin }) {
         state.ui.hint = `The pale copy is gone. What is left moves by ${lawName(solverOf(simulation).id)}.`;
         return;
       }
-      if (solverOf(simulation).id === "newton") Object.assign(simulation, { lawBefore: simulation.solver, solver: "einstein" });
+      const { id } = solverOf(simulation);
+      if (id === "newton" || (id === "precise" && !state.ui.solver)) Object.assign(simulation, { lawBefore: simulation.solver, solver: "einstein" });
       compareAnew();
     },
     // After another choice of the law both start again together.

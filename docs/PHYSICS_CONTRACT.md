@@ -5,13 +5,13 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 what the code does now (D-v3-129)
+Revision: 2026-12-27 what the code does now (D-v3-131)
 
 ---
 
 What the code does now
 
-Sections 1 to 26 describe the accepted core: softened Newtonian gravity between points, in two dimensions. The core is the default and is unchanged. Where those sections forbid something "without a future decision", the decisions below were made later and allow it, within the limits they state.
+Sections 1 to 26 describe the accepted core: softened Newtonian gravity between points, in two dimensions. The core is unchanged and is the default of invented maps. Where those sections forbid something "without a future decision", the decisions below were made later and allow it, within the limits they state.
 
 | Addition | Decision | Main files |
 | --- | --- | --- |
@@ -652,9 +652,9 @@ The two accepted presets are run by the headless checks only and have no tab on 
 
 D-v3-062 and D-v3-065 change: ways to compute gravity
 
-The contract above describes the accepted core, which stays the default and is unchanged. src/physics/solvers holds other ways that the user or a scene can choose. Each is one file, says on the page what it cannot do, and is checked against known answers.
+The contract above describes the accepted core, which is unchanged and stays the default of invented maps. src/physics/solvers holds other ways that the user or a scene can choose. Each is one file, says on the page what it cannot do, and is checked against known answers.
 
-* precise.js: the same law of Newton without softening, integrated to eighth order.
+* precise.js: the same law of Newton without softening, integrated to eighth order. Maps with real distances open with it since D-v3-131, unless they name Einstein's correction.
 * einstein.js: the same, with the first correction of general relativity between all bodies (Einstein, Infeld and Hoffmann 1938). It needs the scale of the map, from which the speed of light follows. Where gravity or speed is too strong for a first correction it steps back to precise.js and the page says so.
 
 Not covered: the strong field near a horizon, loss of energy to gravitational waves outside the merger scenes, the slowing of clocks, the effect of rotating bodies on space around them, positions for a chosen date.

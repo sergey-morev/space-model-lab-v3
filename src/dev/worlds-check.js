@@ -13,7 +13,7 @@ import { createObject, setSlider } from "../objects/catalog.js";
 import { recordTrails } from "../render/trails.js";
 import { limitOf } from "../simulation/breakup.js";
 import { stepsPerTick } from "../simulation/clock.js";
-import { addBody, removeBody } from "../simulation/edit.js";
+import { addBody, encodeBodies, removeBody } from "../simulation/edit.js";
 import { SCENES } from "../simulation/scenes.js";
 import { createAppState } from "../state.js";
 
@@ -162,7 +162,12 @@ const inside = () => { const page = openPage("solar-system"); page.world.select(
   const chosen = [page.state.simulation.solver, page.state.simulation.many].join();
   page.opening.loadLink();
   const written = [page.state.simulation.solver, page.state.simulation.many].join();
-  check("a choice made after a link was opened wins over the link", [chosen !== "precise,5" && chosen, written !== "newton,1" && written]);
+  // Links from before the choice of a law name none: they open like the map itself.
+  location.hash = `#trappist-1=${encodeBodies(SCENES.find(({ id }) => id === "trappist-1").bodies)}`;
+  page.opening.loadLink();
+  const oldest = page.state.simulation;
+  check("an old link opens with the way of its map", [oldest.presetId !== "shared-link" && "not opened", oldest.solver !== "precise" && oldest.solver]);
+  check("a choice made after a link was opened wins over the link", [chosen !== "precise,5" && chosen, written !== "precise,1" && written]);
   location.hash = "";
 }
 {

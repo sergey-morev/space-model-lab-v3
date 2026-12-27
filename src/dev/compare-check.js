@@ -31,7 +31,7 @@ function openPage(id, solver = null) {
   const passing = createPassing(state, { world, view, news, setNebulaYears() {} });
   const nothing = () => {};
   const switches = createSwitches(state, { restartDrift: world.restartDrift, lawChosen: world.lawChosen, restring: world.restring, refillRocks: nothing, loadChanged: nothing, zoneSeen: nothing });
-  Object.assign(state.simulation, { presetId: id, ...rulesOf(scene), solver: solver ?? scene.solver ?? "newton" });
+  Object.assign(state.simulation, { presetId: id, ...rulesOf(scene), ...(solver && { solver }) });
   Object.assign(state.ui, { speed: 30, paused: false });
   world.begin(scene.bodies, false);
   let now = 0;
@@ -115,7 +115,7 @@ const one = openPage("galactic-center");
 one.world.toggleComparison();
 one.world.toggleTwin();
 const { twinLaw, twin, solver } = one.state.simulation;
-check("Twin takes the place of Compare, and the other way round", [twinLaw && "two laws", !twin && "no twin", solver !== "newton" && `${solver} stays`, same(one.state.simulation.bodies, twin ?? []) && "nothing was moved"]);
+check("Twin takes the place of Compare, and the other way round", [twinLaw && "two laws", !twin && "no twin", solver !== "precise" && `${solver} stays`, same(one.state.simulation.bodies, twin ?? []) && "nothing was moved"]);
 one.world.toggleComparison();
 check("Compare takes the place of Twin with a copy that is not moved", [!one.state.simulation.twinLaw && "no comparison", !same(one.state.simulation.bodies, one.state.simulation.twin) && "moved"]);
 
