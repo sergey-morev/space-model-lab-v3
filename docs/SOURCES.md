@@ -419,6 +419,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Uranus from above | Colors, haze and size of the bright cap, brightness of the rings and their least width of 1.1 pixels; the ring zeta is left out | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Neptune from above | Its pale tone, bands, clouds and pole, light on a pole that lies in the dark, brightness of the rings and their least width; no arcs | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Pluto and Charon from above | Ground, colors and light of both, also on a pole that lies in the dark; colors of the small moons and their size as dots | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Opening speed and smallest offered orbit in the worlds of planets | Speed 10; an orbit at least 1.05 times farther than the place where the two would touch or the lighter one be torn apart | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 

@@ -1,29 +1,19 @@
 // Headless check of the world of Uranus: its moons against positions computed by NASA, clockwise as in nature, its pull and its drawing.
 // Run: node src/dev/uranus-check.js. jupiter-check.js and saturn-check.js hold what is common to such planets.
-import { APP_CONFIG } from "../config.js";
 import { KINDS, createObject, describe } from "../objects/catalog.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { SOLVERS } from "../physics/solvers/index.js";
-import { createRenderer } from "../render/renderer.js";
-import { createSpin } from "../render/spin.js";
 import { THREADS, URANUS_SHADER, WIDE } from "../render/uranus-look.js";
 import { limitOf, stepBreakup } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { addBody, moveBody } from "../simulation/edit.js";
 import { extraEnergyOf, moveBodies } from "../simulation/mover.js";
-import { paceOf } from "../simulation/pace.js";
-import { daysPerUnit } from "../simulation/real-systems.js";
 import { kmOf, rhythmOf } from "../simulation/rings.js";
 import { roundOrbits } from "../simulation/round.js";
-import { prepare, rulesOf, tidesFor } from "../simulation/rules.js";
+import { tidesFor } from "../simulation/rules.js";
 import { getScene } from "../simulation/scenes.js";
 import { createAppState } from "../state.js";
-
-let failed = 0;
-const check = (name, passed, detail = "") => {
-  if (!passed) failed += 1;
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : `: ${detail}`}`);
-};
+import { check, comparing, drawnOn, from, named, told, turn, turnsOf, worldOf } from "./shared/moons.js";
 
 const NAMES = ["Miranda", "Ariel", "Umbriel", "Titania", "Oberon"];
 // NASA JPL Horizons, ephemeris URA184: day after 1 January 2000, noon; for each moon its direction in degrees along the
@@ -36,40 +26,15 @@ const NASA = [
   [730, [[46.772, 130009], [106.830, 190651], [-125.259, 265409], [-48.203, 435571], [107.644, 583985]]]
 ];
 
-const scene = getScene("uranus-moons");
-const map = { ...rulesOf(scene), solver: "newton" };
-const start = prepare(scene.bodies, map);
-const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
-const days = daysPerUnit(map.au);
-const KM = 1.495978707e8 * map.au;
-const DEGREES = 180 / Math.PI;
-const turn = (angle) => ((angle % 360) + 540) % 360 - 180;
-const named = (bodies, name) => bodies.find((body) => body.object?.named === name.toLowerCase());
-const seen = (bodies, name) => {
-  const [uranus, moon] = ["Uranus", name].map((id) => named(bodies, id));
-  const [x, y, vx, vy] = ["position", "velocity"].flatMap((key) => ["x", "y"].map((axis) => moon[key][axis] - uranus[key][axis]));
-  return { angle: Math.atan2(y, x) * DEGREES, km: Math.hypot(x, y) * KM, sense: Math.sign(x * vy - y * vx) };
-};
+const world = worldOf("uranus-moons");
+const { map, start, usual, days, KM } = world;
+const seen = (bodies, name) => from(named(bodies, "Uranus"), named(bodies, name), KM);
+const against = comparing(world, NAMES, NASA, seen);
+const compare = (rules, until) => against(rules, until).worst;
 
-// How far each moon is from its real place, at worst, up to the given day. Steps as on the page for the simple way, longer ones for the exact two.
-function compare(rules, until) {
-  let [bodies, day] = [start, 0];
-  const worst = NAMES.map(() => ({ angle: 0, km: 0 }));
-  for (const [next, places] of NASA.filter(([at]) => at <= until)) {
-    const count = Math.ceil((next - day) / days / usual / (rules.solver === "newton" ? 1 : 8));
-    for (let i = 0; i < count; i += 1) bodies = moveBodies(bodies, (next - day) / days / count, rules);
-    day = next;
-    places.forEach(([angle, km], i) => {
-      const now = seen(bodies, NAMES[i]);
-      worst[i] = { angle: Math.max(worst[i].angle, Math.abs(turn(now.angle - angle))), km: Math.max(worst[i].km, Math.abs(now.km / km - 1)) };
-    });
-  }
-  return worst;
-}
-const told = (worst) => worst.map(({ angle, km }, i) => `${NAMES[i]} ${angle.toFixed(2)} (${(100 * km).toFixed(2)}%)`).join(", ");
 for (const { id, name } of SOLVERS) {
   const worst = compare({ ...map, solver: id }, 730);
-  check(`${name}: the five moons are where NASA has them, for two years`, worst.every(({ angle }, i) => angle < (i ? 0.5 : 1.5)) && worst.every(({ km }) => km < 2e-3), `degrees ${told(worst)}`);
+  check(`${name}: the five moons are where NASA has them, for two years`, worst.every(({ angle }, i) => angle < (i ? 0.5 : 1.5)) && worst.every(({ km }) => km < 2e-3), `degrees ${told(NAMES, worst)}`);
 }
 {
   const ball = compare({ ...map, flat: null }, 730)[0].angle;
@@ -91,11 +56,9 @@ for (const { id, name } of SOLVERS) {
   const large = getScene("solar-system").bodies;
   check("a moon dragged or added here, and Round orbits, go clockwise too; around the Sun nothing changes", senseOf(dragged, named(dragged, "ariel")) === -1 && senseOf(added, added.at(-1)) === -1 && NAMES.every((name) => seen(round, name).sense === -1)
     && (() => { const all = addBody(large, createObject("rocky", { mass: 1e-6 }), { x: 3, y: 0 }); const [sun, last] = [all[0], all.at(-1)]; return (last.position.x - sun.position.x) * (last.velocity.y - sun.velocity.y) - (last.position.y - sun.position.y) * (last.velocity.x - sun.velocity.x) > 0; })());
-  const spin = createSpin();
   const uranus = named(start, "uranus");
   const moon = named(start, "miranda");
-  const turned = (body, length) => { let [sum, before] = [0, spin([body], 0, 0)(body)]; for (let i = 1; i <= 1200; i += 1) { const now = spin([body], i / 60, length * i / 1200)(body); sum += (((now - before) / (2 * Math.PI) + 1.5) % 1 + 1) % 1 - 0.5; before = now; } return sum; };
-  const [once, around] = [turned(uranus, 17.24 / 24), turned(moon, 1.413479)];
+  const [once, around] = [turnsOf(uranus, 17.24 / 24), turnsOf(moon, 1.413479)];
   check("Uranus turns once in 17.24 hours, Miranda once while it goes around once, both clockwise", Math.abs(once + 1) < 1e-3 && Math.abs(around + 1) < 1e-3, `${once.toFixed(4)}, ${around.toFixed(4)}`);
 }
 {
@@ -138,22 +101,9 @@ for (const { id, name } of SOLVERS) {
   check("twelve rings have their published place and width", THREADS.length === 12 && THREADS.every(({ name, at, wide }) => SHEET[name]?.[0] === at && wide >= SHEET[name][1] && wide <= SHEET[name][2]));
   check("the shader has the same numbers", THREADS.every(({ at, wide }) => URANUS_SHADER.includes(`vec4(${(at / 1e5).toFixed(6)}, ${(wide / 2e5).toFixed(6)},`)) && URANUS_SHADER.includes(WIDE.toFixed(6)) && Math.abs(WIDE - 25559 / 25362) < 1e-12);
 
-  // What the plain drawing puts on the map, with a pen that writes down what it is told.
+  // What the plain drawing puts on the map.
   const drawn = (zoom, dots = 1, select = null, bodies = start) => {
-    const [arcs, words] = [[], []];
-    let wide = 0;
-    globalThis.window = { devicePixelRatio: dots };
-    const canvas = { width: 1000 * dots, height: 600 * dots, clientWidth: 1000 };
-    const soft = () => ({ addColorStop() {} });
-    const own = { canvas, measureText: (text) => ({ width: 7 * text.length }), createRadialGradient: soft, createLinearGradient: soft, arc: (x, y, r) => arcs.push({ r }), stroke: () => { if (arcs.length) Object.assign(arcs.at(-1), { wide, seen: own.globalAlpha }); }, fillText: (text, x, y) => words.push([text, y]) };
-    const pen = new Proxy(own, { get: (all, key) => (key in all ? all[key] : () => {}), set: (all, key, value) => { if (key === "lineWidth") wide = value; else if (key !== "canvas") all[key] = value; return true; } });
-    canvas.getContext = () => pen;
-    globalThis.document = { createElement: () => ({ ...canvas, getContext: () => pen }) };
-    const state = createAppState();
-    Object.assign(state.simulation, map, { bodies });
-    state.simulation.tides = tidesFor(state.simulation, false);
-    Object.assign(state.ui, { beauty: false, moons: "off", selectedBodyId: select && named(start, select).id });
-    createRenderer(canvas).draw(state, { center: { x: 0, y: 0 }, zoom });
+    const { arcs, words } = drawnOn(map, bodies, zoom, { dots, selected: select && named(start, select).id });
     const km = KM / zoom; // of one pixel
     return { arcs: arcs.map((arc) => ({ ...arc, km: arc.r * km })), words, find: (at) => arcs.find(({ r, seen }) => seen && Math.abs(r * km - at) < 60) };
   };
@@ -166,11 +116,9 @@ for (const { id, name } of SOLVERS) {
   // With Miranda below Uranus on the screen and with it above.
   const sides = [start, start.map((body) => ({ ...body, position: { x: body.position.x, y: -body.position.y } }))].map((bodies) => {
     const { words } = drawn(120, 1, "miranda", bodies);
-    return [/^torn apart/, /^epsilon$/].map((said) => Math.sign((words.find(([text]) => said.test(text))?.[1] ?? NaN) - 300));
+    return [/^torn apart/, /^epsilon$/].map((said) => Math.sign((words.find(([text]) => said.test(text))?.[2] ?? NaN) - 300));
   });
-  check("the names come when there is room, on the side where no other words are", !far.words.some(([text]) => ["epsilon", "nu", "mu"].includes(text)) && ["epsilon", "nu", "mu"].every((name) => names.words.some(([text, y]) => text === name && y > 300)) && sides.every(([torn, ring]) => torn === -ring) && sides[0][0] === -sides[1][0], JSON.stringify(sides));
+  check("the names come when there is room, on the side where no other words are", !far.words.some(([text]) => ["epsilon", "nu", "mu"].includes(text)) && ["epsilon", "nu", "mu"].every((name) => names.words.some(([text, , y]) => text === name && y > 300)) && sides.every(([torn, ring]) => torn === -ring) && sides[0][0] === -sides[1][0], JSON.stringify(sides));
   check("Uranus has no rhythm of rings, that is for Saturn", rhythmOf({ ...map, bodies: start }) === null);
   check("on other maps Uranus keeps its plain face", named(getScene("solar-system").bodies, "uranus").glyph === "ice");
 }
-
-process.exitCode = failed ? 1 : 0;

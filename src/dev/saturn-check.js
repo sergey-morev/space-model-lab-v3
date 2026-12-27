@@ -1,22 +1,12 @@
 // Headless check of the moons of Saturn against positions computed by NASA. Run: node src/dev/saturn-check.js
 // jupiter-check.js holds what is common to both planets: the rate of the first term, energy, action and reaction.
-import { APP_CONFIG } from "../config.js";
 import { KINDS } from "../objects/catalog.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { SOLVERS } from "../physics/solvers/index.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { createInvariantSnapshot } from "../simulation/diagnostics.js";
 import { extraEnergyOf, moveBodies } from "../simulation/mover.js";
-import { paceOf } from "../simulation/pace.js";
-import { daysPerUnit } from "../simulation/real-systems.js";
-import { prepare, rulesOf } from "../simulation/rules.js";
-import { getScene } from "../simulation/scenes.js";
-
-let failed = 0;
-const check = (name, passed, detail = "") => {
-  if (!passed) failed += 1;
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : `: ${detail}`}`);
-};
+import { check, comparing, from, named, told, worldOf } from "./shared/moons.js";
 
 const NAMES = ["Mimas", "Enceladus", "Tethys", "Dione", "Rhea", "Titan"];
 // NASA JPL Horizons, ephemeris SAT441: day after 1 January 2000, noon; for each moon its direction in degrees along the
@@ -29,43 +19,17 @@ const NASA = [
   [730, [[36.233, 187304], [97.163, 237166], [76.821, 294654], [77.465, 378209], [-93.992, 526756], [-67.974, 1219050]]]
 ];
 
-const scene = getScene("saturn-moons");
-const map = { ...rulesOf(scene), solver: "newton" };
-const start = prepare(scene.bodies, map);
-const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
-const days = daysPerUnit(map.au);
-const KM = 1.495978707e8 * map.au;
-const DEGREES = 180 / Math.PI;
-const turn = (angle) => ((angle % 360) + 540) % 360 - 180;
-const seen = (bodies, name) => {
-  const [saturn, moon] = ["Saturn", name].map((id) => bodies.find((body) => body.id === id));
-  const [x, y] = [moon.position.x - saturn.position.x, moon.position.y - saturn.position.y];
-  return { angle: Math.atan2(y, x) * DEGREES, km: Math.hypot(x, y) * KM };
-};
-
-// How far each moon is from its real place, at worst, up to the given day. The simple way takes steps as on the page;
-// the two exact ones take longer ones, which saves a minute.
-function compare(rules, until) {
-  let [bodies, day] = [start, 0];
-  const worst = NAMES.map(() => ({ angle: 0, km: 0 }));
-  for (const [next, places] of NASA.filter(([at]) => at <= until)) {
-    const count = Math.ceil((next - day) / days / usual / (rules.solver === "newton" ? 1 : 8));
-    for (let i = 0; i < count; i += 1) bodies = moveBodies(bodies, (next - day) / days / count, rules);
-    day = next;
-    places.forEach(([angle, km], i) => {
-      const now = seen(bodies, NAMES[i]);
-      worst[i] = { angle: Math.max(worst[i].angle, Math.abs(turn(now.angle - angle))), km: Math.max(worst[i].km, Math.abs(now.km / km - 1)) };
-    });
-  }
-  return worst;
-}
-const told = (worst) => worst.map(({ angle, km }, i) => `${NAMES[i]} ${angle.toFixed(2)} (${(100 * km).toFixed(2)}%)`).join(", ");
+const world = worldOf("saturn-moons");
+const { map, start, usual, days, KM } = world;
+const seen = (bodies, name) => from(named(bodies, "Saturn"), named(bodies, name), KM);
+const against = comparing(world, NAMES, NASA, seen);
+const compare = (rules, until) => against(rules, until).worst;
 
 // The last bit for Mimas is the price of a flat map: with the tilt of its orbit, 1.6 degrees, kept in a separate
 // three-dimensional calculation it ends up within half a degree.
 for (const { id, name } of SOLVERS) {
   const worst = compare({ ...map, solver: id }, 730);
-  check(`${name}: the six moons are where NASA has them, for two years`, worst.every(({ angle }, i) => angle < (i ? 0.5 : 1.75)) && worst.every(({ km }) => km < 5e-3), `degrees ${told(worst)}`);
+  check(`${name}: the six moons are where NASA has them, for two years`, worst.every(({ angle }, i) => angle < (i ? 0.5 : 1.75)) && worst.every(({ km }) => km < 5e-3), `degrees ${told(NAMES, worst)}`);
 }
 {
   const { saturn } = map.flat;
@@ -109,5 +73,3 @@ for (const { id, name } of SOLVERS) {
 }
 // The map of Jupiter is to stay as it was: it has no second term.
 check("Jupiter keeps its one term", Object.keys(map.flat.jupiter).sort().join() === "j2,wide" && map.flat.jupiter.j2 === 0.014736);
-
-process.exitCode = failed ? 1 : 0;

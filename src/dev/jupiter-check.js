@@ -1,21 +1,13 @@
 // Headless check of the moons of Jupiter against positions computed by NASA. Run: node src/dev/jupiter-check.js
-import { APP_CONFIG } from "../config.js";
 import { createObject } from "../objects/catalog.js";
 import { SOLVERS } from "../physics/solvers/index.js";
 import { createInvariantSnapshot } from "../simulation/diagnostics.js";
 import { setObject } from "../simulation/edit.js";
 import { flatOn } from "../simulation/flattening.js";
 import { extraEnergyOf, moveBodies } from "../simulation/mover.js";
-import { paceOf } from "../simulation/pace.js";
-import { daysPerUnit } from "../simulation/real-systems.js";
-import { prepare, rulesOf } from "../simulation/rules.js";
-import { SCENES, getScene } from "../simulation/scenes.js";
-
-let failed = 0;
-const check = (name, passed, detail = "") => {
-  if (!passed) failed += 1;
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : `: ${detail}`}`);
-};
+import { rulesOf } from "../simulation/rules.js";
+import { SCENES } from "../simulation/scenes.js";
+import { check, from, named, turn, worldOf } from "./shared/moons.js";
 
 const NAMES = ["Io", "Europa", "Ganymede", "Callisto"];
 // NASA JPL Horizons, ephemeris JUP365: day after 1 January 2000, noon; for each moon its direction in degrees along the
@@ -28,21 +20,11 @@ const NASA = [
   [730, [[-112.97, 420090], [58.266, 665010], [-126.516, 1068953], [-12.294, 1869030]]]
 ];
 
-const scene = getScene("jupiter-moons");
-const map = { ...rulesOf(scene), solver: "newton" };
-const start = prepare(scene.bodies, map);
-const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
-const days = daysPerUnit(map.au);
-const KM = 1.495978707e8 * map.au;
+const world = worldOf("jupiter-moons");
+const { map, start, usual, days, KM } = world;
 // Steps in six hours: not longer than on the page for the simple way. The two exact ones may take longer steps, which saves a minute.
 const stepsFor = (solver) => Math.ceil(0.25 / days / usual / (solver === "newton" ? 1 : 8));
-const DEGREES = 180 / Math.PI;
-const seen = (bodies, name) => {
-  const [jupiter, moon] = ["Jupiter", name].map((id) => bodies.find((body) => body.id === id));
-  const [x, y] = [moon.position.x - jupiter.position.x, moon.position.y - jupiter.position.y];
-  return { angle: Math.atan2(y, x) * DEGREES, km: Math.hypot(x, y) * KM };
-};
-const turn = (angle) => ((angle % 360) + 540) % 360 - 180;
+const seen = (bodies, name) => from(named(bodies, "Jupiter"), named(bodies, name), KM);
 // Io minus three times Europa plus twice Ganymede: near 180 degrees while the rhythm lasts.
 const rhythm = (bodies) => { const [io, europa, ganymede] = NAMES.map((name) => seen(bodies, name).angle); return 180 + turn(io - 3 * europa + 2 * ganymede - 180); };
 
@@ -122,5 +104,3 @@ check("without the flattening Io falls behind by half a turn", Math.abs(Math.abs
 }
 check("only the maps of Mars, Jupiter, Saturn, Uranus and Neptune count it", SCENES.every((item) => Boolean(rulesOf(item).flat) === ["mars-moons", "jupiter-moons", "saturn-moons", "uranus-moons", "neptune-moons"].includes(item.id)) && !rulesOf(null).flat);
 check("the width of Jupiter on the map is the published one", Math.abs(flatOn(map.au).jupiter.wide * KM - 71492) < 1e-6);
-
-process.exitCode = failed ? 1 : 0;

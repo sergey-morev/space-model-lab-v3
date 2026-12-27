@@ -12,7 +12,6 @@ const WORLDS = Object.freeze({
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
 const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "rhythm", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];
-const SPEED = 10; // Io goes around in about ten seconds, our Moon in about 25; at 1 the moons would seem to stand still
 const CLOSE = 0.5; // the way to the heaviest body is longer than this part of the map
 
 export function createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer }) {
@@ -60,7 +59,7 @@ export function createPlanetWorlds(state, { world, view, opening, lives, passing
       state.diagnostics = { ...state.diagnostics };
       passing.judgeAnew();
       opening.openScene(planet.scene);
-      Object.assign(state.ui, { speed: SPEED, hint: planet.hint });
+      Object.assign(state.ui, { hint: planet.hint });
     },
 
     back() {

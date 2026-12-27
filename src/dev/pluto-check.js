@@ -1,28 +1,17 @@
 // Headless check of the world of Pluto: a pair around a point in empty space, four small moons around both, against positions computed by NASA.
 // Run: node src/dev/pluto-check.js
-import { APP_CONFIG } from "../config.js";
 import { KINDS, createObject, describe } from "../objects/catalog.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { SOLVERS } from "../physics/solvers/index.js";
-import { createRenderer } from "../render/renderer.js";
 import { dangerFor } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { addBody, moveBody } from "../simulation/edit.js";
 import { MOONS } from "../simulation/moons.js";
 import { moveBodies } from "../simulation/mover.js";
-import { paceOf } from "../simulation/pace.js";
 import { moonOfPluto } from "../simulation/pluto-start.js";
-import { daysPerUnit } from "../simulation/real-systems.js";
 import { roundOrbits } from "../simulation/round.js";
-import { prepare, rulesOf, tidesFor } from "../simulation/rules.js";
-import { getScene } from "../simulation/scenes.js";
-import { createAppState } from "../state.js";
-
-let failed = 0;
-const check = (name, passed, detail = "") => {
-  if (!passed) failed += 1;
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : `: ${detail}`}`);
-};
+import { tidesFor } from "../simulation/rules.js";
+import { DEGREES, check, comparing, drawnOn, from as fromCenter, named, told, turn, worldOf } from "./shared/moons.js";
 
 const NAMES = ["Charon", "Styx", "Nix", "Kerberos", "Hydra"];
 // NASA JPL Horizons, ephemeris PLU060: day after 1 January 2000, noon; for each moon its direction in degrees along the equator of
@@ -36,46 +25,21 @@ const NASA = [
   [730, [[-48.750, 19597], [94.684, 42228], [134.659, 48640], [-157.266, 57565], [88.198, 64430]]]
 ];
 
-const scene = getScene("pluto-moons");
-const map = { ...rulesOf(scene), solver: "newton" };
-const start = prepare(scene.bodies, map);
-const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
-const days = daysPerUnit(map.au);
-const KM = 1.495978707e8 * map.au;
-const DEGREES = 180 / Math.PI;
-const turn = (angle) => ((angle % 360) + 540) % 360 - 180;
-const named = (bodies, name) => bodies.find((body) => body.object?.named === name.toLowerCase());
+const world = worldOf("pluto-moons");
+const { map, start, usual, days, KM } = world;
 const centerOf = (bodies) => {
   const mass = bodies.reduce((sum, body) => sum + body.mass, 0);
   const mean = (key) => Object.fromEntries(["x", "y"].map((axis) => [axis, bodies.reduce((sum, body) => sum + body.mass * body[key][axis], 0) / mass]));
   return { position: mean("position"), velocity: mean("velocity") };
 };
 const pairOf = (bodies) => centerOf([named(bodies, "Pluto"), named(bodies, "Charon")]);
-const from = (center, body) => {
-  const [x, y, vx, vy] = ["position", "velocity"].flatMap((key) => ["x", "y"].map((axis) => body[key][axis] - center[key][axis]));
-  return { angle: Math.atan2(y, x) * DEGREES, km: Math.hypot(x, y) * KM, sense: Math.sign(x * vy - y * vx) };
-};
+const from = (center, body) => fromCenter(center, body, KM);
 const seen = (bodies, name) => from(name === "Charon" ? named(bodies, "Pluto") : pairOf(bodies), named(bodies, name));
+const compare = comparing(world, NAMES, NASA, seen, 4);
 
-// How far each moon is from its real place, at worst, up to the given day. Steps as on the page for the simple way, longer ones for the exact two.
-function compare(rules, until, bodies = start) {
-  let day = 0;
-  const worst = NAMES.map(() => ({ angle: 0, km: 0 }));
-  for (const [next, places] of NASA.filter(([at]) => at <= until)) {
-    const count = Math.ceil((next - day) / days / usual / (rules.solver === "newton" ? 1 : 4));
-    for (let i = 0; i < count; i += 1) bodies = moveBodies(bodies, (next - day) / days / count, rules);
-    day = next;
-    places.forEach(([angle, km], i) => {
-      const now = seen(bodies, NAMES[i]);
-      worst[i] = { angle: Math.max(worst[i].angle, Math.abs(turn(now.angle - angle))), km: Math.max(worst[i].km, Math.abs(now.km / km - 1)) };
-    });
-  }
-  return { worst, bodies };
-}
-const told = (worst) => worst.map(({ angle, km }, i) => `${NAMES[i]} ${angle.toFixed(2)} (${(100 * km).toFixed(3)}%)`).join(", ");
 for (const { id, name } of SOLVERS) {
   const { worst, bodies } = compare({ ...map, solver: id }, 730);
-  check(`${name}: all five moons are where NASA has them, for two years`, worst.every(({ angle, km }) => angle < 0.3 && km < 1e-3), `degrees ${told(worst)}`);
+  check(`${name}: all five moons are where NASA has them, for two years`, worst.every(({ angle, km }) => angle < 0.3 && km < 1e-3), `degrees ${told(NAMES, worst, 3)}`);
   const { position } = centerOf(bodies);
   check(`${name}: the common center of mass does not drift`, Math.hypot(position.x, position.y) * KM < 0.01, `${(1000 * Math.hypot(position.x, position.y) * KM).toExponential(1)} m`);
 }
@@ -130,23 +94,9 @@ for (const { id, name } of SOLVERS) {
   check("no dashed circle: Charon is too heavy for the rule, the others too small", start.every(({ id }) => !dangerFor({ ...map, bodies: start, tides }, id)));
 }
 {
-  // What the plain drawing puts on the map, with a pen that writes down what it is told.
+  // What the plain drawing puts on the map.
   const drawn = (zoom, dots = 1, bodies = start) => {
-    const [arcs, words] = [[], []];
-    globalThis.window = { devicePixelRatio: dots };
-    const canvas = { width: 1000 * dots, height: 600 * dots, clientWidth: 1000 };
-    const soft = () => ({ addColorStop() {} });
-    const own = { canvas, measureText: (text) => ({ width: 7 * text.length }), createRadialGradient: soft, createLinearGradient: soft, arc: (x, y, r) => arcs.push({ x, y, r }), fillText: (text, x, y) => words.push([text, x, y]) };
-    const pen = new Proxy(own, { get: (all, key) => (key in all ? all[key] : () => {}), set: (all, key, value) => { if (key !== "canvas") all[key] = value; return true; } });
-    canvas.getContext = () => pen;
-    globalThis.document = { createElement: () => ({ ...canvas, getContext: () => pen }) };
-    const state = createAppState();
-    Object.assign(state.simulation, map, { bodies });
-    state.simulation.tides = tidesFor(state.simulation, false);
-    state.diagnostics = { current: { barycenter: { ...centerOf(bodies).position, finite: true } } };
-    Object.assign(state.ui, { beauty: false, moons: "off" });
-    const renderer = createRenderer(canvas);
-    renderer.draw(state, { center: { x: 0, y: 0 }, zoom });
+    const { arcs, words } = drawnOn(map, bodies, zoom, { dots, middle: centerOf(bodies).position });
     const radii = Object.fromEntries(["pluto", ...NAMES].map((name) => {
       const { position } = named(bodies, name);
       return [name.toLowerCase(), arcs.filter(({ x, y }) => Math.hypot(x - 500 * dots - position.x * zoom, y - 300 * dots + position.y * zoom) < 0.01).map(({ r }) => r)];
@@ -161,5 +111,3 @@ for (const { id, name } of SOLVERS) {
   const [word, other] = [wordOf(near), wordOf(drawn(400, 1, upside))]; // half a turn later it stands on the other side of the mark
   check("close up the common center of mass has a name, at its place, and nothing covers it", Boolean(word) && Math.hypot(word[1] - 500, word[2] - 300) < 20 && [[word, start], [other, upside]].every(([at, bodies]) => (at[2] - 300) * named(bodies, "pluto").position.y > 0) && !far.words.some(([text]) => text === "center of mass") && from(pairOf(start), named(start, "pluto")).km > 1188.3);
 }
-
-process.exitCode = failed ? 1 : 0;

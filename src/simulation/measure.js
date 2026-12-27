@@ -1,10 +1,14 @@
 // Measuring one body by hand, as in a lesson: how far it is from what it circles, and a stopwatch that runs on the time of the map.
-import { APP_CONFIG } from "../config.js";
+import { APP_CONFIG, AU_KM } from "../config.js";
+import { describe } from "../objects/catalog.js";
+import { limitOf } from "./breakup.js";
+import { contactOf } from "./contact.js";
 import { isEater } from "./tides.js";
 import { holderOf } from "./turning.js";
 
 const STEPS_PER_TURN = 50; // fewer make a round orbit useless
 const SAFE = 1.3; // so many times farther than the distance at which a body is torn apart
+const CLEAR = 1.05; // so many times farther than the place where an ordinary body touches the other or is torn apart
 const DIRECTIONS = 36;
 export const FARTHEST = 500; // units of the map
 
@@ -48,10 +52,17 @@ export const elapsed = ({ measure, time }) => (measure?.started === null || !mea
 // The star of a map for adding and weighing: what the chosen body circles, or the heaviest body.
 export const starOf = (simulation) => pairOf(simulation)?.center ?? simulation.bodies.reduce((most, body) => (body.mass > (most?.mass ?? 0) ? body : most), null);
 
-// The smallest round orbit that the step of this map can follow and in which nothing is torn apart.
-export function closest({ nearTides, pace }, star) {
+// Around a planet kilometers say more than AU. size: so many of them in one AU.
+export const unitOf = ({ turns }) => (turns ? { name: "km", size: AU_KM } : { name: "AU", size: 1 });
+
+// The smallest round orbit that the step of this map can follow and in which nothing is torn apart or swallowed.
+// object: what will go around there.
+export function closest({ nearTides, pace, au }, star, object = null) {
   const followed = Math.cbrt(star.mass * (STEPS_PER_TURN * APP_CONFIG.physics.timeStep * pace / (2 * Math.PI)) ** 2);
-  return Math.max(followed, nearTides && isEater(star) ? SAFE * nearTides.radius : 0);
+  const view = object && describe(object);
+  const light = view && { object, mass: view.mass, glyph: view.glyph };
+  const near = light && !isEater(star) ? Math.max(contactOf(star, light, APP_CONFIG.physics.timeStep * pace, au), limitOf(star, light, au)) : 0;
+  return Math.max(followed, CLEAR * near, nearTides && isEater(star) ? SAFE * nearTides.radius : 0);
 }
 
 // A place at this distance from the star, in the direction with the most room.

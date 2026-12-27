@@ -1,7 +1,7 @@
 // What the Measure panel does: the stopwatch, a planet at a chosen distance, an exact mass for the star.
 import { describe, setMass } from "../objects/catalog.js";
 import { MAX_BODIES, placeBody } from "../simulation/edit.js";
-import { FARTHEST, clearStopwatch, closest, createMeasure, freePlace, pressStopwatch, starOf, stepMeasure } from "../simulation/measure.js";
+import { FARTHEST, clearStopwatch, closest, createMeasure, freePlace, pressStopwatch, starOf, stepMeasure, unitOf } from "../simulation/measure.js";
 import { fits } from "../simulation/rules.js";
 
 const short = (value) => Number(value.toPrecision(3)).toLocaleString("en-US");
@@ -31,22 +31,26 @@ export function createMeasuring(state, { view, edit, select, objectOf, changeObj
     onClear() {
       if (state.simulation.measure) state.simulation.measure = clearStopwatch(state.simulation.measure);
     },
-    onAddAt(au) {
+    // far: in the unit that the panel names
+    onAddAt(far) {
       const { simulation, ui } = state;
       const star = starOf(simulation);
-      const [least, most] = star ? [closest(simulation, star) * simulation.au, FARTHEST * simulation.au] : [0, 0];
+      const unit = unitOf(simulation);
+      const one = simulation.au * unit.size; // one length of the map
       if (!star) return say("Add a star first.");
       if (simulation.bodies.length >= MAX_BODIES) return say(`The limit is ${MAX_BODIES} bodies. Delete one first.`);
       if (!fits(ui.newObject, simulation)) return say("Choose another object in the list beside Add body.");
-      if (!(au >= least && au <= most)) return say(`On this map a new orbit can be ${short(least * 1.005)} to ${short(most)} AU wide.`);
-      const place = freePlace(simulation.bodies, star, au / simulation.au);
+      const [least, most] = [closest(simulation, star, ui.newObject) * one, FARTHEST * one];
+      if (!(far >= least && far <= most)) return say(`Around ${star.name} this can circle ${short(least * 1.005)} to ${short(most)} ${unit.name} away.`);
+      const away = `${unit.name === "km" ? far.toLocaleString("en-US") : far} ${unit.name}`;
+      const place = freePlace(simulation.bodies, star, far / one);
       const { bodies, heavy } = placeBody(simulation, ui.newObject, place);
       edit(bodies);
       const added = bodies.at(-1);
       select(added.id);
       ui.adding = false;
       if (!view.sees(added.position)) view.fit();
-      return say(heavy ? `So heavy that it starts at rest, ${au} AU from ${star.name}, and pulls everything.` : `${added.name} starts at the speed of a round orbit, ${au} AU from ${star.name}. Time starts from zero.`);
+      return say(heavy ? `So heavy that it starts at rest, ${away} from ${star.name}, and pulls everything.` : `${added.name} starts at the speed of a round orbit, ${away} from ${star.name}. Time starts from zero.`);
     },
     onSetMass(suns) {
       const star = starOf(state.simulation);

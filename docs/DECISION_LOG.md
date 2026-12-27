@@ -3829,3 +3829,26 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
 
 ---
+
+## D-v3-127: Repairs after the joint review of the seven worlds
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: With the worlds of seven planets finished, all of them were looked at together. Six things were found and the owner asked to repair them.
+
+Decision:
+* Measure no longer offers an orbit inside a planet. The smallest one is 1.05 times farther than the place where the new body would touch the planet or be torn apart by it. This holds on all maps and depends on what is added.
+* The worlds of planets open at speed 10 from everywhere: from the large map, from their buttons and from a link. Before, only the visit from the large map did.
+* The button of the scene just opened is brought into view, sideways in its row. The page itself does not move.
+* Near a planet the Measure panel counts in kilometers and starts with a distance that fits there. Around stars it stays with AU.
+* All seven worlds say how much faster their clock runs than on the large maps. Uranus and Neptune now promise a degree, not 1.5: the checks find 0.8 at worst.
+* What the seven checks have in common is in src/dev/shared/moons.js. Their output before and after is the same, letter by letter.
+
+Boundaries:
+* An object about as heavy as the planet itself does not circle it. It starts at rest, and the page says so.
+* A star that feeds a black hole close beside it has no room for a planet near it. An orbit offered there does not last.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, starts of all maps.
+
+---

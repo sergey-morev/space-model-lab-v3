@@ -1,22 +1,12 @@
 // Headless check of the moons of Mars against positions computed by NASA. Run: node src/dev/mars-check.js
 // jupiter-check.js and saturn-check.js hold what is common to all flattened planets; the turning lump is tested here.
-import { APP_CONFIG } from "../config.js";
 import { KINDS } from "../objects/catalog.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { SOLVERS } from "../physics/solvers/index.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { createInvariantSnapshot } from "../simulation/diagnostics.js";
 import { extraEnergyOf, moveBodies } from "../simulation/mover.js";
-import { paceOf } from "../simulation/pace.js";
-import { daysPerUnit } from "../simulation/real-systems.js";
-import { prepare, rulesOf } from "../simulation/rules.js";
-import { getScene } from "../simulation/scenes.js";
-
-let failed = 0;
-const check = (name, passed, detail = "") => {
-  if (!passed) failed += 1;
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : `: ${detail}`}`);
-};
+import { DEGREES, check, comparing, from, named, told, worldOf } from "./shared/moons.js";
 
 const NAMES = ["Phobos", "Deimos"];
 // NASA JPL Horizons, ephemeris MAR099: day after 1 January 2000, noon; for each moon its direction in degrees along the
@@ -29,49 +19,23 @@ const NASA = [
   [730, [[-129.421, 9428.9], [-12.836, 23458.3]]]
 ];
 
-const scene = getScene("mars-moons");
-const map = { ...rulesOf(scene), solver: "newton" };
-const start = prepare(scene.bodies, map);
-const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
-const days = daysPerUnit(map.au);
-const KM = 1.495978707e8 * map.au;
-const DEGREES = 180 / Math.PI;
-const turn = (angle) => ((angle % 360) + 540) % 360 - 180;
-const seen = (bodies, name) => {
-  const [mars, moon] = ["Mars", name].map((id) => bodies.find((body) => body.id === id));
-  const [x, y] = [moon.position.x - mars.position.x, moon.position.y - mars.position.y];
-  return { angle: Math.atan2(y, x) * DEGREES, km: Math.hypot(x, y) * KM };
-};
+const world = worldOf("mars-moons");
+const { map, start, usual, days, KM } = world;
+const seen = (bodies, name) => from(named(bodies, "Mars"), named(bodies, name), KM);
+const against = comparing(world, NAMES, NASA, seen, 16);
+const compare = (rules, until) => against(rules, until).worst;
 
-// How far each moon is from its real place, at worst, up to the given day. The simple way takes steps as on the page;
-// the two exact ones take longer ones, which saves a minute.
-function compare(rules, until) {
-  let [bodies, day] = [start, 0];
-  const worst = NAMES.map(() => ({ angle: 0, km: 0 }));
-  for (const [next, places] of NASA.filter(([at]) => at <= until)) {
-    const count = Math.ceil((next - day) / days / usual / (rules.solver === "newton" ? 1 : 16));
-    const dt = (next - day) / days / count;
-    for (let i = 0; i < count; i += 1) bodies = moveBodies(bodies, dt, rules, { time: day / days + i * dt });
-    day = next;
-    places.forEach(([angle, km], i) => {
-      const now = seen(bodies, NAMES[i]);
-      worst[i] = { angle: Math.max(worst[i].angle, Math.abs(turn(now.angle - angle))), km: Math.max(worst[i].km, Math.abs(now.km / km - 1)) };
-    });
-  }
-  return worst;
-}
-const told = (worst) => worst.map(({ angle, km }, i) => `${NAMES[i]} ${angle.toFixed(2)} (${(100 * km).toFixed(2)}%)`).join(", ");
 const without = (change) => ({ ...map, solver: "precise", flat: { mars: { ...map.flat.mars, ...change } } });
 
 for (const { id, name } of SOLVERS) {
   const worst = compare({ ...map, solver: id }, 730);
-  check(`${name}: Phobos and Deimos are where NASA has them, for two years`, worst[0].angle < 2 && worst[1].angle < 0.5 && worst.every(({ km }) => km < 2e-3), `degrees ${told(worst)}`);
+  check(`${name}: Phobos and Deimos are where NASA has them, for two years`, worst[0].angle < 2 && worst[1].angle < 0.5 && worst.every(({ km }) => km < 2e-3), `degrees ${told(NAMES, worst)}`);
 }
 {
   const smooth = compare(without({ lump: undefined }), 730);
-  check("without the lump Phobos is some 20 degrees off after two years and Deimos 11", Math.abs(smooth[0].angle - 22) < 2 && Math.abs(smooth[1].angle - 10.7) < 1, told(smooth));
+  check("without the lump Phobos is some 20 degrees off after two years and Deimos 11", Math.abs(smooth[0].angle - 22) < 2 && Math.abs(smooth[1].angle - 10.7) < 1, told(NAMES, smooth));
   const ball = compare({ ...map, solver: "precise", flat: null }, 10);
-  check("around a round Mars Phobos is 9 degrees off after ten days", Math.abs(ball[0].angle - 8.9) < 0.5, told(ball));
+  check("around a round Mars Phobos is 9 degrees off after ten days", Math.abs(ball[0].angle - 8.9) < 0.5, told(NAMES, ball));
 }
 
 // The pull of the lump against the slope of its published potential, all around Mars and at two times.
@@ -121,5 +85,3 @@ for (const { id, name } of SOLVERS) {
   });
   check("both moons have their published size and mass", kept.length === 2, kept.map(({ name }) => name).join(", "));
 }
-
-process.exitCode = failed ? 1 : 0;

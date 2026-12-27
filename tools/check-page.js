@@ -189,7 +189,8 @@ async function checkScenes(browser, from, step) {
       // Events open at speed 10, the others at 1. At 1 a nebula does not visibly grow within a second, so all are watched at 10.
       const speeds = await page.run((key) => {
         document.getElementById(key).click();
-        const event = document.getElementById("group-events").getAttribute("aria-pressed") === "true";
+        // Events and the worlds of planets open faster.
+        const event = document.getElementById("group-events").getAttribute("aria-pressed") === "true" || /(earth-moon|-moons)$/.test(key);
         const slider = document.getElementById("speed-control");
         const opened = [document.getElementById("speed-value").textContent, event ? "10" : "1"];
         slider.value = 10;
@@ -371,6 +372,17 @@ async function checkControls(browser, screen, name, folder) {
     // The same for the Earth.
     await set("measure-body", "Earth");
     await press("world-enter", "picture");
+    // Near a planet the panel counts in kilometers and offers a distance that fits.
+    await set("object-kind", "asteroid"); // this lets go of the chosen body
+    await set("measure-body", "Moon");
+    const added = await count();
+    if (await text("add-at-label") !== "New orbit around Earth, km" || !/^[\d,]+ km$/.test(await text("measure-now"))) failed.push(`no kilometers near the Earth: ${await text("add-at-label")}, ${await text("measure-now")}`);
+    const offered = await page.run(() => document.getElementById("add-at-distance").value);
+    await write("add-at-distance", offered, "add-at button");
+    await page.pump(30);
+    if (await count() !== added + 1) failed.push("the offered orbit around the Earth does not last");
+    await press("reset-sim", "picture");
+    await press("delete-body", "picture");
     if (!(await map()).endsWith("scene-earth-moon")) failed.push(`no visit to the Earth: ${await map()}`);
     if (!/^(New|First|Full|Third|Waxing|Waning) \w+, \d+% lit$/.test(await text("phase-text"))) failed.push(`no phase of the Moon: ${await text("phase-text")}`);
     if (!/tide.* m from low to high water/.test(await text("tide-panel"))) failed.push(`no tide on the Earth: ${await text("tide-panel")}`);
@@ -603,6 +615,19 @@ async function checkQuietly(browser) {
     await click(`scene-${scene}`);
     await page.pump(5);
   };
+
+  // The button of the open scene is on the screen, also where the row is wider, and the page stays where it is.
+  for (const [screen, size] of [["upright", PHONE], ["on its side", { ...PHONE, width: PHONE.height, height: PHONE.width }]]) {
+    const phone = screen === "upright" ? page : await openPage(browser, size);
+    const away = await phone.run(() => [...document.querySelectorAll("button[id^=scene-]")].filter((button) => {
+      button.click();
+      window.pump(2);
+      const { left, right, width } = button.getBoundingClientRect();
+      return !(width > 0 && left >= -1 && right <= window.innerWidth + 1) || window.scrollY !== 0;
+    }).map(({ id }) => id));
+    if (away.length) failed.push(`${screen} the button of the open scene is out of view: ${away.join(", ")}`);
+    if (phone !== page) await phone.close();
+  }
 
   // A finger that rests on a body asks for the menu.
   await open("inner-planets");
