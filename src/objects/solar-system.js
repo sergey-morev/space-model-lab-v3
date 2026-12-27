@@ -28,6 +28,14 @@ export const SOLAR_SYSTEM = Object.freeze({
     name: "Mars", kind: "rocky", earths: 0.1074, km: 3389.5, days: 686.98, e: 0.0935, color: "#c8643c", source: ["Mars, NASA", "https://science.nasa.gov/mars/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "Rust makes it red. Rivers ran there billions of years ago; today the air is too thin for liquid water. The temperature here assumes air like Earth's; real Mars is near -65 °C."
   },
+  phobos: {
+    name: "Phobos", kind: "asteroid", tonnes: 10618, km: 11.08, days: 0.3187, color: "#8f857a", source: ["Phobos, NASA", "https://science.nasa.gov/mars/moons/phobos/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The larger moon of Mars, 27 by 22 by 18 km. A crater 9 km wide shows how nearly it was shattered. It sinks by 1.8 meters in a hundred years and will crash into Mars or become a ring in about 50 million years."
+  },
+  deimos: {
+    name: "Deimos", kind: "asteroid", tonnes: 1441, km: 6.2, days: 1.2625, color: "#b3a48c", source: ["Deimos, NASA", "https://science.nasa.gov/mars/moons/deimos/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The smaller moon of Mars, 15 by 12 by 11 km. It goes around once in 30 hours, a little slower than Mars turns."
+  },
   vesta: {
     name: "Vesta", kind: "asteroid", tonnes: 2.59076e8, km: 262.7, days: 1325, e: 0.0988, color: "#b5aa9a",
     source: ["Vesta, NASA Planetary Data System", "https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta", "Dawn at Vesta, NASA", "https://science.nasa.gov/mission/dawn/science/vesta/"],

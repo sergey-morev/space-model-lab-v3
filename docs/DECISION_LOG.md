@@ -3698,3 +3698,29 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances, every number of the simulation.
 
 ---
+
+## D-v3-122: The world of Mars with Phobos and Deimos
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Sixth step of the zoom. Mars had a picture and no world of its own.
+
+Decision:
+* The map Moons of Mars starts from the places and speeds of 1 January 2000 of NASA JPL Horizons, laid flat like the others. Both moons are known objects now, with sizes and masses of NASA JPL.
+* The flattening alone was not enough: Phobos ended 23 degrees off after two years and Deimos 11. Mars is also longer one way along its equator than the other, and that lump turns with it. flattening.js counts it now, with the published terms C22 and S22. With exact solvers Phobos stays within 1.1 degrees and Deimos within 0.4.
+* The lump needs the time, like the Sun of the Earth. So the clock that goes on after an edit (sunLate) now counts for it too, and a copied link of any map around a single planet says how far the planet has turned.
+* The lump turns, so it gives the moons energy and takes it back. This work is counted as for the Sun outside the map, and the drift on the page stays a measure of the error alone.
+* That Phobos sinks by 1.8 meters in a hundred years and will crash or become a ring within about 50 million years is told with its source. It is not shown as a computed film: nothing in this lab computes the lag of the bulge in the ground.
+* Phobos is inside the limit for a drop of fluid, about 10,700 km for its density. The rule of D-v3-111 holds for bodies wider than 100 km only, so it stays whole, as in nature. The button that brings a moon close is therefore not offered here.
+* mars-check.js is the thirty-fifth check.
+
+Boundaries:
+* Left out are the finer terms of the gravity of Mars and the pull of the Sun. In a separate trial each moved the moons by one to two degrees in two years, partly against each other, so the agreement is a little better than the model deserves.
+* The simple way to compute gravity ends even closer to NASA, 0.2 degrees for Phobos. That is chance: its step adds an error of about one degree in the other direction.
+* The mass of Deimos is 1.44e15 kg in the tables of NASA JPL and 2.4e15 in the fact sheet of NSSDCA. The first is used; it changes nothing one could see.
+* The ground of Mars and the shape of the moons are invented, and the moons are drawn far too big.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
+
+---

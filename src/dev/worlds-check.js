@@ -63,7 +63,7 @@ const all = ({ state, trails, view, world, lives }) => JSON.stringify([state.sim
 const differ = (a, b) => { const [x, y] = [all(a), all(b)]; if (x === y) return null; const at = [...x].findIndex((sign, i) => sign !== y[i]); return `${x.slice(Math.max(0, at - 60), at + 40)} | ${y.slice(at, at + 40)}`; };
 
 // Each planet with a world: the scene it leads to, a body that is deleted there, and maps that must have the way in.
-const PLANETS = { jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]], saturn: ["saturn-moons", "Mimas", ["solar-system", "passing-star"]] };
+const PLANETS = { mars: ["mars-moons", "Phobos", ["solar-system", "inner-planets", "asteroids"]], jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]], saturn: ["saturn-moons", "Mimas", ["solar-system", "passing-star"]] };
 const waysIn = Object.keys(PLANETS).flatMap((name) => SCENES.filter(({ id }) => {
   const page = openPage(id);
   const planet = page.known(name);
@@ -306,6 +306,22 @@ const place = (page, name) => page.world.bodyById(name).position;
   for (const other of [edited, whole]) other.run(600);
   const apart = Math.hypot(place(edited, "Moon").x - place(whole, "Moon").x, place(edited, "Moon").y - place(whole, "Moon").y);
   check("after an edit the Sun goes on from where it was", [!(late > 0) && "it went back to January", !(apart < 1e-9) && `the Moon is off by ${apart}`]);
+
+  // The same for the lump of Mars, which turns with it. There is no Sun on that map.
+  const [cut, uncut] = [openPage("mars-moons"), openPage("mars-moons")];
+  for (const other of [cut, uncut]) { other.state.ui.speed = 10; other.run(600); }
+  cut.world.edit(cut.state.simulation.bodies);
+  for (const other of [cut, uncut]) other.run(600);
+  const gap = Math.hypot(place(cut, "Phobos").x - place(uncut, "Phobos").x, place(cut, "Phobos").y - place(uncut, "Phobos").y);
+  const energy = uncut.state.diagnostics.comparison.relativeEnergyDrift;
+  await cut.opening.share();
+  const copied = location.hash;
+  const reader = openPage("solar-system");
+  location.hash = copied;
+  reader.opening.loadLink();
+  const turned = (reader.state.simulation.sunLate - cut.state.simulation.sunLate) * cut.state.simulation.daysPerUnit;
+  check("after an edit and in a copied link Mars and its lump go on turning from where they were", [!(cut.state.simulation.sunLate > 0) && "back to January", !(gap < 1e-9) && `Phobos is off by ${gap}`, !(Math.abs(turned) < 1e-3) && `the link is ${turned} days off`]);
+  check("the energy that the lump brings in is no error", [!(energy < 1e-6) && String(energy), !uncut.state.simulation.sunWork && "no work was counted"], energy.toExponential(1));
 
   whole.world.toggleTwin();
   check("a twin that is switched on later finds the Sun where it is", [Math.abs(whole.state.simulation.sunLate - 2 * late) > 1e-6 * late && `${whole.state.simulation.sunLate} instead of ${2 * late}`]);
