@@ -1,7 +1,7 @@
 // Round orbits for everything on the map, at the press of a button (D-v3-100). Places stay, speeds are given anew.
 // Built from inside out: a planet with its moons counts as one body, and each next one circles all that is closer to the middle.
 import { APP_CONFIG } from "../config.js";
-import { isSpread } from "./edit.js";
+import { STAR, isSpread, spinAround } from "./edit.js";
 
 const KEEPS = 0.7; // share of the Hill radius within which a body holds a lighter one; chosen, as in D-v3-058
 
@@ -38,24 +38,32 @@ function turnAt(mass, away) {
 
 // A body with all it holds: total mass, center, and speeds seen from that center. steps: what is inside each distance, for dust.
 function groupOf(node, sense) {
-  let group = { mass: node.body.mass, position: node.body.position, speeds: new Map([[node.body.id, { x: 0, y: 0 }]]) };
+  let group = { mass: node.body.mass, position: node.body.position, speeds: new Map([[node.body.id, { x: 0, y: 0 }]]), body: node.body };
   node.steps = [{ far: 0, mass: group.mass, position: group.position, offset: { x: 0, y: 0 } }];
   for (const next of node.held.map((item) => groupOf(item, sense)).sort((a, b) => apart(a.position, node.body.position) - apart(b.position, node.body.position))) {
     const mass = group.mass + next.mass;
     const away = { x: next.position.x - group.position.x, y: next.position.y - group.position.y };
-    const turn = sense * turnAt(mass, away);
+    const turn = (ownWay(node.body, next.body) || sense) * turnAt(mass, away);
     const speed = { x: -turn * away.y, y: turn * away.x };
     const share = (part, factor) => [...part.speeds].map(([id, { x, y }]) => [id, { x: x + factor * speed.x, y: y + factor * speed.y }]);
     const speeds = new Map([...share(group, -next.mass / mass), ...share(next, group.mass / mass)]);
     const far = apart(next.position, node.body.position);
-    group = { mass, position: middle([group, next], "position"), speeds };
+    group = { mass, position: middle([group, next], "position"), speeds, body: node.body };
     const own = speeds.get(node.body.id);
     node.steps.push({ far, mass, position: group.position, offset: { x: -own.x, y: -own.y } }); // speed of the center, seen from the holder
   }
   return group;
 }
 
-// Everything turns the way most of it turned before.
+// A moon that circles its planet keeps its own direction, so Triton stays backwards. 0 for one that does not.
+function ownWay(planet, moon) {
+  const { gravitationalConstant: G } = APP_CONFIG.physics;
+  const speed = Math.hypot(moon.velocity.x - planet.velocity.x, moon.velocity.y - planet.velocity.y);
+  const held = planet.mass < STAR && speed ** 2 / 2 < G * (planet.mass + moon.mass) / apart(planet.position, moon.position);
+  return held ? Math.sign(spinAround(planet, moon)) : 0;
+}
+
+// Everything else turns the way most of it turned before.
 function senseOf(bodies) {
   const [place, speed] = [middle(bodies, "position"), middle(bodies, "velocity")];
   const spin = bodies.reduce((sum, { mass, position, velocity }) =>

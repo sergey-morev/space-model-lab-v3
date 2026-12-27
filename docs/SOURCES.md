@@ -316,7 +316,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Mars: periods and distances | Phobos 0.31891 days, 9,378 km; Deimos 1.26244 days, 23,459 km | [NASA NSSDCA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | Search extract; radii of 11 and 6.2 km are means of the three axes given by ESA |
 | Saturn: periods and radii | Mimas 0.942 to Iapetus 79.33 days; 198.2 to 2,574.8 km | [NASA NSSDCA, Saturnian Satellite Fact Sheet; NASA JPL, Planetary Satellite Physical Parameters](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html) | Search extract; the period of Rhea, 4.518 days, was not seen in one |
 | Uranus: periods and radii | Miranda 1.4135 to Oberon 13.4632 days; 235.8 to 788.9 km | [NASA NSSDCA, Uranian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html) | Search extract; radii of Miranda and Ariel are means of the three axes |
-| Triton | 5.8769 days, backwards; 1,353.4 km | [NASA NSSDCA, Neptunian Satellite Fact Sheet; Wikipedia for the radius](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html) | Search extract |
+| Triton | 5.8769 days, backwards; 1,353.4 km | [NASA NSSDCA, Neptunian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html) | Search extract; the radius is from Wikipedia |
 | Pluto: Charon and four small moons | 6.387 days, 606 km | [New Horizons, The Pluto System](https://www.pluto.jhuapl.edu/Pluto/The-Pluto-System.php) | Search extract |
 | Small distant moons were captured | Many move backwards | [Jewitt and Haghighipour, Irregular Satellites of the Planets](https://arxiv.org/abs/astro-ph/0703059), 2007 | Search extract or abstract |
 | Round moons | 18 at the eight planets, and Charon at Pluto | [Wikipedia, List of natural satellites](https://en.wikipedia.org/wiki/List_of_natural_satellites) | Text read on the live page |
@@ -417,6 +417,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Look of Saturn | Colors, all bands, the angle of the hexagon at the start, sunlight at its north pole | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Look of Mars and its moons | Ground of Mars, shape and drawn size of Phobos and Deimos, their colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Uranus from above | Colors, haze and size of the bright cap, brightness of the rings and their least width of 1.1 pixels; the ring zeta is left out | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Neptune from above | Its pale tone, bands, clouds and pole, light on a pole that lies in the dark, brightness of the rings and their least width; no arcs | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -520,6 +521,26 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Card: Umbriel | Reflects 16 percent of the light; a bright ring 140 km across | [NASA, Umbriel](https://science.nasa.gov/uranus/moons/umbriel/) | Text read on the live page, 27 December 2026 |
 | Card: Titania | Largest moon of Uranus; valleys nearly 1,600 km long; found on 11 January 1787 | [NASA, Titania](https://science.nasa.gov/uranus/moons/titania/) | Text read on the live page, 27 December 2026 |
 | Card: Oberon | Heavily cratered, a mountain of about 6 km, half ice and half rock | [NASA, Oberon](https://science.nasa.gov/uranus/moons/oberon/) | Text read on the live page, 27 December 2026 |
+
+## Moons of Neptune
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Start: places and speeds of Proteus and Triton | 1 January 2000, noon (TDB), in the plane of Neptune's equator, ephemeris NEP098; the tilted orbit of Triton is tipped into that plane here | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Test: places of the moons 1, 10, 100, 365 and 730 days later | The sandbox stays within 0.9 degrees for Proteus and 0.2 for Triton | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Pull of Neptune; tilt of Triton's orbit; winter at the north pole | 6,835,099.97 km3/s2; 156.83 degrees; the Sun stood 27 degrees south of the equator in 2000, stands 18 degrees south in 2026, and crosses it in about 1964 and 2046 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service; the angles computed by us from places and speeds, 27 December 2026 |
+| Gravity of Neptune, J2 and J4, and the radius they belong to | 3408.43 and -33.4 millionths, 25,225 km | [Nettelmann et al., New indication for a dichotomy in the interior structure of Uranus and Neptune from the application of modified shape and rotation data](https://arxiv.org/abs/1207.2309), 2013 | Table 1 read, 27 December 2026; it takes the numbers from Jacobson 2009, not opened; only the numbers are used |
+| Sizes and masses of both moons | GM 2.58342 (error 2.42) and 1428.49546 km3/s2; radii 208 and 1352.6 km | [NASA JPL, Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Table read on the live page, 27 December 2026 |
+| Periods and sizes of the orbits; Triton keeps one side to Neptune | 1.122315 and 5.876854 days, Triton backwards; 117,647 and 354,760 km; tilts 0.04 and 157.345 degrees | [NASA NSSDCA, Neptunian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html) | Table read on the live page, 27 December 2026 |
+| Proteus keeps one side to Neptune | It turns once per orbit | [Wikipedia, Proteus (moon)](https://en.wikipedia.org/wiki/Proteus_(moon)) | Text read on the live page, 27 December 2026 |
+| Shape of the planet and one turn | 24,764 and 24,622 km; 16.11 hours | [NASA NSSDCA, Neptune Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html) | Table read on the live page, 27 December 2026 |
+| Places and widths of the rings | Galle 41,900 km, 2,000 wide; Le Verrier 53,200, under 100; Lassell from 53,200, 4,000 wide; Arago 57,200, under 100; Adams 62,933, about 15 | [NASA NSSDCA, Neptunian Rings Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html), 2015 | Table read on the live page, 27 December 2026 |
+| The arcs in the ring Adams change | Courage and Liberty had disappeared by 2009 | [De Pater et al., The rings of Neptune](https://arxiv.org/abs/1906.11728), 2018 | Abstract and passages read, 27 December 2026 |
+| True color, winds, names of the rings | The pictures of 1989 were made bluer than the planet; winds of more than 2,000 km/h; 16 moons | [NASA, Neptune: Facts](https://science.nasa.gov/neptune/neptune-facts/) | Text read on the live page, 27 December 2026 |
+| Card and story: Triton | The only large moon against the turning of its planet, probably captured; frozen nitrogen at -235 degrees Celsius, geysers seen in 1989 | [NASA, Triton](https://science.nasa.gov/neptune/moons/triton/) | Text read on the live page, 27 December 2026 |
+| Card: Proteus | Shaped like a box; reflects six percent of the light | [NASA, Proteus](https://science.nasa.gov/neptune/moons/proteus/) | Text read on the live page, 27 December 2026 |
+| How Triton could be caught | As one of a pair; about 0.7 percent of the cases in the model | [Nogueira et al., Reassessing the origin of Triton](https://arxiv.org/abs/1105.1179), 2011 | Abstract read, 27 December 2026 |
+| Future of Triton | About 28 billion years until it reaches the limit where Neptune tears it apart | [Wang et al., A Plausible Minimum Value of the Neptunian Tidal Dissipation Factor Estimated from Triton's Astrometric Observations](https://doi.org/10.1134/S0038094624601440), 2025 | Abstract read, 27 December 2026; the full text was not available |
 
 ## Licenses
 

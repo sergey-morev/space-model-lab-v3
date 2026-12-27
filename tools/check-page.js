@@ -405,6 +405,14 @@ async function checkControls(browser, screen, name, folder) {
     if (await text("world-close") !== "Put Miranda back" || await text("footer-selected") !== "Miranda") failed.push(`Miranda does not come close: ${await text("world-close")}`);
     await press("world-back", "picture");
 
+    // And for Neptune, where Triton goes backwards.
+    await set("measure-body", "Neptune");
+    await press("world-enter", "picture");
+    if (!(await map()).endsWith("scene-neptune-moons") || !/^3\b/.test(await text("footer-bodies"))) failed.push(`no visit to Neptune: ${await map()}`);
+    await press("world-close", "picture");
+    if (await text("world-close") !== "Put Triton back" || await text("footer-selected") !== "Triton") failed.push(`Triton does not come close: ${await text("world-close")}`);
+    await press("world-back", "picture");
+
     await open("inner-planets");
     await fromMenu("toggle-zone", "picture");
 

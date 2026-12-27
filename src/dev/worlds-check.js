@@ -64,7 +64,7 @@ const all = ({ state, trails, view, world, lives }) => JSON.stringify([state.sim
 const differ = (a, b) => { const [x, y] = [all(a), all(b)]; if (x === y) return null; const at = [...x].findIndex((sign, i) => sign !== y[i]); return `${x.slice(Math.max(0, at - 60), at + 40)} | ${y.slice(at, at + 40)}`; };
 
 // Each planet with a world: the scene it leads to, a body that is deleted there, and maps that must have the way in.
-const PLANETS = { mars: ["mars-moons", "Phobos", ["solar-system", "inner-planets", "asteroids"]], jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]], saturn: ["saturn-moons", "Mimas", ["solar-system", "passing-star"]], uranus: ["uranus-moons", "Ariel", ["solar-system", "passing-star"]] };
+const PLANETS = { mars: ["mars-moons", "Phobos", ["solar-system", "inner-planets", "asteroids"]], jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]], saturn: ["saturn-moons", "Mimas", ["solar-system", "passing-star"]], uranus: ["uranus-moons", "Ariel", ["solar-system", "passing-star"]], neptune: ["neptune-moons", "Proteus", ["solar-system", "passing-star"]] };
 const waysIn = Object.keys(PLANETS).flatMap((name) => SCENES.filter(({ id }) => {
   const page = openPage(id);
   const planet = page.known(name);
@@ -237,7 +237,7 @@ const inside = () => { const page = openPage("solar-system"); page.world.select(
 }
 
 // The button that brings a moon next to the place where it is torn apart, and back.
-for (const [scene, planetName, moonName] of [["earth-moon", "earth", "moon"], ["jupiter-moons", "jupiter", "io"], ["saturn-moons", "saturn", "titan"], ["uranus-moons", "uranus", "miranda"]]) {
+for (const [scene, planetName, moonName] of [["earth-moon", "earth", "moon"], ["jupiter-moons", "jupiter", "io"], ["saturn-moons", "saturn", "titan"], ["uranus-moons", "uranus", "miranda"], ["neptune-moons", "neptune", "triton"]]) {
   const page = openPage(scene);
   const { state, closer, view, known } = page;
   const fresh = openPage(scene);
@@ -276,7 +276,7 @@ for (const [scene, planetName, moonName] of [["earth-moon", "earth", "moon"], ["
   if (!known(moonName)) torn.push("it does not come back");
   check(`${moonName}: pulled inside the circle it breaks up, and the button brings it back`, torn);
 }
-check("the button is on the four maps of planets only", SCENES.filter(({ id }) => Boolean(openPage(id).closer.offer()) !== ["earth-moon", "jupiter-moons", "saturn-moons", "uranus-moons"].includes(id)).map(({ id }) => id));
+check("the button is on the five maps of planets only", SCENES.filter(({ id }) => Boolean(openPage(id).closer.offer()) !== ["earth-moon", "jupiter-moons", "saturn-moons", "uranus-moons", "neptune-moons"].includes(id)).map(({ id }) => id));
 // A moon moved by hand to a number of limits away from its planet.
 const moveTo = ({ state, world, known }, planetName, moonName, limits) => {
   const [planet, moon] = [known(planetName), known(moonName)];

@@ -28,12 +28,15 @@ import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
 import { WIDE as SATURN_WIDE } from "./rings-look.js";
-import { drawThreadNames } from "./uranus-look.js";
+import { NEPTUNE_RINGS } from "./neptune-look.js";
+import { URANUS_RINGS } from "./uranus-look.js";
 import { kmOf, liesFlat, rhythmOf } from "../simulation/rings.js";
 import { SOLID, dangerFor } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { isEater, leftOf } from "../simulation/tides.js";
 import { NEBULAE } from "../simulation/nebulae.js";
+
+const THIN_RINGS = { uranus: URANUS_RINGS, neptune: NEPTUNE_RINGS };
 
 export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio = null, trails = new Map(), picture = false } = {}) {
   const context = canvas.getContext("2d");
@@ -344,8 +347,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (rhythm) drawRhythm(context, projectBody(ringed, renderCamera), rhythm, { zoom: camera.zoom, reach: bodyScreenRadius(ringed) * reachOf("saturn"), ratio, above: !danger || projectBody(chosen, renderCamera).y <= projectBody(ringed, renderCamera).y });
     if (ringed) drawRingNames(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) / ringed.km, ratio);
     if (ringed) drawHexagonName(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) * SATURN_WIDE, ratio);
-    const threaded = state.simulation.bodies.find((body) => body.glyph === "uranus");
-    if (threaded) drawThreadNames(context, projectBody(threaded, renderCamera), bodyScreenRadius(threaded) / threaded.km, { ratio, above: Boolean(danger) && projectBody(chosen, renderCamera).y <= projectBody(threaded, renderCamera).y });
+    const threaded = state.simulation.bodies.find((body) => body.glyph in THIN_RINGS);
+    if (threaded) THIN_RINGS[threaded.glyph].drawNames(context, projectBody(threaded, renderCamera), bodyScreenRadius(threaded) / threaded.km, { ratio, above: Boolean(danger) && projectBody(chosen, renderCamera).y <= projectBody(threaded, renderCamera).y });
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }

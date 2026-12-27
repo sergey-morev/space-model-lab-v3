@@ -129,6 +129,14 @@ export const SOLAR_SYSTEM = Object.freeze({
     source: ["Neptune fact sheet, NASA", `${SHEET}neptunefact.html`, "Neptune, NASA", "https://science.nasa.gov/neptune/neptune-facts/"],
     fact: "Found in 1846 where calculations said it had to be, because it pulled Uranus off its path. One year there lasts 165 of ours."
   },
+  proteus: {
+    name: "Proteus", kind: "rocky", earths: 6.4812e-06, km: 208, days: 1.1223, color: "#958e88", source: ["Proteus, NASA", "https://science.nasa.gov/neptune/moons/proteus/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The second largest moon of Neptune, shaped more like a box than like a ball. It is very dark: only about six percent of the sunlight comes back. Its mass is hardly known."
+  },
+  triton: {
+    name: "Triton", kind: "rocky", earths: 0.0035838, km: 1352.6, days: 5.8769, color: "#e0cfc6", source: ["Triton, NASA", "https://science.nasa.gov/neptune/moons/triton/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The only large moon that goes around against the turning of its planet; Neptune probably caught it. Its ground is frozen nitrogen at -235 degrees Celsius, and yet Voyager 2 saw geysers there in 1989."
+  },
   pluto: {
     name: "Pluto", kind: "rocky", earths: 0.00218, km: 1188.3, days: 90560, e: 0.2444, color: "#cdb49a", source: ["Pluto, NASA", "https://science.nasa.gov/dwarf-planets/pluto/facts/", "Pluto, Wikipedia", "https://en.wikipedia.org/wiki/Pluto", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "A dwarf planet, smaller than our Moon. Part of its orbit lies inside that of Neptune, yet they never meet: Pluto goes around twice while Neptune goes around three times."

@@ -72,6 +72,8 @@ check("planets and moons circle counterclockwise", orbits.length > 30 && !wrong.
   const back = orbitsOn(["uranus-moons"]);
   const drawn = MOONS.uranus.large.map(([name, days]) => [name, days]);
   check("the moons of Uranus go clockwise, on their own map and as small signs on the large one", back.length === 5 && back.every(([, turn]) => turn > 0) && drawn.length === 5 && drawn.every(([, days]) => days < 0), back.length);
+  const pair = orbitsOn(["neptune-moons"]);
+  check("at Neptune only Triton goes clockwise", pair.map(([name, turn]) => `${name} ${Math.sign(turn)}`).join() === "neptune-moons: Proteus -1,neptune-moons: Triton 1", pair.map(([name, turn]) => `${name} ${Math.sign(turn)}`).join());
 }
 
 const moonAt = (clock, days) => placeMoons([{ name: "m", far: 5, size: 0.01, start: 0.4, days }], { x: 100, y: 100, r: 5, reach: 1 }, { room: 300, clock, ratio: 1 }).dots[0];

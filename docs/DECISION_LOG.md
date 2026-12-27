@@ -3774,3 +3774,30 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
 
 ---
+
+## D-v3-125: The world of Neptune, with a moon that goes backwards
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Second step of the zoom to the last planets. Triton is the only large moon that circles against the turning of its planet, on an orbit tilted by 157 degrees. The map is flat. The owner chose to show Proteus as well, so that both directions can be seen.
+
+Decision:
+* The map Moons of Neptune starts Proteus and Triton from their places and speeds of 1 January 2000 of NASA JPL Horizons. Proteus goes counterclockwise like Neptune, Triton clockwise.
+* The orbit of Triton is tipped into the map around the line where it crosses the equator. Only laid flat like the others, Triton would be up to 2.4 degrees off along its orbit.
+* The bulge of Neptune pulls less on such a tilted orbit. The average over one turn is counted, 77 percent for Triton. After two years Triton is within 0.2 degrees of NASA; without this it would be 0.7 off. Proteus stays within 0.9, and would be about 110 degrees off around a round Neptune.
+* A body that is dragged and goes on circling the same body keeps its direction. Round orbits lets a moon held by its planet keep its direction too. Before, both turned Triton around. The same now holds for any other body that goes backwards, such as Halley's comet.
+* Five rings are at their measured places. The arcs in the ring Adams are not drawn: they change, and two of the four were gone by 2009. The page says so.
+* The planet is pale here, because NASA says that the famous deep blue was made for the pictures. On other maps it keeps the stronger blue, so that it can be told from Uranus.
+* The button that brings a moon close works with Triton. It is torn apart at about 56,000 km, inside of the outermost ring.
+* The drawing of thin rings is one file for Uranus and Neptune now. neptune-check.js is the thirty-seventh check.
+
+Boundaries:
+* The distance between Triton and Proteus on the map is not real, since their orbits lie in quite different planes. The page says so, and nothing is built on it.
+* Left out are the 14 other moons, the pull of the rings and that of the Sun. The mass of Proteus is hardly known: its error is almost as large as the number.
+* That Triton comes closer by tides is told and not played. The 28 billion years come from the abstract of one study.
+* The north pole has its winter night from about 1964 to 2046. Its look and the light on it are drawn.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
+
+---

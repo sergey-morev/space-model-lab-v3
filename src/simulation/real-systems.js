@@ -7,6 +7,7 @@ import { EARTH_IN_SUNS, MOON_IN_SUNS, moonOfEarth } from "./earth-start.js";
 import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
 import { MARS_IN_SUNS, moonOfMars } from "./mars-start.js";
 import { SATURN_IN_SUNS, moonOfSaturn } from "./saturn-start.js";
+import { NEPTUNE_IN_SUNS, moonOfNeptune } from "./neptune-start.js";
 import { URANUS_IN_SUNS, moonOfUranus } from "./uranus-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
@@ -95,6 +96,7 @@ const aroundMars = (au) => withMoons("mars", MARS_IN_SUNS, ["phobos", "deimos"],
 const aroundJupiter = (au) => withMoons("jupiter", JUPITER_IN_SUNS, ["io", "europa", "ganymede", "callisto"], moonStart, au);
 const aroundSaturn = (au) => withMoons("saturn", SATURN_IN_SUNS, ["mimas", "enceladus", "tethys", "dione", "rhea", "titan"], moonOfSaturn, au);
 const aroundUranus = (au) => withMoons("uranus", URANUS_IN_SUNS, ["miranda", "ariel", "umbriel", "titania", "oberon"], moonOfUranus, au);
+const aroundNeptune = (au) => withMoons("neptune", NEPTUNE_IN_SUNS, ["proteus", "triton"], moonOfNeptune, au);
 
 // Earth and Moon from where they really were, with their center of mass at rest in the middle of the map.
 const aroundEarth = (au) => {
@@ -170,7 +172,7 @@ export const PASSING_STAR = {
 export const REAL_SYSTEMS = [
   {
     id: "solar-system", group: "planets", au: 5, sizes: true, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
-    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth, Mars, Jupiter, Saturn or Uranus to visit them. Halley's comet is on its way in.",
+    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth, Mars, Jupiter, Saturn, Uranus or Neptune to visit them. Halley's comet is on its way in.",
     about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. In true proportion even the Sun would be smaller than a dot here, so sizes are only compared: a body a thousand times wider is drawn ten times wider. The dots are asteroids, most of them between Mars and Jupiter. Moons appear when you zoom in. They keep their real order and periods, but they are drawn much too close to their planets and on a clock of their own, two days per second at most, because Io would otherwise turn hundreds of times a second.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
@@ -223,6 +225,14 @@ export const REAL_SYSTEMS = [
     source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Uranus fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html", "Uranus: Facts, NASA", "https://science.nasa.gov/uranus/facts/", "French et al. 2024, gravity of Uranus from its rings", arxiv("2401.04634"), "Rings fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html", "The bright pole of Uranus, NASA", "https://science.nasa.gov/missions/webb/nasas-webb-scores-another-ringed-world-with-new-image-of-uranus/"],
     note: "Published masses, and the real start of 1 January 2000, drawn flat. The orbit of Miranda is really tilted by 4.3 degrees, the others by almost nothing. For two years every moon stays within 1.5 degrees of its place at NASA. Left out are the 24 smaller moons known, the pull of the rings and that of the Sun. The rings are drawn as round lines, much wider and brighter than they are, or nothing of them could be seen. The innermost ring, zeta, is left out. We look down on the north pole. In 2000 the Sun stood 31 degrees south of the equator and this pole lay in the dark; today it lies in the light. Then a bright cap forms around the pole, and it is drawn here. The colors are drawn too.",
     bodies: aroundUranus(0.00065)
+  },
+  {
+    id: "neptune-moons", group: "planets", au: 0.0004, sizes: true, sunlit: true, flat: true, close: ["neptune", "triton"], calm: JUPITER, quick: 450, view: { x: 6.7, y: 6.4 },
+    hint: "Triton, the large outer moon, really goes backwards: against little Proteus and against Neptune itself. Zoom in to see the thin rings.",
+    about: "Neptune with its largest moon, Triton, and the second largest, Proteus. They start where they really were on 1 January 2000 at noon. Triton is the only large moon in the Solar System that goes around against the turning of its planet. So it was probably not born there: it may have circled the Sun once, like Pluto, until Neptune caught it. A study of 2011 shows how: Triton came as one of a pair, and the other one flew on. Its backward way has a price: the tides it raises on Neptune pull it slowly closer. A study of 2025 gives it about 28 billion years, far longer than the Sun will shine. You need not wait: bring Triton close and drag it inside the dashed circle. Counted as a drop of fluid it is torn apart at about 56,000 km, among the rings. Neptune bulges at its middle, and the extra pull of the bulge is counted: without it Proteus would be about 110 degrees off after two years. The planet and the places of its rings have their true size; the moons are drawn too big. The blue is pale on purpose: the famous deep blue pictures of 1989 were tuned to show the clouds. The real Neptune looks much like Uranus.",
+    source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Triton, NASA", "https://science.nasa.gov/neptune/moons/triton/", "Neptune: Facts, NASA", "https://science.nasa.gov/neptune/neptune-facts/", "Neptune fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html", "Nettelmann et al. 2013, gravity of Neptune", arxiv("1207.2309"), "Nogueira et al. 2011, capture of Triton", arxiv("1105.1179"), "Wang et al. 2025, tides and the future of Triton", "https://doi.org/10.1134/S0038094624601440", "Rings fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html", "De Pater et al. 2018, the rings of Neptune", arxiv("1906.11728")],
+    note: "Published masses, and the real start of 1 January 2000. That of Proteus is hardly known: the error is almost as large as the number. The map is flat, and Triton does not fit on it: its real orbit is tilted by 157 degrees, that is backwards and 23 degrees out of the plane of Proteus. Here it is tipped down into that plane. So its distance from Neptune is right, but not the one from Proteus. The bulge pulls less on such a tilted orbit; the average over one turn is counted. For two years both stay within 1.5 degrees of their places at NASA. Left out are 14 smaller moons, among them Nereid on its long path of 360 days, the pull of the rings and that of the Sun. The rings are drawn much brighter than they are, the narrow ones wider. The ring Adams has brighter arcs that change: of the four seen in 1989 two were gone by 2009, so none are drawn. We look down on the north pole. It has lain in its winter night since about 1964 and will until about 2046, so nobody has a good picture of it: bands, clouds and the light are drawn.",
+    bodies: aroundNeptune(0.0004)
   },
   {
     id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-124)
+Revision: 2026-12-27 (D-v3-125)
 
 ---
 
@@ -325,6 +325,7 @@ Simulation
 * src/simulation/saturn-start.js - places and speeds of six moons on 1 January 2000, authorized by D-v3-119.
 * src/simulation/rings.js - measured edges of the rings of Saturn and the place that keeps time with Mimas, authorized by D-v3-120.
 * src/simulation/uranus-start.js - places and speeds of five moons of Uranus on 1 January 2000, authorized by D-v3-124.
+* src/simulation/neptune-start.js - places and speeds of Proteus and Triton on 1 January 2000, authorized by D-v3-125.
 
 Render
 
@@ -371,6 +372,8 @@ Application, taken out of main.js by D-v3-063
 * src/app/measuring.js - what the Measure panel does, authorized by D-v3-067.
 * src/render/glyphs.js - object drawings authorized by D-v3-038.
 * src/render/uranus-look.js - Uranus from above with its thin rings, authorized by D-v3-124.
+* src/render/thin-rings.js - narrow rings seen from above, for Uranus and Neptune, authorized by D-v3-125.
+* src/render/neptune-look.js - Neptune from above with its rings, authorized by D-v3-125.
 
 Space objects, authorized by D-v3-038
 
@@ -414,6 +417,7 @@ Development verification
 * src/dev/parity-check.js - dependency-free check that every scene follows the same rules authorized by D-v3-049.
 * src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
 * src/dev/uranus-check.js - the world of Uranus: moons against positions from NASA, clockwise, its pull and its rings, authorized by D-v3-124.
+* src/dev/neptune-check.js - the world of Neptune: Triton backwards and Proteus forwards against positions from NASA, its pull and its rings, authorized by D-v3-125.
 
 ---
 

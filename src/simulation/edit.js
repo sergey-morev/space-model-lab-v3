@@ -10,7 +10,7 @@ const ORBIT_MASS_RATIO = 10;
 const HEAVY_SHARE = 0.1; // a new body with this share of its host's mass counts as heavy, see addBody
 const CLOSE = 0.35; // share of the Hill radius within which a planet keeps a body placed next to it
 const SEEN = 0.2; // a body on its way out keeps company only where an orbit around it is at least this share of its own speed
-const STAR = 0.05; // Suns; lighter bodies move each other too slowly to see on most maps
+export const STAR = 0.05; // Suns; lighter bodies move each other too slowly to see on most maps
 const PATIENCE = 60000; // steps for one turn, some 100 seconds at the usual speed
 const WIDE = 2.5; // so many times wider than a pair, an orbit goes around both
 const COLORS = ["#8edbc8", "#8fb7ff", "#ff9d8a", "#d3a6ff", "#b7e07a", "#f5a3cf", "#9ce3f5", "#ffd27a"];
@@ -31,12 +31,14 @@ function strongestPull(bodies, position) {
   return host;
 }
 
-function circularOrbitVelocity(host, position, mass) {
+// Around a planet that turns backwards a moon goes along with it, as at Uranus.
+const wayOf = (host) => (host.turn < 0 ? -1 : 1);
+
+function circularOrbitVelocity(host, position, mass, way = wayOf(host)) {
   const { gravitationalConstant: G, softeningLength } = APP_CONFIG.physics;
   const eps = host.core ?? softeningLength; // invisible mass is spread out, see clusters.js
   const dx = position.x - host.position.x;
   const dy = position.y - host.position.y;
-  const way = host.turn < 0 ? -1 : 1; // around a planet that turns backwards a moon goes along with it, as at Uranus
   const omega = way * Math.sqrt(G * (host.mass + mass) / (dx * dx + dy * dy + eps * eps) ** 1.5);
   return { x: host.velocity.x - omega * dy, y: host.velocity.y + omega * dx };
 }
@@ -162,15 +164,19 @@ export function placeBody(simulation, what, position) {
   return { bodies: placed, heavy, adrift: massOf(what) < STAR && isAdrift(bodies, position, simulation.pace ?? 1), crowded: heavy && isCrowded(placed) };
 }
 
+// Above 0 for a body that goes counterclockwise around the other.
+export const spinAround = (host, { position, velocity }) => (position.x - host.position.x) * (velocity.y - host.velocity.y) - (position.y - host.position.y) * (velocity.x - host.velocity.x);
+
 // A light body dropped near a much heavier one gets a circular orbit there.
-// Bodies of comparable mass keep their velocity.
+// Bodies of comparable mass keep their velocity. One that goes on circling the same body keeps its direction: Triton stays backwards.
 export function moveBody(bodies, id, position) {
   const others = bodies.filter((item) => item.id !== id);
   const host = others.length ? holderOf(others, position) : null;
   return bodies.map((item) => {
     if (item.id !== id) return item;
+    const same = host && holderOf(others, item.position) === host;
     const orbits = host && host.mass >= ORBIT_MASS_RATIO * item.mass;
-    return { ...item, position, velocity: orbits ? circularOrbitVelocity(host, position, item.mass) : item.velocity };
+    return { ...item, position, velocity: orbits ? circularOrbitVelocity(host, position, item.mass, (same && Math.sign(spinAround(host, item))) || undefined) : item.velocity };
   });
 }
 
