@@ -205,6 +205,8 @@
             </dl>
             <p class="measure-title">Stopwatch</p>
             <div class="measure-row"><output id="stopwatch-value">0.00 hours</output><button id="stopwatch" type="button">Start</button><button id="stopwatch-clear" type="button">Clear</button></div>
+            <div class="measure-row"><button id="weigh" type="button" aria-pressed="false" disabled>Weigh</button></div>
+            <p id="weigh-text" class="section-caption weigh-text" role="status"></p>
             <form id="add-at" class="measure-row"><label id="add-at-label" for="add-at-distance">New orbit, AU</label><input id="add-at-distance" type="text" inputmode="decimal" autocomplete="off" value="4"><button type="submit" title="Puts the object chosen beside Add body on a round orbit">Add</button></form>
             <form id="star-mass" class="measure-row"><label id="star-mass-label" for="star-mass-value">Mass, Suns</label><input id="star-mass-value" type="text" inputmode="decimal" autocomplete="off" value="2"><button type="submit">Set</button></form>
             <p class="section-caption">Average is halfway between nearest and farthest. Start marks the direction with a dashed line: stop when the body is back on it.</p>

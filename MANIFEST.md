@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-128)
+Revision: 2026-12-27 (D-v3-130)
 
 ---
 
@@ -318,6 +318,7 @@ Simulation
 * src/simulation/cluster-scenes.js - scenes with clusters authorized by D-v3-053.
 * src/simulation/galaxies.js - scenes with galaxies authorized by D-v3-052.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
+* src/simulation/weigh.js - the mass of what a body circles, from one turn, authorized by D-v3-129.
 * src/simulation/compare.js - the same start by a second law of gravity, authorized by D-v3-128.
 * src/simulation/ahead.js - the picture between two steps authorized by D-v3-078.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.

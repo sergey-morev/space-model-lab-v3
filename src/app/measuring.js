@@ -31,6 +31,10 @@ export function createMeasuring(state, { view, edit, select, objectOf, changeObj
     onClear() {
       if (state.simulation.measure) state.simulation.measure = clearStopwatch(state.simulation.measure);
     },
+    onWeigh() {
+      const { measure } = state.simulation;
+      if (measure?.turn) measure.weighed = !measure.weighed;
+    },
     // far: in the unit that the panel names
     onAddAt(far) {
       const { simulation, ui } = state;
