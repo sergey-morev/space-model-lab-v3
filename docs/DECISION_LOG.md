@@ -3900,3 +3900,18 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, all maps.
 
 ---
+
+## D-v3-130: The page check in four parts
+
+Status: accepted by the owner with the pull request that brings it
+Date: 2026-12-27
+
+Context: The page check ran as one job. On a slow machine of GitHub it reached the limit of ten minutes and was cancelled, though nothing had failed. The check of D-v3-128 was also missing in the list of GitHub and never ran there.
+
+Decision:
+* On GitHub the page check runs as four jobs at once, scenes, computer, phone and rest, each on a machine of its own. At home one command still runs everything.
+* release-check.js fails when a file of src/dev or a part of the page check is missing in checks.yml.
+
+Not changed: what is checked, the limit of ten minutes, the patience for one answer of the browser.
+
+---

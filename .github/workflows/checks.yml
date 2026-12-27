@@ -79,6 +79,9 @@ jobs:
       - name: Speed test
         if: ${{ !cancelled() }}
         run: node src/dev/speed-check.js
+      - name: Two laws side by side
+        if: ${{ !cancelled() }}
+        run: node src/dev/compare-check.js
       - name: Bent light
         if: ${{ !cancelled() }}
         run: node src/dev/lens-check.js
@@ -133,10 +136,14 @@ jobs:
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js
-  # Beside the others: it takes as long as all of them together.
+  # Each part on a machine of its own: together they took nearly all of the ten minutes when the machine was slow.
   page:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [scenes, computer, phone, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -145,4 +152,4 @@ jobs:
         with:
           node-version: 22
       - name: The page in a browser
-        run: node tools/check-page.js
+        run: node tools/check-page.js ${{ matrix.part }}

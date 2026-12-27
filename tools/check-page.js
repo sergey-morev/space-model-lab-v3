@@ -1,6 +1,7 @@
 // Opens the page in a real browser and uses it like a visitor: every scene, every button, computer and phone.
 // Fails on any error, on a control that does nothing, and on a control this file does not know.
-//   node tools/check-page.js     needs Chrome or Chromium; another place of it goes into CHROME_PATH
+//   node tools/check-page.js     everything; with a name from PARTS only that part, as on GitHub, where each has a machine of its own
+//                                needs Chrome or Chromium; another place of it goes into CHROME_PATH
 // Talks to the browser directly, so nothing has to be installed.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -734,23 +735,29 @@ async function checkBadLinks(browser) {
   check("A broken link still opens the page", failed.length === 0, failed.join("; "));
 }
 
+const LANES = 3;
+const PARTS = {
+  scenes: async (browser) => {
+    const lanes = await Promise.all(Array.from({ length: LANES }, (_, lane) => checkScenes(browser, lane, LANES)));
+    const failed = lanes.flatMap((lane) => lane.failed);
+    check("Every scene opens, moves and shows no error", failed.length === 0 && lanes[0].count > 0, failed.join("; ") || `${lanes[0].count} scenes`);
+  },
+  computer: (browser, folder) => checkControls(browser, COMPUTER, "Computer", folder),
+  phone: (browser, folder) => checkControls(browser, PHONE, "Phone", folder),
+  rest: (browser) => Promise.all([checkBadLinks, checkGuide, checkPlain, checkQuietly].map((one) => one(browser)))
+};
+const part = process.argv[2];
+if (part !== undefined && !Object.hasOwn(PARTS, part)) {
+  console.error(`There is no part ${part}. Parts: ${Object.keys(PARTS).join(", ")}`);
+  process.exit(1);
+}
+
 const folder = mkdtempSync(join(tmpdir(), "check-page-"));
 let browser;
 try {
   await import("./serve-local.js");
   browser = await startBrowser(folder);
-  const LANES = 3;
-  const [scenes] = await Promise.all([
-    Promise.all(Array.from({ length: LANES }, (_, lane) => checkScenes(browser, lane, LANES))),
-    checkControls(browser, COMPUTER, "Computer", folder),
-    checkControls(browser, PHONE, "Phone", folder),
-    checkBadLinks(browser),
-    checkGuide(browser),
-    checkPlain(browser),
-    checkQuietly(browser)
-  ]);
-  const failed = scenes.flatMap((lane) => lane.failed);
-  check("Every scene opens, moves and shows no error", failed.length === 0 && scenes[0].count > 0, failed.join("; ") || `${scenes[0].count} scenes`);
+  await Promise.all((part ? [PARTS[part]] : Object.values(PARTS)).map((run) => run(browser, folder)));
 } catch (error) {
   check("The page can be opened", false, error.message);
 } finally {
