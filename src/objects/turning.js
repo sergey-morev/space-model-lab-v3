@@ -7,7 +7,7 @@ const KNOWN = {
  
   mimas: 24 * 0.942, enceladus: 24 * 1.37, tethys: 24 * 1.888, dione: 24 * 2.737, rhea: 24 * 4.518, titan: 24 * 15.945,
   uranus: -17.24, miranda: -24 * 1.4135, ariel: -24 * 2.5204, umbriel: -24 * 4.1442, titania: -24 * 8.7059, oberon: -24 * 13.4632, // seen from the north side of the Solar System all of it goes backwards
-  neptune: 16.1, pluto: -153.3, "comet-67p": 12.4
+  neptune: 16.1, proteus: 24 * 1.1223, triton: -24 * 5.8769, pluto: -153.3, "comet-67p": 12.4
 };
 // Pulsars slow down with age, so these hold for now: 29.947 turns a second in 1991, 16.941 turns a second, and 6.2185 milliseconds.
 const TODAY = { "crab-pulsar": 1 / 29.947 / 3600, "psr-b1913": 1 / 16.941 / 3600, "psr-b1257": 0.0062185 / 3600 };

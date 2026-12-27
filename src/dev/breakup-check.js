@@ -142,7 +142,7 @@ const dragged = (id, name, center, times) => open(id, (bodies) => {
     }
   }
   check("no scene starts with a body in danger", inside.length === 0, inside.join(", "));
-  check("the circle is offered where the limit lies outside touching", circles.join() === "earth-moon,jupiter-moons,saturn-moons,uranus-moons,trappist-1", circles.join(", "));
+  check("the circle is offered where the limit lies outside touching", circles.join() === "earth-moon,jupiter-moons,saturn-moons,uranus-moons,neptune-moons,trappist-1", circles.join(", "));
 }
 
 process.exitCode = failed ? 1 : 0;

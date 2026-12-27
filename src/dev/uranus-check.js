@@ -11,7 +11,6 @@ import { limitOf, stepBreakup } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { addBody, moveBody } from "../simulation/edit.js";
 import { extraEnergyOf, moveBodies } from "../simulation/mover.js";
-import { MOONS } from "../simulation/moons.js";
 import { paceOf } from "../simulation/pace.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { kmOf, rhythmOf } from "../simulation/rings.js";
@@ -137,7 +136,7 @@ for (const { id, name } of SOLVERS) {
 {
   const SHEET = { 6: [41837, 1.5, 1.5], 5: [42234, 2, 2], 4: [42571, 2, 2], alpha: [44718, 4, 10], beta: [45661, 5, 11], eta: [47176, 1.6, 1.6], gamma: [47627, 1, 4], delta: [48300, 3, 7], lambda: [50024, 2, 2], epsilon: [51149, 20, 96], nu: [67300, 3800, 3800], mu: [97700, 17000, 17000] };
   check("twelve rings have their published place and width", THREADS.length === 12 && THREADS.every(({ name, at, wide }) => SHEET[name]?.[0] === at && wide >= SHEET[name][1] && wide <= SHEET[name][2]));
-  check("the shader has the same numbers", THREADS.every(({ at, wide }) => URANUS_SHADER.includes(`vec3(${(at / 1e5).toFixed(6)}, ${(wide / 2e5).toFixed(6)},`)) && URANUS_SHADER.includes(WIDE.toFixed(6)) && Math.abs(WIDE - 25559 / 25362) < 1e-12);
+  check("the shader has the same numbers", THREADS.every(({ at, wide }) => URANUS_SHADER.includes(`vec4(${(at / 1e5).toFixed(6)}, ${(wide / 2e5).toFixed(6)},`)) && URANUS_SHADER.includes(WIDE.toFixed(6)) && Math.abs(WIDE - 25559 / 25362) < 1e-12);
 
   // What the plain drawing puts on the map, with a pen that writes down what it is told.
   const drawn = (zoom, dots = 1, select = null, bodies = start) => {

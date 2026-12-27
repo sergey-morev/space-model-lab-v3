@@ -14,7 +14,7 @@ export const ENCKE = Object.freeze({ from: 133410, to: 133735 });
 export const REACH_KM = RINGS.at(-1).to;
 
 // On the map of its own moons we look straight down on the equator of such a planet, and its rings lie in it.
-const RINGED = new Set(["saturn", "uranus"]);
+const RINGED = new Set(["saturn", "uranus", "neptune"]);
 export const liesFlat = (body, flat) => Boolean(flat) && RINGED.has(body.object?.named);
 
 export const kmOf = (length, au) => length * au * AU_KM;
