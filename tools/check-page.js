@@ -381,6 +381,14 @@ async function checkControls(browser, screen, name, folder) {
     if (await text("world-close") !== "Bring the Moon close") failed.push(`the Moon does not go back: ${await text("world-close")}`);
     await press("world-back", "picture");
 
+    // And for Saturn.
+    await set("measure-body", "Saturn");
+    await press("world-enter", "picture");
+    if (!(await map()).endsWith("scene-saturn-moons") || !/^7\b/.test(await text("footer-bodies"))) failed.push(`no visit to Saturn: ${await map()}`);
+    await press("world-close", "picture");
+    if (await text("world-close") !== "Put Titan back" || await text("footer-selected") !== "Titan") failed.push(`Titan does not come close: ${await text("world-close")}`);
+    await press("world-back", "picture");
+
     await open("inner-planets");
     await fromMenu("toggle-zone", "picture");
 

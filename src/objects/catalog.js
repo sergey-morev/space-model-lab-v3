@@ -9,7 +9,7 @@ import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYe
 
 // An object is { kind, mass, radius, temperature, life }: what the sliders set.
 // Everything else (current mass, look, texts) is derived by describe().
-// lightest: a black hole made in a merger may lie below the slider.
+// lightest, smallest: a black hole made in a merger may lie below the slider, and so may known moons.
 // The mass of a quasar is the one it grows to; describe() gives the mass at its age.
 // life runs from 0 to 1: through the stages of a star, or over the age range of anything else that ages.
 // own: what the object looks like when its sliders are separate: mass, radius and temperature set by hand. They win over
@@ -57,7 +57,7 @@ export const KINDS = Object.freeze({
     typicalRadius: (mass) => Math.cbrt(1.408 * mass / ASTEROID_DENSITY), colorOf: (t) => stopColor([[300, "#9a8f84"], [1000, "#a0623f"], [1500, "#ff6a2b"]], t)
   },
   rocky: {
-    label: "Rocky planet", unit: EARTH, mass: scaled([1e-4, 10], EARTH_MASS), radius: scaled([0.05, 2.5], EARTH_RADIUS), temperature: [40, 2500],
+    label: "Rocky planet", unit: EARTH, lightest: 1e-6 * EARTH_MASS, smallest: 0.02 * EARTH_RADIUS, mass: scaled([1e-4, 10], EARTH_MASS), radius: scaled([0.05, 2.5], EARTH_RADIUS), temperature: [40, 2500],
     typicalRadius: (mass) => EARTH_RADIUS * (mass / EARTH_MASS) ** 0.27,
     colorOf: (t) => stopColor([[90, "#cfe6f2"], [230, "#a9cfe0"], [288, "#4f97d1"], [350, "#c79a62"], [800, "#a0623f"], [1500, "#ff6a2b"], [2500, "#ffb35c"]], t)
   },
@@ -101,6 +101,8 @@ export const isKind = (kind) => Object.hasOwn(KINDS, kind);
 
 const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
 
+const sizesOf = ({ smallest, radius: [low, high] }) => [smallest ?? low, high];
+
 // Values set by hand may lie outside a slider, because a remnant keeps them too, but not far outside.
 function ownOf(spec, own) {
   const kept = Object.entries(own).filter(([name, value]) => ["mass", "radius", "temperature"].includes(name) && spec[name] && value > 0 && Number.isFinite(value));
@@ -129,7 +131,7 @@ function createLinked(kind, { mass, radius, temperature, life, named }) {
     object.life = Number.isFinite(life) ? clamp(life, [0, 1]) : lifeAtTemperature(aging, object.mass, at(temperature, spec.temperature));
     object.temperature = clamp(aging.heat(object.mass, yearsAt(aging.years, object.life)), spec.temperature);
   }
-  if (spec.radius) object.radius = at(radius ?? spec.typicalRadius?.(object.mass) ?? JUPITER_RADIUS, spec.radius);
+  if (spec.radius) object.radius = at(radius ?? spec.typicalRadius?.(object.mass) ?? JUPITER_RADIUS, sizesOf(spec));
   return Object.freeze(object);
 }
 
@@ -346,7 +348,7 @@ export function describe(object) {
     const temperature = object.own?.temperature ?? (aging?.lit ? warmed(object, years) : object.temperature);
     const mass = object.own?.mass ?? object.mass;
     const settled = object.radius ?? spec.sizeOf(mass);
-    const radius = object.own?.radius ?? (spec.radius ? clamp(settled * puff(object), spec.radius) : settled * puff(object));
+    const radius = object.own?.radius ?? (spec.radius ? clamp(settled * puff(object), sizesOf(spec)) : settled * puff(object));
     const density = 1.408 * mass / radius ** 3;
     view = {
       label: spec.label, about: object.kind, glyph: object.kind, progress: comet ? cometActivity(temperature) : 0, mass, radius, temperature,

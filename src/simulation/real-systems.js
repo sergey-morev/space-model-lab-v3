@@ -5,6 +5,7 @@ import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
 import { EARTH_IN_SUNS, MOON_IN_SUNS, moonOfEarth } from "./earth-start.js";
 import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
+import { SATURN_IN_SUNS, moonOfSaturn } from "./saturn-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
 // Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
@@ -79,15 +80,17 @@ const sun = () => body("sun", "Sun", "star", PALETTE.find((item) => item.id === 
 const aroundSun = (au, angles) => Object.entries(angles).reduce((bodies, [id, angle]) =>
   orbit(au, bodies, known(id), { days: SOLAR_SYSTEM[id].days, e: SOLAR_SYSTEM[id].e, angle }), sun());
 
-// Jupiter and its four large moons, from where they really were.
-const aroundJupiter = (au) => {
-  const jupiter = known("jupiter");
-  const { object } = jupiter[0];
+// A planet and its large moons, from where they really were.
+const withMoons = (id, suns, moons, startOf, au) => {
+  const planet = known(id);
+  const { object } = planet[0];
   return inRestFrame([
-    ...setObject(jupiter, jupiter[0].id, createObject(object.kind, { ...object, mass: JUPITER_IN_SUNS })),
-    ...["io", "europa", "ganymede", "callisto"].flatMap((id) => shift(known(id), 1, moonStart(id, au, daysPerUnit(au))))
+    ...setObject(planet, planet[0].id, createObject(object.kind, { ...object, mass: suns })),
+    ...moons.flatMap((moon) => shift(known(moon), 1, startOf(moon, au, daysPerUnit(au))))
   ]);
 };
+const aroundJupiter = (au) => withMoons("jupiter", JUPITER_IN_SUNS, ["io", "europa", "ganymede", "callisto"], moonStart, au);
+const aroundSaturn = (au) => withMoons("saturn", SATURN_IN_SUNS, ["mimas", "enceladus", "tethys", "dione", "rhea", "titan"], moonOfSaturn, au);
 
 // Earth and Moon from where they really were, with their center of mass at rest in the middle of the map.
 const aroundEarth = (au) => {
@@ -192,6 +195,14 @@ export const REAL_SYSTEMS = [
     source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Jupiter fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html", "Lari 2018, motion of the Galilean moons", arxiv("1802.07878")],
     note: "Published masses, and the real start of 1 January 2000, drawn flat. Real orbits are tilted by up to half a degree. The pull of the Sun and of small moons is left out.",
     bodies: aroundJupiter(0.00282)
+  },
+  {
+    id: "saturn-moons", group: "planets", au: 0.00124, sizes: true, sunlit: true, flat: true, close: ["saturn", "titan"], calm: JUPITER, quick: 96, view: { x: 7.4, y: 7 },
+    hint: "Enceladus, the second moon, goes around twice while Dione, the fourth, does it once. Titan needs sixteen days for one turn.",
+    about: "Six moons of Saturn, from little Mimas, which needs less than a day for a turn, to Titan, which is larger than Mercury. They start where they really were on 1 January 2000 at noon. Saturn is the flattest of the planets, and the extra pull of its bulge is counted: without it Mimas would be 20 degrees behind after only ten days.",
+    source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Saturn fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html", "Fortney et al. 2023, gravity of Saturn", arxiv("2304.09215")],
+    note: "Published masses, and the real start of 1 January 2000, drawn flat. Real orbits are tilted by up to 1.6 degrees. Left out: Iapetus, whose orbit is tilted by 15 degrees, about 280 small moons, and the pull of the rings and of the Sun.",
+    bodies: aroundSaturn(0.00124)
   },
   {
     id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },
