@@ -78,7 +78,7 @@ export function rulesOf(scene) {
     measurable: !EXCEPTIONS.measuring(scene), au: scene?.au ?? null,
     flat: EXCEPTIONS.flattening(scene) ? null : flatOn(scene.au),
     sun: EXCEPTIONS.sun(scene) ? null : sunOn(scene.au), turns: Boolean(scene?.sunlit), sea: !EXCEPTIONS.sea(scene),
-    watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
+    pair: scene?.pair ?? null, watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,
     rules: scene?.waves || scene?.tides || scene?.au ? scene.id : null
   };
 }

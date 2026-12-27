@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-125)
+Revision: 2026-12-27 (D-v3-126)
 
 ---
 
@@ -326,6 +326,7 @@ Simulation
 * src/simulation/rings.js - measured edges of the rings of Saturn and the place that keeps time with Mimas, authorized by D-v3-120.
 * src/simulation/uranus-start.js - places and speeds of five moons of Uranus on 1 January 2000, authorized by D-v3-124.
 * src/simulation/neptune-start.js - places and speeds of Proteus and Triton on 1 January 2000, authorized by D-v3-125.
+* src/simulation/pluto-start.js - places and speeds of Charon and four small moons on 1 January 2000, authorized by D-v3-126.
 
 Render
 
@@ -418,6 +419,7 @@ Development verification
 * src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
 * src/dev/uranus-check.js - the world of Uranus: moons against positions from NASA, clockwise, its pull and its rings, authorized by D-v3-124.
 * src/dev/neptune-check.js - the world of Neptune: Triton backwards and Proteus forwards against positions from NASA, its pull and its rings, authorized by D-v3-125.
+* src/dev/pluto-check.js - the world of Pluto: a pair around a point between them and four small moons against positions from NASA, all clockwise, authorized by D-v3-126.
 
 ---
 

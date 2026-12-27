@@ -76,6 +76,11 @@ check("planets and moons circle counterclockwise", orbits.length > 30 && !wrong.
   check("at Neptune only Triton goes clockwise", pair.map(([name, turn]) => `${name} ${Math.sign(turn)}`).join() === "neptune-moons: Proteus -1,neptune-moons: Triton 1", pair.map(([name, turn]) => `${name} ${Math.sign(turn)}`).join());
 }
 
+{
+  const back = orbitsOn(["pluto-moons"]);
+  check("around Pluto everything goes clockwise", back.length === 5 && back.every(([, turn]) => turn > 0), back.length);
+}
+
 const moonAt = (clock, days) => placeMoons([{ name: "m", far: 5, size: 0.01, start: 0.4, days }], { x: 100, y: 100, r: 5, reach: 1 }, { room: 300, clock, ratio: 1 }).dots[0];
 const turnIn = (days) => turnOf(...[0, 0.1].map((clock) => ({ x: moonAt(clock, days).x - 100, y: moonAt(clock, days).y - 100 })));
 check("small moons of planets too, and Triton the other way", turnIn(2) < 0 && turnIn(-2) > 0);
