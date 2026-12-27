@@ -619,12 +619,18 @@ async function checkQuietly(browser) {
   // The button of the open scene is on the screen, also where the row is wider, and the page stays where it is.
   for (const [screen, size] of [["upright", PHONE], ["on its side", { ...PHONE, width: PHONE.height, height: PHONE.width }]]) {
     const phone = screen === "upright" ? page : await openPage(browser, size);
-    const away = await phone.run(() => [...document.querySelectorAll("button[id^=scene-]")].filter((button) => {
-      button.click();
-      window.pump(2);
-      const { left, right, width } = button.getBoundingClientRect();
-      return !(width > 0 && left >= -1 && right <= window.innerWidth + 1) || window.scrollY !== 0;
-    }).map(({ id }) => id));
+    const away = [];
+    // One question for each scene: on a slow machine all of them together take longer than one answer may.
+    for (const id of await phone.run(() => [...document.querySelectorAll("button[id^=scene-]")].map((button) => button.id))) {
+      const seen = await phone.run((key) => {
+        const button = document.getElementById(key);
+        button.click();
+        window.pump(1);
+        const { left, right, width } = button.getBoundingClientRect();
+        return width > 0 && left >= -1 && right <= window.innerWidth + 1 && window.scrollY === 0;
+      }, id);
+      if (!seen) away.push(id);
+    }
     if (away.length) failed.push(`${screen} the button of the open scene is out of view: ${away.join(", ")}`);
     if (phone !== page) await phone.close();
   }
