@@ -3876,3 +3876,27 @@ Boundaries:
 Not changed: physics core, integrator, time step, solvers, tolerances of earlier checks, all maps while Compare is off.
 
 ---
+
+## D-v3-129: Weigh, the mass of what a body circles
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Students can already find the mass of Jupiter from its moons by hand, with the stopwatch and the average distance of the Measure panel. The page itself never said what such an orbit tells.
+
+Decision:
+* The Measure panel has a button Weigh, named after what the chosen body circles. It works on every map where Measure works, not only at Jupiter.
+* It wakes up after one full turn, and the answer comes only when it is pressed, so that students can work it out first.
+* The mass follows from the time of that turn and the size of the orbit by Newton's version of Kepler's third law. The mass the map really uses stands beside it.
+* An orbit weighs both bodies. From a thousandth of the mass of the center on, what circles is named and counted too.
+* Where the two differ by more than one percent, the page names the reason if it can tell: another body inside the orbit, the Sun outside the map, or gravity so strong that Kepler's law no longer holds. Otherwise it says that it cannot tell.
+* Near planets the Measure panel gives distances in kilometers and in AU. Since D-v3-127 it gave kilometers only, and exercises that use AU could not be done there. Days have two decimals below 100 days, years five below a tenth.
+
+Boundaries:
+* The maps were built from known masses. This is an exercise in the method, not a measurement of real bodies.
+* Only the first full turn after choosing a body counts. An edit starts the measurement anew.
+* The limits of one percent and of a thousandth are our own choice.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, all maps.
+
+---

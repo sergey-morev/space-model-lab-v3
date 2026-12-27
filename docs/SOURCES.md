@@ -37,6 +37,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Core of Vesta | Iron core about 140 miles wide | [NASA, Dawn: Vesta](https://science.nasa.gov/mission/dawn/science/vesta/) | Text read on the live page |
 | Collisions of planets | Cratering, merging, disruption, hit-and-run, by mass ratio, angle and speed | [Leinhardt and Stewart, Collisions between gravity-dominated bodies: 1](https://arxiv.org/abs/1106.6084), 2012 | Abstract read. The sandbox knows merging only |
 | Mass of the Earth in Suns | The Sun weighs 332,946 times as much as the Earth: 1.32712440041e20 divided by 3.98600435507e14 m3/s2 | [NASA JPL, Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Both numbers read on the live page, 26 December 2026; the ratio is computed from them |
+| Weighing bodies by what circles them | Newton's version of Kepler's third law gives the masses of two bodies from their distance and period; so are planets, stars and black holes weighed today | [NASA, Orbits and Kepler's Laws](https://science.nasa.gov/solar-system/orbits-and-keplers-laws/) | Text read on the live page, 27 December 2026 |
 | Which way planets circle, seen from the north | Counterclockwise, as viewed from above the north pole of the Sun | [NASA, Orbits and Kepler's Laws](https://science.nasa.gov/solar-system/orbits-and-keplers-laws/) | Page read, 26 December 2026 |
 | Who goes the other way | The Sun turns the same way as the planets circle; most natural satellites follow, Triton does not | [Wikipedia, Retrograde and prograde motion](https://en.wikipedia.org/wiki/Retrograde_and_prograde_motion) | Page read, 26 December 2026; text CC BY-SA, only the facts are used |
 | Card: Mimas | Mean radius 198.2 km, 2.50349 km3/s2; crater Herschel a third as wide as the moon | [NASA, Mimas](https://science.nasa.gov/saturn/moons/mimas/) | Text read on the live page, 27 December 2026 |
@@ -420,6 +421,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Neptune from above | Its pale tone, bands, clouds and pole, light on a pole that lies in the dark, brightness of the rings and their least width; no arcs | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Pluto and Charon from above | Ground, colors and light of both, also on a pole that lies in the dark; colors of the small moons and their size as dots | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Opening speed and smallest offered orbit in the worlds of planets | Speed 10; an orbit at least 1.05 times farther than the place where the two would touch or the lighter one be torn apart | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Weighing by one orbit | A gap of more than 1% needs a reason; what circles is counted from a thousandth of the mass of the center on; Kepler's law is called broken from GM / (a c2) = 0.002 on | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 

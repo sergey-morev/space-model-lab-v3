@@ -12,7 +12,7 @@ const CLEAR = 1.05; // so many times farther than the place where an ordinary bo
 const DIRECTIONS = 36;
 export const FARTHEST = 500; // units of the map
 
-export const createMeasure = (id) => ({ id, center: null, nearest: Infinity, farthest: 0, swept: 0, angle: null, started: null, stopped: null, mark: null });
+export const createMeasure = (id) => ({ id, center: null, nearest: Infinity, farthest: 0, swept: 0, angle: null, started: null, stopped: null, mark: null, began: null, last: null, turn: null, weighed: false });
 
 const away = (from, to) => ({ x: to.position.x - from.position.x, y: to.position.y - from.position.y });
 
@@ -24,9 +24,10 @@ export function pairOf({ measure, bodies }) {
 }
 
 export function stepMeasure(simulation) {
-  const { measure } = simulation;
+  const { measure, time } = simulation;
   const pair = pairOf(simulation);
   if (!pair) return;
+  const before = Math.abs(measure.swept);
   measure.center = pair.center.id;
   measure.nearest = Math.min(measure.nearest, pair.far);
   measure.farthest = Math.max(measure.farthest, pair.far);
@@ -34,6 +35,14 @@ export function stepMeasure(simulation) {
   const angle = Math.atan2(y, x);
   if (measure.angle !== null) measure.swept += Math.atan2(Math.sin(angle - measure.angle), Math.cos(angle - measure.angle));
   measure.angle = angle;
+  measure.began ??= time;
+  const after = Math.abs(measure.swept);
+  // The first full turn: its time, to a part of a step, and the size of the orbit.
+  if (!measure.turn && after >= 2 * Math.PI) {
+    const { nearest, farthest } = measure;
+    measure.turn = { time: measure.last + (time - measure.last) * (2 * Math.PI - before) / (after - before) - measure.began, size: (nearest + farthest) / 2, nearest };
+  }
+  measure.last = time;
 }
 
 // Half the long axis of the orbit, the distance of Kepler's law. It is known only after a full turn.

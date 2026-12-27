@@ -10,7 +10,8 @@ import { EXCEPTIONS, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
 import { createAppState } from "../state.js";
-import { distanceText, numberFrom, timeText } from "../ui/measure-panel.js";
+import { weigh } from "../simulation/weigh.js";
+import { distanceText, numberFrom, timeText, weighText } from "../ui/measure-panel.js";
 
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok, detail });
@@ -67,8 +68,8 @@ const heavier = (suns) => (bodies) => {
   const sun = bodies.find((body) => body.name === "Sun");
   return setObject(bodies, sun.id, setMass(sun.object, suns));
 };
-const weigh = (suns) => heavier(suns)(open("solar-system").simulation.bodies).find((body) => body.name === "Sun").mass;
-check("the Sun gets exactly the mass that was typed", [0.5, 1, 2, 3.7, 10].every((suns) => near(weigh(suns), suns, 1e-9)), [0.5, 1, 2, 3.7, 10].map(weigh).join(", "));
+const typed = (suns) => heavier(suns)(open("solar-system").simulation.bodies).find((body) => body.name === "Sun").mass;
+check("the Sun gets exactly the mass that was typed", [0.5, 1, 2, 3.7, 10].every((suns) => near(typed(suns), suns, 1e-9)), [0.5, 1, 2, 3.7, 10].map(typed).join(", "));
 {
   const state = open("solar-system", heavier(2));
   const { au, law } = turnOf(state, named(state, "Earth").id);
@@ -159,7 +160,50 @@ check("a new planet gets the emptiest direction", (() => {
 })());
 check("numbers are read with a point or a comma", numberFrom("2,5") === 2.5 && numberFrom(" 4 ") === 4 && Number.isNaN(numberFrom("")) && Number.isNaN(numberFrom("two")));
 check("in kilometers a comma may part the thousands", numberFrom("120,000", true) === 120000 && numberFrom("1 200 000", true) === 1200000 && numberFrom("120000", true) === 120000 && numberFrom("120,000") === 120);
-check("distances and times are written with their units", distanceText(1) === "1.000 AU" && distanceText(1e-5) === "1,496 km" && distanceText(0.0125, true) === "1,870,000 km" && timeText(365.25) === "365.3 days = 1.000 years" && timeText(1) === "24.00 hours", [distanceText(1e-5), timeText(365.25)].join(", "));
+check("distances and times are written with their units", distanceText(1) === "1.000 AU" && distanceText(1e-5) === "1,496 km" && distanceText(0.0125, true) === "1,870,000 km" && timeText(365.25) === "365.3 days = 1.000 years" && timeText(1) === "24.00 hours" && timeText(3.5507) === "3.55 days = 0.00972 years", [distanceText(1e-5), timeText(365.25)].join(", "));
+
+// Weighing: one full turn of one body gives the mass of what it circles.
+function weighed(id, name, solver = null) {
+  const state = open(id);
+  const { simulation } = state;
+  if (solver) simulation.solver = solver;
+  simulation.measure = createMeasure(named(state, name).id);
+  stepMeasure(simulation);
+  const early = weighText(simulation);
+  for (let step = 0; step < 200000 && !simulation.measure.turn; step += 1) stepSimulation(state);
+  return { ...weigh(simulation), text: weighText(simulation), early };
+}
+const SCALES = [
+  ["jupiter-moons", "Io", 0.002], ["jupiter-moons", "Callisto", 0.002], ["mars-moons", "Phobos", 0.002], ["saturn-moons", "Mimas", 0.004], ["uranus-moons", "Ariel", 0.001], ["neptune-moons", "Triton", 0.001],
+  ["solar-system", "Mercury", 0.002], ["solar-system", "Jupiter", 0.003], ["trappist-1", "b", 0.001], ["galactic-center", "S2", 0.001], ["sirius", "Sirius B", 0.001], ["hulse-taylor", "Neutron star", 0.001], ["pluto-moons", "Charon", 0.001], ["rosette", "Invented star", 0.001, "precise"]
+];
+check("an orbit weighs what it goes around, from Mars to a giant black hole", ...(() => {
+  const found = SCALES.map(([id, name, limit, solver]) => { const { gap, why, early } = weighed(id, name, solver); return { id: `${name} ${(100 * gap).toFixed(2)}%`, ok: Math.abs(gap) < limit && why === null && early === "" }; });
+  return [found.every(({ ok }) => ok), found.map(({ id, ok }) => `${ok ? "" : "WRONG "}${id}`).join(", ")];
+})());
+const REASONS = [["pluto-moons", "Styx", "inside", "Charon is inside"], ["kepler-16", "Kepler-16 b", "inside", "Kepler-16 B is inside"], ["earth-moon", "Moon", "sun", "The Sun, outside"], ["rosette", "Invented star", "strong", "Kepler's law itself"]];
+check("where it does not fit, the page names the reason", ...(() => {
+  const wrong = REASONS.filter(([id, name, why, words]) => { const result = weighed(id, name); return result.why !== why || !result.text.includes(words); });
+  return [!wrong.length, wrong.join("; ")];
+})());
+{
+  const { text } = weighed("jupiter-moons", "Io");
+  check("the answer in words", text === "One turn of Io: 1.769 days. Average distance: 421,800 km. Mass of Jupiter from this orbit: 318 Earths. On this map it is 317.8 Earths.", text);
+  const charon = weighed("pluto-moons", "Charon").text;
+  check("two bodies of similar mass are weighed together, and small masses keep their digits", /Mass of Pluto and Charon together from this orbit: 0\.0024\d+ Earths/.test(charon), charon);
+}
+{
+  const state = open("solar-system", (bodies) => bodies.filter(({ name }) => name === "Sun" || name === "Earth").map((body) => ({ ...body })));
+  const { simulation } = state;
+  simulation.measure = createMeasure(named(state, "Earth").id);
+  stepMeasure(simulation);
+  for (let step = 0; step < 200000 && !simulation.measure.turn; step += 1) {
+    if (Math.abs(simulation.measure.swept) > 3) simulation.bodies = simulation.bodies.map((body) => (body.name === "Sun" ? { ...body, mass: 1.5 } : body));
+    stepSimulation(state);
+  }
+  const { why, gap } = weigh(simulation);
+  check("a disturbed orbit gets no invented reason", why === "unknown" && weighText(simulation).includes("cannot tell why"), `${(100 * gap).toFixed(0)}%`);
+}
 
 for (const { name, ok, detail } of results) console.log(`${ok ? "PASS" : "FAIL"}: ${name}${detail ? ` (${detail})` : ""}`);
 if (results.some(({ ok }) => !ok)) process.exitCode = 1;

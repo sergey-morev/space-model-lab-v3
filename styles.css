@@ -140,13 +140,14 @@ dd { margin: 0; min-width: 0; font-family: Consolas, "SFMono-Regular", monospace
 .measure-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 12px; }
 .measure-values > div { display: flex; justify-content: space-between; gap: 8px; }
 .measure-values dt, .measure-row label { color: var(--muted); }
-.measure-values dd { text-align: right; }
+.measure-values dd { text-align: right; white-space: pre-line; }
 .measure-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; }
 .measure-row output, .measure-row label { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
 .measure-row button { border-color: #414141; }
 .measure-row input, .measure-section select { height: 30px; background: #202020; color: var(--text); border: 1px solid #414141; border-radius: 4px; }
 .measure-row input { width: 72px; padding: 0 8px; }
 .measure-section .section-caption { margin: 10px 0 0; }
+.measure-section .weigh-text { margin: 0 0 14px; font-size: 12px; color: var(--text); }
 .object-identity { display: flex; align-items: center; gap: 14px; margin: 14px 0; }
 .object-identity > div { display: grid; justify-items: start; gap: 5px; min-width: 0; }
 .object-identity strong { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }

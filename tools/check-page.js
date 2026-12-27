@@ -385,7 +385,7 @@ async function checkControls(browser, screen, name, folder) {
     await set("object-kind", "asteroid"); // this lets go of the chosen body
     await set("measure-body", "Moon");
     const added = await count();
-    if (await text("add-at-label") !== "New orbit around Earth, km" || !/^[\d,]+ km$/.test(await text("measure-now"))) failed.push(`no kilometers near the Earth: ${await text("add-at-label")}, ${await text("measure-now")}`);
+    if (await text("add-at-label") !== "New orbit around Earth, km" || !/^[\d,]+ km\n0\.\d+ AU$/.test(await text("measure-now"))) failed.push(`no kilometers near the Earth: ${await text("add-at-label")}, ${await text("measure-now")}`);
     const offered = await page.run(() => document.getElementById("add-at-distance").value);
     await write("add-at-distance", offered, "add-at button");
     await page.pump(30);
@@ -406,6 +406,13 @@ async function checkControls(browser, screen, name, folder) {
     await set("measure-body", "Mars");
     await press("world-enter", "picture");
     if (!(await map()).endsWith("scene-mars-moons") || !/^3\b/.test(await text("footer-bodies"))) failed.push(`no visit to Mars: ${await map()}`);
+    // One turn of Phobos weighs Mars.
+    await set("measure-body", "Phobos");
+    if (!await page.run(() => document.getElementById("weigh").disabled)) failed.push("Weigh does not wait for a full turn");
+    await set("speed-control", 30);
+    for (let i = 0; i < 20 && await page.run(() => document.getElementById("weigh").disabled); i += 1) await page.pump(15);
+    await press("weigh");
+    if (!/^One turn of Phobos: 7\.65\d hours\. .*Mass of Mars from this orbit: 0\.107\d Earths\./.test(await text("weigh-text"))) failed.push(`Mars is not weighed: ${await text("weigh-text")}`);
     await press("world-back", "picture");
 
     // And for Saturn.
