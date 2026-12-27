@@ -3713,7 +3713,7 @@ Decision:
 * The lump turns, so it gives the moons energy and takes it back. This work is counted as for the Sun outside the map, and the drift on the page stays a measure of the error alone.
 * That Phobos sinks by 1.8 meters in a hundred years and will crash or become a ring within about 50 million years is told with its source. It is not shown as a computed film: nothing in this lab computes the lag of the bulge in the ground.
 * Phobos is inside the limit for a drop of fluid, about 10,700 km for its density. The rule of D-v3-111 holds for bodies wider than 100 km only, so it stays whole, as in nature. The button that brings a moon close is therefore not offered here.
-* mars-check.js is the thirty-fifth check.
+* mars-check.js is the thirty-fifth check. With it the run on GitHub reached its limit of ten minutes on a slow machine. The page check in a browser is a job of its own now, beside the others; nothing was left out and the limit stays.
 
 Boundaries:
 * Left out are the finer terms of the gravity of Mars and the pull of the Sun. In a separate trial each moved the moons by one to two degrees in two years, partly against each other, so the agreement is a little better than the model deserves.
