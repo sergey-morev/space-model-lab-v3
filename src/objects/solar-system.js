@@ -104,6 +104,26 @@ export const SOLAR_SYSTEM = Object.freeze({
     name: "Uranus", kind: "ice", earths: 14.54, km: 25362, days: 30685.4, e: 0.0469, color: "#9fdce0", source: ["Uranus, NASA", "https://science.nasa.gov/uranus/facts/", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "It rolls around the Sun on its side, perhaps after a collision. It was the first planet found with a telescope, by William Herschel in 1781."
   },
+  miranda: {
+    name: "Miranda", kind: "rocky", earths: 1.0788e-05, km: 235.8, days: 1.4135, color: "#b7bcc0", source: ["Miranda, NASA", "https://science.nasa.gov/uranus/moons/miranda/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "It looks as if put together from pieces that do not fit. Some of its canyons are up to 12 times as deep as the Grand Canyon. A stone dropped from its highest cliff would fall for about 10 minutes."
+  },
+  ariel: {
+    name: "Ariel", kind: "rocky", earths: 0.00020948, km: 578.9, days: 2.5204, color: "#c9ced1", source: ["Ariel, NASA", "https://science.nasa.gov/uranus/moons/ariel/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The brightest of the large moons of Uranus, with the youngest ground: few large craters, and valleys where the crust has broken."
+  },
+  umbriel: {
+    name: "Umbriel", kind: "rocky", earths: 0.0002135, km: 584.7, days: 4.1442, color: "#7d8184", source: ["Umbriel, NASA", "https://science.nasa.gov/uranus/moons/umbriel/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The darkest of the large moons of Uranus: it throws back only 16 percent of the light. Nobody knows what darkened it. One bright ring, about 140 km across, may be frost in a crater."
+  },
+  titania: {
+    name: "Titania", kind: "rocky", earths: 0.00056924, km: 788.9, days: 8.7059, color: "#b9aea5", source: ["Titania, NASA", "https://science.nasa.gov/uranus/moons/titania/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The largest moon of Uranus. Valleys up to 1,600 km long cross it, a sign that its crust was once pulled apart. William Herschel found it in 1787."
+  },
+  oberon: {
+    name: "Oberon", kind: "rocky", earths: 0.00051505, km: 761.4, days: 13.4632, color: "#a1948b", source: ["Oberon, NASA", "https://science.nasa.gov/uranus/moons/oberon/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The outermost of the large moons of Uranus, old and full of craters. At least one mountain rises about 6 km. It is roughly half ice and half rock."
+  },
   neptune: {
     name: "Neptune", kind: "ice", earths: 17.15, km: 24622, days: 60189, e: 0.0097, color: "#4f7be0",
     source: ["Neptune fact sheet, NASA", `${SHEET}neptunefact.html`, "Neptune, NASA", "https://science.nasa.gov/neptune/neptune-facts/"],

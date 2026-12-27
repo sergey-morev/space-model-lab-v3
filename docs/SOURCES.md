@@ -416,6 +416,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Look of Saturn's rings | Colors, fine grooves, how much light each ring lets through (in the order of the measured densities), direction of the light and the letters | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Look of Saturn | Colors, all bands, the angle of the hexagon at the start, sunlight at its north pole | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Look of Mars and its moons | Ground of Mars, shape and drawn size of Phobos and Deimos, their colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Uranus from above | Colors, haze and size of the bright cap, brightness of the rings and their least width of 1.1 pixels; the ring zeta is left out | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -499,6 +500,26 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Periods and tilts of the orbits | 0.3187 and 1.2625 days; 1.1 and 1.8 degrees | [NASA JPL, Planetary Satellite Mean Elements](https://ssd.jpl.nasa.gov/sats/elem/) | Table read on the live page, 27 December 2026 |
 | Periods and sizes of the orbits, for the check; shape of Mars | 0.31891 and 1.26244 days; 9,378 and 23,459 km; flattening 0.00589; both moons keep one side to Mars | [NASA NSSDCA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | Tables read on the live page, 27 December 2026 |
 | Card: Deimos | 15 by 12 by 11 km, one orbit in 30 hours; found in 1877 | [NASA, Deimos](https://science.nasa.gov/mars/moons/deimos/) | Text read on the live page, 27 December 2026 |
+
+## Moons of Uranus
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Start: places and speeds of five moons | 1 January 2000, noon (TDB), in the plane of Uranus' equator, ephemeris URA184; laid flat here, with their direction of flight kept | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Test: places of the moons 1, 10, 100, 365 and 730 days later | The sandbox stays within 0.8 degrees for Miranda and 0.3 for the others | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Pull of Uranus; season on 1 January 2000 and today | 5,793,950.6103 km3/s2; the Sun stood 31 degrees south of the equator in 2000 and stands 74 degrees north in December 2026 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service; the angles computed by us from the place of the Sun, 27 December 2026 |
+| Gravity of Uranus, J2 and J4, and the radius they belong to | 3509.291 and -35.522 millionths, 25,559 km | [French et al., The Uranus System from Occultation Observations (1977-2006): Rings, Pole Direction, Gravity Field, and Masses of Cressida, Cordelia, and Ophelia](https://arxiv.org/abs/2401.04634), 2024 | Abstract and table read, 27 December 2026; only the numbers are used |
+| Sizes and masses of five moons | GM 4.3, 83.5, 85.1, 226.9 and 205.3 km3/s2; radii 235.8, 578.9, 584.7, 788.9 and 761.4 km; densities 1.178 to 1.664 | [NASA JPL, Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Table read on the live page, 27 December 2026 |
+| Periods, sizes and tilts of the orbits; the moons keep one side to Uranus | 1.413479 to 13.463234 days; 129,900 to 583,500 km; Miranda 4.34 degrees; rotation the same as the orbit | [NASA NSSDCA, Uranian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html) | Table read on the live page, 27 December 2026 |
+| Shape of the planet, one turn, tilt | 25,559 and 24,973 km; -17.24 hours; 97.77 degrees | [NASA NSSDCA, Uranus Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html) | Table read on the live page, 27 December 2026 |
+| Places and widths of the rings | Twelve rings from 41,837 to 97,700 km; epsilon 20 to 96 km wide; less than 2 percent of the light thrown back | [NASA NSSDCA, Uranus Rings Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html), 2015 | Table read on the live page, 27 December 2026 |
+| Tilt, seasons, names, colors and number of the rings | 13 rings from Zeta to Mu; inner ones dark grey, one outer reddish, one blue; perhaps tipped by a body as large as the Earth | [NASA, Uranus: Facts](https://science.nasa.gov/uranus/facts/) | Text read on the live page, 27 December 2026 |
+| Bright cap around the pole that faces the Sun | It appears in summer and vanishes in the fall; its middle is brighter still | [NASA, NASA's Webb Scores Another Ringed World with New Image of Uranus](https://science.nasa.gov/missions/webb/nasas-webb-scores-another-ringed-world-with-new-image-of-uranus/), 2023 | Text read on the live page, 27 December 2026; the picture is not used |
+| Card: Miranda | Canyons up to 12 times as deep as the Grand Canyon; a fall of 10 minutes | [NASA, Miranda](https://science.nasa.gov/uranus/moons/miranda/) | Text read on the live page, 27 December 2026 |
+| Card: Ariel | Brightest and youngest ground, few large craters, broken valleys; keeps one side to Uranus | [NASA, Ariel](https://science.nasa.gov/uranus/moons/ariel/) | Text read on the live page, 27 December 2026 |
+| Card: Umbriel | Reflects 16 percent of the light; a bright ring 140 km across | [NASA, Umbriel](https://science.nasa.gov/uranus/moons/umbriel/) | Text read on the live page, 27 December 2026 |
+| Card: Titania | Largest moon of Uranus; valleys nearly 1,600 km long; found on 11 January 1787 | [NASA, Titania](https://science.nasa.gov/uranus/moons/titania/) | Text read on the live page, 27 December 2026 |
+| Card: Oberon | Heavily cratered, a mountain of about 6 km, half ice and half rock | [NASA, Oberon](https://science.nasa.gov/uranus/moons/oberon/) | Text read on the live page, 27 December 2026 |
 
 ## Licenses
 

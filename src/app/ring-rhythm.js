@@ -1,12 +1,12 @@
 // Marks the place in the rings of Saturn that keeps time with Mimas, and brings the view close enough to see it.
-import { liesFlat, rhythmOf } from "../simulation/rings.js";
+import { rhythmOf } from "../simulation/rings.js";
 
 const FILLS = 0.33; // of the shorter side of the map, from Saturn to Mimas
 
 export function createRingRhythm(state, { view }) {
   const possible = () => {
     const { bodies, flat } = state.simulation;
-    return Boolean(flat) && bodies.some((body) => liesFlat(body, flat)) && bodies.some(({ object }) => object?.named === "mimas");
+    return Boolean(flat) && bodies.some(({ object }) => object?.named === "saturn") && bodies.some(({ object }) => object?.named === "mimas");
   };
 
   return {

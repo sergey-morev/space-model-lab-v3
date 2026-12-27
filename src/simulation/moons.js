@@ -27,7 +27,7 @@ export const MOONS = Object.freeze({
   },
   uranus: {
     known: 29,
-    large: [["Miranda", 1.4135, 235.8, "#b7bcc0"], ["Ariel", 2.5204, 578.9, "#c9ced1"], ["Umbriel", 4.1442, 584.7, "#7d8184"], ["Titania", 8.7059, 788.9, "#b9aea5"], ["Oberon", 13.4632, 761.4, "#a1948b"]]
+    large: [["Miranda", -1.4135, 235.8, "#b7bcc0"], ["Ariel", -2.5204, 578.9, "#c9ced1"], ["Umbriel", -4.1442, 584.7, "#7d8184"], ["Titania", -8.7059, 788.9, "#b9aea5"], ["Oberon", -13.4632, 761.4, "#a1948b"]]
   },
   neptune: { known: 16, large: [["Triton", -5.8769, 1353.4, "#e0cfc6"]] },
   pluto: { known: 5, large: [["Charon", 6.387, 606, "#a8a29b"]] }

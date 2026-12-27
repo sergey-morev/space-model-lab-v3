@@ -120,7 +120,7 @@ check("without the flattening Io falls behind by half a turn", Math.abs(Math.abs
   const heavier = setObject(at(1), "Jupiter", createObject("gas", { ...start[0].object, mass: 2 * start[0].mass }));
   check("a heavier Jupiter keeps its shape", Math.abs((pull(heavier, map.flat) / pull(heavier, null) - 1) / share(1) - 1) < 1e-6);
 }
-check("only the maps of Mars, Jupiter and Saturn count it", SCENES.every((item) => Boolean(rulesOf(item).flat) === ["mars-moons", "jupiter-moons", "saturn-moons"].includes(item.id)) && !rulesOf(null).flat);
+check("only the maps of Mars, Jupiter, Saturn and Uranus count it", SCENES.every((item) => Boolean(rulesOf(item).flat) === ["mars-moons", "jupiter-moons", "saturn-moons", "uranus-moons"].includes(item.id)) && !rulesOf(null).flat);
 check("the width of Jupiter on the map is the published one", Math.abs(flatOn(map.au).jupiter.wide * KM - 71492) < 1e-6);
 
 process.exitCode = failed ? 1 : 0;

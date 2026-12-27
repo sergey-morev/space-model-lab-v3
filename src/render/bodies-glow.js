@@ -10,12 +10,13 @@ import { JUPITER_SHADER } from "./jupiter-look.js";
 import { EARTH_SHADER, groundTexture } from "./earth-look.js";
 import { REACH as RINGS_REACH, RINGS_SHADER } from "./rings-look.js";
 import { SATURN_SHADER } from "./saturn-look.js";
+import { REACH_ALL, URANUS_SHADER } from "./uranus-look.js";
 import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
-const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9, earth: 10, saturn: 11 };
+const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9, earth: 10, saturn: 11, uranus: 12 };
 const RARELY = new Set([KINDS.asteroid, KINDS.brown]); // drawn by a program of their own
-const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2, 1.35, 1.35, RINGS_REACH + 0.1]; // of the drawing, in radii
+const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2, 1.35, 1.35, RINGS_REACH + 0.1, REACH_ALL + 0.1]; // of the drawing, in radii
 const HEIGHT = 0.8; // how far the light stands above the map, so that a planet is not half black. In the plane of the map only where the Sun is told apart, see drawBodies
 const TAIL = 175; // pixels of the page for a fully active comet
 
@@ -81,6 +82,7 @@ ${JUPITER_SHADER}
 ${EARTH_SHADER}
 ${RINGS_SHADER}
 ${SATURN_SHADER}
+${URANUS_SHADER}
 
 vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   // Deeper than the real color, so that a yellow, an orange and a blue star can be told apart.
@@ -133,7 +135,7 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   bool above = sun.z == 0.0; // day and night as they are: we look along the axis of the orbit, and bodies turn in the plane of the map
   skin.xy = turned(skin.xy, kind == 9 ? 0.0 : 0.3); // Jupiter leans already, see main
   if (above) skin.xy = turned(n.xy, sun.w);
-  else if (kind == 11) skin.xy = turned(n.xy, sun.w); // from above it turns in the plane of the map
+  else if (kind > 10) skin.xy = turned(n.xy, sun.w); // from above it turns in the plane of the map
   else skin.xz = spun(skin.xz);
   vec3 tone = own.rgb;
   float gloss = 0.0;
@@ -148,6 +150,8 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
     vec3 q = ringed ? vec3(turned(n.xy, -LEAN), n.z) : n;
     vec2 over = ringed ? spun(vec2(q.x, dot(q, vec3(0.0, DOWN, sqrt(1.0 - DOWN * DOWN))))) : skin.xy;
     tone = saturn(dot(q, pole), over, edge, fine);
+  } else if (kind == 12) {
+    tone = uranus(skin, length(n.xy), fine);
   } else if (kind == 4) {
     float wind = 0.10 * (rough(vec3(3.0 * skin.x, 9.0 * skin.y, 3.0 * skin.z + 0.05 * time) + own.w) - 0.5);
     float lat = skin.y + fine * wind;
@@ -181,7 +185,7 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   vec3 face = tone * ((above ? 0.09 : 0.24) + (above ? 1.1 : 0.92) * day) + gloss * pow(max(0.0, dot(n, half_)), 24.0) * day;
   // A thin shine of air at the edge that faces the light.
   float rim = pow(1.0 - n.z, 2.5);
-  vec3 air = mix(own.rgb, vec3(0.62, 0.80, 1.0), kind == 3 || kind == 2 || kind == 10 ? 0.55 : 0.15);
+  vec3 air = mix(own.rgb, vec3(0.62, 0.80, 1.0), kind == 3 || kind == 2 || kind == 10 || kind == 12 ? 0.55 : 0.15);
   face += air * rim * ((above ? 0.03 : 0.10) + 0.62 * day);
   face = 1.12 * face / (1.0 + 0.25 * face * face); // soft, so that nothing burns out
   vec4 result = vec4(min(face, 1.0), 1.0) * inside;
@@ -198,12 +202,13 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
     vec4 ring = vec4(mix(own.rgb, vec3(0.95, 0.86, 0.70), 0.5) * lit * 1.05, 1.0) * dense;
     result = q.y > 0.0 ? ring + result * (1.0 - ring.a) : result + ring * (1.0 - result.a);
   }
-  if (kind == 11) {
+  if (kind > 10) {
     // p counts in widths of the planet here, own.w in 100,000 km for one radius.
     float behind = dot(p, sunward.xy);
     float lit = behind < 0.0 ? mix(0.08, 1.0, smoothstep(0.96, 1.04, length(vec3(p, 0.0) - behind * sunward))) : 1.0;
-    float dense = ringAt(length(p) * SATURN_WIDE * own.w, edge * SATURN_WIDE * own.w);
-    vec4 ring = vec4(mix(own.rgb, vec3(0.95, 0.86, 0.70), 0.5) * lit * 1.05, 1.0) * dense;
+    float wide = (kind == 11 ? SATURN_WIDE : URANUS_WIDE) * own.w;
+    vec4 ring = kind == 11 ? vec4(mix(own.rgb, vec3(0.95, 0.86, 0.70), 0.5) * 1.05, 1.0) * ringAt(length(p) * wide, edge * wide) : threadsAt(length(p) * URANUS_WIDE * own.w, ratio * own.w / body.z);
+    ring.rgb *= lit;
     result += ring * (1.0 - result.a);
   }
   return result;
@@ -223,7 +228,7 @@ vec4 nucleus(vec2 p, float edge, float fine) {
 
 void main() {
   int kind = int(body.w);
-  vec2 p = kind == 9 ? turned(at, JUPITER_LEAN) / PRESSED : kind == 11 ? at / SATURN_WIDE : at; // Jupiter is wider than it is tall
+  vec2 p = kind == 9 ? turned(at, JUPITER_LEAN) / PRESSED : kind == 11 ? at / SATURN_WIDE : kind == 12 ? at / URANUS_WIDE : at; // Jupiter is wider than it is tall
   if (kind == 5) p = turned(turned(at, -LEAN) / vec2(SATURN_WIDE, SATURN_TALL), LEAN); // and Saturn even more
   float d = length(p);
   float edge = 0.8 / body.z;
@@ -439,7 +444,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     // Without a star on the map the light comes from the upper left, as in the plain drawing.
     const light = found ? [-found.away.x, -found.away.y, HEIGHT] : [-0.6, -0.6, 0.7];
     const facing = sun && !shines && !found ? [sun.x - body.position.x, body.position.y - sun.y, 0] : light;
-    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), glyph === "saturn" ? body.km / 1e5 : numberOf(body.id) / 10, ...facing, angleOf(body)];
+    const row = [x, y, radius, KINDS[glyph], ...rgb(body.color ?? "#e6edf5"), body.km ? body.km / 1e5 : numberOf(body.id) / 10, ...facing, angleOf(body)];
     if (glyph !== "comet" || !(body.progress > 0)) return row;
     const { away, lean } = found ?? { away: { x: 0.83, y: -0.56 }, lean: 0.8 };
     const base = {

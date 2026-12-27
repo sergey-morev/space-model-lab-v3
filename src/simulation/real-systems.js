@@ -7,6 +7,7 @@ import { EARTH_IN_SUNS, MOON_IN_SUNS, moonOfEarth } from "./earth-start.js";
 import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
 import { MARS_IN_SUNS, moonOfMars } from "./mars-start.js";
 import { SATURN_IN_SUNS, moonOfSaturn } from "./saturn-start.js";
+import { URANUS_IN_SUNS, moonOfUranus } from "./uranus-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
 // Masses are in Suns and G = 1, so with a length unit of "au" astronomical units
@@ -93,6 +94,7 @@ const withMoons = (id, suns, moons, startOf, au) => {
 const aroundMars = (au) => withMoons("mars", MARS_IN_SUNS, ["phobos", "deimos"], moonOfMars, au);
 const aroundJupiter = (au) => withMoons("jupiter", JUPITER_IN_SUNS, ["io", "europa", "ganymede", "callisto"], moonStart, au);
 const aroundSaturn = (au) => withMoons("saturn", SATURN_IN_SUNS, ["mimas", "enceladus", "tethys", "dione", "rhea", "titan"], moonOfSaturn, au);
+const aroundUranus = (au) => withMoons("uranus", URANUS_IN_SUNS, ["miranda", "ariel", "umbriel", "titania", "oberon"], moonOfUranus, au);
 
 // Earth and Moon from where they really were, with their center of mass at rest in the middle of the map.
 const aroundEarth = (au) => {
@@ -168,7 +170,7 @@ export const PASSING_STAR = {
 export const REAL_SYSTEMS = [
   {
     id: "solar-system", group: "planets", au: 5, sizes: true, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
-    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth, Mars, Jupiter or Saturn to visit them. Halley's comet is on its way in.",
+    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth, Mars, Jupiter, Saturn or Uranus to visit them. Halley's comet is on its way in.",
     about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. In true proportion even the Sun would be smaller than a dot here, so sizes are only compared: a body a thousand times wider is drawn ten times wider. The dots are asteroids, most of them between Mars and Jupiter. Moons appear when you zoom in. They keep their real order and periods, but they are drawn much too close to their planets and on a clock of their own, two days per second at most, because Io would otherwise turn hundreds of times a second.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
@@ -213,6 +215,14 @@ export const REAL_SYSTEMS = [
     source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Saturn fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html", "Fortney et al. 2023, gravity of Saturn", arxiv("2304.09215"), "Rings fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html", "Charnoz et al. 2017, origin of rings", arxiv("1703.09741"), "Rings young: Estrada and Durisen, 2023", arxiv("2305.13609"), "Rings maybe old: Ricerchi and Crida, 2026", arxiv("2603.04102"), "Sánchez-Lavega et al. 2014, hexagon", arxiv("2402.06371"), "Saturn's north pole, NASA", "https://science.nasa.gov/photojournal/the-rose/"],
     note: "Published masses, and the real start of 1 January 2000, drawn flat. Real orbits are tilted by up to 1.6 degrees. Left out: Iapetus, whose orbit is tilted by 15 degrees, about 280 small moons, and the pull of the rings and of the Sun. The edges of the rings are measured, their colors, grooves and shadows are drawn. Nothing disturbs them here: how Mimas cleared the edge took far longer than this clock can show. We look straight down on them; the faint D, F, G and E rings are left out. In 2000 it was winter there and the north pole lay in the dark. The hexagon is shown as if in sunlight, in which the spacecraft Cassini saw it later, and it starts at a chosen angle. Bands and colors are drawn.",
     bodies: aroundSaturn(0.00124)
+  },
+  {
+    id: "uranus-moons", group: "planets", au: 0.00065, sizes: true, sunlit: true, flat: true, close: ["uranus", "miranda"], calm: JUPITER, quick: 400, view: { x: 6.5, y: 6.2 },
+    hint: "Here everything goes clockwise, and that is real: Uranus lies on its side, tipped a little past it. Zoom in to see its thin rings.",
+    about: "The five large moons of Uranus, from little Miranda, 470 km across, to Titania, not half as wide as our Moon. They start where they really were on 1 January 2000 at noon. All maps here look down from the north side of the Solar System. The axis of Uranus is tilted by 98 degrees, so from this side the planet, its rings and its moons go around clockwise. How it was tipped over is not known; perhaps a body as large as the Earth struck it. Uranus bulges at its middle, and the extra pull of the bulge is counted: without it Miranda would be about 75 degrees off after two years. The planet and the places of its rings have their true size; the moons are drawn too big. A moon that comes too close is torn apart, counted as a drop of fluid: Miranda closer than about 64,000 km, outside of the main rings. The rings are narrow and very dark: they throw back less than 2 percent of the light. The widest, epsilon, is 20 to 96 km wide, most of the others only a few. Far outside lie two broad rings of fine dust, one reddish and one blue.",
+    source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Uranus fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html", "Uranus: Facts, NASA", "https://science.nasa.gov/uranus/facts/", "French et al. 2024, gravity of Uranus from its rings", arxiv("2401.04634"), "Rings fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html", "The bright pole of Uranus, NASA", "https://science.nasa.gov/missions/webb/nasas-webb-scores-another-ringed-world-with-new-image-of-uranus/"],
+    note: "Published masses, and the real start of 1 January 2000, drawn flat. The orbit of Miranda is really tilted by 4.3 degrees, the others by almost nothing. For two years every moon stays within 1.5 degrees of its place at NASA. Left out are the 24 smaller moons known, the pull of the rings and that of the Sun. The rings are drawn as round lines, much wider and brighter than they are, or nothing of them could be seen. The innermost ring, zeta, is left out. We look down on the north pole. In 2000 the Sun stood 31 degrees south of the equator and this pole lay in the dark; today it lies in the light. Then a bright cap forms around the pole, and it is drawn here. The colors are drawn too.",
+    bodies: aroundUranus(0.00065)
   },
   {
     id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },

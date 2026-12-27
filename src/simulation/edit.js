@@ -36,7 +36,8 @@ function circularOrbitVelocity(host, position, mass) {
   const eps = host.core ?? softeningLength; // invisible mass is spread out, see clusters.js
   const dx = position.x - host.position.x;
   const dy = position.y - host.position.y;
-  const omega = Math.sqrt(G * (host.mass + mass) / (dx * dx + dy * dy + eps * eps) ** 1.5);
+  const way = host.turn < 0 ? -1 : 1; // around a planet that turns backwards a moon goes along with it, as at Uranus
+  const omega = way * Math.sqrt(G * (host.mass + mass) / (dx * dx + dy * dy + eps * eps) ** 1.5);
   return { x: host.velocity.x - omega * dy, y: host.velocity.y + omega * dx };
 }
 

@@ -1,7 +1,7 @@
 // A planet that turns fast is wider at its middle, and that pulls a little more on everything above its equator:
 // the term J2 of its gravity. Every orbit on such a map lies above the equator, because the map is flat.
 // On top of the chosen way to compute gravity, half a push before each step and half after it. The bodies pull back.
-// Saturn is flatter still, and Mimas is close: there the next term of the series, J4, counts too.
+// Saturn is flatter still, and Mimas is close: there the next term of the series, J4, counts too. For Uranus both are published together; the second one hardly matters.
 // Mars is also longer one way along its equator than the other, the terms C22 and S22.
 // That lump turns with the planet, pulls sideways as well and trades a little energy with the moons.
 // Published: all terms and the radius they belong to (docs/SOURCES.md). Another planet needs one more line here.
@@ -11,6 +11,7 @@ import { daysPerUnit } from "./real-systems.js";
 const FLATTENED = Object.freeze({
   jupiter: { j2: 0.014736, km: 71492 },
   saturn: { j2: 0.016290573, j4: -0.000935314, km: 60330 },
+  uranus: { j2: 0.003509291, j4: -0.000035522, km: 25559 },
   // zero: the direction of longitude 0 in degrees when the maps start, 1 January 2000 at noon. hours: one turn.
   mars: { j2: 0.001956609, km: 3396, lump: { c22: -0.0000546304, s22: 0.0000315903, zero: 176.968, hours: 24.622962 } }
 });
