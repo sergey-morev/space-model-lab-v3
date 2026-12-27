@@ -1,5 +1,6 @@
 // What is on the map besides bodies: waves, gas, stars of galaxies, asteroids. Everything here only reads and draws.
 import { pointAhead } from "../simulation/ahead.js";
+import { HEXAGON } from "./saturn-look.js";
 import { RINGS } from "../simulation/rings.js";
 import { onScreen, worldToScreen } from "./camera.js";
 
@@ -152,6 +153,22 @@ export function drawRingNames(context, { x, y }, scale, ratio) {
     context.strokeText(name, x + left * far, y + down * far);
     context.fillText(name, x + left * far, y + down * far);
   }
+  context.restore();
+}
+
+// The word stands under the hexagon as soon as it fits there. r: radius of the equator on the screen.
+export function drawHexagonName(context, { x, y }, r, ratio) {
+  if (HEXAGON.corner * r < 30 * ratio) return;
+  context.save();
+  context.font = `600 ${11 * ratio}px system-ui, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineWidth = 3 * ratio;
+  context.strokeStyle = "#17120a";
+  context.fillStyle = "#fff6e0";
+  const below = y + HEXAGON.outer * r + 9 * ratio;
+  context.strokeText("hexagon", x, below);
+  context.fillText("hexagon", x, below);
   context.restore();
 }
 

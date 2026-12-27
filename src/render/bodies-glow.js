@@ -9,6 +9,7 @@ import { createSpin } from "./spin.js";
 import { JUPITER_SHADER } from "./jupiter-look.js";
 import { EARTH_SHADER, groundTexture } from "./earth-look.js";
 import { REACH as RINGS_REACH, RINGS_SHADER } from "./rings-look.js";
+import { SATURN_SHADER } from "./saturn-look.js";
 import { cloudsShader, isCloud, rowOf, shellRow } from "./clouds-glow.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 
@@ -79,6 +80,7 @@ const SURFACE = `${HEAD}
 ${JUPITER_SHADER}
 ${EARTH_SHADER}
 ${RINGS_SHADER}
+${SATURN_SHADER}
 
 vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   // Deeper than the real color, so that a yellow, an orange and a blue star can be told apart.
@@ -129,7 +131,7 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   vec3 skin = n;
   bool ringed = kind == 5;
   bool above = sun.z == 0.0; // day and night as they are: we look along the axis of the orbit, and bodies turn in the plane of the map
-  skin.xy = turned(skin.xy, ringed ? -LEAN : kind == 9 ? 0.0 : 0.3); // Jupiter leans already, see main
+  skin.xy = turned(skin.xy, kind == 9 ? 0.0 : 0.3); // Jupiter leans already, see main
   if (above) skin.xy = turned(n.xy, sun.w);
   else if (kind == 11) skin.xy = turned(n.xy, sun.w); // from above it turns in the plane of the map
   else skin.xz = spun(skin.xz);
@@ -140,20 +142,20 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   } else if (kind == 10) {
     tone = earth(n, sun.w, above, fine, body.z, gloss);
     gloss *= 0.22;
-  } else if (kind == 4 || ringed) {
+  } else if (ringed || kind == 11) {
+    // Side by side with the rings we see the north pole a little, from above it is in the middle.
+    vec3 pole = ringed ? vec3(0.0, -sqrt(1.0 - DOWN * DOWN), DOWN) : vec3(0.0, 0.0, 1.0);
+    vec3 q = ringed ? vec3(turned(n.xy, -LEAN), n.z) : n;
+    vec2 over = ringed ? spun(vec2(q.x, dot(q, vec3(0.0, DOWN, sqrt(1.0 - DOWN * DOWN))))) : skin.xy;
+    tone = saturn(dot(q, pole), over, edge, fine);
+  } else if (kind == 4) {
     float wind = 0.10 * (rough(vec3(3.0 * skin.x, 9.0 * skin.y, 3.0 * skin.z + 0.05 * time) + own.w) - 0.5);
     float lat = skin.y + fine * wind;
     float belt = noise(vec3(6.5 * lat, own.w, 2.0)) * 0.65 + noise(vec3(17.0 * lat, own.w, 5.0)) * 0.35;
-    tone *= mix(1.0, mix(0.52, 1.28, smoothstep(0.2, 0.8, belt)), ringed ? 0.5 : 0.95);
+    tone *= mix(1.0, mix(0.52, 1.28, smoothstep(0.2, 0.8, belt)), 0.95);
     tone = mix(tone, vec3(1.0, 0.95, 0.86) * dot(tone, vec3(0.4)), 0.25 * belt);
     vec2 storm = (skin.xy - vec2(0.35, 0.38)) / vec2(0.24, 0.12);
-    if (!ringed) tone = mix(tone, own.rgb * vec3(1.05, 0.62, 0.45), 0.7 * fine * step(0.0, skin.z) * exp(-2.0 * dot(storm, storm)));
-  } else if (kind == 11) {
-    // Bands run around the pole in the middle. The colors are drawn by hand.
-    float lat = asin(min(1.0, n.z)) + 0.05 * fine * (rough(vec3(5.0 * skin.xy, 0.03 * time)) - 0.5);
-    float belt = noise(vec3(9.0 * lat, 4.0, 2.0)) * 0.6 + noise(vec3(23.0 * lat, 4.0, 5.0)) * 0.4;
-    tone *= mix(0.8, 1.12, smoothstep(0.2, 0.8, belt));
-    tone = mix(tone, own.rgb * vec3(0.72, 0.74, 0.72), 0.6 * smoothstep(1.15, 1.5, lat));
+    tone = mix(tone, own.rgb * vec3(1.05, 0.62, 0.45), 0.7 * fine * step(0.0, skin.z) * exp(-2.0 * dot(storm, storm)));
   } else {
     float land = rough((kind == 3 ? 1.6 : 2.6) * skin + own.w);
     if (kind == 3) {
@@ -171,9 +173,9 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
     // The shadow of the rings on the planet.
     vec3 q = vec3(turned(n.xy, -LEAN), n.z);
     vec3 to = vec3(turned(sunward.xy, -LEAN), sunward.z);
-    vec3 pole = vec3(0.0, -sqrt(1.0 - OPEN * OPEN), OPEN);
+    vec3 pole = vec3(0.0, -sqrt(1.0 - DOWN * DOWN), DOWN);
     float t = -dot(q, pole) / dot(to, pole);
-    if (t > 0.0) day *= 1.0 - 0.75 * ringAt(SATURN * length(q + t * to), 0.01);
+    if (t > 0.0) day *= 1.0 - 0.75 * ringAt(SATURN * SATURN_WIDE * length(q + t * to), 0.01);
   }
   vec3 half_ = normalize(sunward + vec3(0.0, 0.0, 1.0));
   vec3 face = tone * ((above ? 0.09 : 0.24) + (above ? 1.1 : 0.92) * day) + gloss * pow(max(0.0, dot(n, half_)), 24.0) * day;
@@ -187,9 +189,9 @@ vec4 planet(vec2 p, float d, float edge, float fine, int kind) {
   result += vec4(air, 1.0) * veil * (1.0 - inside);
   if (ringed) {
     vec2 q = turned(p, -LEAN);
-    float r = length(vec2(q.x, q.y / OPEN));
-    float dense = ringAt(SATURN * r, 2.0 * SATURN * edge);
-    vec3 spot = vec3(q, q.y / OPEN * sqrt(1.0 - OPEN * OPEN));
+    float r = length(vec2(q.x, q.y / DOWN));
+    float dense = ringAt(SATURN * SATURN_WIDE * r, 2.0 * SATURN * edge);
+    vec3 spot = vec3(q, q.y / DOWN * sqrt(1.0 - DOWN * DOWN));
     vec3 to = vec3(turned(sunward.xy, -LEAN), sunward.z);
     float along = dot(spot, to);
     float lit = along < 0.0 ? mix(0.06, 1.0, smoothstep(0.93, 1.05, length(spot - along * to))) : 1.0;
@@ -222,6 +224,7 @@ vec4 nucleus(vec2 p, float edge, float fine) {
 void main() {
   int kind = int(body.w);
   vec2 p = kind == 9 ? turned(at, JUPITER_LEAN) / PRESSED : kind == 11 ? at / SATURN_WIDE : at; // Jupiter is wider than it is tall
+  if (kind == 5) p = turned(turned(at, -LEAN) / vec2(SATURN_WIDE, SATURN_TALL), LEAN); // and Saturn even more
   float d = length(p);
   float edge = 0.8 / body.z;
   float fine = detail * smoothstep(3.5, 11.0, body.z / ratio); // a small disc has no room for a pattern

@@ -414,6 +414,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Mass gained from a torn body | Half, at once, for holes and neutron stars and for every kind of body; compact bodies that fall into a giant hole lose only what waves carry away | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Beams and fields of pulsars and magnetars | Only drawn, without effect on other bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Look of Saturn's rings | Colors, fine grooves, how much light each ring lets through (in the order of the measured densities), direction of the light and the letters | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Look of Saturn | Colors, all bands, the angle of the hexagon at the start, sunlight at its north pole | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -477,6 +478,11 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Edges held by moons; origin of the rings | Outer edge of the B ring: 2:1 with Mimas; of the A ring: 7:6 with Janus and Epimetheus; origin open | [Charnoz et al., The Origin of Planetary Ring Systems](https://arxiv.org/abs/1703.09741), 2017 | Abstract and passages read, 27 December 2026; only facts are used |
 | Age of the rings: young | At most a few hundred million years | [Estrada and Durisen, Constraints on the initial mass, age and lifetime of Saturn's rings](https://arxiv.org/abs/2305.13609), 2023 | Abstract read, 27 December 2026; CC BY-NC-ND 4.0, only facts are used |
 | Age of the rings: open | Several billion years possible; the dirt may not tell the age | [Ricerchi and Crida, Saturn's rings age I](https://arxiv.org/abs/2603.04102), 2026 | Abstract read, 27 December 2026; CC BY 4.0 |
+| Hexagon: place, size, turning | Corners at 74.7 degrees north, 2.8 degrees wide, side 14,500 km, 10 h 39 min 23.01 s | [Sánchez-Lavega et al., The long-term steady motion of Saturn's Hexagon](https://arxiv.org/abs/2402.06371), 2014 | Results and discussion read, 27 December 2026; CC BY-NC-ND 4.0, only facts are used |
+| Hexagon: why it is there | Still uncertain; deep whirls in a computer model press such shapes | [Yadav and Bloxham, Deep rotating convection generates the polar hexagon on Saturn](https://arxiv.org/abs/2007.08958), 2020 | Abstract and introduction read, 27 December 2026; only facts are used |
+| Eye of the polar storm; winter at the north pole | 2,000 km across; the pole was in darkness in 2004 | [NASA, The Rose](https://science.nasa.gov/photojournal/the-rose/) | Text read, 27 December 2026 |
+| Season on 1 January 2000 | The Sun stood 25 degrees south of Saturn's equator | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service, 27 December 2026 |
+| Shape of the planet and one turn | 60,268 and 54,364 km; 10.656 hours | [NASA NSSDCA, Saturn Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) | Table read, 27 December 2026 |
 
 ## Licenses
 

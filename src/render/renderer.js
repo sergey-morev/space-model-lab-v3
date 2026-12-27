@@ -9,7 +9,7 @@ import { drawMoons } from "./moons-view.js";
 import { drawSea } from "./sea.js";
 import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
-import { drawCluster, drawDanger, drawFlare, drawGas, drawLine, drawRhythm, drawRingNames, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
+import { drawCluster, drawDanger, drawFlare, drawGas, drawHexagonName, drawLine, drawRhythm, drawRingNames, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawFarSun, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
@@ -27,6 +27,7 @@ import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
+import { WIDE as SATURN_WIDE } from "./rings-look.js";
 import { kmOf, liesFlat, rhythmOf } from "../simulation/rings.js";
 import { SOLID, dangerFor } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
@@ -341,6 +342,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const rhythm = state.ui.rhythm && ringed && rhythmOf(state.simulation);
     if (rhythm) drawRhythm(context, projectBody(ringed, renderCamera), rhythm, { zoom: camera.zoom, reach: bodyScreenRadius(ringed) * reachOf("saturn"), ratio, above: !danger || projectBody(chosen, renderCamera).y <= projectBody(ringed, renderCamera).y });
     if (ringed) drawRingNames(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) / ringed.km, ratio);
+    if (ringed) drawHexagonName(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) * SATURN_WIDE, ratio);
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }

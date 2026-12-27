@@ -3676,3 +3676,25 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the moons.
 
 ---
+
+## D-v3-121: The look of Saturn and its hexagon
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Fifth step of the zoom. Saturn was drawn as a ball, though it is the flattest planet, and its bands were a random pattern.
+
+Decision:
+* saturn-look.js holds the measured shape. Seen from the side Saturn is pressed flat now. We look down on it a little, as the open rings demand, so it looks less flat (0.91) than it is (0.90). Its bands and the shadow of the rings follow the same view.
+* From above, on the map Moons of Saturn, the hexagon runs around the north pole: corners at 74.7 degrees, a band 2.8 degrees wide, with the eye of the storm 2,000 km across. The length of the sides follows from the place of the corners and the shape of the planet: 14,440 km. Measured were 14,500, so the two numbers support each other.
+* The hexagon and Saturn turn once in 10.656 hours by the clock of the map. The time in turning.js was the rounded 10.7 before. For the hexagon 10 h 39 min 23.01 s was measured, half a second away.
+* Why the wind has six sides is told as uncertain.
+
+Boundaries:
+* On 1 January 2000, when the map starts, the Sun stood 25 degrees south of Saturn's equator, and the north pole was in its long night. The hexagon is shown as if in sunlight. The page says so.
+* Colors, all bands and the angle of the hexagon at the start are drawn by hand.
+* Without Beauty the hexagon stands still, like the Red Spot of Jupiter.
+
+Not changed: physics core, integrator, time step, tolerances, every number of the simulation.
+
+---
