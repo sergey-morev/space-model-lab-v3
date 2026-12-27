@@ -31,7 +31,7 @@ function strongestPull(bodies, position) {
   return host;
 }
 
-export function circularOrbitVelocity(host, position, mass) {
+function circularOrbitVelocity(host, position, mass) {
   const { gravitationalConstant: G, softeningLength } = APP_CONFIG.physics;
   const eps = host.core ?? softeningLength; // invisible mass is spread out, see clusters.js
   const dx = position.x - host.position.x;

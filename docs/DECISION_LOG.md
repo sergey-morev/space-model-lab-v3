@@ -3724,3 +3724,26 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
 
 ---
+
+## D-v3-123: Repairs after the ninth revision of the code
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: The code merged from PR #79 to #87 was read again, and 32 errors were put into copies of it on purpose. The physics was right. 22 errors were caught by the checks, 10 were not. The revision first counted 11: the jump of the view by the button for the rings was caught already, only the wrong check had been asked.
+
+Decision:
+* PHYSICS_CONTRACT.md says what the code does since the visits to planets: moons of four planets start from the places of NASA for 1 January 2000, a Sun outside the map, planets that are not round, moons torn apart, the height of the tide. Before, it still said that there are no real positions for a date. ACCEPTANCE_CRITERIA.md and PROJECT_SOURCE.md agree with it.
+* The button that puts a moon back brings back the speed only on the map where it was changed, and only as long as the moon has stayed close. Before, a speed from the map of Jupiter could come up on the map of the Earth.
+* The same button stays when a second map is switched on beside the first. No moon can be brought close there, as before, because nothing is torn apart there.
+* The hint of the Solar System and How to play name all four planets that can be visited.
+* New lines in tide-, rings-, object-, earth-look-, north- and worlds-check.js close eight of the ten gaps. The other two change nothing a visitor could see: a press on a button that is hidden, and a mark that every way into the map of Saturn clears anyway.
+* Tidying: nine functions and numbers are no longer offered to other files, since none uses them. Whether the Earth has liquid water is decided in one place, for its face and for the tide. sunLate and sunWork are called clockBefore and outsideWork, because they serve turning planets too.
+
+Boundaries:
+* One step of the Solar System takes about 17.6 millionths of a second, 16.1 at the last revision, means of five runs on one machine. Nothing was done about it.
+* Links copied before open as they did.
+
+Not changed: physics core, integrator, time step, tolerances, every number of the simulation.
+
+---

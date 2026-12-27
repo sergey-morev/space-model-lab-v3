@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-25 what the code does now (D-v3-092, D-v3-094)
+Revision: 2026-12-27 what the code does now (D-v3-123)
 
 ---
 
@@ -15,7 +15,12 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 
 | Addition | Decision | Main files |
 | --- | --- | --- |
-| Named real systems from published masses and periods, without real positions for a date | D-v3-041 | src/simulation/real-systems.js |
+| Named real systems from published masses and periods. Where the bodies stand on their orbits is chosen, except on the maps of the next line | D-v3-041 | src/simulation/real-systems.js |
+| Worlds of the Earth, Mars, Jupiter and Saturn: the moons start from the places and speeds computed by NASA for 1 January 2000 at noon, laid flat. From there the lab computes on its own; how far it drifts from NASA in two years is checked and told on the page | D-v3-110, D-v3-114, D-v3-119, D-v3-122 | src/simulation/lay-flat.js, src/simulation/earth-start.js, mars-start.js, jupiter-start.js, saturn-start.js |
+| The pull of the Sun from outside the map of the Earth and the Moon, on a fixed orbit | D-v3-114 | src/simulation/far-sun.js |
+| Planets that are not round: flattening of Mars, Jupiter and Saturn, and the turning lump of Mars | D-v3-110, D-v3-119, D-v3-122 | src/simulation/flattening.js |
+| Moons and planets torn apart near planets and ordinary stars, their pieces as weightless points | D-v3-111 | src/simulation/breakup.js |
+| Height of the tide on a calm Earth covered by water; it acts back on nothing | D-v3-115 | src/simulation/ocean-tides.js |
 | Orbits of black holes and neutron stars that shrink by gravitational waves, and mergers | D-v3-043, D-v3-045, D-v3-049 | src/simulation/waves.js, src/simulation/rules.js |
 | Bodies torn apart near compact bodies, streams and discs of gas | D-v3-045, D-v3-049 | src/simulation/tides.js, src/simulation/discs.js |
 | Ordinary bodies that touch become one, with all mass and momentum | D-v3-097 | src/simulation/contact.js |
@@ -27,7 +32,7 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Light bent by a mass | D-v3-055 | src/simulation/lens.js |
 | Other ways to compute gravity: precise Newton and Einstein's first correction | D-v3-062, D-v3-065 | src/physics/solvers |
 
-Still outside: event horizons and singularities as physics, fragments and grazing collisions, real positions for a date, predictions of eclipses or missions.
+Still outside: event horizons and singularities as physics, fragments of colliding bodies and grazing collisions, positions for a date the visitor chooses, predictions of eclipses or missions.
 
 ---
 
@@ -280,6 +285,8 @@ A future "massive attractor" preset may reuse the same Newtonian engine, but it 
 12. No real ephemerides by default
 
 The simulation does not claim real planetary ephemerides.
+
+Since D-v3-110 the moons of four planets start from real places of one fixed day, see "What the code does now". What is forbidden below stays forbidden.
 
 A solar-system-like preset may be educational and approximate.
 
@@ -650,4 +657,4 @@ The contract above describes the accepted core, which stays the default and is u
 * precise.js: the same law of Newton without softening, integrated to eighth order.
 * einstein.js: the same, with the first correction of general relativity between all bodies (Einstein, Infeld and Hoffmann 1938). It needs the scale of the map, from which the speed of light follows. Where gravity or speed is too strong for a first correction it steps back to precise.js and the page says so.
 
-Not covered: the strong field near a horizon, loss of energy to gravitational waves outside the merger scenes, the slowing of clocks, rotating bodies, real positions for a date.
+Not covered: the strong field near a horizon, loss of energy to gravitational waves outside the merger scenes, the slowing of clocks, the effect of rotating bodies on space around them, positions for a chosen date.

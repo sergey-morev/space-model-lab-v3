@@ -6,6 +6,7 @@ import { PALETTE } from "../objects/catalog.js";
 import { onScreen, screenToWorld, worldToScreen } from "../render/camera.js";
 import { drawDanger, drawRipples, drawRocks } from "../render/effects.js";
 import { drawGlyph, GLYPHS } from "../render/glyphs.js";
+import { drawFarSun } from "../render/labels.js";
 import { placeMoons } from "../render/moons-view.js";
 import { createRenderer } from "../render/renderer.js";
 import { drawSea } from "../render/sea.js";
@@ -68,6 +69,14 @@ check("planets and moons circle counterclockwise", orbits.length > 30 && !wrong.
 const moonAt = (clock, days) => placeMoons([{ name: "m", far: 5, size: 0.01, start: 0.4, days }], { x: 100, y: 100, r: 5, reach: 1 }, { room: 300, clock, ratio: 1 }).dots[0];
 const turnIn = (days) => turnOf(...[0, 0.1].map((clock) => ({ x: moonAt(clock, days).x - 100, y: moonAt(clock, days).y - 100 })));
 check("small moons of planets too, and Triton the other way", turnIn(2) < 0 && turnIn(-2) > 0);
+
+// The sign of a Sun outside the map: an arrow at the edge as long as it is out of view, a dot at its own place otherwise.
+const sunAtScreen = (at) => { const { pen, told, points } = paper(); drawFarSun(pen, at, 1); return { place: points("translate")[0], dot: told.some(([name]) => name === "arc") }; };
+{
+  const signs = [[90000, 300], [-90000, 300], [450, -90000], [450, 90000]].map(([x, y]) => sunAtScreen({ x, y }));
+  const seen = sunAtScreen({ x: 500, y: 200 });
+  check("the arrow to the Sun stays on the map, on the right side, and becomes a dot where the Sun is on view", signs.map(({ place: { x, y } }) => [x, y].map(Math.round).join()).join(" ") === "848,300 52,300 450,52 450,548" && signs.every(({ dot }) => !dot) && seen.dot && near(seen.place, { x: 500, y: 200 }), JSON.stringify(signs.map(({ place }) => place)));
+}
 
 // Fingers. Whatever is under one stays under it.
 {

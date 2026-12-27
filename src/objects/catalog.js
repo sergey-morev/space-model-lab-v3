@@ -99,6 +99,9 @@ export const KINDS = Object.freeze({
 
 export const isKind = (kind) => Object.hasOwn(KINDS, kind);
 
+// Water is liquid between these temperatures in K, at the pressure of our air.
+export const hasSea = ({ temperature }) => temperature > 273 && temperature < 373;
+
 const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
 
 const sizesOf = ({ smallest, radius: [low, high] }) => [smallest ?? low, high];
@@ -366,7 +369,7 @@ export function describe(object) {
     view.color = stopColor([[limit, known.color], [1.6 * limit, view.color]], view.temperature);
   }
   // The face of the Earth is that of today. Where its water would freeze or boil away it is any rocky planet.
-  if (known?.glyph && (known.glyph !== "earth" || (view.temperature > 273 && view.temperature < 373))) view.glyph = known.glyph;
+  if (known?.glyph && (known.glyph !== "earth" || hasSea(view))) view.glyph = known.glyph;
   const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
   if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
   view = Object.freeze({ ...view, name: known?.name ?? null, fact: known?.fact && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });

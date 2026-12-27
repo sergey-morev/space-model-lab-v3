@@ -21,7 +21,7 @@ const check = (name, passed, detail = "") => {
 };
 const rad = Math.PI / 180;
 const apart = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180); // degrees
-const map = { ...rulesOf(getScene("earth-moon")), sunLate: 0, time: 0 };
+const map = { ...rulesOf(getScene("earth-moon")), clockBefore: 0, time: 0 };
 const viewAt = (days) => ({ above: true, turned: 2 * Math.PI * turnedAt(days) });
 
 // NASA JPL, Horizons: where the Sun stands overhead, longitude and latitude, as light arriving at the Sun shows it. The
@@ -88,12 +88,13 @@ check("it can be drawn with Beauty and without", GLYPHS.includes("earth") && ear
 const [earth] = moon;
 const behind = (share, days) => apart(share / rad, 360 * turnedAt(days));
 const spin = createSpin();
-let [days, angle, frame, before, most] = [0, spin([earth], 0, 0)(earth), 0, 0, 0];
-const run = (seconds, pace) => { for (let i = 0; i < 60 * seconds; i += 1) { frame += 1; days += pace / 60; before = angle; angle = spin([earth], frame / 60, days)(earth); most = Math.max(most, (((angle - before) / 2 / Math.PI) % 1 + 1) % 1 * 60); } };
+let [days, angle, frame, before, most, least] = [0, spin([earth], 0, 0)(earth), 0, 0, 0, Infinity];
+const run = (seconds, pace) => { for (let i = 0; i < 60 * seconds; i += 1) { frame += 1; days += pace / 60; before = angle; angle = spin([earth], frame / 60, days)(earth); const now = (((angle - before) / 2 / Math.PI) % 1 + 1) % 1 * 60; [most, least] = [Math.max(most, now), Math.min(least, now)]; } };
 run(5, 1.16);
 check("at the usual speed it stands where it really was", behind(angle, days) < 0.01 && most < 1.2, `${most.toFixed(2)} turns a second`);
-most = 0; run(3.21, 20);
+[most, least] = [0, Infinity]; run(3.21, 20);
 const fast = most;
+check("on a fast clock it turns evenly, without jerks", least > 1.32, `${least.toFixed(2)} to ${fast.toFixed(2)} turns a second`);
 run(1, 0);
 check("on a fast clock it turns at most 1.34 times a second, and in a pause it comes to the right place and stays", fast < 1.34 && most < 1.34 && behind(angle, days) < 0.01 && before === angle);
 days = 0; run(1, 0);
