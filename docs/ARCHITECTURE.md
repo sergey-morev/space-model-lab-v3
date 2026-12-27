@@ -63,7 +63,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 * edit.js returns new lists of bodies and never changes its input.
 * round.js gives everything a circular orbit when the visitor asks for it (D-v3-100).
 * contact.js makes one body of two ordinary ones that touch (D-v3-097); tides.js tears bodies apart near black holes and neutron stars; breakup.js does it near planets and ordinary stars, by published numbers (D-v3-111).
-* mover.js picks the force that moves the bodies of a map: clusters.js for clusters, through.js for galaxies that pass through each other from above, a solver everywhere else. Around Jupiter and Saturn flattening.js adds the pull of their bulge to any solver (D-v3-110, D-v3-119). Only through.js knows a height over the map; bodies carry it as height and climb.
+* mover.js picks the force that moves the bodies of a map: clusters.js for clusters, through.js for galaxies that pass through each other from above, a solver everywhere else. Around Mars, Jupiter and Saturn flattening.js adds the pull of their bulge to any solver, and for Mars that of the lump that turns with it (D-v3-110, D-v3-119, D-v3-122). Only through.js knows a height over the map; bodies carry it as height and climb.
 * rings.js holds the measured edges of the rings of Saturn and computes the place in them that keeps time with Mimas (D-v3-120). The rings are a drawing: they pull nothing and nothing moves them.
 * Bodies pull and are pulled. Weightless points (asteroids, stars of galaxies, faint stars, gas) are only pulled. Moons run along known orbits and are only drawn.
 * diagnostics.js computes energy, momentum, angular momentum and center of mass for the page and for the checks.

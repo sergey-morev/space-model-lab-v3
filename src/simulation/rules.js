@@ -45,7 +45,7 @@ export const EXCEPTIONS = Object.freeze({
   // The extra pull of a planet that is wider at its middle.
   flattening: (scene) => (scene?.flat ? null : "bodies are so far from the planets that it would change nothing one could see, or no flattened planet belongs here"),
   // The pull of a Sun outside the map.
-  sun: (scene) => (scene?.sun ? null : scene?.sunlit ? "so close to a heavy planet the Sun changes nothing one could see" : "the stars that count here are on the map"),
+  sun: (scene) => (scene?.sun ? null : scene?.sunlit ? "so close to a planet the Sun changes nothing one could see" : "the stars that count here are on the map"),
   // Tides of the sea on the Earth, in meters.
   sea: (scene) => (scene?.sea ? null : scene?.bodies?.some(({ object }) => object?.named === "earth") ? "the Moon, which makes most of the tide, has no mass of its own on this map" : "no Earth with its Moon on this map"),
   // Measuring a body by hand, in AU and days. It needs a true scale and something that goes around something.

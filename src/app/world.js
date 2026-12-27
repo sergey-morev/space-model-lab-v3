@@ -28,7 +28,7 @@ export function createWorld(state, { onBegin }) {
     state.diagnostics.current = current;
     const { reference } = state.diagnostics;
     const comparison = compareInvariantSnapshot(reference, current);
-    // Energy carried away by waves, by the stars of merging galaxies or by the pull of a Sun outside the map is not an error of the simulation.
+    // Energy carried away by waves, by the stars of merging galaxies, by the pull of a Sun outside the map or by a turning planet that is not round is not an error of the simulation.
     const radiated = state.simulation.waves?.radiated ?? state.simulation.discs?.lost ?? -state.simulation.sunWork;
     state.diagnostics.comparison = radiated
       ? { ...comparison, relativeEnergyDrift: Math.abs((current.totalEnergy + radiated - reference.totalEnergy) / reference.totalEnergy) }

@@ -88,6 +88,9 @@ jobs:
       - name: Visits to a planet
         if: ${{ !cancelled() }}
         run: node src/dev/worlds-check.js
+      - name: Moons of Mars against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/mars-check.js
       - name: Moons of Jupiter against NASA
         if: ${{ !cancelled() }}
         run: node src/dev/jupiter-check.js
@@ -121,6 +124,16 @@ jobs:
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js
+  # Beside the others: it takes as long as all of them together.
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
       - name: The page in a browser
-        if: ${{ !cancelled() }}
         run: node tools/check-page.js

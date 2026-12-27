@@ -5,6 +5,7 @@ import { birthMassFor } from "../objects/stellar.js";
 import { setObject } from "./edit.js";
 import { EARTH_IN_SUNS, MOON_IN_SUNS, moonOfEarth } from "./earth-start.js";
 import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
+import { MARS_IN_SUNS, moonOfMars } from "./mars-start.js";
 import { SATURN_IN_SUNS, moonOfSaturn } from "./saturn-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
@@ -89,6 +90,7 @@ const withMoons = (id, suns, moons, startOf, au) => {
     ...moons.flatMap((moon) => shift(known(moon), 1, startOf(moon, au, daysPerUnit(au))))
   ]);
 };
+const aroundMars = (au) => withMoons("mars", MARS_IN_SUNS, ["phobos", "deimos"], moonOfMars, au);
 const aroundJupiter = (au) => withMoons("jupiter", JUPITER_IN_SUNS, ["io", "europa", "ganymede", "callisto"], moonStart, au);
 const aroundSaturn = (au) => withMoons("saturn", SATURN_IN_SUNS, ["mimas", "enceladus", "tethys", "dione", "rhea", "titan"], moonOfSaturn, au);
 
@@ -187,6 +189,14 @@ export const REAL_SYSTEMS = [
     source: ["Positions of Moon and Sun, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Masses, NASA JPL", "https://ssd.jpl.nasa.gov/astro_par.html", "Moon fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html", "Tides, NASA", "https://science.nasa.gov/moon/tides/", "Moon phases, NASA", "https://science.nasa.gov/moon/moon-phases/", "Coasts, Natural Earth", "https://github.com/nvkelso/natural-earth-vector", "Balbus, 2014, height of the tide", arxiv("1406.0323")],
     note: "Published masses, and the real start of 1 January 2000, drawn flat. The map looks from the north, like all maps here, so everything circles counterclockwise and the Arctic faces us. Day and night, the tilt of the Earth and the place of its continents are computed; colors and clouds are drawn. Real tides differ from coast to coast: shores, depth, friction and the turning of the Earth decide, and high water does not stand right under the Moon. The real orbit of the Moon is tilted by 5 degrees, so it mostly misses the shadow of the Earth; the map shows no eclipses. The pull of the other planets, the flattening of the Earth and the slow effect of the tides are left out.",
     bodies: aroundEarth(0.00257)
+  },
+  {
+    id: "mars-moons", group: "planets", au: 0.00003, sizes: true, sunlit: true, flat: true, calm: MARS_IN_SUNS, quick: 8500, view: { x: 6.2, y: 5.8 },
+    hint: "Phobos goes around Mars more than three times a day, faster than Mars turns. Deimos needs 30 hours.",
+    about: "Two small dark moons, found by Asaph Hall in 1877. Phobos is about 22 km across and Deimos about 12, and both are lumpy like asteroids. They start where they really were on 1 January 2000 at noon. Phobos runs only 6,000 km above the ground. It overtakes the turning of Mars, so seen from there it rises in the west and sets in the east. Mars pulls it back a little, because the bulge that Phobos raises in the ground lags behind. So it sinks by 1.8 meters in a hundred years, says NASA, and in about 50 million years it will either crash into Mars or break up into a ring. This map does not play that: the fall is far too slow to be seen here. A drop of fluid as dense as Phobos would be torn apart closer than about 10,700 km, and Phobos already runs inside, at 9,400. It lasts because a body this small is held together by its firmness, not by its weight; so nothing here is torn apart. Mars is flattened, and along its equator it is a little longer one way than the other. Both change its pull, and both are counted; the second turns with Mars. Without the second Phobos would be some 20 degrees off after two years.",
+    source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Phobos, NASA", "https://science.nasa.gov/mars/moons/phobos/", "Mars fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html", "Lainey et al. 2021, moons and gravity of Mars", arxiv("2009.06482")],
+    note: "Published masses, and the real start of 1 January 2000, drawn flat. Real orbits are tilted by 1 to 2 degrees. For two years Phobos stays within about a degree of its place at NASA, Deimos within half a degree. Left out are the finer details of the pull of Mars and the pull of the Sun; each would move them by a degree or two. The moons are drawn far too big, and their shape and the ground of Mars are invented. The clock runs 8,500 times faster here than on the large maps, because Mars is three million times lighter than the Sun.",
+    bodies: aroundMars(0.00003)
   },
   {
     id: "jupiter-moons", group: "planets", au: 0.00282, sizes: true, sunlit: true, flat: true, close: ["jupiter", "io"], calm: JUPITER, quick: 32, view: { x: 5.4, y: 5 },

@@ -381,6 +381,12 @@ async function checkControls(browser, screen, name, folder) {
     if (await text("world-close") !== "Bring the Moon close") failed.push(`the Moon does not go back: ${await text("world-close")}`);
     await press("world-back", "picture");
 
+    // Mars has no such button: its moons are too small to be torn apart.
+    await set("measure-body", "Mars");
+    await press("world-enter", "picture");
+    if (!(await map()).endsWith("scene-mars-moons") || !/^3\b/.test(await text("footer-bodies"))) failed.push(`no visit to Mars: ${await map()}`);
+    await press("world-back", "picture");
+
     // And for Saturn.
     await set("measure-body", "Saturn");
     await press("world-enter", "picture");

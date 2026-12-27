@@ -415,6 +415,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Beams and fields of pulsars and magnetars | Only drawn, without effect on other bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Look of Saturn's rings | Colors, fine grooves, how much light each ring lets through (in the order of the measured densities), direction of the light and the letters | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Look of Saturn | Colors, all bands, the angle of the hexagon at the start, sunlight at its north pole | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Look of Mars and its moons | Ground of Mars, shape and drawn size of Phobos and Deimos, their colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -483,6 +484,21 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Eye of the polar storm; winter at the north pole | 2,000 km across; the pole was in darkness in 2004 | [NASA, The Rose](https://science.nasa.gov/photojournal/the-rose/) | Text read, 27 December 2026 |
 | Season on 1 January 2000 | The Sun stood 25 degrees south of Saturn's equator | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service, 27 December 2026 |
 | Shape of the planet and one turn | 60,268 and 54,364 km; 10.656 hours | [NASA NSSDCA, Saturn Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) | Table read, 27 December 2026 |
+
+## Moons of Mars
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Start: places and speeds of Phobos and Deimos | 1 January 2000, noon (TDB), in the plane of Mars' equator, ephemeris MAR099; laid flat here | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Test: places of the moons 1, 10, 100, 365 and 730 days later | The sandbox stays within 1.1 degrees for Phobos and 0.4 for Deimos | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Pull of Mars, one turn, direction of longitude 0 at the start | 42,828.375662 km3/s2; 24.622962 hours; 176.968 degrees in the frame of the moons | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service; the direction computed from the place of a point on the ground, 27 December 2026 |
+| Gravity of Mars: flattening and the lump along the equator | Normalized C20 = -0.875022e-3, C22 = -0.846330e-4, S22 = 0.489394e-4, for a radius of 3,396.0 km; J2, C22 and S22 without that norm are ours | [Lainey et al., Mars moon ephemerides after 14 years of Mars Express data](https://arxiv.org/abs/2009.06482), 2021 | Table 1 read, 27 December 2026; only the numbers are used |
+| Why Phobos sinks | The bulge it raises in Mars lags behind; found from its growing speed | [Lainey et al., Mars moon ephemerides after 14 years of Mars Express data](https://arxiv.org/abs/2009.06482), 2021 | Section on tides read, 27 December 2026; only facts are used |
+| How fast Phobos sinks and what comes of it | 1.8 meters in a hundred years; in 50 million years a crash or a ring; 27 by 22 by 18 km; found in 1877 | [NASA, Phobos](https://science.nasa.gov/mars/moons/phobos/) | Text read on the live page, 27 December 2026 |
+| Sizes and masses of both moons | Phobos 11.08 km and 0.0007087 km3/s2, Deimos 6.2 km and 0.0000962 km3/s2; densities 1.872 and 1.471 | [NASA JPL, Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Table read on the live page, 27 December 2026; tonnes computed by us |
+| Periods and tilts of the orbits | 0.3187 and 1.2625 days; 1.1 and 1.8 degrees | [NASA JPL, Planetary Satellite Mean Elements](https://ssd.jpl.nasa.gov/sats/elem/) | Table read on the live page, 27 December 2026 |
+| Periods and sizes of the orbits, for the check; shape of Mars | 0.31891 and 1.26244 days; 9,378 and 23,459 km; flattening 0.00589; both moons keep one side to Mars | [NASA NSSDCA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | Tables read on the live page, 27 December 2026 |
+| Card: Deimos | 15 by 12 by 11 km, one orbit in 30 hours; found in 1877 | [NASA, Deimos](https://science.nasa.gov/mars/moons/deimos/) | Text read on the live page, 27 December 2026 |
 
 ## Licenses
 
