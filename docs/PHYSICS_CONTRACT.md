@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 what the code does now (D-v3-123)
+Revision: 2026-12-27 what the code does now (D-v3-124)
 
 ---
 
@@ -16,9 +16,9 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Addition | Decision | Main files |
 | --- | --- | --- |
 | Named real systems from published masses and periods. Where the bodies stand on their orbits is chosen, except on the maps of the next line | D-v3-041 | src/simulation/real-systems.js |
-| Worlds of the Earth, Mars, Jupiter and Saturn: the moons start from the places and speeds computed by NASA for 1 January 2000 at noon, laid flat. From there the lab computes on its own; how far it drifts from NASA in two years is checked and told on the page | D-v3-110, D-v3-114, D-v3-119, D-v3-122 | src/simulation/lay-flat.js, src/simulation/earth-start.js, mars-start.js, jupiter-start.js, saturn-start.js |
+| Worlds of the Earth, Mars, Jupiter, Saturn and Uranus: the moons start from the places and speeds computed by NASA for 1 January 2000 at noon, laid flat. From there the lab computes on its own; how far it drifts from NASA in two years is checked and told on the page | D-v3-110, D-v3-114, D-v3-119, D-v3-122, D-v3-124 | src/simulation/lay-flat.js, src/simulation/earth-start.js, mars-start.js, jupiter-start.js, saturn-start.js, uranus-start.js |
 | The pull of the Sun from outside the map of the Earth and the Moon, on a fixed orbit | D-v3-114 | src/simulation/far-sun.js |
-| Planets that are not round: flattening of Mars, Jupiter and Saturn, and the turning lump of Mars | D-v3-110, D-v3-119, D-v3-122 | src/simulation/flattening.js |
+| Planets that are not round: flattening of Mars, Jupiter, Saturn and Uranus, and the turning lump of Mars | D-v3-110, D-v3-119, D-v3-122, D-v3-124 | src/simulation/flattening.js |
 | Moons and planets torn apart near planets and ordinary stars, their pieces as weightless points | D-v3-111 | src/simulation/breakup.js |
 | Height of the tide on a calm Earth covered by water; it acts back on nothing | D-v3-115 | src/simulation/ocean-tides.js |
 | Orbits of black holes and neutron stars that shrink by gravitational waves, and mergers | D-v3-043, D-v3-045, D-v3-049 | src/simulation/waves.js, src/simulation/rules.js |
@@ -286,7 +286,7 @@ A future "massive attractor" preset may reuse the same Newtonian engine, but it 
 
 The simulation does not claim real planetary ephemerides.
 
-Since D-v3-110 the moons of four planets start from real places of one fixed day, see "What the code does now". What is forbidden below stays forbidden.
+Since D-v3-110 the moons of five planets start from real places of one fixed day, see "What the code does now". What is forbidden below stays forbidden.
 
 A solar-system-like preset may be educational and approximate.
 

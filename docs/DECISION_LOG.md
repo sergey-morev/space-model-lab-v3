@@ -3747,3 +3747,30 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances, every number of the simulation.
 
 ---
+
+## D-v3-124: The world of Uranus, where everything goes clockwise
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: First step of the zoom to the last planets. Uranus had a picture and no world of its own. Its axis is tilted by 97.8 degrees, so from the north side of the Solar System, from where all maps here are seen, it turns the other way.
+
+Decision:
+* All maps stay seen from the north. So Uranus and its large moons go clockwise, on their own map and as small signs on the large ones. The hint on the map says first that this is real. Other maps drew these small moons the wrong way before.
+* The map Moons of Uranus starts Miranda, Ariel, Umbriel, Titania and Oberon from their places and speeds of 1 January 2000 of NASA JPL Horizons, laid flat like the others. Laying flat keeps the direction of flight now; until now it made every moon go counterclockwise.
+* The two published terms of the gravity of Uranus are counted. With exact solvers Miranda stays within 0.8 degrees for two years and the others within 0.3. Without them Miranda would be about 75 degrees off. The second term alone hardly matters.
+* A moon dragged or added near a planet that turns backwards starts its orbit along with the planet. This holds for Uranus, Venus and Pluto. Everywhere else new orbits run as before.
+* Twelve of the 13 known rings are at their measured places. Narrow ones are never thinner than a line and all are far brighter than in nature; the page says so. The innermost, zeta, is left out. The two wide outer ones are hardly visible, as in nature.
+* The planet is seen on its north pole, with the bright cap that forms around the pole in summer. In 2000 that pole lay in the dark; this is told.
+* The button that brings a moon close works with Miranda. It is torn apart at about 64,000 km, outside of the main rings.
+* uranus-check.js is the thirty-sixth check.
+
+Boundaries:
+* Left out are the 24 smaller known moons, the pull of the rings and that of the Sun. The orbit of Miranda is really tilted by 4.3 degrees.
+* The simple way to compute gravity ends closer to NASA than the exact ones, 0.3 degrees for Miranda. That is chance.
+* Colors, haze and the size of the cap are drawn. On other maps Uranus keeps its plain face, without rings.
+* Charon, the moon of Pluto, still runs the wrong way as a small sign; that comes with the world of Pluto.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
+
+---

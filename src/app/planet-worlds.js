@@ -5,7 +5,8 @@ const WORLDS = Object.freeze({
   earth: { scene: "earth-moon", enter: "Visit the Earth and the Moon", hint: "Drag the Moon closer: the sea rises, drawn far too high here. The large map waits; the yellow arrow points to the Sun." },
   mars: { scene: "mars-moons", enter: "Visit Mars and its moons", hint: "Mars and its two small moons. The large map waits, and nothing here acts on it. Phobos goes around more than three times a day." },
   jupiter: { scene: "jupiter-moons", enter: "Visit Jupiter and its moons", hint: "Jupiter's own world. The large map waits, and nothing here acts on it. Select a moon, then drag it inside the dashed circle: it is torn apart." },
-  saturn: { scene: "saturn-moons", enter: "Visit Saturn and its moons", hint: "Saturn's own world, with six of its moons. The large map waits, and nothing here acts on it. Drag a moon close to Saturn: it is torn apart." }
+  saturn: { scene: "saturn-moons", enter: "Visit Saturn and its moons", hint: "Saturn's own world, with six of its moons. The large map waits, and nothing here acts on it. Drag a moon close to Saturn: it is torn apart." },
+  uranus: { scene: "uranus-moons", enter: "Visit Uranus and its moons", hint: "Everything goes clockwise here, and that is real: Uranus lies on its side. The large map waits, and nothing here acts on it." }
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
 const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "rhythm", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];

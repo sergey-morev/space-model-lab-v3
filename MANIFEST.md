@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-123)
+Revision: 2026-12-27 (D-v3-124)
 
 ---
 
@@ -324,6 +324,7 @@ Simulation
 * src/simulation/mars-start.js - places and speeds of Phobos and Deimos on 1 January 2000, authorized by D-v3-122.
 * src/simulation/saturn-start.js - places and speeds of six moons on 1 January 2000, authorized by D-v3-119.
 * src/simulation/rings.js - measured edges of the rings of Saturn and the place that keeps time with Mimas, authorized by D-v3-120.
+* src/simulation/uranus-start.js - places and speeds of five moons of Uranus on 1 January 2000, authorized by D-v3-124.
 
 Render
 
@@ -369,6 +370,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/speedometer.js - frames and work per frame, authorized by D-v3-068.
 * src/app/measuring.js - what the Measure panel does, authorized by D-v3-067.
 * src/render/glyphs.js - object drawings authorized by D-v3-038.
+* src/render/uranus-look.js - Uranus from above with its thin rings, authorized by D-v3-124.
 
 Space objects, authorized by D-v3-038
 
@@ -411,6 +413,7 @@ Development verification
 * src/dev/galaxies-check.js - dependency-free check of galaxies authorized by D-v3-052.
 * src/dev/parity-check.js - dependency-free check that every scene follows the same rules authorized by D-v3-049.
 * src/dev/tides-check.js - dependency-free check of torn bodies and discs authorized by D-v3-045.
+* src/dev/uranus-check.js - the world of Uranus: moons against positions from NASA, clockwise, its pull and its rings, authorized by D-v3-124.
 
 ---
 

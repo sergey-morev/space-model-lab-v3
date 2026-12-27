@@ -28,6 +28,7 @@ import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
 import { WIDE as SATURN_WIDE } from "./rings-look.js";
+import { drawThreadNames } from "./uranus-look.js";
 import { kmOf, liesFlat, rhythmOf } from "../simulation/rings.js";
 import { SOLID, dangerFor } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
@@ -58,7 +59,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   const bodyScreenRadius = (body) => fullScreenRadius(body) * (tides?.shed.size ? Math.cbrt(leftOf(tides, body.id)) : 1);
 
   // A planet or a moon seen from very close is never drawn narrower than it is: rings and falling pieces have to end at its edge.
-  // Saturn on the map of its moons has its true size at any distance, or it would cover its rings.
+  // A planet with rings has its true size at any distance on the map of its moons, or it would cover them.
   const fullScreenRadius = (body) => (liesFlat(body, scale.flat) ? Math.max(3 * pixelRatio(), radiusOnMap(body, scale.au) * scale.zoom) : SOLID.has(body.object?.kind) ? Math.max(chosenRadius(body), radiusOnMap(body, scale.au) * scale.zoom) : chosenRadius(body));
 
   function chosenRadius(body) {
@@ -244,8 +245,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const now = shown(given.simulation);
     tides = now.tides;
     scale = { au: now.au, zoom: camera.zoom, flat: now.flat };
-    // From above Saturn has a drawing of its own. km: how many of them one radius of it stands for on the screen.
-    const bodies = scale.flat ? now.bodies.map((body) => (liesFlat(body, scale.flat) ? { ...body, glyph: "saturn", km: kmOf(bodyScreenRadius(body) / camera.zoom, scale.au) } : body)) : now.bodies;
+    // From above a planet with rings has a drawing of its own. km: how many of them one radius of it stands for on the screen.
+    const bodies = scale.flat ? now.bodies.map((body) => (liesFlat(body, scale.flat) ? { ...body, glyph: body.object.named, km: kmOf(bodyScreenRadius(body) / camera.zoom, scale.au) } : body)) : now.bodies;
     const state = { ...given, simulation: { ...now, bodies } };
     const { ahead } = state.simulation;
     const renderCamera = {
@@ -338,11 +339,13 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const ringed = state.simulation.bodies.find((body) => body.glyph === "saturn");
     const danger = dangerFor(state.simulation, state.ui.selectedBodyId);
     const chosen = danger && state.simulation.bodies.find((body) => body.id === state.ui.selectedBodyId);
-    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center) * (danger.center.glyph === "saturn" ? reachOf("saturn") : 1), ratio, danger.km, projectBody(chosen, renderCamera));
+    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center) * (danger.center.km ? reachOf(danger.center.glyph) : 1), ratio, danger.km, projectBody(chosen, renderCamera));
     const rhythm = state.ui.rhythm && ringed && rhythmOf(state.simulation);
     if (rhythm) drawRhythm(context, projectBody(ringed, renderCamera), rhythm, { zoom: camera.zoom, reach: bodyScreenRadius(ringed) * reachOf("saturn"), ratio, above: !danger || projectBody(chosen, renderCamera).y <= projectBody(ringed, renderCamera).y });
     if (ringed) drawRingNames(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) / ringed.km, ratio);
     if (ringed) drawHexagonName(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) * SATURN_WIDE, ratio);
+    const threaded = state.simulation.bodies.find((body) => body.glyph === "uranus");
+    if (threaded) drawThreadNames(context, projectBody(threaded, renderCamera), bodyScreenRadius(threaded) / threaded.km, { ratio, above: Boolean(danger) && projectBody(chosen, renderCamera).y <= projectBody(threaded, renderCamera).y });
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }

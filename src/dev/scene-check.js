@@ -87,6 +87,7 @@ for (const [id, inner, outer, days, au, merged] of [
   ["mars-moons", [0], [1], 0.31891, 9378 / 149597870.7], ["mars-moons", [0, 1], [2], 1.26244, 23459 / 149597870.7],
   ["jupiter-moons", [0], [1], 1.769, 0.00282], ["jupiter-moons", [0, 1], [2], 3.551, 0.00449], ["jupiter-moons", [0, 1, 2], [3], 7.155, 0.00716], ["jupiter-moons", [0, 1, 2, 3], [4], 16.69, 0.01259],
   ["saturn-moons", [0], [1], 0.942, 0.001243], ["saturn-moons", [0, 1], [2], 1.37, 0.001594], ["saturn-moons", [0, 1, 2], [3], 1.888, 0.001972], ["saturn-moons", [0, 1, 2, 3], [4], 2.737, 0.002525], ["saturn-moons", [0, 1, 2, 3, 4], [5], 4.518, 0.003524], ["saturn-moons", [0, 1, 2, 3, 4, 5], [6], 15.945, 0.008168],
+  ["uranus-moons", [0], [1], 1.413479, 129900 / 149597870.7], ["uranus-moons", [0, 1], [2], 2.520379, 190900 / 149597870.7], ["uranus-moons", [0, 1, 2], [3], 4.144176, 266000 / 149597870.7], ["uranus-moons", [0, 1, 2, 3], [4], 8.705867, 436300 / 149597870.7], ["uranus-moons", [0, 1, 2, 3, 4], [5], 13.463234, 583500 / 149597870.7],
   ["asteroids", [0, 1, 2], [3], 1325, 2.362],
   ["sirius", [0], [1], 50.1284 * 365.25, 19.783], ["kepler-16", [0], [1], 41.0792, 0.2243], ["kepler-16", [0, 1], [2], 225.7, 0.7048], ["kepler-16", [0, 1], [2], 228.776, 0.7048, true],
   ["trappist-1", [0], [1], 1.510826, 0.01154], ["trappist-1", [0, 1, 2, 3, 4, 5, 6], [7], 18.772866, 0.06189],
@@ -103,13 +104,14 @@ for (const [id, inner, outer, days, au, merged] of [
   const speed2 = (a.velocity.x - b.velocity.x) ** 2 + (a.velocity.y - b.velocity.y) ** 2;
   const size = unit / (2 / distance(a, b) - speed2 / (a.mass + b.mass));
   if (au && !merged) check(`${id}: orbit size matches the published ${Number(au.toPrecision(4))} AU`, Math.abs(size / au - 1) < 0.015, size.toPrecision(4));
+  const sense = Math.sign((b.position.x - a.position.x) * (b.velocity.y - a.velocity.y) - (b.position.y - a.position.y) * (b.velocity.x - a.velocity.x)); // around Uranus the other way
   let turned = 0;
   let last = heading([a, b]);
   let period = null;
   run(bodies, Math.round(1.1 * days / daysPerUnit(unit) / dt), (now, step) => {
     if (period) return;
     const next = heading(pair(now));
-    const change = Math.atan2(Math.sin(next - last), Math.cos(next - last));
+    const change = sense * Math.atan2(Math.sin(next - last), Math.cos(next - last));
     if (turned + change >= 2 * Math.PI) period = (step - 1 + (2 * Math.PI - turned) / change) * dt * daysPerUnit(unit);
     turned += change;
     last = next;

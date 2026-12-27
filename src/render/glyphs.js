@@ -5,6 +5,7 @@ import { drawGround } from "./earth-look.js";
 import { BELTS, heightOf, LEAN as JUPITER_LEAN, SPOT, TALL, WIDE } from "./jupiter-look.js";
 import { LEAN, OPEN, REACH as RINGS_REACH, WIDE as SATURN_WIDE, drawRings } from "./rings-look.js";
 import { TALL as SATURN_TALL, drawFromAbove, drawFromSide } from "./saturn-look.js";
+import { REACH as THREADS_REACH, WIDE as URANUS_WIDE, drawCap, drawThreads } from "./uranus-look.js";
 
 const TAU = Math.PI * 2;
 
@@ -203,6 +204,14 @@ const DRAW = {
     drawFromAbove(c, { x, y, r: wide });
     shade(c, x, y, wide);
   },
+  // Uranus on the map of its moons: thin rings, and a bright cap around the pole.
+  uranus(c, { x, y, r, color, km, ratio }) {
+    drawThreads(c, { x, y, r, km, ratio });
+    const wide = r * URANUS_WIDE;
+    disc(c, x, y, wide, color);
+    drawCap(c, { x, y, r: wide });
+    shade(c, x, y, wide);
+  },
   brown(c, { x, y, r, color }) {
     glow(c, x, y, r * 1.9, color, 0.4);
     disc(c, x, y, r, color);
@@ -329,7 +338,7 @@ const DRAW = {
 };
 
 // How far a drawing reaches, in radii: marks and labels stay outside of a disc.
-const REACH = { ringed: RINGS_REACH, saturn: RINGS_REACH, "black-hole": 2.35, quasar: 2.7 };
+const REACH = { ringed: RINGS_REACH, saturn: RINGS_REACH, uranus: THREADS_REACH, "black-hole": 2.35, quasar: 2.7 };
 export const REACH_NAMES = Object.freeze(Object.keys(REACH));
 export const reachOf = (name) => REACH[name] ?? 1;
 

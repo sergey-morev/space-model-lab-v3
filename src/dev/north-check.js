@@ -12,6 +12,7 @@ import { createRenderer } from "../render/renderer.js";
 import { drawSea } from "../render/sea.js";
 import { createDiscs } from "../simulation/discs.js";
 import { sunAt } from "../simulation/far-sun.js";
+import { MOONS } from "../simulation/moons.js";
 import { tideOn } from "../simulation/ocean-tides.js";
 import { prepare, rulesOf } from "../simulation/rules.js";
 import { getScene, SCENES } from "../simulation/scenes.js";
@@ -54,7 +55,7 @@ check("a point of the screen and its place on the map belong together", [[0, 0],
 
 // Real systems turn as seen from the north: all their planets and moons one way.
 const FLYBY = new Set(["1I/ʻOumuamua", "2I/Borisov", "3I/ATLAS", "Halley's comet"]); // these really go the other way, or only pass
-const orbits = ["solar-system", "inner-planets", "earth-moon", "mars-moons", "jupiter-moons", "saturn-moons", "asteroids", "mercury", "trappist-1", "meteors"].flatMap((id) => {
+const orbitsOn = (maps) => maps.flatMap((id) => {
   const { bodies } = open(id).simulation;
   const heavy = bodies.reduce((most, body) => (body.mass > most.mass ? body : most));
   return bodies.filter((body) => body !== heavy && !FLYBY.has(body.name)).map((body) => {
@@ -63,8 +64,15 @@ const orbits = ["solar-system", "inner-planets", "earth-moon", "mars-moons", "ju
     return [`${id}: ${body.name}`, turnOf(from, speed)];
   });
 });
+const orbits = orbitsOn(["solar-system", "inner-planets", "earth-moon", "mars-moons", "jupiter-moons", "saturn-moons", "asteroids", "mercury", "trappist-1", "meteors"]);
 const wrong = orbits.filter(([, turn]) => turn >= 0).map(([name]) => name);
 check("planets and moons circle counterclockwise", orbits.length > 30 && !wrong.length, wrong.join(", ") || orbits.length);
+// Uranus is tipped by 97.8 degrees: from the north side of the Solar System it and its large moons really go the other way.
+{
+  const back = orbitsOn(["uranus-moons"]);
+  const drawn = MOONS.uranus.large.map(([name, days]) => [name, days]);
+  check("the moons of Uranus go clockwise, on their own map and as small signs on the large one", back.length === 5 && back.every(([, turn]) => turn > 0) && drawn.length === 5 && drawn.every(([, days]) => days < 0), back.length);
+}
 
 const moonAt = (clock, days) => placeMoons([{ name: "m", far: 5, size: 0.01, start: 0.4, days }], { x: 100, y: 100, r: 5, reach: 1 }, { room: 300, clock, ratio: 1 }).dots[0];
 const turnIn = (days) => turnOf(...[0, 0.1].map((clock) => ({ x: moonAt(clock, days).x - 100, y: moonAt(clock, days).y - 100 })));

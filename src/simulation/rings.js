@@ -13,8 +13,9 @@ export const RINGS = Object.freeze([
 export const ENCKE = Object.freeze({ from: 133410, to: 133735 });
 export const REACH_KM = RINGS.at(-1).to;
 
-// On the map of its own moons we look straight down on the equator of Saturn, and the rings lie in it.
-export const liesFlat = (body, flat) => Boolean(flat) && body.object?.named === "saturn";
+// On the map of its own moons we look straight down on the equator of such a planet, and its rings lie in it.
+const RINGED = new Set(["saturn", "uranus"]);
+export const liesFlat = (body, flat) => Boolean(flat) && RINGED.has(body.object?.named);
 
 export const kmOf = (length, au) => length * au * AU_KM;
 
@@ -54,7 +55,7 @@ function meanRun(planet, moon, shape) {
 // Where a stone gets the same tug from Mimas at the same place of its swing again and again: it runs around
 // about twice while Mimas does it once. In units of the map and in km from the center of Saturn, or null.
 export function rhythmOf({ bodies, flat, au }) {
-  const planet = flat && bodies.find((body) => liesFlat(body, flat));
+  const planet = flat && bodies.find((body) => body.object?.named === "saturn");
   const moon = planet && bodies.find((body) => body.object?.named === "mimas");
   if (!moon) return null;
   const shape = flat.saturn;
