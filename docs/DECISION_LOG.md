@@ -3852,3 +3852,27 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, starts of all maps.
 
 ---
+
+## D-v3-128: Compare, one start by two laws of gravity
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Visitors read that orbits turn by Einstein's correction and not by Newton, but could see only one of the two at a time. Two whole maps side by side were considered and found too much for what they teach.
+
+Decision:
+* On four maps a button Compare runs the same start twice on one map: in color by the law of the toolbar, as a pale copy by another one. The maps are Mercury, the two neutron stars, the center of the Galaxy and Rosette, where the turn of an orbit is known.
+* Einstein's correction stands beside Newton, precise. The simple way of computing has an error of its own that would hide the effect, so Einstein takes its place while the comparison runs, and it comes back afterwards. Who chooses the simple way by hand is told that the difference is an error of computing.
+* The line at the bottom of the map gives both turns in the same unit, measured from the computed paths.
+* Both copies begin at the same place and share clock and steps. Each moves exactly as it does alone; this is checked to the last digit.
+* Compare and Twin use the same second map, so only one of them runs at a time. As with Twin, nothing is torn apart or merged meanwhile. Restart and copied links keep the comparison.
+
+Boundaries:
+* Where the two part, it is not only the turn: one turn takes slightly different times by the two laws, so one copy runs ahead. The page says so.
+* At Mercury and the neutron stars the copies cannot be told apart by eye. The page says so and points to the numbers.
+* Einstein's correction is the first correction, not the whole theory (D-v3-065 and the panel How gravity is computed).
+* No graph, no second screen, no notebook.
+
+Not changed: physics core, integrator, time step, solvers, tolerances of earlier checks, all maps while Compare is off.
+
+---

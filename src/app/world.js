@@ -1,6 +1,7 @@
 // The experiment on the map: its bodies, the start it goes back to, and the numbers measured against that start.
 import { solverOf } from "../physics/solvers/index.js";
 import { inferObject } from "../objects/catalog.js";
+import { LAW, compareHint, lawName, makeCopy, otherLaw } from "../simulation/compare.js";
 import { compareInvariantSnapshot, computeRelativeMotion, createInvariantSnapshot } from "../simulation/diagnostics.js";
 import { refreshDiscs } from "../simulation/discs.js";
 import { largestSeparation, makeTwin, setObject } from "../simulation/edit.js";
@@ -100,6 +101,7 @@ export function createWorld(state, { onBegin }) {
   }
 
   // Every edit starts a new experiment: time, twin and drift reference restart together.
+  // twin: false, true for a second map with one body moved, or LAW for a second map by another law of gravity.
   // "before": weightless things that stay where they were, such as the small galaxies of a cluster and the faint stars of a crowd.
   // After an edit it is the whole simulation, and the Sun outside the map, torn-off gas, waves, stars of galaxies, moons and trails go on as well.
   function begin(given, twin, before = {}, goesOn = false) {
@@ -110,7 +112,8 @@ export function createWorld(state, { onBegin }) {
     state.simulation.cluster = clusterFor(state.simulation, start.cluster);
     state.simulation.crowd = crowdFor(state.simulation, start.crowd);
     state.simulation.rocks = rocksFor(state.simulation, start.rocks);
-    state.simulation.twin = twin ? makeTwin(bodies) : null;
+    state.simulation.twin = twin === LAW ? makeCopy(bodies) : twin ? makeTwin(bodies) : null;
+    Object.assign(state.simulation, twin === LAW ? { twinLaw: otherLaw(state.simulation), twinTurning: null } : { twinLaw: null, twinTurning: null, lawBefore: null });
     state.simulation.time = 0;
     Object.assign(state.simulation, { clockBefore: start.clockBefore, outsideWork: 0 }); // the Sun goes on where it was, the clock starts anew
     state.simulation.stepCount = 0;
@@ -130,6 +133,15 @@ export function createWorld(state, { onBegin }) {
     onBegin(goesOn);
   }
 
+  function lawBack() {
+    if (state.simulation.lawBefore) state.simulation.solver = state.simulation.lawBefore;
+  }
+
+  function compareAnew() {
+    begin(state.simulation.bodies, LAW);
+    state.ui.hint = compareHint(state.simulation);
+  }
+
   return {
     begin, bodyById, changeObject, lightOn, objectOf, restartDrift, select, updateDiagnosticsCurrent,
     start: () => start,
@@ -138,12 +150,31 @@ export function createWorld(state, { onBegin }) {
     comeBack: (left) => { start = left; },
     edit(bodies, before = state.simulation) {
       state.simulation.edited = true;
-      begin(bodies, Boolean(state.simulation.twin), { ...before }, true);
+      begin(bodies, state.simulation.twinLaw ? LAW : Boolean(state.simulation.twin), { ...before }, true);
     },
     // Sets a second map beside this one, or takes it away: a new start from what is there now.
     toggleTwin() {
-      const { bodies, twin, clockBefore, time } = state.simulation;
-      begin(bodies, !twin, { clockBefore, time });
+      const { bodies, twin, twinLaw, clockBefore, time } = state.simulation;
+      if (twinLaw) lawBack();
+      begin(bodies, !twin || Boolean(twinLaw), { clockBefore, time });
+    },
+    // The same with a second map that follows another law. The simple way of computing has errors of its own, so Einstein takes its place meanwhile.
+    toggleComparison() {
+      const { simulation } = state;
+      if (simulation.twinLaw) {
+        lawBack();
+        begin(simulation.bodies, false);
+        state.ui.hint = `The pale copy is gone. What is left moves by ${lawName(solverOf(simulation).id)}.`;
+        return;
+      }
+      if (solverOf(simulation).id === "newton") Object.assign(simulation, { lawBefore: simulation.solver, solver: "einstein" });
+      compareAnew();
+    },
+    // After another choice of the law both start again together.
+    lawChosen() {
+      if (!state.simulation.twinLaw) return;
+      state.simulation.lawBefore = null;
+      compareAnew();
     },
     // Gives the map its asteroids anew, now and for the next restart.
     refillRocks() {

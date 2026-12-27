@@ -79,7 +79,7 @@ const broken = {
   "a cut link": good.slice(0, -20), "a bad escape": "#start=%XX", nothing: "", "a later version": changed("v1", "v2"), "an unknown scene": changed("mercury", "nowhere"),
   "an unknown solver": changed("newton", "magic"), "too many asteroids": changed("0,1,0,0", "0,900,0,0"), "a wrong switch": changed("0,1,0,0", "0,1,2,0"), "one switch too many": changed("0,1,0,0", "0,1,0,0,0"),
   "a body twice": changed("sun,Mercury", "sun,sun"), "an unknown body": changed("sun,Mercury", "sun,constructor"), "a name too few": changed("sun,Mercury", "sun"), "a number of an added body that is none": changed("sun,Mercury", "sun,added-0"),
-  "a scene where nothing moves": "#start=v1/all-objects/newton/0,1,0,0/none/none", "a nebula": "#start=v1/crab/newton/0,1,0,0/none/none", "a twin of merging holes": "#start=v1/merger/newton/1,1,0,0/none/none",
+  "a scene where nothing moves": "#start=v1/all-objects/newton/0,1,0,0/none/none", "a nebula": "#start=v1/crab/newton/0,1,0,0/none/none", "a comparison of laws where there is none": "#start=v1/chaos/newton/2,1,0,0/none/none", "a second map of an unknown kind": changed("0,1,0,0", "3,1,0,0"), "a twin of merging holes": "#start=v1/merger/newton/1,1,0,0/none/none",
   "Einstein where he does not work": "#start=v1/coma/einstein/0,1,0,0/none/none", "a planet among galaxies": changed("mercury", "galaxy-lab").replace("sun,Mercury", "added-1,added-2"), "a very long link": changed("0,1,0,0/", `0,1,0,0/${"0".repeat(40000)}`)
 };
 check("broken and invented links are refused", [!readStart(good) && "the good one", ...Object.entries(broken).map(([name, link]) => readStart(link) && name)], `${Object.keys(broken).length} links`);

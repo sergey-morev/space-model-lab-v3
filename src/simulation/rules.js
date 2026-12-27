@@ -50,6 +50,8 @@ export const EXCEPTIONS = Object.freeze({
   sea: (scene) => (scene?.sea ? null : scene?.bodies?.some(({ object }) => object?.named === "earth") ? "the Moon, which makes most of the tide, has no mass of its own on this map" : "no Earth with its Moon on this map"),
   // Measuring a body by hand, in AU and days. It needs a true scale and something that goes around something.
   measuring: (scene) => EXCEPTIONS.solvers(scene) ?? (scene?.waves ? "two bodies in their last second, with a line of their own for the distance" : scene?.lens ? "bodies pass in front of a far picture and circle nothing" : !scene?.au ? "an invented scene without a true scale" : null),
+  // The same start by two laws of gravity at once.
+  comparing: (scene) => EXCEPTIONS.einstein(scene) ?? (scene?.compare ? null : "no orbit on this map has a known turn that both laws could be compared with"),
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // Stars, planets, all other bodies and torn-off gas drawn by the graphics card, with light from the stars of the map.
@@ -75,7 +77,7 @@ export function rulesOf(scene) {
     calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
     crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
-    measurable: !EXCEPTIONS.measuring(scene), au: scene?.au ?? null,
+    measurable: !EXCEPTIONS.measuring(scene), compared: EXCEPTIONS.comparing(scene) ? null : scene.compare, au: scene?.au ?? null,
     flat: EXCEPTIONS.flattening(scene) ? null : flatOn(scene.au),
     sun: EXCEPTIONS.sun(scene) ? null : sunOn(scene.au), turns: Boolean(scene?.sunlit), sea: !EXCEPTIONS.sea(scene),
     pair: scene?.pair ?? null, watch: scene?.watch ?? null, trail: scene?.trail ?? null, names: scene?.names ?? null,

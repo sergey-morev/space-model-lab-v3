@@ -1,5 +1,6 @@
 // The line at the bottom of the map: how far an orbit has turned, and how far Einstein's formula says it should.
-import { solverOf } from "../physics/solvers/index.js";
+import { SOLVERS, solverOf } from "../physics/solvers/index.js";
+import { lawName } from "../simulation/compare.js";
 
 const CENTURY = 36525; // days
 const MINUTE = Math.PI / 180 / 60;
@@ -11,17 +12,38 @@ function angleText(angle) {
   return Number(value.toFixed(digits)) === 0 ? "0″" : `${angle < 0 ? "-" : ""}${Number(value.toFixed(digits)).toLocaleString("en-US")}${unit}`;
 }
 
+// How long one turn takes, in days: measured, or from the ellipse until then.
+const daysOf = ({ last, period }, daysPerUnit) => (period ?? 2 * Math.PI * Math.sqrt((last.width / (1 - last.e ** 2)) ** 3 / last.mass)) * (daysPerUnit ?? NaN);
+
+// Large angles are told per turn, small ones per century or per year, as astronomers do.
+function rateFor(largest, days) {
+  const perCentury = days > 0 && largest < MINUTE;
+  const yearly = largest * CENTURY / days > 1; // more than 57 degrees per century
+  return (angle) => (!perCentury ? `${angleText(angle)} per turn` : yearly ? `${angleText(angle * CENTURY / 100 / days)} per year` : `${angleText(angle * CENTURY / days)} per century`);
+}
+
+// Both laws side by side, in the same unit.
+function compareText(simulation) {
+  const { turning, twinTurning, twinLaw, bodies, daysPerUnit } = simulation;
+  const name = bodies.find(({ id }) => id === turning.id)?.name;
+  const both = [turning, twinTurning];
+  if (!name || both.some((item) => !item?.last)) return "";
+  if (both.some(({ bound }) => !bound)) return `${name} is not on a closed orbit, so the two laws cannot be compared`;
+  if (both.some(({ round }) => round)) return `${name}: the orbit is almost a circle, so nothing shows whether it turns`;
+  const passes = Math.min(...both.map((item) => item.passes));
+  if (!passes) return `${name}: two close passes are needed to compare the turn of its orbit`;
+  const [own, other] = both.map((item) => item.turned / item.passes);
+  const rate = rateFor(Math.max(Math.abs(own), Math.abs(other)), daysOf(turning, daysPerUnit));
+  return `${name}, its orbit turns · ${lawName(solverOf(simulation).id)}: ${rate(own)} · ${lawName(twinLaw)} (pale): ${rate(other)} · seen over ${passes} ${passes === 1 ? "turn" : "turns"}`;
+}
+
 function turnText({ turning, bodies, daysPerUnit }) {
   const name = bodies.find(({ id }) => id === turning.id)?.name;
   if (!name || !turning.last) return "";
   if (!turning.bound) return `${name} is not on a closed orbit`;
   if (turning.round) return `${name}: the orbit is almost a circle, so nothing shows whether it turns`;
   const perTurn = turning.passes ? turning.turned / turning.passes : null;
-  const days = (turning.period ?? 2 * Math.PI * Math.sqrt((turning.last.width / (1 - turning.last.e ** 2)) ** 3 / turning.last.mass)) * (daysPerUnit ?? NaN);
-  // Large angles are told per turn, small ones per century or per year, as astronomers do.
-  const perCentury = days > 0 && Math.max(Math.abs(perTurn ?? 0), turning.expected ?? 0) < MINUTE;
-  const yearly = Math.max(Math.abs(perTurn ?? 0), turning.expected ?? 0) * CENTURY / days > 1; // more than 57 degrees per century
-  const rate = (angle) => (!perCentury ? `${angleText(angle)} per turn` : yearly ? `${angleText(angle * CENTURY / 100 / days)} per year` : `${angleText(angle * CENTURY / days)} per century`);
+  const rate = rateFor(Math.max(Math.abs(perTurn ?? 0), turning.expected ?? 0), daysOf(turning, daysPerUnit));
   const parts = [perTurn === null ? `${name}: two close passes are needed to see its orbit turn` : `${name}: orbit turns by ${rate(perTurn)}, seen over ${turning.passes} ${turning.passes === 1 ? "turn" : "turns"}`];
   if (turning.expected) parts.push(`Einstein's part should be ${rate(turning.expected)}`);
   return parts.join(" · ");
@@ -32,10 +54,11 @@ export function initTurnPanel(document) {
   const readout = document.getElementById("turn-readout");
   return function update(simulation) {
     const solver = solverOf(simulation);
-    const trouble = solver.trouble?.(simulation.bodies, simulation);
+    const beside = SOLVERS.find(({ id }) => id === simulation.twinLaw);
+    const trouble = solver.trouble?.(simulation.bodies, simulation) || beside?.trouble?.(simulation.twin, simulation);
     const text = simulation.waves || simulation.lens || simulation.nebula ? ""
       : trouble ? trouble
-        : simulation.turning && (simulation.watch || solver.id !== "newton") ? turnText(simulation) : "";
+        : simulation.turning && (simulation.watch || solver.id !== "newton") ? (beside ? compareText : turnText)(simulation) : "";
     panel.hidden = !text;
     if (readout.textContent !== text) readout.textContent = text;
   };

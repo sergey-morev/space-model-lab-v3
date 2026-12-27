@@ -268,6 +268,7 @@ export const REAL_SYSTEMS = [
   },
   {
     id: "mercury", group: "planets", au: 1, watch: "Mercury", solver: "einstein", view: { x: 0.52, y: 0.5 },
+    compare: "The two stay on top of each other: the difference is far too small to see. Read both numbers below.",
     hint: "The turn is far too small to see. Read it at the bottom, then try the other two kinds of gravity.",
     about: "Every century the orbit of Mercury turns by 575 arcseconds, less than a sixth of a degree. The pull of the other planets explains 532 of them. The missing 43 puzzled astronomers for half a century, until Einstein's new theory gave exactly this number in 1915. Here Mercury is alone with the Sun, so only Einstein's part is left. Newton, precise gives zero. The simple Newton of this sandbox turns the orbit too, but by an error of its own, more than a hundred times larger and the wrong way.",
     source: ["Park et al. 2017, ranging to MESSENGER", "https://dspace.mit.edu/bitstream/handle/1721.1/109312/Park-2017-Precession%20of%20Mercury%27s%20Perihelion%20f.pdf?sequence=1"],
@@ -345,6 +346,7 @@ export const REAL_SYSTEMS = [
   },
   {
     id: "hulse-taylor", au: 0.01, watch: "companion",
+    compare: "The two stay on top of each other: the difference is far too small to see. Read both numbers below.",
     hint: "Two neutron stars, one orbit every 7.75 hours.",
     about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. Here it never shrinks, because nothing on this map carries energy away. But choose Einstein's correction in the toolbar and the orbit turns by 4.2 degrees per year, as observed: 35,000 times faster than Mercury's.",
     source: ["Weisberg & Huang 2016", arxiv("1606.02744"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
@@ -354,6 +356,7 @@ export const REAL_SYSTEMS = [
     id: "galactic-center", group: "core", au: 5, watch: "s2",
     // Wider than usual: closer in, one step of the clock would jump over the edge.
     tides: { radius: 12, inner: 4.4, sink: 0.012 },
+    compare: "They part slowly, by a few percent of the orbit in twenty turns. Raise the speed and read both numbers below.",
     hint: "Stars racing around the giant black hole in the middle of our Galaxy.",
     about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough. Choose Einstein's correction in the toolbar, and the orbit of S2 turns by 12 arcminutes each time, as the GRAVITY telescope measured in 2020.",
     source: ["GRAVITY Collaboration 2022", arxiv("2112.07478"), "The turn of 2020", arxiv("2004.07187"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
@@ -366,6 +369,7 @@ export const REAL_SYSTEMS = [
     id: "rosette", group: "core", au: 0.3, watch: "star", solver: "einstein", trail: 4000, calm: 1e6,
     tides: { radius: 5, inner: 2.4, sink: 0.012 },
     crowd: { rings: [8, 11, 14.5, 18].map((size) => ({ count: 48, size: size / 0.3, e: 0.55, turn: 0.5 })) },
+    compare: "By Newton the ellipse stays where it is, by Einstein it turns. The two also need slightly different times for one turn, so one runs ahead.",
     hint: "Orbits that never close. Choose Newton, precise and they become plain ellipses.",
     about: "What Einstein does to an orbit, seen with the eye. An invented star circles the black hole of our Galaxy 70 times closer than S2, at up to 13% of the speed of light. Each time around, its orbit turns by about six degrees. The faint stars are strung along four more orbits, all pointing the same way at first. The closer to the hole, the faster an orbit turns, so the four fan out; by Newton they would point the same way for ever. The speed of light is the real one, nothing is exaggerated but the places of the stars. This close the first correction is itself off by a few percent. The hole is drawn much larger than it is. No star is known on such an orbit.",
     source: ["GRAVITY Collaboration 2020, the orbit of S2 turns", arxiv("2004.07187")],

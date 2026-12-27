@@ -2,8 +2,8 @@
 import { SOLVERS } from "../physics/solvers/index.js";
 import { canGlow } from "../render/surface.js";
 
-// refillRocks gives the map its asteroids anew, restring the strings of stars that follow the orbits of one law; loadChanged tells that the work per step is different now.
-export function createSwitches(state, { restartDrift, refillRocks, restring, loadChanged, zoneSeen }) {
+// refillRocks gives the map its asteroids anew, restring the strings of stars that follow the orbits of one law; lawChosen starts a comparison of two laws anew; loadChanged tells that the work per step is different now.
+export function createSwitches(state, { restartDrift, refillRocks, restring, lawChosen, loadChanged, zoneSeen }) {
   return {
     onToggleZone() {
       state.ui.zone = !state.ui.zone;
@@ -51,6 +51,7 @@ export function createSwitches(state, { restartDrift, refillRocks, restring, loa
       restartDrift();
       const { name, price, notice } = SOLVERS.find((solver) => solver.id === id);
       state.ui.hint = `${name}. ${price.split(". ")[0].replace(/\.$/, "")}. ${notice ?? "More in the panel: How gravity is computed."}`;
+      lawChosen();
     }
   };
 }

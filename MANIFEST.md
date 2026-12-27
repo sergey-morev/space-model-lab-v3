@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-127)
+Revision: 2026-12-27 (D-v3-128)
 
 ---
 
@@ -318,6 +318,7 @@ Simulation
 * src/simulation/cluster-scenes.js - scenes with clusters authorized by D-v3-053.
 * src/simulation/galaxies.js - scenes with galaxies authorized by D-v3-052.
 * src/simulation/exhibits.js - objects side by side authorized by D-v3-044.
+* src/simulation/compare.js - the same start by a second law of gravity, authorized by D-v3-128.
 * src/simulation/ahead.js - the picture between two steps authorized by D-v3-078.
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
@@ -420,6 +421,7 @@ Development verification
 * src/dev/uranus-check.js - the world of Uranus: moons against positions from NASA, clockwise, its pull and its rings, authorized by D-v3-124.
 * src/dev/neptune-check.js - the world of Neptune: Triton backwards and Proteus forwards against positions from NASA, its pull and its rings, authorized by D-v3-125.
 * src/dev/pluto-check.js - the world of Pluto: a pair around a point between them and four small moons against positions from NASA, all clockwise, authorized by D-v3-126.
+* src/dev/compare-check.js - the comparison of two laws: both numbers, both paths as each alone, links and switches, authorized by D-v3-128.
 * src/dev/shared/moons.js - what the seven checks of the worlds of planets have in common, not a check by itself, authorized by D-v3-127.
 
 ---
