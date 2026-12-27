@@ -4,6 +4,13 @@
 import { solverOf } from "../physics/solvers/index.js";
 import { holderOf } from "./turning.js";
 
+const PARTED = 0.1; // chosen: when the energies of the two orbits differ by this share of the pull, the two go different ways and an angle means nothing
+
+const wayOf = (center, body) => {
+  const far = Math.hypot(body.position.x - center.position.x, body.position.y - center.position.y);
+  const pull = (center.mass + body.mass) / far;
+  return { pull, energy: ((body.velocity.x - center.velocity.x) ** 2 + (body.velocity.y - center.velocity.y) ** 2) / 2 - pull };
+};
 const wrapped = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 // Whether two laws can be compared on this map: Einstein beside Newton where an orbit shows it, or the simple way beside the precise one.
@@ -30,16 +37,21 @@ export function measureApart(simulation, energyError) {
     const way = Math.sign(p * (copy.velocity.y - middle.velocity.y) - q * (copy.velocity.x - middle.velocity.x)) || 1;
     const now = way * Math.atan2(p * y - q * x, p * x + q * y);
     const last = before?.angles.get(body.id);
+    const [own, right] = [wayOf(center, body), wayOf(middle, copy)];
+    const parted = before?.angles.get(body.id)?.parted || Math.abs(own.energy - right.energy) > PARTED * Math.max(own.pull, right.pull);
     const goesOn = last?.center === center.id && last.way === way;
-    angles.set(body.id, { center: center.id, way, angle: goesOn ? last.angle + wrapped(now - last.angle) : now });
+    angles.set(body.id, { center: center.id, way, parted, angle: goesOn ? last.angle + wrapped(now - last.angle) : now });
   }
   simulation.apart = { angles, energy: Math.max(before?.energy ?? 0, energyError || 0) };
 }
 
-// The body to tell about: the chosen one if it circles something, or else the one that is farthest from its place.
+// The body to tell about: the chosen one if it circles something, or else one that goes another way, or the one that is farthest from its place.
+const offOf = ([, { angle, parted }]) => (parted ? Infinity : Math.abs(angle));
+
 export function farthestApart({ apart, bodies }, chosen) {
   if (!apart?.angles.size) return null;
-  const id = apart.angles.has(chosen) ? chosen : [...apart.angles].reduce((most, item) => (Math.abs(item[1].angle) > Math.abs(most[1].angle) ? item : most))[0];
+  const id = apart.angles.has(chosen) ? chosen : [...apart.angles].reduce((most, item) => (offOf(item) > offOf(most) ? item : most))[0];
   const name = bodies.find((body) => body.id === id)?.name;
-  return name ? { name, angle: apart.angles.get(id).angle } : null;
+  const { angle, parted } = apart.angles.get(id);
+  return name ? { name, angle, parted } : null;
 }

@@ -190,6 +190,16 @@ check("where it does not fit, the page names the reason", ...(() => {
   const { text } = weighed("jupiter-moons", "Io");
   check("the answer in words", text === "One turn of Io: 1.769 days. Average distance: 421,800 km. Mass of Jupiter from this orbit: 318 Earths. On this map it is 317.8 Earths.", text);
   const charon = weighed("pluto-moons", "Charon").text;
+  const moon = weighed("earth-moon", "Moon").text;
+  check("the mass of our Moon is told too: it is more than a thousandth of the Earth's", moon.includes("Mass of Earth and Moon together") && moon);
+  const inner = open("solar-system", (bodies) => bodies);
+  inner.simulation.measure = { ...createMeasure(named(inner, "Neptune").id), center: named(inner, "Sun").id, turn: { time: 1, size: 1, nearest: 1e6 } };
+  const mass = 4 * Math.PI ** 2;
+  const swollen = inner.simulation.bodies.map((body) => (body.name === "Jupiter" ? { ...body, mass: 0.05 } : body.name === "Mars" ? { ...body, mass: 0.01 } : body));
+  inner.simulation.bodies = swollen;
+  inner.simulation.measure.turn.time = Math.sqrt(mass / swollen.filter(({ name }) => name !== "Neptune").reduce((sum, body) => sum + body.mass, 0));
+  const blamed = weigh(inner.simulation);
+  check("the heaviest of the inner bodies is named as the reason", blamed.why === "inside" && blamed.inside.name === "Jupiter", `${blamed.why} ${blamed.inside?.name}`);
   check("two bodies of similar mass are weighed together, and small masses keep their digits", /Mass of Pluto and Charon together from this orbit: 0\.0024\d+ Earths/.test(charon), charon);
 }
 {

@@ -17,7 +17,16 @@ import { lampsOf, tailOf } from "../simulation/starlight.js";
 
 const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9, earth: 10, saturn: 11, uranus: 12, neptune: 13 };
 const RARELY = new Set([KINDS.asteroid, KINDS.brown]); // drawn by a program of their own
-const REACH = [4.2, 3, 1.35, 1.35, 1.35, 2.5, 1.3, 1.35, 2.2, 1.35, 1.35, RINGS_REACH + 0.1, REACH_ALL + 0.1]; // of the drawing, in radii
+// How far each drawing reaches, in radii. By name, because the graphics card reads past the end of a list that is too short.
+const FAR = {
+  star: 4.2, giant: 3, rocky: 1.35, ice: 1.35, gas: 1.35, ringed: 2.5, comet: 1.3, asteroid: 1.35, brown: 2.2, jupiter: 1.35, earth: 1.35,
+  saturn: RINGS_REACH + 0.1, uranus: REACH_ALL + 0.1, neptune: NEPTUNE_REACH_ALL + 0.1
+};
+export const reachList = (kinds, far) => Object.entries(kinds).sort(([, a], [, b]) => a - b).map(([name, place], i) => {
+  if (place !== i || !(far[name] > 0)) throw new Error(`No size for the drawing of ${name}.`);
+  return far[name];
+});
+const REACH = reachList(KINDS, FAR);
 const HEIGHT = 0.8; // how far the light stands above the map, so that a planet is not half black. In the plane of the map only where the Sun is told apart, see drawBodies
 const TAIL = 175; // pixels of the page for a fully active comet
 

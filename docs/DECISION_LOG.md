@@ -3961,3 +3961,20 @@ Boundaries:
 Not changed: physics core, integrator, both ways of computing, the way a map opens.
 
 ---
+
+## D-v3-133: Repairs after the tenth revision
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: The tenth revision of the code found one real error and five small things. The list of drawing sizes for the graphics card had 13 rows, and Neptune was number 14. The card read past the end of the list, where WebGL allows any value. With a zero Neptune and its rings vanished from their own world while Beauty was on.
+
+Decision:
+* The sizes are listed by name, and the page refuses to start when a kind of body has none. Every headless check that loads the drawing sees it.
+* Compare tells no angle for a body whose orbit has another energy than that of its copy, by more than a tenth of the pull there. It says that the two go different ways. The tenth is chosen. Past a full turn the line counts turns instead of degrees.
+* Checks were added for three things they had missed: the mass of the Moon is told when the Earth is weighed, the heaviest inner body is named as the reason for a gap, and the hint about Compare appears when the simple way is chosen.
+* On GitHub the comparisons of six planets with NASA run as a job of their own, moons.
+
+Not changed: physics core, ways of computing, tolerances, what is checked.
+
+---

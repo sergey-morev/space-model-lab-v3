@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-132)
+Revision: 2026-12-27 (D-v3-133)
 
 ---
 
@@ -144,7 +144,7 @@ Expected model:
 * gravitational softening in world units
 * Velocity Verlet / Kick-Drift-Kick style integration
 * centralized initial presets
-* no collision behavior by default (except near black holes and neutron stars, D-v3-049)
+* collisions are not part of the core; on maps of planets, stars and black holes bodies that touch become one (D-v3-049, D-v3-097)
 
 The physics model must be honest about its limits.
 
