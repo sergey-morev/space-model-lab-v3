@@ -14,7 +14,7 @@ export function drawSea(context, tide, { x, y }, radius, ratio) {
   for (let i = 0; i < STEPS; i += 1) {
     const angle = i * 2 * Math.PI / STEPS;
     const far = radius * reachOfSea(tide, angle);
-    context[i ? "lineTo" : "moveTo"](x + far * Math.cos(angle), y + far * Math.sin(angle));
+    context[i ? "lineTo" : "moveTo"](x + far * Math.cos(angle), y - far * Math.sin(angle));
   }
   context.closePath();
   context.fillStyle = "#2f7fd06b";

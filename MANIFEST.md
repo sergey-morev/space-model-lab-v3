@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-26 (D-v3-117)
+Revision: 2026-12-26 (D-v3-118)
 
 ---
 
@@ -259,6 +259,7 @@ Simulation
 * src/dev/breakup-check.js - moons and planets torn apart by a planet or a star, authorized by D-v3-111.
 * src/dev/look-check.js - the drawn Jupiter against published numbers, and turns by the clock of the map, authorized by D-v3-112.
 * src/dev/earth-look-check.js - the drawn Earth and the phases of the Moon against NASA, authorized by D-v3-117.
+* src/dev/north-check.js - every map is seen from the north, authorized by D-v3-118.
 * src/dev/draw-check.js - width of planets, circle of tearing, shrinking bodies and lines to names as the map draws them, authorized by D-v3-113.
 * src/dev/tide-check.js - height of the tide, two bulges, spring and neap tides on the days NASA gives, authorized by D-v3-115.
 * src/dev/earth-check.js - the Moon under the pull of the Sun against positions from NASA, authorized by D-v3-114.

@@ -15,7 +15,7 @@ export function arrange(bodies, { width, height }) {
     bodies: bodies.map((body, i) => {
       const row = Math.floor(i / columns);
       const inRow = row === rows - 1 ? bodies.length - row * columns : columns;
-      return { ...body, position: { x: i - row * columns - (inRow - 1) / 2, y: (row - (rows - 1) / 2) * TALL } };
+      return { ...body, position: { x: i - row * columns - (inRow - 1) / 2, y: ((rows - 1) / 2 - row) * TALL } };
     })
   };
 }

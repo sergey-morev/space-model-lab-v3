@@ -146,7 +146,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
   function tailsOn(body, camera) {
     const found = body.glyph === "comet" && camera.lamps && tailOf(camera.lamps, body);
-    return found ? { angle: Math.atan2(found.away.y, found.away.x), lean: found.lean } : undefined;
+    return found ? { angle: Math.atan2(-found.away.y, found.away.x), lean: -found.lean } : undefined;
   }
 
   function drawBody(body, camera) {
@@ -182,7 +182,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     context.restore();
     if (glowing?.has(body.id) || (painted && glows(body))) return;
-    const night = sunPlace && Math.atan2(sunPlace.y - body.position.y, sunPlace.x - body.position.x);
+    const night = sunPlace && Math.atan2(body.position.y - sunPlace.y, sunPlace.x - body.position.x);
     drawGlyph(context, camera.cores && body.object?.kind === "galaxy" ? "core" : body.glyph ?? (central ? "star" : "rocky"), {
       x: screen.x, y: screen.y, r: radius, ratio, color, progress: body.progress ?? 0, time: glyphTime(), tail: tailsOn(body, camera),
       ...(sunPlace && { night, view: { above: true, turned: turnedBy(body) } })
@@ -330,7 +330,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     if (tides?.stones.length) drawStones(context, tides, renderCamera, ratio, ahead);
     const danger = dangerFor(state.simulation, state.ui.selectedBodyId);
-    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center), ratio, danger.km);
+    const chosen = danger && state.simulation.bodies.find((body) => body.id === state.ui.selectedBodyId);
+    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center), ratio, danger.km, projectBody(chosen, renderCamera));
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }

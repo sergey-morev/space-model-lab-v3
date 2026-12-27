@@ -11,7 +11,7 @@ export function drawPicture(state, { title, trails, mapSize, glyphTime }) {
   const renderer = createRenderer(canvas, { glyphTime, ratio: RATIO, trails, picture: true });
   if (state.simulation.still) {
     const { bodies, zoom } = arrange(state.simulation.bodies, { width: WIDTH - 60, height: 1360 });
-    renderer.draw({ ...state, simulation: { ...state.simulation, bodies } }, { center: { x: 0, y: -40 / zoom }, zoom });
+    renderer.draw({ ...state, simulation: { ...state.simulation, bodies } }, { center: { x: 0, y: 40 / zoom }, zoom });
   } else {
     renderer.draw(state, { ...state.camera, zoom: state.camera.zoom * WIDTH / Math.min(mapSize.width, mapSize.height) });
   }

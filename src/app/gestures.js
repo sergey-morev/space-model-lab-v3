@@ -28,7 +28,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
       const velocity = gesture.dragged
         ? {
           x: THROW_SPEED / state.simulation.pace * (gesture.to.x - gesture.from.x) / state.camera.zoom,
-          y: THROW_SPEED / state.simulation.pace * (gesture.to.y - gesture.from.y) / state.camera.zoom
+          y: THROW_SPEED / state.simulation.pace * (gesture.from.y - gesture.to.y) / state.camera.zoom
         }
         : null;
       return addBody(bodies, state.ui.newObject, view.worldAt(gesture.from), velocity);

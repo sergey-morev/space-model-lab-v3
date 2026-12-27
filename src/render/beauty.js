@@ -49,9 +49,10 @@ vec2 seen(vec2 flat_, float tilt) {
   return at.xy / max(length(at.xy), 1e-4) * reach;
 }
 
-// How much the light gains on the side that comes and loses on the side that goes, for a round orbit.
+// How much the light gains on the side that comes and loses on the side that goes, for a round orbit, counterclockwise as on the map:
+// the near half runs to the right, so the left side comes. across: to the right.
 float shift(float r, float across, float tilt) {
-  return sqrt(max(0.05, 1.0 - 1.5 / r)) / (1.0 - sqrt(0.5 / (r * r * r)) * across * sin(tilt));
+  return sqrt(max(0.05, 1.0 - 1.5 / r)) / (1.0 + sqrt(0.5 / (r * r * r)) * across * sin(tilt));
 }
 
 void place(vec2 pixels, float width) {
@@ -72,7 +73,7 @@ void main() {
   uint birth = clump * 31u + uint(floor(turns)) * 7919u;
   float r = mix(${INNER.toFixed(1)}, ${OUTER.toFixed(1)}, pow(chance(birth + 3u), 1.5)) + 0.7 * (chance(id * 3u + 5u) - 0.5);
   r = max(${INNER.toFixed(1)} + 0.25 * chance(id * 5u + 1u), r - 0.35 * age);
-  float angle = 6.2831853 * chance(birth + 4u) + 0.7 * (chance(id * 3u + 6u) - 0.5) + 7.0 * (age * life + 20.0) * pow(r, -1.5);
+  float angle = 6.2831853 * chance(birth + 4u) + 0.7 * (chance(id * 3u + 6u) - 0.5) - 7.0 * (age * life + 20.0) * pow(r, -1.5);
   vec2 at = seen(r * vec2(cos(angle), sin(angle)), ${TILT});
   float gain = shift(r, at.x, ${TILT});
   float heat = pow(${INNER.toFixed(1)} / r, 1.1);
@@ -231,7 +232,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
       const round = Math.abs(x * vx + y * vy) < 0.35 * Math.hypot(x, y) * Math.hypot(vx, vy);
       const settled = Math.max(0, Math.min(1, (settledBefore.get(piece.number) ?? 0) + (round ? 0.025 : -0.05)));
       settledNow.set(piece.number, settled);
-      data.set([x * camera.zoom, y * camera.zoom, vx * camera.zoom, vy * camera.zoom,
+      data.set([x * camera.zoom, -y * camera.zoom, vx * camera.zoom, -vy * camera.zoom,
         ...rgb(piece.color), piece.bound ? piece.heat : -1, piece.number, settled,
         (piece.fade ?? 1) * Math.max(SPREAD, 1 / across), across], FIELDS * i);
     });
@@ -265,7 +266,7 @@ export function drawBeauty(context, { tides, bodies, ahead = 0 }, holes, camera,
     context.fillStyle = dark;
     context.fillRect(x - 2 * radius, y - 2 * radius, 4 * radius, 4 * radius);
     // Light that went around the hole: a thin ring at the edge of the shadow, brighter on the side that comes toward us.
-    const ring = context.createLinearGradient(x - radius, y, x + radius, y);
+    const ring = context.createLinearGradient(x + radius, y, x - radius, y);
     ring.addColorStop(0, "#ffb36a50");
     ring.addColorStop(1, "#ffe9ccf0");
     context.strokeStyle = ring;

@@ -75,7 +75,7 @@ src/physics/collisions.js must not be created without an accepted decision.
 * backdrop.js: the sky behind the map. effects.js: waves, gas, stars and asteroids. labels.js: names, arrows at the edge, center of mass.
 * surface.js: the one drawing surface of the graphics card. beauty.js draws black holes with it, bodies-glow.js stars, planets, asteroids, brown dwarfs and comets, compact-glow.js white dwarfs and neutron stars, clouds-glow.js the gas around young and dead stars, nebula-glow.js the five nebulae, rocks-glow.js asteroids and meteor streams, each kind of object once for the whole lab. spin.js knows how far each body has turned: compressed on most maps, by the clock of the map around a planet. jupiter-look.js holds the measured face of Jupiter for the plain drawing and for Beauty (D-v3-112). earth-look.js does the same for the Earth, with its coasts in land.js, and knows where every place on it is at a given time (D-v3-117). showcase.js fits the same drawings into the cells of the Objects tab. Without WebGL, or with Beauty off, the plain drawing is used.
 * The other files draw one thing each: glyphs, nebulae, gas, sky behind a lens, zone, moons, belt chart. proportions.js decides how large bodies look.
-* camera.js projects between world and screen.
+* camera.js projects between world and screen. A larger y is higher on the screen: maps are seen from the north. Directions are turned by its onScreen.
 
 Rendering reads the state and never changes it. The drawn size of a body has no effect on gravity.
 

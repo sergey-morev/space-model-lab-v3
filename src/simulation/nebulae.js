@@ -134,7 +134,7 @@ export const NEBULA_SCENES = [
     id: "pillars", nebula: "pillars", view: { x: 4.4, y: 2.9 },
     about: "Towers of cold gas in the Eagle Nebula, about 5 light-years tall. Heavy young stars nearby boil them away. One study found that 70 Suns of gas leave in a million years, out of about 200, so that they would be gone in 3 million years. A later one by the same team looked only at the glowing edges of the tips and found 20 Suns. If that rate stayed the same, 200 Suns would last 10 million years; this is our own division. Here the first rate is used. The pillars sink evenly from the tips, which is our simplification, and the star is drawn closer than it is.",
     source: ["McLeod et al., 2015", arxiv("1504.03323"), "McLeod et al., 2016", "https://arxiv.org/abs/1608.00005"],
-    bodies: body("eagle-star", "Star of the Eagle Nebula", "star", { mass: 40, life: 0.35 }).map((item) => ({ ...item, position: { x: 2.6, y: -2.3 } }))
+    bodies: body("eagle-star", "Star of the Eagle Nebula", "star", { mass: 40, life: 0.35 }).map((item) => ({ ...item, position: { x: 2.6, y: 2.3 } }))
   },
   {
     id: "tarantula", nebula: "tarantula", view: { x: 440, y: 320 },

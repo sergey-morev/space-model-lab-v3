@@ -106,6 +106,9 @@ jobs:
       - name: The face of the Earth and the phases of the Moon
         if: ${{ !cancelled() }}
         run: node src/dev/earth-look-check.js
+      - name: Maps are seen from the north
+        if: ${{ !cancelled() }}
+        run: node src/dev/north-check.js
       - name: What the map draws around torn bodies
         if: ${{ !cancelled() }}
         run: node src/dev/draw-check.js
