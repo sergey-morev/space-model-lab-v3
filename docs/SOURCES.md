@@ -418,6 +418,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Look of Mars and its moons | Ground of Mars, shape and drawn size of Phobos and Deimos, their colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Uranus from above | Colors, haze and size of the bright cap, brightness of the rings and their least width of 1.1 pixels; the ring zeta is left out | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Neptune from above | Its pale tone, bands, clouds and pole, light on a pole that lies in the dark, brightness of the rings and their least width; no arcs | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Pluto and Charon from above | Ground, colors and light of both, also on a pole that lies in the dark; colors of the small moons and their size as dots | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -541,6 +542,25 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Card: Proteus | Shaped like a box; reflects six percent of the light | [NASA, Proteus](https://science.nasa.gov/neptune/moons/proteus/) | Text read on the live page, 27 December 2026 |
 | How Triton could be caught | As one of a pair; about 0.7 percent of the cases in the model | [Nogueira et al., Reassessing the origin of Triton](https://arxiv.org/abs/1105.1179), 2011 | Abstract read, 27 December 2026 |
 | Future of Triton | About 28 billion years until it reaches the limit where Neptune tears it apart | [Wang et al., A Plausible Minimum Value of the Neptunian Tidal Dissipation Factor Estimated from Triton's Astrometric Observations](https://doi.org/10.1134/S0038094624601440), 2025 | Abstract read, 27 December 2026; the full text was not available |
+
+## Moons of Pluto
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Start: places and speeds of Charon and the four small moons | 1 January 2000, noon (TDB), from the center of Pluto in the plane of its equator, ephemeris PLU060; turned over here, since the pole NASA calls north points to the south side of the Solar System | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Test: places of the moons 1, 10, 100, 365 and 730 days later | The sandbox stays within 0.3 degrees; the small moons are measured from the common center of mass | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Computed by the service on 27 December 2026 |
+| Pull of Pluto and of each moon | 869.326 (error 0.4), Charon 106.10 (0.3), Nix 0.001496, Hydra 0.00201, Styx 0.0000405, Kerberos 0.00006038 km3/s2; the common center of mass 2,132 km from the center of Pluto is computed by us | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Read in the data of the service, 27 December 2026; it names Brozovic and Jacobson 2024, not opened |
+| Winter at the pole seen on the map | The Sun crosses the equator in about 1988 and 2108; 25 degrees from it in 2000, 60 in December 2026 | [NASA JPL, Horizons System](https://ssd.jpl.nasa.gov/horizons/) | Angles computed by us from places given by the service, 27 December 2026 |
+| Sizes and masses of the moons | Radii: Charon 606, Styx 5.2, Nix 18, Kerberos 6, Hydra 18.5 km; GM of Charon 106.1, Nix 0.0015, Hydra 0.0020 km3/s2 | [NASA JPL, Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Table read on the live page, 27 December 2026 |
+| Card and story: Charon | Half the size of Pluto, 19,640 km away, 6.4 days; both keep one side to each other; found in 1978 on elongated pictures; reddish north pole | [NASA, Charon](https://science.nasa.gov/dwarf-planets/pluto/moons/charon/) | Text read on the live page, 27 December 2026 |
+| Card: Styx | Found in 2012 in a search for dangers on the way of New Horizons | [NASA, Styx](https://science.nasa.gov/dwarf-planets/pluto/moons/styx/) | Text read on the live page, 27 December 2026 |
+| Card: Nix | Found in 2005; a reddish spot | [NASA, Nix](https://science.nasa.gov/dwarf-planets/pluto/moons/nix/) | Text read on the live page, 27 December 2026 |
+| Card: Kerberos | Found in 2011; two lobes, perhaps two bodies that merged | [NASA, Kerberos](https://science.nasa.gov/dwarf-planets/pluto/moons/kerberos/) | Text read on the live page, 27 December 2026 |
+| Card: Hydra | Found in 2005; irregular shape | [NASA, Hydra](https://science.nasa.gov/dwarf-planets/pluto/moons/hydra/) | Text read on the live page, 27 December 2026 |
+| Shapes, orbits and turns of the small moons | Table 2: Styx 16 x 9 x 8 km, 20.16155 and 3.24 days; Nix 50 x 35 x 33, 24.85463 and 1.829; Kerberos 19 x 10 x 9, 32.16756 and 5.31; Hydra 65 x 45 x 25, 38.20177 and 0.4295; directions of their poles; Nix turns against its orbit | [Weaver et al., The Small Satellites of Pluto as Observed by New Horizons](https://arxiv.org/abs/1604.05366), 2016 | Table 2 and passages read, 27 December 2026; which way each turns on the map computed by us from the poles |
+| Near rhythms of the small moons | Close to 3, 4, 5 and 6 turns of Charon for one of theirs; orbits nearly round and flat | [Giuppone et al., Past and present dynamics of the circumbinary moons in the Pluto-Charon system](https://arxiv.org/abs/2112.11972), 2021 | Abstract read, 27 December 2026 |
+| Origin of Charon: a collision | A giant collision is believed to be the origin; tides then drove both apart | [Correia, Tidal evolution of the Pluto-Charon binary](https://arxiv.org/abs/2012.02576), 2020 | Abstract read, 27 December 2026 |
+| Origin of Charon: caught | Capture appears more likely from what is known of the ground; tides then brought both closer | [Efroimsky et al., Synchronisation of a tidal binary by inward orbital migration. The case of Pluto and Charon](https://arxiv.org/abs/2511.17832), 2025 | Abstract read, 27 December 2026 |
 
 ## Licenses
 

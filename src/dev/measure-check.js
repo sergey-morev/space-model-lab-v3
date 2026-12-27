@@ -111,8 +111,8 @@ for (const { id } of measured) {
   const star = starOf(simulation);
   const far = closest(simulation, star);
   // The star alone, so that only the size of the step matters.
-  // The planet is light: next to the Earth a second Earth is no planet in orbit, and it is put there at rest.
-  const pair = addBody([{ ...star, velocity: { x: 0, y: 0 } }], light, { x: star.position.x + far, y: star.position.y });
+  // The planet is light: next to the Earth a second Earth is no planet in orbit, and it is put there at rest. Next to Pluto even a thousandth of the Earth is too much.
+  const pair = addBody([{ ...star, velocity: { x: 0, y: 0 } }], light.mass < 0.05 * star.mass ? light : createObject("asteroid", { mass: 1e-3 * star.mass }), { x: star.position.x + far, y: star.position.y });
   const widest = (solver, finer) => {
     let [bodies, most] = [pair, 0];
     for (let step = 0; step < 500 * finer; step += 1) {

@@ -64,7 +64,7 @@ const all = ({ state, trails, view, world, lives }) => JSON.stringify([state.sim
 const differ = (a, b) => { const [x, y] = [all(a), all(b)]; if (x === y) return null; const at = [...x].findIndex((sign, i) => sign !== y[i]); return `${x.slice(Math.max(0, at - 60), at + 40)} | ${y.slice(at, at + 40)}`; };
 
 // Each planet with a world: the scene it leads to, a body that is deleted there, and maps that must have the way in.
-const PLANETS = { mars: ["mars-moons", "Phobos", ["solar-system", "inner-planets", "asteroids"]], jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]], saturn: ["saturn-moons", "Mimas", ["solar-system", "passing-star"]], uranus: ["uranus-moons", "Ariel", ["solar-system", "passing-star"]], neptune: ["neptune-moons", "Proteus", ["solar-system", "passing-star"]] };
+const PLANETS = { mars: ["mars-moons", "Phobos", ["solar-system", "inner-planets", "asteroids"]], jupiter: ["jupiter-moons", "Io", ["solar-system", "asteroids", "passing-star"]], earth: ["earth-moon", "Moon", ["solar-system", "inner-planets", "meteors"]], saturn: ["saturn-moons", "Mimas", ["solar-system", "passing-star"]], uranus: ["uranus-moons", "Ariel", ["solar-system", "passing-star"]], neptune: ["neptune-moons", "Proteus", ["solar-system", "passing-star"]], pluto: ["pluto-moons", "Nix", ["solar-system"]] };
 const waysIn = Object.keys(PLANETS).flatMap((name) => SCENES.filter(({ id }) => {
   const page = openPage(id);
   const planet = page.known(name);

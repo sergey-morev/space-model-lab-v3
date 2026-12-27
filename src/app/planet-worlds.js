@@ -7,7 +7,8 @@ const WORLDS = Object.freeze({
   jupiter: { scene: "jupiter-moons", enter: "Visit Jupiter and its moons", hint: "Jupiter's own world. The large map waits, and nothing here acts on it. Select a moon, then drag it inside the dashed circle: it is torn apart." },
   saturn: { scene: "saturn-moons", enter: "Visit Saturn and its moons", hint: "Saturn's own world, with six of its moons. The large map waits, and nothing here acts on it. Drag a moon close to Saturn: it is torn apart." },
   uranus: { scene: "uranus-moons", enter: "Visit Uranus and its moons", hint: "Everything goes clockwise here, and that is real: Uranus lies on its side. The large map waits, and nothing here acts on it." },
-  neptune: { scene: "neptune-moons", enter: "Visit Neptune and its moons", hint: "Triton goes against little Proteus and against Neptune itself, and that is real. The large map waits, and nothing here acts on it." }
+  neptune: { scene: "neptune-moons", enter: "Visit Neptune and its moons", hint: "Triton goes against little Proteus and against Neptune itself, and that is real. The large map waits, and nothing here acts on it." },
+  pluto: { scene: "pluto-moons", enter: "Visit Pluto and Charon", hint: "Pluto and Charon circle the cross between them, and four small moons circle both. The large map waits, and nothing here acts on it." }
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
 const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "rhythm", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];
@@ -21,7 +22,10 @@ export function createPlanetWorlds(state, { world, view, opening, lives, passing
     const heaviest = state.simulation.bodies.reduce((most, other) => (other.mass > most.mass ? other : most));
     const { width, height } = view.size();
     const away = Math.hypot(body.position.x - heaviest.position.x, body.position.y - heaviest.position.y);
-    return heaviest === body || away * state.camera.zoom > CLOSE * Math.min(width, height);
+    // Pluto is that far away on the whole Solar System too, so the view must also be nearer to the planet than to the Sun.
+    const { center } = state.camera;
+    const off = ({ position }) => Math.hypot(position.x - center.x, position.y - center.y);
+    return heaviest === body || (away * state.camera.zoom > CLOSE * Math.min(width, height) && off(body) < off(heaviest));
   };
 
   // The planet whose world can be entered now: on view, and selected or seen from close by.

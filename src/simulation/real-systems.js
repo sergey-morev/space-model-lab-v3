@@ -8,6 +8,7 @@ import { JUPITER_IN_SUNS, moonStart } from "./jupiter-start.js";
 import { MARS_IN_SUNS, moonOfMars } from "./mars-start.js";
 import { SATURN_IN_SUNS, moonOfSaturn } from "./saturn-start.js";
 import { NEPTUNE_IN_SUNS, moonOfNeptune } from "./neptune-start.js";
+import { PLUTO_IN_SUNS, moonOfPluto } from "./pluto-start.js";
 import { URANUS_IN_SUNS, moonOfUranus } from "./uranus-start.js";
 
 // Real systems built from published masses, periods and eccentricities.
@@ -97,6 +98,14 @@ const aroundJupiter = (au) => withMoons("jupiter", JUPITER_IN_SUNS, ["io", "euro
 const aroundSaturn = (au) => withMoons("saturn", SATURN_IN_SUNS, ["mimas", "enceladus", "tethys", "dione", "rhea", "titan"], moonOfSaturn, au);
 const aroundUranus = (au) => withMoons("uranus", URANUS_IN_SUNS, ["miranda", "ariel", "umbriel", "titania", "oberon"], moonOfUranus, au);
 const aroundNeptune = (au) => withMoons("neptune", NEPTUNE_IN_SUNS, ["proteus", "triton"], moonOfNeptune, au);
+// Pluto and Charon circle the middle of the map, not Pluto itself.
+const aroundPluto = (au) => {
+  const bodies = withMoons("pluto", PLUTO_IN_SUNS, ["charon", "styx", "nix", "kerberos", "hydra"], moonOfPluto, au);
+  const mass = bodies.reduce((sum, body) => sum + body.mass, 0);
+  const mean = (axis) => bodies.reduce((sum, body) => sum + body.mass * body.position[axis], 0) / mass;
+  const [x, y] = [mean("x"), mean("y")];
+  return bodies.map((body) => ({ ...body, position: { x: body.position.x - x, y: body.position.y - y } }));
+};
 
 // Earth and Moon from where they really were, with their center of mass at rest in the middle of the map.
 const aroundEarth = (au) => {
@@ -172,7 +181,7 @@ export const PASSING_STAR = {
 export const REAL_SYSTEMS = [
   {
     id: "solar-system", group: "planets", au: 5, sizes: true, view: { x: 9.6, y: 8 }, rocks: { belt: 400 }, tides: SMALL_TIDES,
-    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth, Mars, Jupiter, Saturn, Uranus or Neptune to visit them. Halley's comet is on its way in.",
+    hint: "From Mercury to Pluto. Zoom in on a planet to see its moons, or tap the Earth, Mars, Jupiter, Saturn, Uranus, Neptune or Pluto to visit them. Halley's comet is on its way in.",
     about: "Eight planets, the dwarf planets Ceres and Pluto and Halley's comet, on orbits of real size and shape. Mercury needs 88 days for one turn, Neptune 165 years. Most of the space is empty: Neptune is 30 times farther from the Sun than Earth. In true proportion even the Sun would be smaller than a dot here, so sizes are only compared: a body a thousand times wider is drawn ten times wider. The dots are asteroids, most of them between Mars and Jupiter. Moons appear when you zoom in. They keep their real order and periods, but they are drawn much too close to their planets and on a clock of their own, two days per second at most, because Io would otherwise turn hundreds of times a second.",
     source: ["Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     bodies: incoming(5, aroundSun(5, {
@@ -233,6 +242,14 @@ export const REAL_SYSTEMS = [
     source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Triton, NASA", "https://science.nasa.gov/neptune/moons/triton/", "Neptune: Facts, NASA", "https://science.nasa.gov/neptune/neptune-facts/", "Neptune fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html", "Nettelmann et al. 2013, gravity of Neptune", arxiv("1207.2309"), "Nogueira et al. 2011, capture of Triton", arxiv("1105.1179"), "Wang et al. 2025, tides and the future of Triton", "https://doi.org/10.1134/S0038094624601440", "Rings fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html", "De Pater et al. 2018, the rings of Neptune", arxiv("1906.11728")],
     note: "Published masses, and the real start of 1 January 2000. That of Proteus is hardly known: the error is almost as large as the number. The map is flat, and Triton does not fit on it: its real orbit is tilted by 157 degrees, that is backwards and 23 degrees out of the plane of Proteus. Here it is tipped down into that plane. So its distance from Neptune is right, but not the one from Proteus. The bulge pulls less on such a tilted orbit; the average over one turn is counted. For two years both stay within 1.5 degrees of their places at NASA. Left out are 14 smaller moons, among them Nereid on its long path of 360 days, the pull of the rings and that of the Sun. The rings are drawn much brighter than they are, the narrow ones wider. The ring Adams has brighter arcs that change: of the four seen in 1989 two were gone by 2009, so none are drawn. We look down on the north pole. It has lain in its winter night since about 1964 and will until about 2046, so nobody has a good picture of it: bands, clouds and the light are drawn.",
     bodies: aroundNeptune(0.0004)
+  },
+  {
+    id: "pluto-moons", group: "planets", au: 0.0001, sizes: true, sunlit: true, pair: ["pluto", "charon"], calm: PLUTO_IN_SUNS, quick: 23000, view: { x: 5, y: 4.8 },
+    hint: "Pluto and Charon circle a point in the empty space between them, marked with a cross. Zoom in to see it. Everything goes clockwise, and that is real.",
+    about: "Two worlds that go around each other. Charon is half as wide as Pluto and has an eighth of its mass, so the point both circle, their common center of mass, lies about 2,130 km from the center of Pluto. Pluto itself reaches only 1,188 km. Both turn exactly as fast as they circle, so each always shows the other the same face, and from Pluto Charon hangs still in the sky. Four small moons, Styx, Nix, Kerberos and Hydra, go around both. For each turn of Charon they need about 3, 4, 5 and 6 times as long, close to a rhythm but not quite in one. How the pair came to be is open. The usual view is a giant collision; a study of 2025 finds it more likely that Pluto caught Charon. All start where they really were on 1 January 2000 at noon. Pluto lies on its side and turns backwards, so seen from the north side of the Solar System everything here goes clockwise. Pluto and Charon have their true size; the small moons are drawn far too big, or you would not see them.",
+    source: ["Positions of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Charon, NASA", "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/", "Pluto: Facts, NASA", "https://science.nasa.gov/dwarf-planets/pluto/facts/", "Giuppone et al. 2021, motion of the small moons", arxiv("2112.11972"), "Correia 2020, the pair after a collision", arxiv("2012.02576"), "Efroimsky et al. 2025, a caught Charon", arxiv("2511.17832"), "Weaver et al. 2016, the small moons", arxiv("1604.05366")],
+    note: "Published masses, and the real start of 1 January 2000. For two years all five moons stay within 0.3 degrees of their places at NASA; the small ones are measured from the common center of mass. The masses of Styx and Kerberos are hardly known, but they are so light that nothing depends on them. No dashed circle here: the rule for tearing a moon apart is meant for a light body beside a heavy one, and Charon is too heavy for it. The four small moons turn much faster than they circle and lie on their sides, which a flat map cannot show. The pull of the Sun is left out. The pole of Pluto under our eyes has lain in its winter night since about 1988 and will until about 2108. The only spacecraft there came in 2015, so the ground and the light are drawn.",
+    bodies: aroundPluto(0.0001)
   },
   {
     id: "asteroids", group: "planets", au: 2, sizes: true, view: { x: 3.3, y: 3.1 }, rocks: { belt: 900, chart: true },

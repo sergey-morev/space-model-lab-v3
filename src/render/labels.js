@@ -133,7 +133,8 @@ export function drawFarSun(context, screen, ratio) {
   context.restore();
 }
 
-export function drawBarycenterMarker(context, barycenter, camera, ratio) {
+// name: written beside the mark, where the place itself is the point of the map. above: something large stands below it.
+export function drawBarycenterMarker(context, barycenter, camera, ratio, name = "", above = false) {
   if (!barycenter?.finite) {
     return;
   }
@@ -156,6 +157,13 @@ export function drawBarycenterMarker(context, barycenter, camera, ratio) {
   context.lineTo(screen.x, screen.y - radius * 0.45);
   context.moveTo(screen.x, screen.y + radius * 0.45);
   context.lineTo(screen.x, screen.y + arm);
+  if (name) {
+    context.font = `${11 * ratio}px system-ui, sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = above ? "bottom" : "top";
+    context.fillStyle = "#8fe3ff";
+    context.fillText(name, screen.x, screen.y + (above ? -1 : 1) * (arm + 3 * ratio));
+  }
   context.stroke();
   context.restore();
 }

@@ -413,6 +413,13 @@ async function checkControls(browser, screen, name, folder) {
     if (await text("world-close") !== "Put Triton back" || await text("footer-selected") !== "Triton") failed.push(`Triton does not come close: ${await text("world-close")}`);
     await press("world-back", "picture");
 
+    // And for Pluto, half of a pair. Nothing can be torn apart there, so there is no button for it.
+    await set("measure-body", "Pluto");
+    await press("world-enter", "picture");
+    if (!(await map()).endsWith("scene-pluto-moons") || !/^6\b/.test(await text("footer-bodies"))) failed.push(`no visit to Pluto: ${await map()}`);
+    if (!(await page.run(() => document.getElementById("world-close").hidden))) failed.push("a button to bring something close to Pluto");
+    await press("world-back", "picture");
+
     await open("inner-planets");
     await fromMenu("toggle-zone", "picture");
 

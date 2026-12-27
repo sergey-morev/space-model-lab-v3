@@ -56,14 +56,16 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   let behind = false; // whether a nebula of the graphics card stands behind a star, which would hide the brightest part
   let painted = false; // whether the graphics card draws what can glow in this frame
   let tides = null; // of the frame being drawn
-  let scale = { au: null, zoom: 1, flat: null }; // of the frame being drawn, zoom in pixels of the canvas
+  let scale = { au: null, zoom: 1, flat: null, pair: null }; // of the frame being drawn, zoom in pixels of the canvas
   let relative = null; // { yardstick, zoom } while sizes are drawn in proportion
   // A body whose gas flows to a black hole gets smaller.
   const bodyScreenRadius = (body) => fullScreenRadius(body) * (tides?.shed.size ? Math.cbrt(leftOf(tides, body.id)) : 1);
 
   // A planet or a moon seen from very close is never drawn narrower than it is: rings and falling pieces have to end at its edge.
   // A planet with rings has its true size at any distance on the map of its moons, or it would cover them.
-  const fullScreenRadius = (body) => (liesFlat(body, scale.flat) ? Math.max(3 * pixelRatio(), radiusOnMap(body, scale.au) * scale.zoom) : SOLID.has(body.object?.kind) ? Math.max(chosenRadius(body), radiusOnMap(body, scale.au) * scale.zoom) : chosenRadius(body));
+  // So has a pair, or it would cover the point between them that both circle. Asteroids beside it are dots.
+  const isTrue = (body) => liesFlat(body, scale.flat) || Boolean(scale.pair?.includes(body.object?.named));
+  const fullScreenRadius = (body) => (scale.pair && body.object?.kind === "asteroid" ? Math.max(2 * pixelRatio(), radiusOnMap(body, scale.au) * scale.zoom) : isTrue(body) ? Math.max(3 * pixelRatio(), radiusOnMap(body, scale.au) * scale.zoom) : SOLID.has(body.object?.kind) ? Math.max(chosenRadius(body), radiusOnMap(body, scale.au) * scale.zoom) : chosenRadius(body));
 
   function chosenRadius(body) {
     if (relative) {
@@ -247,7 +249,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const ratio = pixelRatio();
     const now = shown(given.simulation);
     tides = now.tides;
-    scale = { au: now.au, zoom: camera.zoom, flat: now.flat };
+    scale = { au: now.au, zoom: camera.zoom, flat: now.flat, pair: now.pair };
     // From above a planet with rings has a drawing of its own. km: how many of them one radius of it stands for on the screen.
     const bodies = scale.flat ? now.bodies.map((body) => (liesFlat(body, scale.flat) ? { ...body, glyph: body.object.named, km: kmOf(bodyScreenRadius(body) / camera.zoom, scale.au) } : body)) : now.bodies;
     const state = { ...given, simulation: { ...now, bodies } };
@@ -297,7 +299,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const covered = center && holes.some(({ body, unit }) => Math.hypot(center.x - projectBody(body, renderCamera).x, center.y - projectBody(body, renderCamera).y) < DISC_REACH * SHADOW * unit);
     drawTrails(state, renderCamera);
     if (!picture) drawStopwatchMark(state.simulation, camera, ratio);
-    if (!picture && !nebula && !state.simulation.lens && !covered) drawBarycenterMarker(context, barycenter, renderCamera, ratio); // under the bodies, so it hides none
+    if (!picture && !nebula && !state.simulation.lens && !covered) drawBarycenterMarker(context, barycenter, renderCamera, ratio, now.pair && camera.zoom > 150 * ratio ? "center of mass" : "", now.bodies.find((body) => body.object?.named === now.pair?.[0])?.position.y < barycenter?.y); // under the bodies, so it hides none
     if (state.simulation.cluster) drawCluster(context, state.simulation, renderCamera, ratio);
     if (state.simulation.discs) drawStars(context, state.simulation.discs.stars, renderCamera, ratio, undefined, ahead);
     if (state.simulation.crowd) drawStars(context, state.simulation.crowd.points, renderCamera, ratio, 2, ahead);

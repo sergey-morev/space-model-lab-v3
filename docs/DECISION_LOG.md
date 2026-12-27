@@ -3801,3 +3801,31 @@ Boundaries:
 Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
 
 ---
+
+## D-v3-126: The world of Pluto, a pair around a point between them
+
+Status: accepted by the owner
+Date: 2026-12-27
+
+Context: Last step of the zoom to the planets. Charon has an eighth of the mass of Pluto, so both circle a point outside of Pluto. Four small moons circle both. The owner chose to mark that point and to show all four.
+
+Decision:
+* The map Pluto and Charon starts all five moons from their places and speeds of 1 January 2000 of NASA JPL Horizons. After two years all are within 0.3 degrees of NASA, the small ones measured from the common center of mass.
+* NASA counts the pole of a dwarf planet by its turning, so for Pluto its north points to the south side of the Solar System. The places are turned over once. Like all maps this one is seen from the north side: everything goes clockwise. The small sign of Charon on the large map goes clockwise now too.
+* The common center of mass is the middle of the map. The cross that marks it everywhere gets a name here when one comes close. Its place, about 2,130 km from the center of Pluto, is computed from the masses.
+* Pluto and Charon are drawn in their true size as soon as that can be seen, or Pluto would cover the point. The four small moons are dots, far larger than they are. The page says so.
+* A moon that is dragged or added around a pair circles both in the direction in which the heavier one turns. Before, it always went counterclockwise.
+* No dashed circle and no button that brings Charon close: the rule for tearing holds for a light body beside a heavy one.
+* On maps of the Solar System the way into a world shows up only while the view is nearer to that planet than to the Sun. Pluto is so far out that its button would otherwise stand there from the start.
+* The origin of Charon is told as open: a collision, or caught, as a study of 2025 finds more likely.
+* pluto-check.js is the thirty-eighth check.
+
+Boundaries:
+* The masses of Styx and Kerberos are hardly known. They are so light that nothing here depends on them.
+* The small moons turn fast, with axes that lie on their sides. A flat map shows only whether they turn more with or against the others.
+* The pole seen here lies in its winter night from about 1988 to 2108. Ground and light are drawn.
+* The pull of the Sun is left out.
+
+Not changed: physics core, integrator, time step, tolerances of earlier checks, numbers of the other maps.
+
+---

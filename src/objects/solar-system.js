@@ -141,6 +141,26 @@ export const SOLAR_SYSTEM = Object.freeze({
     name: "Pluto", kind: "rocky", earths: 0.00218, km: 1188.3, days: 90560, e: 0.2444, color: "#cdb49a", source: ["Pluto, NASA", "https://science.nasa.gov/dwarf-planets/pluto/facts/", "Pluto, Wikipedia", "https://en.wikipedia.org/wiki/Pluto", "Fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     fact: "A dwarf planet, smaller than our Moon. Part of its orbit lies inside that of Neptune, yet they never meet: Pluto goes around twice while Neptune goes around three times."
   },
+  charon: {
+    name: "Charon", kind: "rocky", earths: 0.000266181, km: 606, days: 6.3872, color: "#a8a29b", source: ["Charon, NASA", "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "No other large moon is so big beside its planet: half as wide as Pluto. It was found in 1978, because Pluto looked oddly long in some pictures. One of its poles is reddish."
+  },
+  styx: {
+    name: "Styx", kind: "asteroid", tonnes: 607, km: 5.2, days: 20.1616, color: "#c9c6c0", source: ["Styx, NASA", "https://science.nasa.gov/dwarf-planets/pluto/moons/styx/", "Weaver et al., 2016", "https://arxiv.org/abs/1604.05366", "Masses of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/"],
+    fact: "The smallest known moon of Pluto, about 16 km long and 9 km wide. Hubble found it in 2012, in a search for dangers on the way of the spacecraft New Horizons."
+  },
+  nix: {
+    name: "Nix", kind: "asteroid", tonnes: 22414, km: 18, days: 24.8546, color: "#cfcac3", source: ["Nix, NASA", "https://science.nasa.gov/dwarf-planets/pluto/moons/nix/", "Weaver et al., 2016", "https://arxiv.org/abs/1604.05366", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "About 50 km long, with a reddish spot. It turns against the direction in which it circles, once in less than two days."
+  },
+  kerberos: {
+    name: "Kerberos", kind: "asteroid", tonnes: 905, km: 6, days: 32.1676, color: "#bdb9b3", source: ["Kerberos, NASA", "https://science.nasa.gov/dwarf-planets/pluto/moons/kerberos/", "Weaver et al., 2016", "https://arxiv.org/abs/1604.05366", "Masses of the moons, NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/"],
+    fact: "Two lumps grown together, about 19 km long. Perhaps two smaller moons met slowly and stuck."
+  },
+  hydra: {
+    name: "Hydra", kind: "asteroid", tonnes: 30116, km: 18.5, days: 38.2018, color: "#dcdad5", source: ["Hydra, NASA", "https://science.nasa.gov/dwarf-planets/pluto/moons/hydra/", "Weaver et al., 2016", "https://arxiv.org/abs/1604.05366", "Sizes and masses of moons, NASA JPL", "https://ssd.jpl.nasa.gov/sats/phys_par/"],
+    fact: "The outermost moon of Pluto, about 65 km long. It turns once in ten hours, while one orbit takes 38 days. Its bright ground reflects most of the light."
+  },
   halley: {
     name: "Halley's comet", kind: "comet", tonnes: 220,
     source: ["Comet fact sheet, NASA", `${SHEET}cometfact.html`, "Halley, NASA", "https://science.nasa.gov/solar-system/comets/1p-halley/"],

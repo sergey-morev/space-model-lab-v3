@@ -43,11 +43,12 @@ function circularOrbitVelocity(host, position, mass, way = wayOf(host)) {
   return { x: host.velocity.x - omega * dy, y: host.velocity.y + omega * dx };
 }
 
-// All bodies as one: their mass in their center of mass.
+// All bodies as one: their mass in their center of mass. They turn like the heaviest, so a moon of Pluto and Charon goes along with both.
 function togetherOf(bodies) {
   const mass = bodies.reduce((sum, body) => sum + body.mass, 0);
   const middle = (key, axis) => bodies.reduce((sum, body) => sum + body.mass * body[key][axis], 0) / mass;
-  return { mass, position: { x: middle("position", "x"), y: middle("position", "y") }, velocity: { x: middle("velocity", "x"), y: middle("velocity", "y") } };
+  const { turn } = bodies.reduce((most, body) => (body.mass > most.mass ? body : most));
+  return { mass, turn, position: { x: middle("position", "x"), y: middle("position", "y") }, velocity: { x: middle("velocity", "x"), y: middle("velocity", "y") } };
 }
 
 const apartOf = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
