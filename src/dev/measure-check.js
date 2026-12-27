@@ -2,8 +2,10 @@
 import { PALETTE, createObject, describe, link, separate, setMass } from "../objects/catalog.js";
 import { solverOf } from "../physics/solvers/index.js";
 import { addBody, placeBody, removeBody, setObject } from "../simulation/edit.js";
-import { FARTHEST, averageOf, clearStopwatch, closest, createMeasure, elapsed, freePlace, pairOf, pressStopwatch, starOf, stepMeasure } from "../simulation/measure.js";
+import { FARTHEST, averageOf, clearStopwatch, closest, createMeasure, elapsed, freePlace, pairOf, pressStopwatch, starOf, stepMeasure, unitOf } from "../simulation/measure.js";
 import { paceOf } from "../simulation/pace.js";
+import { radiusOnMap } from "../simulation/contact.js";
+import { isEater } from "../simulation/tides.js";
 import { EXCEPTIONS, prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
@@ -128,13 +130,36 @@ for (const { id } of measured) {
 }
 check("measuring does not touch the motion", moved.length === 0, `${measured.length} scenes ${moved.join(", ")}`);
 check("the smallest orbit the panel allows is not spoiled by the step", strayed.length === 0, strayed.join(", "));
+
+// What the panel puts there is still there two hundred steps later: not swallowed, not torn apart. For all that can be added.
+// Left out: a star that feeds a black hole close beside it. Between two so heavy bodies no planet has a lasting orbit.
+{
+  const lost = [];
+  for (const { id } of measured.filter((scene) => !rulesOf(scene).nearTides?.donor)) for (const { object } of PALETTE.filter(({ object }) => ["rocky", "asteroid", "ice", "gas"].includes(object.kind))) {
+    const state = open(id);
+    const { simulation } = state;
+    const star = starOf(simulation);
+    const { bodies } = placeBody(simulation, object, freePlace(simulation.bodies, star, 1.005 * closest(simulation, star, object)));
+    const added = bodies.at(-1);
+    // Nothing else on the map, so that only the distance matters. Something half as heavy as the star itself circles nothing.
+    if (added.mass > 0.05 * star.mass) continue;
+    simulation.bodies = bodies.filter((body) => body.id === star.id || body === added);
+    simulation.tides = tidesFor(simulation, false);
+    if (!isEater(star) && Math.hypot(added.position.x - star.position.x, added.position.y - star.position.y) <= radiusOnMap(star, simulation.au)) lost.push(`${id}: ${object.kind} inside`);
+    for (let step = 0; step < 200; step += 1) stepSimulation(state);
+    if (!simulation.bodies.some((body) => body.id === added.id)) lost.push(`${id}: ${object.kind}`);
+  }
+  check("what the panel adds is not swallowed or torn apart at once, on any map", !lost.length, lost.join(", "));
+}
+check("around planets the panel counts in kilometers, elsewhere in AU", SCENES.every((scene) => unitOf(open(scene.id).simulation).name === (scene.sunlit ? "km" : "AU")));
 check("a new planet gets the emptiest direction", (() => {
   const star = { position: { x: 0, y: 0 } };
   const { x, y } = freePlace([star, { position: { x: 1, y: 0 } }], star, 1);
   return Math.abs(x + 1) < 1e-9 && Math.abs(y) < 1e-9;
 })());
 check("numbers are read with a point or a comma", numberFrom("2,5") === 2.5 && numberFrom(" 4 ") === 4 && Number.isNaN(numberFrom("")) && Number.isNaN(numberFrom("two")));
-check("distances and times are written with their units", distanceText(1) === "1.000 AU" && distanceText(1e-5) === "1,496 km" && timeText(365.25) === "365.3 days = 1.000 years" && timeText(1) === "24.00 hours", [distanceText(1e-5), timeText(365.25)].join(", "));
+check("in kilometers a comma may part the thousands", numberFrom("120,000", true) === 120000 && numberFrom("1 200 000", true) === 1200000 && numberFrom("120000", true) === 120000 && numberFrom("120,000") === 120);
+check("distances and times are written with their units", distanceText(1) === "1.000 AU" && distanceText(1e-5) === "1,496 km" && distanceText(0.0125, true) === "1,870,000 km" && timeText(365.25) === "365.3 days = 1.000 years" && timeText(1) === "24.00 hours", [distanceText(1e-5), timeText(365.25)].join(", "));
 
 for (const { name, ok, detail } of results) console.log(`${ok ? "PASS" : "FAIL"}: ${name}${detail ? ` (${detail})` : ""}`);
 if (results.some(({ ok }) => !ok)) process.exitCode = 1;

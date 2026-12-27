@@ -1,18 +1,11 @@
 // Headless check of the Moon under the pull of the Sun, against positions computed by NASA. Run: node src/dev/earth-check.js
-import { APP_CONFIG, AU_KM } from "../config.js";
 import { SOLVERS } from "../physics/solvers/index.js";
 import { limitOf } from "../simulation/breakup.js";
 import { sunAt } from "../simulation/far-sun.js";
 import { moveBodies } from "../simulation/mover.js";
-import { paceOf } from "../simulation/pace.js";
-import { prepare, rulesOf } from "../simulation/rules.js";
-import { SCENES, getScene } from "../simulation/scenes.js";
-
-let failed = 0;
-const check = (name, passed, detail = "") => {
-  if (!passed) failed += 1;
-  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail === "" ? "" : `: ${detail}`}`);
-};
+import { rulesOf } from "../simulation/rules.js";
+import { SCENES } from "../simulation/scenes.js";
+import { DEGREES, check, turn, worldOf } from "./shared/moons.js";
 
 // NASA JPL Horizons, ephemeris DE441: day after 1 January 2000, noon; direction in degrees along the orbit of the Earth and
 // distance in km of the Moon from the Earth, then of the Sun from the center of mass of both. Only day 0 went into the scene.
@@ -22,14 +15,8 @@ const NASA = [
 ];
 const [NEAREST, FARTHEST] = [357036, 406535]; // in the same two years, one value a day
 
-const scene = getScene("earth-moon");
-const map = { ...rulesOf(scene), solver: "newton", clockBefore: 0 };
-const start = prepare(scene.bodies, map);
-const usual = APP_CONFIG.physics.timeStep * paceOf(start, map.calm, map.heavy, map.quick);
+const { map, start, usual, KM } = worldOf("earth-moon", { clockBefore: 0 });
 const day = 1 / map.daysPerUnit;
-const KM = AU_KM * map.au;
-const DEGREES = 180 / Math.PI;
-const turn = (angle) => ((angle % 360) + 540) % 360 - 180;
 const seen = ({ x, y }) => ({ angle: Math.atan2(y, x) * DEGREES, km: Math.hypot(x, y) * KM });
 const moonOf = ([earth, moon]) => seen({ x: moon.position.x - earth.position.x, y: moon.position.y - earth.position.y });
 
@@ -85,5 +72,3 @@ check("the Sun is where NASA has it, for two years", sun.every(([angle, km]) => 
 }
 check("the Moon would be torn apart at 18,500 km", Math.abs(limitOf(start[0], start[1], map.au) * KM - 18500) < 100, `${Math.round(limitOf(start[0], start[1], map.au) * KM)} km`);
 check("only this map has a Sun outside it", SCENES.every((item) => Boolean(rulesOf(item).sun) === (item.id === "earth-moon")) && !rulesOf(null).sun);
-
-process.exitCode = failed ? 1 : 0;

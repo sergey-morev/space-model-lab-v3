@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-126)
+Revision: 2026-12-27 (D-v3-127)
 
 ---
 
@@ -420,6 +420,7 @@ Development verification
 * src/dev/uranus-check.js - the world of Uranus: moons against positions from NASA, clockwise, its pull and its rings, authorized by D-v3-124.
 * src/dev/neptune-check.js - the world of Neptune: Triton backwards and Proteus forwards against positions from NASA, its pull and its rings, authorized by D-v3-125.
 * src/dev/pluto-check.js - the world of Pluto: a pair around a point between them and four small moons against positions from NASA, all clockwise, authorized by D-v3-126.
+* src/dev/shared/moons.js - what the seven checks of the worlds of planets have in common, not a check by itself, authorized by D-v3-127.
 
 ---
 
