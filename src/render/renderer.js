@@ -9,7 +9,7 @@ import { drawMoons } from "./moons-view.js";
 import { drawSea } from "./sea.js";
 import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
-import { drawCluster, drawDanger, drawFlare, drawGas, drawLine, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
+import { drawCluster, drawDanger, drawFlare, drawGas, drawLine, drawRhythm, drawRingNames, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawFarSun, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
@@ -27,6 +27,7 @@ import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
 import { sizesOf } from "../simulation/rocks.js";
+import { kmOf, liesFlat, rhythmOf } from "../simulation/rings.js";
 import { SOLID, dangerFor } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { isEater, leftOf } from "../simulation/tides.js";
@@ -50,13 +51,14 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   let behind = false; // whether a nebula of the graphics card stands behind a star, which would hide the brightest part
   let painted = false; // whether the graphics card draws what can glow in this frame
   let tides = null; // of the frame being drawn
-  let scale = { au: null, zoom: 1 }; // of the frame being drawn, zoom in pixels of the canvas
+  let scale = { au: null, zoom: 1, flat: null }; // of the frame being drawn, zoom in pixels of the canvas
   let relative = null; // { yardstick, zoom } while sizes are drawn in proportion
   // A body whose gas flows to a black hole gets smaller.
   const bodyScreenRadius = (body) => fullScreenRadius(body) * (tides?.shed.size ? Math.cbrt(leftOf(tides, body.id)) : 1);
 
   // A planet or a moon seen from very close is never drawn narrower than it is: rings and falling pieces have to end at its edge.
-  const fullScreenRadius = (body) => (SOLID.has(body.object?.kind) ? Math.max(chosenRadius(body), radiusOnMap(body, scale.au) * scale.zoom) : chosenRadius(body));
+  // Saturn on the map of its moons has its true size at any distance, or it would cover its rings.
+  const fullScreenRadius = (body) => (liesFlat(body, scale.flat) ? Math.max(3 * pixelRatio(), radiusOnMap(body, scale.au) * scale.zoom) : SOLID.has(body.object?.kind) ? Math.max(chosenRadius(body), radiusOnMap(body, scale.au) * scale.zoom) : chosenRadius(body));
 
   function chosenRadius(body) {
     if (relative) {
@@ -237,16 +239,19 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   // The optional gesture overlay holds a world-space forecast path and a screen-space throw arrow.
   function draw(given, camera, overlay = null) {
     if (!picture && !given.simulation.still) record.update(given.simulation);
-    const state = { ...given, simulation: shown(given.simulation) };
-    const { ahead } = state.simulation;
     const ratio = pixelRatio();
+    const now = shown(given.simulation);
+    tides = now.tides;
+    scale = { au: now.au, zoom: camera.zoom, flat: now.flat };
+    // From above Saturn has a drawing of its own. km: how many of them one radius of it stands for on the screen.
+    const bodies = scale.flat ? now.bodies.map((body) => (liesFlat(body, scale.flat) ? { ...body, glyph: "saturn", km: kmOf(bodyScreenRadius(body) / camera.zoom, scale.au) } : body)) : now.bodies;
+    const state = { ...given, simulation: { ...now, bodies } };
+    const { ahead } = state.simulation;
     const renderCamera = {
       ...camera,
       cores: Boolean(state.simulation.discs), selectedBodyId: state.ui.selectedBodyId
     };
     crowded = state.simulation.clusters ? ["galaxy"] : state.simulation.crowded?.count ? ["star"] : state.simulation.lens ? ["black-hole", "supermassive", "quasar"] : [];
-    tides = state.simulation.tides;
-    scale = { au: state.simulation.au, zoom: camera.zoom };
     relative = state.ui.sizes && state.simulation.sizable ? { yardstick: state.simulation.yardstick, zoom: camera.zoom / ratio } : null;
     if (state.simulation.lens) {
       drawSky(context, state.simulation, camera);
@@ -329,9 +334,13 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       drawBody(body, renderCamera);
     }
     if (tides?.stones.length) drawStones(context, tides, renderCamera, ratio, ahead);
+    const ringed = state.simulation.bodies.find((body) => body.glyph === "saturn");
     const danger = dangerFor(state.simulation, state.ui.selectedBodyId);
     const chosen = danger && state.simulation.bodies.find((body) => body.id === state.ui.selectedBodyId);
-    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center), ratio, danger.km, projectBody(chosen, renderCamera));
+    if (danger && !picture) drawDanger(context, projectBody(danger.center, renderCamera), danger.radius * camera.zoom, bodyScreenRadius(danger.center) * (danger.center.glyph === "saturn" ? reachOf("saturn") : 1), ratio, danger.km, projectBody(chosen, renderCamera));
+    const rhythm = state.ui.rhythm && ringed && rhythmOf(state.simulation);
+    if (rhythm) drawRhythm(context, projectBody(ringed, renderCamera), rhythm, { zoom: camera.zoom, reach: bodyScreenRadius(ringed) * reachOf("saturn"), ratio, above: !danger || projectBody(chosen, renderCamera).y <= projectBody(ringed, renderCamera).y });
+    if (ringed) drawRingNames(context, projectBody(ringed, renderCamera), bodyScreenRadius(ringed) / ringed.km, ratio);
     if (state.simulation.twin) {
       drawTwin(state.simulation.twin, renderCamera);
     }
@@ -346,7 +355,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const { clusters, names } = state.simulation;
     const fewAdded = state.simulation.bodies.filter(({ id }) => id.startsWith("added-")).length <= 5;
     const named = ({ id, mass }) => id === state.ui.selectedBodyId || (fewAdded && id.startsWith("added-")) || (clusters ? mass >= 1e12 : !names || names.includes(id) || mass >= 1e5);
-    const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => !glowing?.has(body.id) };
+    const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => body !== ringed && !glowing?.has(body.id) };
     drawLabels(context, state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), marks);
     if (picture) return;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-119)
+Revision: 2026-12-27 (D-v3-120)
 
 ---
 
@@ -265,6 +265,7 @@ Simulation
 * src/dev/earth-check.js - the Moon under the pull of the Sun against positions from NASA, authorized by D-v3-114.
 * src/dev/jupiter-check.js - the moons of Jupiter against positions from NASA, authorized by D-v3-110.
 * src/dev/saturn-check.js - the moons of Saturn against positions from NASA, authorized by D-v3-119.
+* src/dev/rings-check.js - edges of the rings of Saturn, the place that keeps time with Mimas, moons torn apart in them, authorized by D-v3-120.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
@@ -320,6 +321,7 @@ Simulation
 * src/simulation/still.js - grid for scenes without motion authorized by D-v3-044.
 * src/simulation/edit.js - pure body edits authorized by D-v3-037.
 * src/simulation/saturn-start.js - places and speeds of six moons on 1 January 2000, authorized by D-v3-119.
+* src/simulation/rings.js - measured edges of the rings of Saturn and the place that keeps time with Mimas, authorized by D-v3-120.
 
 Render
 
@@ -339,6 +341,7 @@ Application, taken out of main.js by D-v3-063
 * src/render/showcase.js - the drawings of the graphics card in the cells of the Objects tab, authorized by D-v3-086.
 * src/render/rocks-glow.js - asteroids and meteor streams drawn by the graphics card, authorized by D-v3-084.
 * src/render/jupiter-look.js - shape, bands and Red Spot of Jupiter for both ways of drawing, authorized by D-v3-112.
+* src/render/rings-look.js - the rings of Saturn for both ways of drawing, authorized by D-v3-120.
 * src/render/earth-look.js - coasts, tilt and turn of the Earth for both ways of drawing, authorized by D-v3-117.
 * src/render/land.js - coastlines, made by tools/build-land.js, authorized by D-v3-117.
 * src/render/phase.js - the Moon as seen from the Earth, authorized by D-v3-117.
@@ -351,6 +354,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/shared-start.js - what a copied link says, and reading it, authorized by D-v3-108.
 * src/app/planet-worlds.js - the way into the world of a planet and back, authorized by D-v3-109.
 * src/app/come-close.js - the button that brings a moon next to the place where it is torn apart, and back, authorized by D-v3-116.
+* src/app/ring-rhythm.js - the button that marks the place in the rings that keeps time with Mimas, authorized by D-v3-120.
 * src/app/passing.js - time, steps and the camera.
 * src/app/view.js
 * src/app/gestures.js

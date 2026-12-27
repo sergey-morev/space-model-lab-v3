@@ -1,17 +1,23 @@
 // The way into the world of a planet and back, and the button that brings its moon close, on the map.
-export function initWorldBar(document, { onEnter, onBack, onClose }) {
-  const [bar, enter, back, days, close] = ["world-bar", "world-enter", "world-back", "world-days", "world-close"].map((id) => document.getElementById(id));
+export function initWorldBar(document, { onEnter, onBack, onClose, onRhythm }) {
+  const [bar, enter, back, days, close, rhythm] = ["world-bar", "world-enter", "world-back", "world-days", "world-close", "world-rhythm"].map((id) => document.getElementById(id));
   const show = (item, shown) => { if (item.hidden === shown) item.hidden = !shown; };
   const write = (item, text) => { if (item.textContent !== text) item.textContent = text; };
 
   // nearer: what the button says that brings a moon close or puts it back.
-  function update({ enter: offer, days: passed }, nearer = null) {
+  // marked: the button for the rings of Saturn, with its words and whether it is on.
+  function update({ enter: offer, days: passed }, nearer = null, marked = null) {
     const inside = passed !== null;
     // A keyboard stays on the bar when its button gives way to the other one.
     const focused = bar.contains(document.activeElement);
-    show(bar, inside || Boolean(offer) || Boolean(nearer));
+    show(bar, inside || Boolean(offer) || Boolean(nearer) || Boolean(marked));
     show(close, Boolean(nearer));
     if (nearer) write(close, nearer);
+    show(rhythm, Boolean(marked));
+    if (marked) {
+      write(rhythm, marked.text);
+      rhythm.setAttribute("aria-pressed", String(marked.on));
+    }
     show(enter, Boolean(offer));
     show(back, inside);
     show(days, inside);
@@ -24,5 +30,6 @@ export function initWorldBar(document, { onEnter, onBack, onClose }) {
   enter.addEventListener("click", (event) => { if (event.detail < 2) onEnter(); });
   back.addEventListener("click", (event) => { if (event.detail < 2) onBack(); });
   close.addEventListener("click", (event) => { if (event.detail < 2) onClose(); });
+  rhythm.addEventListener("click", (event) => { if (event.detail < 2) onRhythm(); });
   return update;
 }
