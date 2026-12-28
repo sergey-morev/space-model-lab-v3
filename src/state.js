@@ -81,6 +81,7 @@ export function createAppState() {
       moons: "large", // off, large or all
       beauty: true, // whether the graphics card draws what can glow
       simple: false, // whether it does so with less detail and fewer pixels, for a slow device
+      real: false, // whether sizes and distances around a planet are drawn in one scale
       rhythm: false, // whether the place in the rings that keeps time with Mimas is marked
       sizes: false, // whether sizes are in proportion
       newObject: null,

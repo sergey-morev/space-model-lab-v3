@@ -94,6 +94,9 @@ jobs:
       - name: Visits to a planet
         if: ${{ !cancelled() }}
         run: node src/dev/worlds-check.js
+      - name: True sizes around planets
+        if: ${{ !cancelled() }}
+        run: node src/dev/size-check.js
       - name: The rings of Saturn and the rhythm of Mimas
         if: ${{ !cancelled() }}
         run: node src/dev/rings-check.js

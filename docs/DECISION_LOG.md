@@ -3978,3 +3978,22 @@ Decision:
 Not changed: physics core, ways of computing, tolerances, what is checked.
 
 ---
+
+## D-v3-134: True sizes around planets
+
+Status: accepted by the owner
+Date: 2026-12-28
+
+Context: The Moon looked too close to the Earth. Its distance is right, 60 radii of the Earth, but at the usual view the Earth is drawn about 11 times and the Moon about 25 times too big. The page said so only in the long text about the map.
+
+Decision:
+* All seven worlds of planets have a button, True sizes. It draws sizes and distances in one scale. A body too small to see is a dot of 1.2 pixels in radius.
+* One line on the map always says how many times too big bodies are drawn, as they are drawn at that moment.
+* A new start of the same map keeps the choice. Another map ends it, and so does the switch Sizes. A copied link does not carry it.
+* The mark of the center of mass is left out where it would cover a planet of true size.
+
+Boundaries: black holes and neutron stars keep the size they are drawn with and are not counted in the line. Large maps have no such button: there almost everything would be a dot.
+
+Not changed: physics core, places and motion of bodies, the usual way of drawing.
+
+---

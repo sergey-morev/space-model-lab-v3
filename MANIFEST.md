@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-27 (D-v3-133)
+Revision: 2026-12-28 (D-v3-134)
 
 ---
 
@@ -267,6 +267,7 @@ Simulation
 * src/dev/mars-check.js - the moons of Mars against positions from NASA, and the pull of its turning lump, authorized by D-v3-122.
 * src/dev/saturn-check.js - the moons of Saturn against positions from NASA, authorized by D-v3-119.
 * src/dev/rings-check.js - edges of the rings of Saturn, the place that keeps time with Mimas, moons torn apart in them, authorized by D-v3-120.
+* src/dev/size-check.js - sizes and distances around planets in one scale, authorized by D-v3-134.
 * src/dev/worlds-check.js - a visit to a planet leaves the large map as it was, authorized by D-v3-109.
 * src/dev/release-check.js - one version and one license in all files of a release authorized by D-v3-104.
 * src/dev/rocks-check.js - headless check of asteroids, meteors, the passing star and the moons of Jupiter authorized by D-v3-060.
@@ -365,6 +366,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/shared-start.js - what a copied link says, and reading it, authorized by D-v3-108.
 * src/app/planet-worlds.js - the way into the world of a planet and back, authorized by D-v3-109.
 * src/app/come-close.js - the button that brings a moon next to the place where it is torn apart, and back, authorized by D-v3-116.
+* src/app/true-sizes.js - the button that draws everything around a planet in one scale, and the line that says how much too big it is drawn, authorized by D-v3-134.
 * src/app/ring-rhythm.js - the button that marks the place in the rings that keeps time with Mimas, authorized by D-v3-120.
 * src/app/passing.js - time, steps and the camera.
 * src/app/view.js
