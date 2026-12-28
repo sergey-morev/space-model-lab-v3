@@ -94,24 +94,6 @@ jobs:
       - name: Visits to a planet
         if: ${{ !cancelled() }}
         run: node src/dev/worlds-check.js
-      - name: Moons of Mars against NASA
-        if: ${{ !cancelled() }}
-        run: node src/dev/mars-check.js
-      - name: Moons of Uranus against NASA
-        if: ${{ !cancelled() }}
-        run: node src/dev/uranus-check.js
-      - name: Moons of Neptune against NASA
-        if: ${{ !cancelled() }}
-        run: node src/dev/neptune-check.js
-      - name: Moons of Pluto against NASA
-        if: ${{ !cancelled() }}
-        run: node src/dev/pluto-check.js
-      - name: Moons of Jupiter against NASA
-        if: ${{ !cancelled() }}
-        run: node src/dev/jupiter-check.js
-      - name: Moons of Saturn against NASA
-        if: ${{ !cancelled() }}
-        run: node src/dev/saturn-check.js
       - name: The rings of Saturn and the rhythm of Mimas
         if: ${{ !cancelled() }}
         run: node src/dev/rings-check.js
@@ -139,6 +121,35 @@ jobs:
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js
+  # Years of motion against NASA. On a machine of their own: with the others they took half of the ten minutes.
+  moons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Moons of Mars against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/mars-check.js
+      - name: Moons of Uranus against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/uranus-check.js
+      - name: Moons of Neptune against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/neptune-check.js
+      - name: Moons of Pluto against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/pluto-check.js
+      - name: Moons of Jupiter against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/jupiter-check.js
+      - name: Moons of Saturn against NASA
+        if: ${{ !cancelled() }}
+        run: node src/dev/saturn-check.js
   # Each part on a machine of its own: together they took nearly all of the ten minutes when the machine was slow.
   page:
     runs-on: ubuntu-latest

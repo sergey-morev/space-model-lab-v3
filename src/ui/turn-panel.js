@@ -43,9 +43,11 @@ function apartText(simulation, selected) {
   const found = farthestApart(simulation, selected ?? simulation.watch);
   if (!found) return "Nothing here circles anything, so there is no place to compare";
   const { energy } = simulation.apart;
-  const place = angleText(Math.abs(found.angle));
+  const turns = Math.abs(found.angle) / (2 * Math.PI);
+  const place = turns < 1 ? angleText(Math.abs(found.angle)) : `${turns.toFixed(1)} turns`;
   const parts = energy > 1e-12 ? Number((1 / energy).toPrecision(2)) : Infinity;
   const told = parts === Infinity ? "the energy has not changed" : parts < 10 ? "the energy is wrong too" : `the energy was never wrong by more than 1 part in ${parts.toLocaleString("en-US", parts < 1e6 ? {} : { notation: "compact", compactDisplay: "long" })}`;
+  if (found.parted) return `${found.name} goes another way than its pale copy, so an angle says nothing: after a close encounter a tiny error grows fast · ${told}`;
   return `${found.name} is ${place === "0″" ? "where it belongs" : `${place} ${found.angle < 0 ? "behind" : "ahead of"} its pale copy`} · ${told}`;
 }
 

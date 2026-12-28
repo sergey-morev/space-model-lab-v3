@@ -169,6 +169,17 @@ const led = (way) => {
   return map;
 };
 check("the angle counts on past a full turn, on both ways around, and the largest error of the energy is kept", [1, -1].flatMap((way) => { const map = led(way); const { angle } = farthestApart(map); return [Math.abs(angle + 10) > 1e-9 && `${way}: ${angle}`, map.apart.energy !== 1e-3 && `energy ${map.apart.energy}`]; }));
+const long = led(1);
+Object.assign(paper["turn-readout"], { textContent: "" });
+readTurn(long, "newton", null);
+check("past a full turn the line counts turns, and the error of the energy is told", [!paper["turn-readout"].textContent.startsWith("P is 1.6 turns behind its pale copy · the energy was never wrong by more than 1 part in 1,000") && paper["turn-readout"].textContent]);
+const wild = chosen("solar-system");
+wild.world.edit(addBody(wild.state.simulation.bodies, createObject("star", { mass: 20 }), { x: 3, y: 3 }));
+for (let i = 0; i < 40 && !wild.line().includes("goes another way"); i += 1) wild.run(50);
+check("after a close encounter no angle is told", [!/^.+ goes another way than its pale copy/.test(wild.line()) && wild.line()]);
+const two = { bodies: [{ id: "p", name: "P" }, { id: "q", name: "Q" }], apart: { angles: new Map([["p", { angle: 3, parted: false }], ["q", { angle: 0.1, parted: true }]]) } };
+check("a body that goes another way is told before one that is only late", [farthestApart(two).name !== "Q" && "P", !farthestApart(two).parted && "as late"]);
+check("on no real map does a body part from its copy by itself", real.map((id) => { const own = chosen(id); own.run(200); return own.line().includes("another way") && `${id}: ${own.line()}`; }));
 const alone = led(1);
 alone.twin = alone.twin.slice(0, 1);
 measureApart(alone, 0);
@@ -177,6 +188,10 @@ check("a body that is gone on one of the two maps is not compared", [farthestApa
 lesson.world.edit(addBody(lesson.state.simulation.bodies, createObject("rocky"), { x: 90, y: 0 }));
 check("an edit begins the count anew", [lesson.state.simulation.apart && "goes on", lesson.state.simulation.twinLaw !== "precise" && "ended"]);
 lesson.switches.onSolver("precise");
+const guide = openPage("solar-system", "precise");
+guide.switches.onSolver("newton");
+const [hinted, plain] = [guide.state.ui.hint, (() => { const own = openPage("chaos", "precise"); own.switches.onSolver("newton"); return own.state.ui.hint; })()];
+check("whoever chooses the simple way hears of Compare where it is offered", [!hinted.includes("Compare shows") && hinted, plain.includes("Compare shows") && plain]);
 check("where Einstein beside Newton shows nothing, the precise way ends the comparison", [lesson.state.simulation.twinLaw, lesson.state.simulation.solver !== "precise" && lesson.state.simulation.solver]);
 const sent = chosen("solar-system");
 const link = writeStart("solar-system", { solver: "newton", many: sent.state.simulation.many, sizes: false, zone: false }, sent.world.start());

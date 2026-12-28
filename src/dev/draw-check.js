@@ -1,11 +1,11 @@
 // Headless check of what the map draws around bodies that are torn apart, with a pen that only writes down what it is told.
 // Run: node src/dev/draw-check.js
-import { createObject } from "../objects/catalog.js";
+import { reachList } from "../render/bodies-glow.js";
+import { COMPACT, COMPACT_REACH } from "../render/compact-glow.js";
 import { createRenderer } from "../render/renderer.js";
 import { drawLabels } from "../render/labels.js";
 import { limitOf } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
-import { setObject } from "../simulation/edit.js";
 import { prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { getScene } from "../simulation/scenes.js";
 import { createAppState } from "../state.js";
@@ -80,6 +80,11 @@ function open(id, zoom, change = (bodies) => bodies) {
     if (Math.hypot(start[1] - 400, start[2] - 300) < radius - 1e-9) bad.push(radius);
   }
   check("the line to a name does not cross the body", bad.length === 0, bad.join(", "));
+}
+
+{
+  const refused = (far) => { try { reachList({ a: 0, b: 1 }, far); return false; } catch { return true; } };
+  check("every kind of body has a size for the graphics card, and one without is refused at once", reachList({ b: 1, a: 0 }, { a: 2, b: 3 }).join() === "2,3" && refused({ a: 1 }) && refused({ a: 1, b: 0 }) && Object.keys(COMPACT).length === COMPACT_REACH.length);
 }
 
 if (failed) process.exitCode = 1;
