@@ -405,6 +405,10 @@ async function checkControls(browser, screen, name, folder) {
     if (!(await map()).endsWith("scene-earth-moon")) failed.push(`no visit to the Earth: ${await map()}`);
     if (!/^(New|First|Full|Third|Waxing|Waning) \w+, \d+% lit$/.test(await text("phase-text"))) failed.push(`no phase of the Moon: ${await text("phase-text")}`);
     if (!/tide.* m from low to high water/.test(await text("tide-panel"))) failed.push(`no tide on the Earth: ${await text("tide-panel")}`);
+    if (!/^Distances in scale\. Times too big: Earth [\d.]+, Moon [\d.]+\.$/.test(await text("world-scale"))) failed.push(`no word on the sizes: ${await text("world-scale")}`);
+    await press("world-real", "picture");
+    if (!/^All in one scale/.test(await text("world-scale"))) failed.push(`no true sizes: ${await text("world-scale")}`);
+    await press("world-real", "picture");
     // The button that brings the Moon next to the place where it is torn apart, and back.
     await press("world-close", "picture");
     if (await text("world-close") !== "Put the Moon back" || await text("footer-selected") !== "Moon") failed.push(`the Moon does not come close: ${await text("world-close")}`);

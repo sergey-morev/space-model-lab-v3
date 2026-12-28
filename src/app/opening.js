@@ -34,6 +34,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
   function loadScene(id) {
     const scene = getScene(id);
     const rules = rulesOf(scene);
+    const same = state.simulation.presetId === scene.id; // a new start of the same map keeps its true sizes
     origin = scene.id;
     told = scene;
     Object.assign(state.simulation, { presetId: scene.id, note: scene.note, edited: false, ...rules, solver: scene.solver ?? state.ui.solver ?? rules.solver });
@@ -43,6 +44,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     state.ui.adding = Boolean(scene.adding);
     state.ui.zone = Boolean(scene.zone);
     state.ui.rhythm = false;
+    state.ui.real = state.ui.real && same;
     state.ui.sizes = Boolean(scene.sizes);
     state.ui.hint = scene.hint;
     state.simulation.yardstick = yardstickOf(dressAll(scene.bodies));
@@ -73,7 +75,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     showAbout();
     world.select(null);
     lives.stop();
-    Object.assign(state.ui, { adding: !bodies.length, zone, rhythm: false, sizes, speed: speedOf(scene) });
+    Object.assign(state.ui, { adding: !bodies.length, zone, rhythm: false, real: false, sizes, speed: speedOf(scene) });
     state.ui.hint = old ? "Opened from an older link, which does not say how gravity was computed."
       : bodies.length ? "Opened from a link. Drag any body to a new place." : "Opened from a link: an empty map. Tap it to place a body.";
     state.simulation.yardstick = yardstickOf(dressAll(scene?.bodies ?? bodies)); // a link looks as the map it was copied from
