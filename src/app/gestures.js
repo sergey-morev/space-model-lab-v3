@@ -1,6 +1,7 @@
 // Fingers and mouse on the map: moving, adding and throwing bodies, moving and zooming the map.
 // While a body is held nothing in the simulation changes; a finished gesture becomes one edit.
 import { APP_CONFIG } from "../config.js";
+import { isHalo } from "../simulation/clusters.js";
 import { MAX_BODIES, addBody, moveBody, placeBody } from "../simulation/edit.js";
 import { moveBodies } from "../simulation/mover.js";
 import { paceOf } from "../simulation/pace.js";
@@ -15,6 +16,12 @@ const MAX_FORECAST_MS = 6;
 
 export function initGestures({ canvas, state, view, findBody, edit, select, openMenu }) {
   let gesture = null;
+
+  // The body under the finger. Invisible mass is a cloud: while one is being added, galaxies do not stand in its way.
+  function bodyUnder(point) {
+    const body = findBody(point);
+    return state.ui.adding && isHalo({ object: state.ui.newObject }) && body && !isHalo(body) ? null : body;
+  }
 
   // The bodies as they would be if the current gesture ended now.
   function result() {
@@ -70,7 +77,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
 
   const pointer = initPointer(canvas, {
     onStart(point) {
-      const body = findBody(point);
+      const body = bodyUnder(point);
       gesture = { kind: body ? "move" : state.ui.adding ? "add" : "pan", from: point, to: point, dragged: false };
       if (body) {
         const at = view.worldAt(point);
@@ -127,7 +134,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
 
   canvas.addEventListener("pointermove", (event) => {
     if (!gesture) {
-      const body = findBody(pointer.pointOf(event));
+      const body = bodyUnder(pointer.pointOf(event));
       canvas.style.cursor = body ? "grab" : state.ui.adding ? "crosshair" : "grab";
     } else {
       canvas.style.cursor = gesture.kind === "add" ? "crosshair" : "grabbing";

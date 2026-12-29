@@ -14,7 +14,7 @@ const BRAKE = 0.4;
 // Galaxies are not points: closer than their own size, 50,000 light-years, their pull on each other fades.
 const GALAXY_FORCE = { gravitationalConstant: APP_CONFIG.physics.gravitationalConstant, softeningLength: 0.05 };
 
-const isHalo = (body) => body.object?.kind === "halo";
+export const isHalo = (body) => body.object?.kind === "halo";
 const root = (value) => Math.sqrt(value);
 
 // Speed of a circular orbit inside an invisible mass.

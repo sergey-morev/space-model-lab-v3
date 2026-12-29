@@ -1,6 +1,7 @@
 import { APP_CONFIG } from "./config.js";
 import { SOLVERS } from "./physics/solvers/index.js";
 import { resetSimulation } from "./simulation/reset.js";
+import { isHalo } from "./simulation/clusters.js";
 import { MAX_BODIES, copyBody, removeBody } from "./simulation/edit.js";
 import { radiusOnMap } from "./simulation/contact.js";
 import { roundOrbits } from "./simulation/round.js";
@@ -146,9 +147,10 @@ const controls = initControls({
     if (state.ui.following) view.centerOn(body.position);
   },
   onDelete() {
-    if (state.ui.selectedBodyId) {
-      edit(removeBody(state.simulation.bodies, state.ui.selectedBodyId));
-    }
+    const body = bodyById(state.ui.selectedBodyId);
+    if (!body) return;
+    edit(removeBody(state.simulation.bodies, body.id));
+    if (isHalo(body)) state.ui.hint = "The blue mass is gone, and with it the pull of its hot gas. The pink cloud stays only as a picture: it pulls nothing now.";
   },
   onDuplicate() {
     const body = bodyById(state.ui.selectedBodyId);
