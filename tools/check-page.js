@@ -487,6 +487,17 @@ async function checkControls(browser, screen, name, folder) {
     await press("how-close");
     await tryTwoStars();
 
+    // Taps in the middle, where a galaxy lies.
+    await open("coma-visible");
+    const galaxies = await count();
+    await press("toggle-adding"); // here invisible mass is chosen from the start
+    await page.click(await page.at(0.5, 0.5));
+    await page.pump(3);
+    if (await count() !== galaxies + 1) failed.push("a tap in the middle does not put the invisible mass back");
+    await press("delete-body", "picture");
+    if (await count() !== galaxies) failed.push("Delete does not take the invisible mass away");
+    if (!await page.run(() => document.getElementById("scene-hint").textContent.includes("pulls nothing now"))) failed.push("the page does not say that the pink gas pulls nothing now");
+
     await open("figure-eight");
     const bodies = await count();
     await press("toggle-adding");

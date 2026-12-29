@@ -105,13 +105,26 @@ const sunAtScreen = (at) => { const { pen, told, points } = paper(); drawFarSun(
   view.zoomBy(1.7, to);
   check("dragging and zooming keep the place under the finger", dragged && near(view.worldAt(to), held));
   let made = null;
+  let found = null; // what lies under the finger
   state.ui.adding = true;
   state.ui.newObject = PALETTE.find(({ id }) => id === "earth").object;
-  initGestures({ canvas, state, view, findBody: () => null, edit: (bodies) => { made = bodies.at(-1); }, select() {}, openMenu() {} });
+  initGestures({ canvas, state, view, findBody: () => found, edit: (bodies) => { made = bodies.at(-1); }, select() {}, openMenu() {} });
   const send = (name, x, y) => canvas.on[name].forEach((call) => call({ pointerId: 1, button: 0, pointerType: "mouse", clientX: x, clientY: y }));
   send("pointerdown", 500, 400); send("pointermove", 560, 300); send("pointerup", 560, 300);
   const way = made && onScreen(made.velocity);
   check("a thrown body starts where it was put and flies where the arrow points", made && near(worldToScreen(made.position, state.camera, size), { x: 500, y: 400 }, 1e-6) && Math.abs(turnOf(way, { x: 60, y: -100 })) < 1e-9);
+  const galaxy = { id: "galaxy", object: { kind: "galaxy" }, position: { x: 0, y: 0 } };
+  const tapOn = (under, id) => {
+    made = null;
+    state.ui.adding = true;
+    state.ui.newObject = PALETTE.find((item) => item.id === id).object;
+    found = under;
+    send("pointerdown", 500, 400); send("pointerup", 500, 400);
+    return made;
+  };
+  const cloud = tapOn(galaxy, "halo");
+  check("invisible mass is added where the tap is, also on top of a galaxy", cloud?.object.kind === "halo" && near(worldToScreen(cloud.position, state.camera, size), { x: 500, y: 400 }, 1e-6));
+  check("a tap on invisible mass, or on a galaxy with another object, chooses it and adds nothing", !tapOn({ ...galaxy, object: { kind: "halo" } }, "halo") && !tapOn(galaxy, "earth"));
 }
 
 // What is drawn by directions, not by places, has to point the same way as the map.

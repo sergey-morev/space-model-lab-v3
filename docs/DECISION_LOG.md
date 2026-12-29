@@ -3997,3 +3997,20 @@ Boundaries: black holes and neutron stars keep the size they are drawn with and 
 Not changed: physics core, places and motion of bodies, the usual way of drawing.
 
 ---
+
+## D-v3-135: Invisible mass goes where the tap is
+
+Status: accepted by the owner
+Date: 2026-12-29
+
+Context: Two small faults came up while a film about the Coma cluster was prepared. The map without dark matter says "tap the middle" to put the mass back, but a galaxy lies there: the tap chose the galaxy and added nothing. And after Delete the pink gas stays on the map without any pull, which the page did not say.
+
+Decision:
+* While invisible mass is being added, galaxies do not catch the tap: the mass goes where the finger is. A tap on another invisible mass still chooses it.
+* Delete of an invisible mass tells that the pull of its hot gas is gone too, and that the pink cloud stays only as a picture. The text of the Coma cluster says the same.
+
+Boundaries: with any other object chosen, a tap on a body still chooses that body. The gas is still not computed as a mass of its own.
+
+Not changed: physics core, forces and motion in clusters, all other maps.
+
+---

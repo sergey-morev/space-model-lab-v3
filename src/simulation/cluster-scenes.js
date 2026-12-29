@@ -44,7 +44,7 @@ export const CLUSTER_SCENES = [
   {
     id: "coma", view: { x: 7, y: 5.6 },
     hint: "Blue: mass nobody can see. Tap its center and press Delete.",
-    about: "The Coma cluster holds about a thousand galaxies or more, about 320 million light-years away. They race around at some 1,000 km/s. In 1933 Fritz Zwicky saw that the visible galaxies are far too light to hold each other at such speeds, and spoke of dark matter. Here the mass of all that is blue is 1,400 trillion Suns. The hot gas, pink, is included in it.",
+    about: "The Coma cluster holds about a thousand galaxies or more, about 320 million light-years away. They race around at some 1,000 km/s. In 1933 Fritz Zwicky saw that the visible galaxies are far too light to hold each other at such speeds, and spoke of dark matter. Here the mass of all that is blue is 1,400 trillion Suns. The hot gas, pink, is included in it: take the blue away, and the pink stays only as a picture that pulls nothing.",
     source: ["Mass of the Coma cluster, Łokas and Mamon, 2003", "https://arxiv.org/abs/astro-ph/0302461"], bodies: COMA
   },
   {
