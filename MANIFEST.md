@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-30 (D-v3-140)
+Revision: 2026-12-30 (D-v3-141)
 
 ---
 
@@ -398,6 +398,8 @@ Space objects, authorized by D-v3-038
 * src/objects/black-holes.js - famous black holes authorized by D-v3-138.
 * src/simulation/lineup.js - things of very different size in one row and one scale, authorized by D-v3-139.
 * src/render/lineup.js - draws that row, authorized by D-v3-139.
+* src/objects/jets.js - what is measured about the jet of M87, authorized by D-v3-141.
+* src/render/jet.js - draws it, authorized by D-v3-141.
 * src/app/lineup-ride.js - moves the view along it, authorized by D-v3-139.
 * src/ui/lineup-panel.js - its slider and words, authorized by D-v3-139.
 * src/dev/lineup-check.js - checks the row and where Einstein's formula of 1915 ends, authorized by D-v3-139.

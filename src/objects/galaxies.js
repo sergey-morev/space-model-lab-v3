@@ -41,7 +41,8 @@ export const GALAXIES = Object.freeze({
     fact: "Messier 104. We see it almost edge-on: a huge bright bulge with a dark band of dust, like a hat. It weighs about 800 billion Suns."
   },
   m87: {
-    name: "M87", suns: 2e12, lightYears: 66000, years: 1.25e10, round: true, source: ["Messier 87, NASA", "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87"],
-    fact: `A giant elliptical galaxy with several trillion stars, 54 million light-years away. The black hole in its center was the first one ever photographed. ${guess}`
+    name: "M87", suns: 2e12, lightYears: 66000, years: 1.25e10, round: true,
+    source: ["Messier 87, NASA", "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87", "Its jet, NASA", "https://science.nasa.gov/asset/hubble/galaxy-m87-jet-annotated/", "Knots of the jet, Meyer et al., 2013", "https://arxiv.org/abs/1308.4633"],
+    fact: `A giant elliptical galaxy with several trillion stars, 54 million light-years away. The black hole in its center was the first one ever photographed. A jet of hot gas comes from there, 5,000 light-years long in visible light. Add M87 to a map where galaxies move, such as Your own under Galaxies, and zoom in: there the jet is as long as we see it, with its bright knots in their places. ${guess}`
   }
 });

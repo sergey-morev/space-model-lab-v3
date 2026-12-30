@@ -4,11 +4,15 @@ import { FAR, reachList } from "../render/bodies-glow.js";
 import { COMPACT, COMPACT_REACH } from "../render/compact-glow.js";
 import { createRenderer } from "../render/renderer.js";
 import { drawLabels } from "../render/labels.js";
+import { PALETTE } from "../objects/catalog.js";
+import { jetOn } from "../render/jet.js";
 import { drawLineup } from "../render/lineup.js";
 import { NEPTUNE_MEAN, NEPTUNE_THREADS } from "../render/neptune-look.js";
 import { MEAN as SATURN_MEAN } from "../render/rings-look.js";
 import { MEAN as URANUS_MEAN, THREADS } from "../render/uranus-look.js";
 import { limitOf } from "../simulation/breakup.js";
+import { UNIT_LIGHT_YEARS } from "../simulation/discs.js";
+import { setObject } from "../simulation/edit.js";
 import { radiusOnMap } from "../simulation/contact.js";
 import { frameOf, rowOf } from "../simulation/lineup.js";
 import { prepare, rulesOf, tidesFor } from "../simulation/rules.js";
@@ -142,6 +146,37 @@ function open(id, zoom, change = (bodies) => bodies) {
   drawPicture(state, { title: "Black holes by size", trails: new Map(), mapSize: { width: 1000, height: 600 }, glyphTime: () => 0 });
   const wanted = 0.46 * 1080 / 2;
   check("the saved picture shows the same one of the row, whole and in the middle", sheet.told.some(([what, x, , r]) => what === "arc" && Math.abs(x - 540) < 1e-3 && Math.abs(r - wanted) < 1e-3) && sheet.told.some(([what, text]) => what === "fillText" && text === "Sun"));
+}
+
+// The jet of M87: as long as it is seen on a map of galaxies, a drawing that says so beside the hole, and nowhere else.
+{
+  const known = (id) => PALETTE.find((item) => item.id === id);
+  const jet = (scene, id, zoom, object = known(id).object) => {
+    const [added] = setObject([{ id: "x", name: known(id).name, mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }], "x", object);
+    const map = open(scene, zoom, () => [added]);
+    if (getScene(scene).galaxies) map.state.simulation.discs = { stars: [] };
+    const told = map.draw();
+    const at = told.findIndex(([what]) => what === "rotate");
+    const names = told.filter(([what, text]) => what === "fillText" && /^jet/.test(text));
+    const end = told.slice(at).filter(([what]) => what === "lineTo").slice(0, 2);
+    const spots = told.slice(at).filter(([what]) => what === "fillRect").slice(0, 9).map(([, x, , width]) => x + width / 2);
+    return names.length ? { count: names.length, name: names[0][1], nameAt: names[0].slice(2), turn: told[at][1], length: end[0][1], wide: end[1][2] - end[0][2], spots } : null;
+  };
+  const [galaxy, hole] = [jet("galaxy-lab", "m87", 2000), jet("empty", "m87-hole", 100)];
+  check("on a map of galaxies the jet of M87 is as long as it is seen, and says so", galaxy?.count === 1 && galaxy.name === "jet, 5,000 light-years" && Math.abs(galaxy.length / 2000 * UNIT_LIGHT_YEARS - 5000) < 1e-6, `${galaxy?.length} pixels`);
+  // Position angle 288 degrees from north through east, with east on the left: 72 degrees from the top to the right.
+  check("it points where it does on the sky, with its measured width", Math.abs(Math.sin(galaxy.turn) + Math.cos(72 * Math.PI / 180)) < 1e-9 && Math.cos(galaxy.turn) > 0 && Math.abs(2 * Math.atan(galaxy.wide / 2 / galaxy.length) * 180 / Math.PI - 6.5) < 1e-6);
+  // Kiloparsecs as seen, from Walker et al. (first) and table 1 of Meyer et al.: D, E, F, I, A, B, C.
+  const measured = [[0.07, 0.07], [0.224, 0.321], [0.473, 0.502], [0.666, 0.702], [0.89, 0.89], [0.993, 1.019], [1.041, 1.227], [1.041, 1.227], [1.413, 1.447]];
+  const kiloparsecs = galaxy.spots.map((at) => at / galaxy.length * 5000 / 3261.56);
+  check("its bright knots are where they were measured", kiloparsecs.length === 9 && kiloparsecs.every((at, i) => at > measured[i][0] - 0.005 && at < measured[i][1] + 0.005), kiloparsecs.map((at) => at.toFixed(2)).join(", "));
+  check("beside its hole the jet says that it has no scale", hole?.count === 1 && hole.name === "jet, not to scale" && hole.length < 300);
+  const light = [0, 0.75, 1].map((progress) => jetOn({ object: known("m87-hole").object, progress }, { x: 0, y: 0 }, { radius: 20, zoom: 1, stars: false, ratio: 1 })?.light);
+  check("it goes out with the disc of the hole", light.join() === "1,0.5,", light.join(", "));
+  const near = jet("galaxy-lab", "m87", 9000);
+  check("its name stays on the map when its end does not", near.length > 600 && near.nameAt[0] > 0 && near.nameAt[0] < 1000 && near.nameAt[1] > 0 && near.nameAt[1] < 600, near.nameAt.join(", "));
+  const others = ["sagittarius-a", "andromeda-hole", "holm-15a", "black-hole"].map((id) => jet("empty", id, 100));
+  check("no other body has it, nor M87 where galaxies are small, nor a body that only bears its name", [...others, jet("galaxy-lab", "elliptical", 2000), jet("cluster-lab", "m87", 2000), jet("empty", "m87-hole", 100, { ...known("black-hole").object, named: "m87-hole" })].every((found) => found === null));
 }
 
 if (failed) process.exitCode = 1;

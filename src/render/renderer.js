@@ -15,6 +15,7 @@ import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawFarSun, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
 import { drawNebulaGlow } from "./nebula-glow.js";
+import { drawJet, drawJetName, jetOn } from "./jet.js";
 import { createSky } from "./sky.js";
 import { createSpin } from "./spin.js";
 import { glowsNow } from "./surface.js";
@@ -321,6 +322,8 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       drawRocks(context, state.simulation.rocks, renderCamera, { ratio, ahead, dots: !painted });
     }
     if (painted) drawShells(context, state.simulation.bodies, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple }); // under the holes
+    const jets = state.simulation.bodies.map((body) => jetOn(body, projectBody(body, renderCamera), { radius: glowing?.get(body.id) ?? bodyScreenRadius(body), zoom: camera.zoom, stars: Boolean(state.simulation.discs), ratio })).filter(Boolean);
+    for (const jet of jets) if (!jet.toScale) drawJet(context, jet, ratio); // under the hole
     if (painted) {
       drawBeauty(context, state.simulation, holes, renderCamera, { ratio, time: glyphTime(), simple: state.ui.simple, radiusOf: bodyScreenRadius, frameTime: timePerTick(state.ui.speed, state.simulation.pace) });
     } else if (state.simulation.tides) {
@@ -353,6 +356,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     for (const body of state.simulation.bodies) {
       drawBody(body, renderCamera);
     }
+    for (const jet of jets) if (jet.toScale) drawJet(context, jet, ratio); // over the glow of the galaxy
     if (tides?.stones.length) drawStones(context, tides, renderCamera, ratio, ahead);
     const ringed = state.simulation.bodies.find((body) => body.glyph === "saturn");
     const danger = dangerFor(state.simulation, state.ui.selectedBodyId);
@@ -382,7 +386,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     const marks = { ratio, selectedId: state.ui.selectedBodyId, screenOf: (body) => projectBody(body, renderCamera), radiusOf: (body) => (glowing?.has(body.id) ? 1.45 * glowing.get(body.id) : bodyScreenRadius(body)), plain: (body) => body !== ringed && !glowing?.has(body.id) };
     // The copy gets its name once the two can be told apart.
     const parted = pale.filter((body, i) => { const [a, b] = [body, state.simulation.bodies[i]].map((item) => projectBody(item, renderCamera)); return Math.hypot(a.x - b.x, a.y - b.y) > 14 * ratio; });
-    drawLabels(context, [...state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), ...parted], marks);
+    drawLabels(context, [...state.simulation.bodies.filter(named).map((body) => withHeight(body, state.simulation.bodies)), ...parted], { ...marks, taken: jets.flatMap((jet) => drawJetName(context, jet, ratio)) });
     if (picture) return;
     drawOffscreenMarkers(context, state.simulation.bodies, marks);
     if (sun) drawFarSun(context, marks.screenOf({ position: sunPlace }), ratio);

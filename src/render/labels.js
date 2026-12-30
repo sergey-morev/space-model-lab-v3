@@ -13,7 +13,7 @@ export function withHeight(body, bodies) {
   return lightYears ? { ...body, name: `${body.name}, ${lightYears.toLocaleString("en-US")} light-years ${over > 0 ? "above" : "below"}` } : body;
 }
 
-export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiusOf, plain = () => true }) {
+export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiusOf, plain = () => true, taken = [] }) {
   const { canvas } = context;
   const padding = 3 * ratio;
   const margin = 6 * ratio;
@@ -21,7 +21,7 @@ export function drawLabels(context, bodies, { selectedId, ratio, screenOf, radiu
   const occupied = projected.map(({ screen, radius }) => ({
     x: screen.x - radius - padding, y: screen.y - radius - padding,
     width: 2 * (radius + padding), height: 2 * (radius + padding)
-  }));
+  })).concat(taken);
   const overlap = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
     * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
