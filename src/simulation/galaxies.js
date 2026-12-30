@@ -37,7 +37,7 @@ function dive([target], [companion], { from, km, lean }) {
 export const GALAXY_SCENES = [
   {
     id: "known-galaxies", still: true,
-    hint: "Tap a galaxy to read about it. In the other tabs you can add them and let them meet.",
+    hint: "Tap a galaxy to read about it. In the other scenes you can add them and let them meet.",
     note: "Galaxies side by side. Nothing moves here. The drawings show the type, not a real picture.",
     about: "Our own Galaxy, its neighbours and a few famous ones. The numbers are for the visible part. With dark matter a galaxy weighs several times more.",
     source: ["Messier catalog, NASA Hubble", "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/"],

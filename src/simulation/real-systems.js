@@ -348,7 +348,7 @@ export const REAL_SYSTEMS = [
     id: "hulse-taylor", au: 0.01, watch: "companion",
     compare: "The two stay on top of each other: the difference is far too small to see. Read both numbers below.",
     hint: "Two neutron stars, one orbit every 7.75 hours.",
-    about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. Here it never shrinks, because nothing on this map carries energy away. But choose Einstein's correction in the toolbar and the orbit turns by 4.2 degrees per year, as observed: 35,000 times faster than Mercury's.",
+    about: "Found in 1974. The orbit shrinks as fast as Einstein's gravitational waves require, to within 0.2%. The discovery earned the 1993 Nobel Prize. Here it never shrinks, because nothing on this map carries energy away. But choose Einstein's correction under Tools and the orbit turns by 4.2 degrees per year, as observed: 35,000 times faster than Mercury's.",
     source: ["Weisberg & Huang 2016", arxiv("1606.02744"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
     bodies: orbit(0.01, body("pulsar", "PSR B1913+16", "pulsar", { mass: 1.438, named: "psr-b1913" }), body("companion", "Neutron star", "neutron", { mass: 1.39 }), { days: 0.322997, e: 0.61713 })
   },
@@ -358,7 +358,7 @@ export const REAL_SYSTEMS = [
     tides: { radius: 12, inner: 4.4, sink: 0.012 },
     compare: "They part slowly, by a few percent of the orbit in twenty turns. Raise the speed and read both numbers below.",
     hint: "Stars racing around the giant black hole in the middle of our Galaxy.",
-    about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough. Choose Einstein's correction in the toolbar, and the orbit of S2 turns by 12 arcminutes each time, as the GRAVITY telescope measured in 2020.",
+    about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough. Choose Einstein's correction under Tools, and the orbit of S2 turns by 12 arcminutes each time, as the GRAVITY telescope measured in 2020.",
     source: ["GRAVITY Collaboration 2022", arxiv("2112.07478"), "The turn of 2020", arxiv("2004.07187"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
     // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
     bodies: [["S2", YOUNG(14), 1034.2, 0.884, 0.5], ["S38", OLD, 1179.8, 0.818, 2.7], ["S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(

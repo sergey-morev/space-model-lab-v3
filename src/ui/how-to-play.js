@@ -1,4 +1,4 @@
-// The short guide under the button in the header. ?how in the address opens it, so that other pages can link to it.
+// The short guide under its button. ?how in the address opens it, so that other pages can link to it.
 export function initHowToPlay(document, asked) {
   const [button, guide, close] = ["how-button", "how-to-play", "how-close"].map((id) => document.getElementById(id));
   if (typeof guide.showPopover !== "function") {

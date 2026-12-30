@@ -13,8 +13,6 @@ export function initControls(options) {
     onReset,
     sceneIds,
     onSceneChange,
-    sceneGroups = {},
-    onGroupChange,
     onSpeedChange,
     onZoomIn,
     onZoomOut,
@@ -98,12 +96,6 @@ export function initControls(options) {
       updateInspector();
     });
   }
-  for (const group of Object.keys(sceneGroups)) {
-    element(`group-${group}`).addEventListener("click", () => {
-      onGroupChange(group);
-      updateInspector();
-    });
-  }
   for (const [id, handler] of [
     ["fit-view", onFit], ["toggle-adding", onToggleAdding], ["delete-body", onDelete], ["duplicate-body", onDuplicate], ["round-orbits", onRound], ["toggle-follow", onToggleFollow], ["toggle-twin", onToggleTwin], ["toggle-compare", onToggleCompare], ["toggle-zone", onToggleZone], ["toggle-sizes", onToggleSizes], ["toggle-beauty", onToggleBeauty], ["toggle-speed-test", onToggleSpeedTest]
   ]) {
@@ -134,20 +126,6 @@ export function initControls(options) {
     updateInspector();
   });
 
-  // On a phone the scenes lie in a row that is wider than the screen. The one just opened is brought into view, sideways only.
-  let shown = null;
-  function bringIntoView(id) {
-    if (id === shown) return;
-    shown = id;
-    if (!sceneIds.includes(id)) return;
-    const button = element(`scene-${id}`);
-    for (const row of [button.parentElement, button.parentElement?.parentElement]) {
-      if (!row?.getBoundingClientRect) continue;
-      const [own, seen] = [button.getBoundingClientRect(), row.getBoundingClientRect()];
-      if (own.left < seen.left || own.right > seen.right) row.scrollLeft += (own.left + own.right - seen.left - seen.right) / 2;
-    }
-  }
-
   function updateInspector() {
     const simulation = state.simulation;
     const selectedBody = state.ui.selectedBodyId
@@ -158,12 +136,7 @@ export function initControls(options) {
     for (const id of sceneIds) {
       element(`scene-${id}`).setAttribute("aria-pressed", String(id === simulation.presetId));
     }
-    for (const [group, ids] of Object.entries(sceneGroups)) {
-      const open = group === state.ui.sceneGroup;
-      element(`group-${group}`).setAttribute("aria-pressed", String(open));
-      for (const id of ids) element(`scene-${id}`).hidden = !open;
-    }
-    bringIntoView(simulation.presetId);
+    text("scene-name", sceneIds.includes(simulation.presetId) ? element(`scene-${simulation.presetId}`).textContent : "My world");
     text("scene-hint", state.ui.hint ?? "");
     element("toggle-adding").setAttribute("aria-pressed", String(Boolean(state.ui.adding)));
     element("toggle-zone").setAttribute("aria-pressed", String(Boolean(state.ui.zone)));

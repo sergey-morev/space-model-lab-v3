@@ -86,7 +86,6 @@ export function createAppState() {
       rhythm: false, // whether the place in the rings that keeps time with Mimas is marked
       sizes: false, // whether sizes are in proportion
       newObject: null,
-      sceneGroup: "play",
       hint: "",
       speed: APP_CONFIG.simulation.defaultSpeed
     }
