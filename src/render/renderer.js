@@ -5,6 +5,7 @@ import { drawRockLight } from "./rocks-glow.js";
 import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, drawShells, glows } from "./bodies-glow.js";
 import { drawShowcase } from "./showcase.js";
+import { drawLineup, lineupThingAt } from "./lineup.js";
 import { drawMoons } from "./moons-view.js";
 import { drawSea } from "./sea.js";
 import { growth, relativeRadius } from "./proportions.js";
@@ -24,6 +25,7 @@ import { recordTrails } from "./trails.js";
 import { shown } from "../simulation/ahead.js";
 import { sunAt } from "../simulation/far-sun.js";
 import { tideOn } from "../simulation/ocean-tides.js";
+import { rowOf } from "../simulation/lineup.js";
 import { bendersOf } from "../simulation/lens.js";
 import { pairOf } from "../simulation/measure.js";
 import { lampsOf, tailOf } from "../simulation/starlight.js";
@@ -217,6 +219,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   }
 
   function findBodyAtPoint(state, camera, point) {
+    if (state.simulation.lineup) return lineupThingAt(rowOf(state.simulation), camera, point, { width: canvas.width, height: canvas.height }, pixelRatio());
     let nearestBody = null;
     let nearestDistance = Infinity;
 
@@ -272,6 +275,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     if (state.simulation.lightAu && state.simulation.bodies.some((body) => body.glyph === "comet")) renderCamera.lamps = lampsOf(state.simulation.bodies);
     painted = state.ui.beauty && state.simulation.beautiful && glowsNow();
     behind = painted && Boolean(state.simulation.nebula);
+    if (state.simulation.lineup) {
+      drawLineup(context, rowOf(state.simulation), camera, { ratio, at: Math.round(state.ui.along ?? 0), selectedId: picture ? null : state.ui.selectedBodyId, painted, time: glyphTime(), simple: state.ui.simple });
+      return;
+    }
     if (state.simulation.still) {
       drawExhibits(state.simulation.bodies, renderCamera, state.ui.simple);
       return;

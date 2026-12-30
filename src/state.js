@@ -19,6 +19,7 @@ export function createAppState() {
       pace: 1, // how fast the clock runs; below 1 around giants, see pace.js
       heavy: 0, // mass the clock always counts with
       calm: 50, // mass up to which the clock runs as always
+      lineup: null, // the order of things in one row and one scale, see lineup.js
       nearTides: null, // distances at which bodies are torn apart; null where the rule does not apply
       waves: null,
       tides: null,
@@ -72,6 +73,7 @@ export function createAppState() {
     ui: {
       paused: true,
       held: false, // whether the button Today of a nebula stopped the clock, and not the visitor
+      along: 0, // the place in a row of things in one scale
       selectedBodyId: null,
       adding: false,
       following: false,

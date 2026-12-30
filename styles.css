@@ -116,9 +116,10 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
 .world-bar[hidden] { display: none; }
 .world-bar button { pointer-events: auto; background: #1a1a1ae6; border-color: var(--accent); font-size: 12px; }
 .accuracy-warning:not([hidden]) ~ .world-bar { bottom: 54px; }
-#nebula-panel input { display: block; margin-top: 8px; pointer-events: auto; width: 100%; max-width: none; }
+#nebula-panel input, #lineup-panel input { display: block; margin-top: 8px; pointer-events: auto; width: 100%; max-width: none; }
 .wave-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .wave-head button { pointer-events: auto; background: #1a1a1acc; border-color: #414141; font-size: 12px; }
+.lineup-panel .wave-head button { flex: none; white-space: nowrap; }
 .start-problem { position: fixed; inset: auto 16px 16px; margin: 0; padding: 14px; background: #3a1f1a; color: #ffd9cc; border-radius: 6px; z-index: 10; }
 .start-problem[hidden] { display: none; }
 .wave-panel canvas { display: block; width: 100%; height: clamp(36px, 9vh, 72px); }

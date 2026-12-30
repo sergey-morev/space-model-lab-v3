@@ -1,6 +1,8 @@
 import { PALETTE, createObject } from "../objects/catalog.js";
+import { BLACK_HOLES } from "../objects/black-holes.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { setObject } from "./edit.js";
+import { ORBITS } from "./lineup.js";
 import { arrange } from "./still.js";
 
 // Objects side by side. Names follow the object, so a star that ages is renamed as it changes.
@@ -12,6 +14,12 @@ export const line = (objects) => arrange(objects.map(([object, caption], i) => s
 }], `show-${i + 1}`, object)[0]), { width: 1.6, height: 1 }).bodies;
 
 const NOTE = "Objects side by side. Nothing pulls here. Sizes are compressed: real ones differ a billion times. With Beauty on, bodies turn: who is faster follows measured times, but the pace is compressed too.";
+
+// A row in one scale. order: ids of objects, and names of orbits, which are no bodies.
+function row(order) {
+  const objects = order.filter((id) => !(id in ORBITS));
+  return { lineup: order.map((id) => (id in ORBITS ? id : `show-${objects.indexOf(id) + 1}`)), bodies: line(objects.map((id) => [pick(id)])) };
+}
 
 export const EXHIBITS = [
   {
@@ -38,5 +46,12 @@ export const EXHIBITS = [
     about: "A star like the Sun swells, sheds its outer layers and leaves a white dwarf. From about 8 Suns a star explodes and leaves a neutron star. The heaviest, here from 20 Suns, leave a black hole. The real borders are blurred: they also depend on what the star is made of and how much gas it blows away. Lives are shown at equal length; the heavy star really lives thousands of times shorter.",
     source: ["Sukhbold et al., 2016", "https://arxiv.org/abs/1510.04643", "Smartt et al., 2009", "https://arxiv.org/abs/0809.0403", "White dwarfs, OpenStax Astronomy", "https://openstax.org/books/astronomy/pages/23-1-the-death-of-low-mass-stars"],
     bodies: line([[star(1, 0), "born with 1 Sun"], [star(12, 0), "born with 12 Suns"], [star(40, 0), "born with 40 Suns"]])
+  },
+  {
+    id: "hole-sizes", still: true, note: "Objects in one row and one scale. Nothing pulls here.",
+    hint: "One scale for all. Press Next larger, or move the slider.",
+    about: "Every width here is true, from a hole that would fit between two cities to one far wider than the orbit of Neptune. The Moon, the Earth, the Sun and two orbits stand between them as a measure. What you see of a hole is its horizon, the border from which nothing returns, for a hole that does not spin: 5.9 km for each Sun of mass. The card gives half of the width, from the middle to the horizon. A spinning hole is narrower, at most by half; real ones spin, but here nobody knows how fast. The shadow a telescope sees is about 2.6 times wider than this. The masses, and so the widths, are known to a few percent for some and only roughly for others: tap a hole to read how it was weighed.",
+    source: ["The shadow and the horizon, Event Horizon Telescope, 2019", "https://arxiv.org/abs/1906.11238", "A hole that spins as fast as it can, Hod, 2025", "https://arxiv.org/abs/2502.12244", "Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    ...row([...Object.keys(BLACK_HOLES).slice(0, 3), "moon", "earth", "omega-centauri", "the-sun", "sagittarius-a", "earth-orbit", "andromeda-hole", "3c-273", "neptune-orbit", "m87-hole", "holm-15a", "ton-618"])
   }
 ].map((scene) => Object.freeze({ ...scene, group: "show" }));

@@ -174,7 +174,7 @@ async function openPage(browser, { width, height, mobile = false }, address = ""
 }
 
 // Scenes where nothing moves by itself: exhibits in rows, and maps that wait for the first body.
-const STILL = ["empty", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
+const STILL = ["empty", "hole-sizes", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
 // Words that show up when a number is missing or broken.
 const BROKEN = /\b(NaN|undefined|Infinity|null)\b|\[object/;
 
@@ -616,6 +616,17 @@ async function checkControls(browser, screen, name, folder) {
       const file = readFileSync(join(folder, await saved));
       if (file.toString("latin1", 1, 4) !== "PNG" || file.readUInt32BE(16) !== 1080 || file.readUInt32BE(20) !== 1920) failed.push("the saved picture is not a picture of 1080 by 1920");
     });
+
+    // The row of black holes in one scale: a ride to the next one, the last one by the slider, and back to the start.
+    await open("hole-sizes");
+    const stands = () => text("lineup-readout");
+    const smallest = await stands();
+    await expect("the ride to the next one", "picture", async () => await click("lineup-next") && (await page.pump(120), true));
+    if (await stands() === smallest) failed.push(`the ride does not reach the next one: ${smallest}`);
+    await set("lineup-along", 1); // all the way
+    if (!/^TON 618/.test(await stands()) || await text("lineup-next") !== "Start again") failed.push(`the slider does not reach TON 618: ${await stands()}`);
+    await press("lineup-next", "picture");
+    if (await stands() !== smallest) failed.push(`Start again does not go back: ${await stands()}`);
 
     await open("crab");
     await set("nebula-years", 0.3, "picture");

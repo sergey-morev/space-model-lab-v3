@@ -1,9 +1,10 @@
 // Measures how the orbit of one body turns: the direction of its closest point, from one pass to the next.
 const FULL = 2 * Math.PI;
+const STRONG = 0.01; // G M / (c^2 p): beyond this the formula of 1915 is off by 5% and more, by comparison with the exact orbit of a light body
 const ROUND = 0.02; // an orbit rounder than this has no closest point worth following
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-export const createTurning = (id) => ({ id, center: null, last: null, first: null, passes: 0, turned: 0, angle: 0, far: 0, expected: null, round: false });
+export const createTurning = (id) => ({ id, center: null, last: null, first: null, passes: 0, turned: 0, angle: 0, far: 0, expected: null, strong: false, round: false });
 
 // The body that holds another one, never one much lighter than itself, or the Sun would circle Mercury: not the strongest pull, or the Moon would belong to the Sun.
 export const holderOf = (bodies, body) => bodies.filter((item) => item !== body && item.mass > 0 && 2 * item.mass > body.mass)
@@ -35,7 +36,9 @@ export function stepTurning(simulation) {
   // Taken at the far point, where the body is slowest and Newton's ellipse describes the orbit best.
   if (now.far >= turning.far) {
     turning.far = now.far;
-    turning.expected = lightSpeed ? 3 * FULL * now.mass / (lightSpeed ** 2 * now.width) : null;
+    const strength = lightSpeed ? now.mass / (lightSpeed ** 2 * now.width) : 0;
+    turning.strong = strength > STRONG;
+    turning.expected = strength && !turning.strong ? 3 * FULL * strength : null;
   }
   if (!last || last.outward >= 0 || now.outward < 0) return;
   turning.far = 0;
