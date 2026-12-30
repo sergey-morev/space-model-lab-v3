@@ -18,7 +18,7 @@ import { initObjectPanel } from "./ui/object-panel.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
 import { initMeasurePanel } from "./ui/measure-panel.js";
 import { initHowToPlay } from "./ui/how-to-play.js";
-import { initMoreMenu } from "./ui/more-menu.js";
+import { initMenus } from "./ui/menus.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLensPanel } from "./ui/lens-panel.js";
@@ -84,10 +84,7 @@ const updateWorldBar = initWorldBar(document, { onEnter: planetWorlds.enter, onB
 const bodyMenu = initBodyMenu(document);
 const gestures = initGestures({ canvas, state, view, edit, select, openMenu: bodyMenu.open, findBody: (point) => renderer.findBodyAtPoint(state, state.camera, point) });
 
-const groups = {};
-for (const { id, group } of SCENES) (groups[group] ??= []).push(id);
-
-const sceneName = () => document.getElementById(`scene-${state.simulation.presetId}`)?.textContent ?? "My world";
+const sceneName = () => document.getElementById("scene-name").textContent;
 
 const switches = createSwitches(state, {
   restartDrift,
@@ -105,7 +102,6 @@ const controls = initControls({
   document,
   state,
   sceneIds: SCENES.map((scene) => scene.id),
-  sceneGroups: groups,
   onTogglePaused() {
     state.ui.paused = !state.ui.paused;
     state.ui.held = false;
@@ -118,9 +114,6 @@ const controls = initControls({
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
     if (state.simulation.twinLaw) state.ui.hint = compareHint(state.simulation);
     if (!view.isAdjusted() || state.simulation.still) view.fitScene();
-  },
-  onGroupChange(group) {
-    if (group !== state.ui.sceneGroup || state.simulation.presetId === "shared-link") openScene(groups[group][0]);
   },
   onSceneChange: openScene,
   onSpeedChange(speed) {
@@ -194,7 +187,7 @@ const controls = initControls({
 
 const measuring = createMeasuring(state, { view, edit, select, objectOf, changeObject });
 const updateMeasurePanel = initMeasurePanel({ document, state, ...measuring });
-initMoreMenu(document);
+initMenus(document);
 
 const speedometer = createSpeedometer(APP_CONFIG.simulation);
 const updateSpeedPanel = initSpeedPanel(document);

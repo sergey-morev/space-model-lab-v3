@@ -11,7 +11,7 @@ const WORLDS = Object.freeze({
   pluto: { scene: "pluto-moons", enter: "Visit Pluto and Charon", hint: "Pluto and Charon circle the cross between them, and four small moons circle both. The large map waits, and nothing here acts on it." }
 });
 // What belongs to the map a visitor leaves. Beauty, moons and the object chosen for adding stay as they are now.
-const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "rhythm", "real", "sizes", "sceneGroup", "speed", "paused", "solver", "measuring"];
+const OF_THE_MAP = ["selectedBodyId", "following", "adding", "picked", "zone", "rhythm", "real", "sizes", "speed", "paused", "solver", "measuring"];
 const CLOSE = 0.5; // the way to the heaviest body is longer than this part of the map
 
 export function createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer }) {

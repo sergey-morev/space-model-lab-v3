@@ -192,7 +192,7 @@ async function checkScenes(browser, from, step) {
         document.getElementById(key).click();
         // Events, the worlds of planets and nebulae open faster.
         const cloud = /^scene-(crab|ring|orion|pillars|tarantula)$/.test(key);
-        const event = document.getElementById("group-events").getAttribute("aria-pressed") === "true" || /(earth-moon|-moons)$/.test(key);
+        const event = document.getElementById(key).closest("section").querySelector("h2").textContent === "Events" || /(earth-moon|-moons)$/.test(key);
         const slider = document.getElementById("speed-control");
         const opened = [document.getElementById("speed-value").textContent, event ? "10" : cloud ? "8" : "1"];
         slider.value = 10;
@@ -246,7 +246,12 @@ async function checkControls(browser, screen, name, folder) {
     if (reached === false) failed.push(`${what} cannot be pressed`);
     else if (before[sees] === after[sees]) failed.push(`${what} does not change the ${sees}`);
   }
+  // What is not in the row is in the menu under Tools, more of it on a narrow screen.
+  const reach = async (id) => {
+    if (await page.run((key) => Boolean(document.getElementById("tools-menu").querySelector(`#${key}`)) && !document.getElementById("tools-menu").matches(":popover-open"), id)) await click("tools-button");
+  };
   const click = async (id) => {
+    await reach(id);
     used.add(id);
     const place = await page.place(id);
     if (!place) return false;
@@ -254,8 +259,15 @@ async function checkControls(browser, screen, name, folder) {
     await page.run(() => new Promise((resolve) => { setTimeout(resolve, 30); })); // an opened menu takes its place a moment later
     return true;
   };
-  const press = (id, sees = "text") => expect(id, sees, () => click(id));
-  const set = (id, value, sees = "text") => expect(id, sees, () => {
+  const press = async (id, sees = "text") => {
+    await reach(id);
+    await expect(id, sees, () => click(id));
+  };
+  const set = async (id, value, sees = "text") => {
+    await reach(id);
+    await expect(id, sees, () => choose(id, value));
+  };
+  const choose = (id, value) => {
     used.add(id);
     return page.run((key, wanted) => {
       const item = document.getElementById(key);
@@ -265,7 +277,7 @@ async function checkControls(browser, screen, name, folder) {
       item.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
     }, id, value);
-  });
+  };
   // Types a number into a field and sends it, with the button of the form or with Enter.
   const write = (id, number, button) => expect(`${id} with ${button ?? "Enter"}`, "text", async () => {
     if (!await click(id)) return false;
@@ -273,10 +285,6 @@ async function checkControls(browser, screen, name, folder) {
     await page.type(number);
     return button ? click(button) : page.enter();
   });
-  const fromMenu = async (id, sees) => {
-    await press("more-button");
-    await press(id, sees);
-  };
   const open = async (scene) => {
     await page.run((id) => document.getElementById(`scene-${id}`).click(), scene);
     await page.pump(5);
@@ -312,7 +320,13 @@ async function checkControls(browser, screen, name, folder) {
     const still = [await page.look(), await page.look()];
     if (still[0].picture !== still[1].picture || still[0].text !== still[1].text) failed.push("the page changes by itself, so presses cannot be judged");
     if (await page.run(() => document.documentElement.scrollWidth > window.innerWidth + 1)) failed.push("the page is wider than the screen");
-    for (const id of await page.run(() => [...document.querySelectorAll("button[id^=group-]")].map((item) => item.id)).then((list) => [...list.slice(1), list[0]])) await press(id, "picture");
+// A press on the name of the open scene brings the list of all scenes, and a choice closes it.
+    for (const id of ["scene-orion", "scene-chaos"]) {
+      await press("scenes-button");
+      await press(id, "picture");
+      if (await page.run(() => document.getElementById("scene-menu").matches(":popover-open"))) failed.push(`the list of scenes stays open after ${id}`);
+      if (await text("scene-name") !== await text(id)) failed.push(`the row names ${await text("scene-name")} instead of ${await text(id)}`);
+    }
 
     await open("solar-system");
     await press("toggle-run");
@@ -320,10 +334,10 @@ async function checkControls(browser, screen, name, folder) {
     if (await text("speed-value") !== "1") failed.push("the page does not open at speed 1");
     await set("speed-control", 0);
     if (await text("speed-value") !== "1/32") failed.push("the slider does not go down to 1/32");
-    if (screen.mobile && await page.run(() => {
-      document.querySelector(".command-bar").scrollLeft = 0;
-      return document.getElementById("speed-control").getBoundingClientRect().right > window.innerWidth;
-    })) failed.push("the speed slider is not seen without scrolling");
+    if (await page.run(() => {
+      const bar = document.getElementById("command-bar");
+      return bar.scrollWidth > bar.clientWidth || bar.offsetHeight > 50;
+    })) failed.push("the tools above the map do not fit into one row");
     await set("speed-control", 0.8);
     await page.pump(60);
     await press("reset-sim");
@@ -335,8 +349,8 @@ async function checkControls(browser, screen, name, folder) {
     await set("rocks-level", "0", "picture");
     await set("gravity-solver", "precise");
     await press("toggle-sizes", "picture");
-    await fromMenu("toggle-twin");
-    await fromMenu("toggle-speed-test");
+    await press("toggle-twin");
+    await press("toggle-speed-test");
 
     await expect("a tap on the Sun", "text", async () => page.click(await page.at(0.5, 0.5)));
     await press("toggle-follow");
@@ -464,7 +478,7 @@ async function checkControls(browser, screen, name, folder) {
     await press("world-back", "picture");
 
     await open("inner-planets");
-    await fromMenu("toggle-zone", "picture");
+    await press("toggle-zone", "picture");
 
     await open("feeding");
     await press("toggle-beauty", "picture");
@@ -525,7 +539,7 @@ async function checkControls(browser, screen, name, folder) {
     await expect("dragging the map", "picture", async () => page.drag(await page.at(0.1, 0.85), await page.at(0.3, 0.7)));
     if (await count() !== bodies) failed.push("dragging the map changes the bodies");
 
-    await fromMenu("share-link");
+    await press("share-link");
     const address = await page.run(() => location.hash);
     const shared = await openPage(browser, screen, address);
     const choices = (tab) => tab.run(() => [...["gravity-solver", "rocks-level"].map((key) => document.getElementById(key).value), ...["toggle-sizes", "toggle-twin", "toggle-zone"].map((key) => document.getElementById(key).getAttribute("aria-pressed"))].join(" "));
@@ -598,7 +612,7 @@ async function checkControls(browser, screen, name, folder) {
         if (method === "Browser.downloadProgress" && params.state === "completed") resolve(params.guid);
       });
     });
-    await fromMenu("save-picture").then(async () => {
+    await press("save-picture").then(async () => {
       const file = readFileSync(join(folder, await saved));
       if (file.toString("latin1", 1, 4) !== "PNG" || file.readUInt32BE(16) !== 1080 || file.readUInt32BE(20) !== 1920) failed.push("the saved picture is not a picture of 1080 by 1920");
     });
@@ -625,7 +639,7 @@ async function checkControls(browser, screen, name, folder) {
     // and without a graphics card a glowing series would take minutes.
     await open("figure-eight");
     await press("toggle-beauty", "picture");
-    await fromMenu("speed-test-all");
+    await press("speed-test-all");
     const rows = () => page.run(() => document.querySelectorAll("#speed-rows tr").length);
     for (let i = 0; i < 40 && await page.run(() => document.getElementById("speed-again").hidden); i += 1) await page.pump(100);
     if (await rows() !== 6) failed.push(`the speed test shows ${await rows()} rows instead of 6`);
@@ -679,23 +693,29 @@ async function checkQuietly(browser) {
     await page.pump(5);
   };
 
-  // The button of the open scene is on the screen, also where the row is wider, and the page stays where it is.
-  for (const [screen, size] of [["upright", PHONE], ["on its side", { ...PHONE, width: PHONE.height, height: PHONE.width }]]) {
-    const phone = screen === "upright" ? page : await openPage(browser, size);
+  // The row above the map names the open scene. In the list every scene can be pressed, and the open one is in view.
+  for (const [screen, size] of [["upright", PHONE], ["on its side", { ...PHONE, width: PHONE.height, height: PHONE.width }], ["on a small laptop", { width: 1366, height: 650, mobile: false }]]) {
+    const other = screen === "upright" ? page : await openPage(browser, size);
     const away = [];
     // One question for each scene: on a slow machine all of them together take longer than one answer may.
-    for (const id of await phone.run(() => [...document.querySelectorAll("button[id^=scene-]")].map((button) => button.id))) {
-      const seen = await phone.run((key) => {
-        const button = document.getElementById(key);
+    for (const id of await other.run(() => [...document.querySelectorAll("button[id^=scene-]")].map((button) => button.id))) {
+      const seen = await other.run(async (key) => {
+        const [button, menu] = [document.getElementById(key), document.getElementById("scene-menu")];
         button.click();
         window.pump(1);
-        const { left, right, width } = button.getBoundingClientRect();
-        return width > 0 && left >= -1 && right <= window.innerWidth + 1 && window.scrollY === 0;
+        const named = document.getElementById("scene-name").textContent === button.textContent && window.scrollY === 0;
+        menu.showPopover();
+        await new Promise((resolve) => { setTimeout(resolve, 30); }); // it takes its place a moment later
+        const { left, right, top, bottom } = button.getBoundingClientRect();
+        const reached = button.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+        const whole = menu.scrollWidth <= menu.clientWidth && menu.getBoundingClientRect().bottom <= window.innerHeight;
+        menu.hidePopover();
+        return named && reached && whole;
       }, id);
       if (!seen) away.push(id);
     }
-    if (away.length) failed.push(`${screen} the button of the open scene is out of view: ${away.join(", ")}`);
-    if (phone !== page) await phone.close();
+    if (away.length) failed.push(`${screen} the open scene is not named or not in view in the list: ${away.join(", ")}`);
+    if (other !== page) await other.close();
   }
 
   // A finger that rests on a body asks for the menu.

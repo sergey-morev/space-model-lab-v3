@@ -4031,3 +4031,23 @@ Boundaries: sizes, ages and speeds of the gas follow the same published values; 
 Not changed: physics core, drawing, all other maps. This replaces the boundary in D-v3-079 that nebulae open at 1.
 
 ---
+
+## D-v3-137: One row above the map
+
+Status: accepted by the owner
+Date: 2026-12-30
+
+Context: Header, kinds of scenes, scenes and tools stood in three or four rows above the map. On a phone of 440 by 760 pixels they left 352 pixels of height for the map, on a laptop of 1366 by 650 they left 420. On a phone many scenes also lay beyond the edge of their row.
+
+Decision:
+* One row remains. Its first button names the open scene and opens the list of all scenes under the names of their kinds. Pause, Restart and speed are always in the row, Tools opens the rest.
+* What fits stays in the row: zoom from 760 pixels of width, How to play from 900, adding a body from 1120, the buttons for a chosen body from 1560. Below that they are the first things under Tools.
+* A choice closes the menu, except zooming, which is pressed several times in a row.
+* The name of the project stands in the line at the bottom. On a phone on its side that line is hidden, as before.
+* The map is now 478 pixels high on that phone and 549 on that laptop.
+
+Boundaries: another scene takes one press more than before. A browser without popovers shows everything in the row, which then wraps.
+
+Not changed: physics core, scenes, their order and their links. The kinds of scenes are headings now and no longer buttons.
+
+---

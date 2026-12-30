@@ -24,34 +24,24 @@
   </head>
   <body>
     <div class="app-shell">
-      <header class="app-header">
-        <a class="app-brand" href="./" aria-label="Space Model Lab home">
-          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="M14 1v7m0 12v7M1 14h7m12 0h7"/><circle cx="14" cy="14" r="2"/></svg>
-          <h1>Space Model Lab <span class="version">v3</span></h1>
-        </a>
-        <span class="workspace-name">Gravity sandbox</span>
-        <span class="kernel-status"><span class="status-dot"></span>Physics kernel active</span>
-        <button id="how-button" class="how-button" type="button" popovertarget="how-to-play">How to play</button>
-      </header>
-
       <section id="how-to-play" class="how-to-play" popover aria-labelledby="how-heading">
         <h2 id="how-heading">How to play</h2>
-        <p>Change one thing, and watch gravity answer. You cannot break anything: press the name of the scene and it starts from the beginning. The round arrow goes back to your last change.</p>
+        <p>Change one thing, and watch gravity answer. You cannot break anything: choose the scene again and it starts from the beginning. The round arrow goes back to your last change.</p>
         <ol>
-          <li><strong>Choose a scene.</strong> Kinds of scenes are at the top, the scenes of that kind next to them or below.</li>
+          <li><strong>Choose a scene.</strong> The first button at the top names the open scene. Press it to see all of them.</li>
           <li><strong>Set the speed.</strong> At 1 planets hardly move, 10 is lively. Pause whenever you like.</li>
           <li><strong>Look around.</strong> Drag the empty map to move it. Zoom with the wheel or two fingers. Fit shows everything.</li>
           <li><strong>Touch a body.</strong> Tap it to see its sliders, such as age, mass and size. Drag it to a new place.</li>
-          <li><strong>Visit a planet.</strong> Open Planets, then Solar System, and tap the Earth, Mars, Jupiter, Saturn, Uranus, Neptune or Pluto, or zoom in on it. A button leads to its own world: Jupiter with four large moons, the Earth with ours, with day and night and the phases of the Moon, Saturn with its rings and six moons, Uranus with five that go clockwise, Neptune with Triton that runs backwards, Pluto and Charon that circle a point between them, Mars with two small ones. Around the Earth, Jupiter, Saturn, Uranus and Neptune another button brings a moon close: drag it inside the dashed circle and it is torn apart. Your map waits meanwhile.</li>
-          <li><strong>Add a body.</strong> Choose it in the list and press Add body. Tap the map to place it, or drag to throw it.</li>
+          <li><strong>Visit a planet.</strong> Choose Solar System, and tap the Earth, Mars, Jupiter, Saturn, Uranus, Neptune or Pluto, or zoom in on it. A button leads to its own world: Jupiter with four large moons, the Earth with ours, with day and night and the phases of the Moon, Saturn with its rings and six moons, Uranus with five that go clockwise, Neptune with Triton that runs backwards, Pluto and Charon that circle a point between them, Mars with two small ones. Around the Earth, Jupiter, Saturn, Uranus and Neptune another button brings a moon close: drag it inside the dashed circle and it is torn apart. Your map waits meanwhile.</li>
+          <li><strong>Add a body.</strong> Choose it in the list and press Add body; on a phone both are under Tools. Tap the map to place it, or drag to throw it.</li>
           <li><strong>Copy or remove it.</strong> Click it with the right button, or rest a finger on it.</li>
         </ol>
         <h3>A first experiment</h3>
         <ol>
-          <li>Open Planets, then Habitable zone. Set the speed to 10 and zoom out a little.</li>
+          <li>Choose Habitable zone, under Planets. Set the speed to 10 and zoom out a little.</li>
           <li>Add a black hole outside the orbit of Mars.</li>
           <li>Be quick: when Earth leaves its path, after a few seconds, delete the black hole.</li>
-          <li>Press Fit if Earth is out of sight, tap it and look at its temperature. Does it come home? If Earth is gone, press the name of the scene and delete the hole sooner.</li>
+          <li>Press Fit if Earth is out of sight, tap it and look at its temperature. Does it come home? If Earth is gone, choose the scene again and delete the hole sooner.</li>
         </ol>
         <p>The place and the moment decide what happens, so try again. The pull of the hole ends at once, but planets keep the speed they were given.</p>
         <h3>What is real here?</h3>
@@ -59,89 +49,28 @@
         <button id="how-close" type="button" popovertarget="how-to-play" popovertargetaction="hide">Close</button>
       </section>
 
-      <nav class="scene-tabs" aria-label="Scenes">
-        <span class="scene-groups" role="group" aria-label="Kind of scene"><button id="group-play" type="button" aria-pressed="true">Playground</button><button id="group-show" type="button" aria-pressed="false">Objects</button><button id="group-planets" type="button" aria-pressed="false">Planets</button><button id="group-stars" type="button" aria-pressed="false">Stars</button><button id="group-events" type="button" aria-pressed="false">Events</button><button id="group-core" type="button" aria-pressed="false">Galaxy center</button><button id="group-light" type="button" aria-pressed="false">Bent light</button><button id="group-sky" type="button" aria-pressed="false">Nebulae</button><button id="group-galaxies" type="button" aria-pressed="false">Galaxies</button><button id="group-clusters" type="button" aria-pressed="false">Clusters</button></span>
-        <span class="scene-list" role="group" aria-label="Scenes of this kind">
-        <button id="scene-passing-star" type="button" aria-pressed="false">Passing star</button>
-        <button id="scene-chaos" type="button" aria-pressed="false">Three-body problem</button>
-        <button id="scene-figure-eight" type="button" aria-pressed="false">Figure eight</button>
-        <button id="scene-empty" type="button" aria-pressed="false">Your own</button>
-        <button id="scene-all-objects" type="button" aria-pressed="false" hidden>All objects</button>
-        <button id="scene-solar-objects" type="button" aria-pressed="false" hidden>Sun and planets</button>
-        <button id="scene-endings" type="button" aria-pressed="false" hidden>Three endings</button>
-        <button id="scene-solar-system" type="button" aria-pressed="false" hidden>Solar System</button>
-        <button id="scene-inner-planets" type="button" aria-pressed="false" hidden>Habitable zone</button>
-        <button id="scene-earth-moon" type="button" aria-pressed="false" hidden>Earth and Moon</button>
-        <button id="scene-mars-moons" type="button" aria-pressed="false" hidden>Moons of Mars</button>
-        <button id="scene-jupiter-moons" type="button" aria-pressed="false" hidden>Moons of Jupiter</button>
-        <button id="scene-saturn-moons" type="button" aria-pressed="false" hidden>Moons of Saturn</button>
-        <button id="scene-uranus-moons" type="button" aria-pressed="false" hidden>Moons of Uranus</button>
-        <button id="scene-neptune-moons" type="button" aria-pressed="false" hidden>Moons of Neptune</button>
-        <button id="scene-pluto-moons" type="button" aria-pressed="false" hidden>Pluto and Charon</button>
-        <button id="scene-asteroids" type="button" aria-pressed="false" hidden>Asteroids</button>
-        <button id="scene-meteors" type="button" aria-pressed="false" hidden>Meteor shower</button>
-        <button id="scene-mercury" type="button" aria-pressed="false" hidden>Mercury</button>
-        <button id="scene-comets" type="button" aria-pressed="false" hidden>Comets</button>
-        <button id="scene-kepler-16" type="button" aria-pressed="false" hidden>Kepler-16</button>
-        <button id="scene-trappist-1" type="button" aria-pressed="false" hidden>TRAPPIST-1</button>
-        <button id="scene-pulsar-planets" type="button" aria-pressed="false" hidden>Pulsar planets</button>
-        <button id="scene-sirius" type="button" aria-pressed="false" hidden>Sirius</button>
-        <button id="scene-triple-star" type="button" aria-pressed="false" hidden>Triple star</button>
-        <button id="scene-cygnus-x1" type="button" aria-pressed="false" hidden>Cygnus X-1</button>
-        <button id="scene-gaia-bh1" type="button" aria-pressed="false" hidden>Gaia BH1</button>
-        <button id="scene-hulse-taylor" type="button" aria-pressed="false" hidden>Two neutron stars</button>
-        <button id="scene-supernova" type="button" aria-pressed="false" hidden>Supernova</button>
-        <button id="scene-feeding" type="button" aria-pressed="false" hidden>Torn apart</button>
-        <button id="scene-neutron-disc" type="button" aria-pressed="false" hidden>Neutron star disc</button>
-        <button id="scene-merger" type="button" aria-pressed="false" hidden>Black hole merger</button>
-        <button id="scene-neutron-merger" type="button" aria-pressed="false" hidden>Neutron star merger</button>
-        <button id="scene-hole-and-star" type="button" aria-pressed="false" hidden>Hole and neutron star</button>
-        <button id="scene-galactic-center" type="button" aria-pressed="false" hidden>Center of the Galaxy</button>
-        <button id="scene-rosette" type="button" aria-pressed="false" hidden>Rosette</button>
-        <button id="scene-star-crowd" type="button" aria-pressed="false" hidden>Crowd of stars</button>
-        <button id="scene-einstein-ring" type="button" aria-pressed="false" hidden>Einstein ring</button>
-        <button id="scene-lone-hole" type="button" aria-pressed="false" hidden>Lone black hole</button>
-        <button id="scene-two-lenses" type="button" aria-pressed="false" hidden>Two black holes</button>
-        <button id="scene-crab" type="button" aria-pressed="false" hidden>Crab Nebula</button>
-        <button id="scene-ring" type="button" aria-pressed="false" hidden>Ring Nebula</button>
-        <button id="scene-orion" type="button" aria-pressed="false" hidden>Orion Nebula</button>
-        <button id="scene-pillars" type="button" aria-pressed="false" hidden>Pillars of Creation</button>
-        <button id="scene-tarantula" type="button" aria-pressed="false" hidden>Tarantula</button>
-        <button id="scene-known-galaxies" type="button" aria-pressed="false" hidden>Known galaxies</button>
-        <button id="scene-andromeda-meets" type="button" aria-pressed="false" hidden>Andromeda and us</button>
-        <button id="scene-antennae" type="button" aria-pressed="false" hidden>Antennae</button>
-        <button id="scene-whirlpool-pass" type="button" aria-pressed="false" hidden>Whirlpool</button>
-        <button id="scene-two-turns" type="button" aria-pressed="false" hidden>Two turns</button>
-        <button id="scene-cartwheel" type="button" aria-pressed="false" hidden>Cartwheel</button>
-        <button id="scene-galaxy-lab" type="button" aria-pressed="false" hidden>Your own</button>
-        <button id="scene-coma" type="button" aria-pressed="false" hidden>Coma cluster</button>
-        <button id="scene-coma-visible" type="button" aria-pressed="false" hidden>Without dark matter</button>
-        <button id="scene-bullet" type="button" aria-pressed="false" hidden>Bullet Cluster</button>
-        <button id="scene-cluster-lab" type="button" aria-pressed="false" hidden>Your own</button>
-        </span>
-      </nav>
-
-      <div class="command-bar" role="group" aria-label="Simulation controls">
+      <div id="command-bar" class="command-bar" role="group" aria-label="Simulation controls">
+        <button id="scenes-button" class="menu-button scenes-button" type="button" popovertarget="scene-menu" title="All scenes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg><span id="scene-name">Scenes</span></button>
         <div class="control-group transport">
           <button id="toggle-run" class="run-button" type="button" title="Play simulation" aria-pressed="false">
             <svg id="play-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m6 3 11 7-11 7z"/></svg>
             <svg id="pause-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" hidden><path d="M5 3h4v14H5zm7 0h4v14h-4z"/></svg>
             <span id="toggle-run-label">Play</span>
           </button>
-          <button id="reset-sim" class="icon-button" type="button" title="Restart from the last edit. Click a tab to load its original scene." aria-label="Restart from the last edit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7A7 7 0 1 1 3 12M3 3v5h5"/></svg></button>
+          <button id="reset-sim" class="icon-button" type="button" title="Restart from the last edit. Choose the scene again to load it as it was." aria-label="Restart from the last edit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7A7 7 0 1 1 3 12M3 3v5h5"/></svg></button>
         </div>
         <div class="control-group speed-group">
           <label for="speed-control" title="From 10 down, each notch is about twice as slow, down to 1/32 of speed 1">Speed</label>
           <input id="speed-control" type="range" min="-4" max="30" step="1" value="1" aria-describedby="speed-value">
           <output id="speed-value" for="speed-control">1</output>
         </div>
-        <div class="control-group zoom-group">
+        <div id="zoom-group" class="control-group zoom-group">
           <button id="zoom-out" class="icon-button" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4M6 8.5h5"/></svg></button>
           <span id="zoom-value" class="zoom-value" title="Camera scale, render only">180</span>
           <button id="zoom-in" class="icon-button" type="button" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4M6 8.5h5m-2.5-2.5v5"/></svg></button>
           <button id="fit-view" type="button" title="Show all bodies">Fit</button>
         </div>
-        <div class="control-group edit-group">
+        <div id="add-group" class="control-group add-group">
           <button id="toggle-adding" type="button" aria-pressed="false">Add body</button>
           <select id="object-kind" aria-label="Object to add">
             <optgroup label="Small bodies"><option value="comet">Comet</option><option value="asteroid">Asteroid</option></optgroup>
@@ -153,29 +82,111 @@
             <optgroup label="Galaxies"><option value="spiral">Spiral galaxy</option><option value="spiral-back">Spiral, turning back</option><option value="elliptical">Elliptical galaxy</option><option value="milky-way">Milky Way</option><option value="andromeda">Andromeda</option><option value="triangulum">Triangulum</option><option value="magellanic">Large Magellanic Cloud</option><option value="whirlpool">Whirlpool</option><option value="sombrero">Sombrero</option><option value="m87">M87</option></optgroup>
             <optgroup label="Clusters"><option value="halo">Invisible mass</option></optgroup>
           </select>
+        </div>
+        <div id="body-group" class="control-group body-group">
           <button id="delete-body" type="button" title="Delete the selected body" disabled>Delete</button>
           <button id="duplicate-body" type="button" title="Add a copy of the selected body" disabled>Duplicate</button>
           <button id="round-orbits" type="button" title="Give every body a round orbit where it is" disabled>Round orbits</button>
           <button id="toggle-follow" type="button" aria-pressed="false" title="Keep the selected body in the center" disabled>Follow</button>
           <button id="toggle-measure" type="button" aria-pressed="false" title="Distance, stopwatch, a planet at a chosen distance, the mass of the star">Measure</button>
         </div>
-        <div class="control-group show-group">
-          <select id="moons-level" aria-label="Moons" title="Moons of the planets"><option value="off">No moons</option><option value="large" selected>Large moons</option><option value="all">All moons</option></select>
-          <select id="rocks-level" aria-label="Asteroids" title="Fewer asteroids make the page faster"><option value="0">No asteroids</option><option value="1" selected>Asteroids</option><option value="5">Many asteroids</option></select>
-          <select id="gravity-solver" aria-label="How gravity is computed" title="How gravity is computed"></select>
-          <button id="toggle-compare" type="button" aria-pressed="false" hidden title="Run the same start twice at once: by two laws of gravity, or by a simple and a precise way of computing">Compare</button>
-          <button id="toggle-sizes" type="button" aria-pressed="false" title="Draw bodies in proportion to each other">Sizes</button>
-          <button id="toggle-beauty" type="button" aria-pressed="true" title="Let the graphics card draw glowing stars, planets, comets, black holes and nebulae. Turn it off for science or a slow computer">Beauty</button>
-        </div>
-        <div class="control-group extra-group">
-          <button id="more-button" type="button" popovertarget="more-menu">More</button>
-          <div id="more-menu" class="more-menu" popover aria-label="More">
-          <button id="toggle-twin" type="button" aria-pressed="false" title="Run the same start with one body moved by 0.001">Twin</button>
-          <button id="toggle-zone" type="button" aria-pressed="false" title="Show where water could be liquid">Habitable zone</button>
-          <button id="share-link" type="button" title="Copy a link to this start">Copy link</button>
-          <button id="save-picture" type="button" title="Save a tall picture for a phone story">Save picture</button>
-          <button id="toggle-speed-test" type="button" aria-pressed="false" title="Show frames per second and the number of bodies">Speed test</button>
-          <button id="speed-test-all" type="button" title="Run six speed tests in a row and show one table">Speed test, all</button>
+        <button id="how-button" class="how-button" type="button" popovertarget="how-to-play">How to play</button>
+        <button id="tools-button" class="menu-button" type="button" popovertarget="tools-menu" title="Everything else">Tools</button>
+
+        <nav id="scene-menu" class="top-menu scene-menu" popover aria-label="Scenes"><div class="scene-columns">
+          <section><h2>Playground</h2>
+            <button id="scene-passing-star" type="button" aria-pressed="false">Passing star</button>
+            <button id="scene-chaos" type="button" aria-pressed="false">Three-body problem</button>
+            <button id="scene-figure-eight" type="button" aria-pressed="false">Figure eight</button>
+            <button id="scene-empty" type="button" aria-pressed="false">Your own</button>
+          </section>
+          <section><h2>Objects</h2>
+            <button id="scene-all-objects" type="button" aria-pressed="false">All objects</button>
+            <button id="scene-solar-objects" type="button" aria-pressed="false">Sun and planets</button>
+            <button id="scene-endings" type="button" aria-pressed="false">Three endings</button>
+          </section>
+          <section><h2>Planets</h2>
+            <button id="scene-solar-system" type="button" aria-pressed="false">Solar System</button>
+            <button id="scene-inner-planets" type="button" aria-pressed="false">Habitable zone</button>
+            <button id="scene-earth-moon" type="button" aria-pressed="false">Earth and Moon</button>
+            <button id="scene-mars-moons" type="button" aria-pressed="false">Moons of Mars</button>
+            <button id="scene-jupiter-moons" type="button" aria-pressed="false">Moons of Jupiter</button>
+            <button id="scene-saturn-moons" type="button" aria-pressed="false">Moons of Saturn</button>
+            <button id="scene-uranus-moons" type="button" aria-pressed="false">Moons of Uranus</button>
+            <button id="scene-neptune-moons" type="button" aria-pressed="false">Moons of Neptune</button>
+            <button id="scene-pluto-moons" type="button" aria-pressed="false">Pluto and Charon</button>
+            <button id="scene-asteroids" type="button" aria-pressed="false">Asteroids</button>
+            <button id="scene-meteors" type="button" aria-pressed="false">Meteor shower</button>
+            <button id="scene-mercury" type="button" aria-pressed="false">Mercury</button>
+            <button id="scene-comets" type="button" aria-pressed="false">Comets</button>
+            <button id="scene-kepler-16" type="button" aria-pressed="false">Kepler-16</button>
+            <button id="scene-trappist-1" type="button" aria-pressed="false">TRAPPIST-1</button>
+            <button id="scene-pulsar-planets" type="button" aria-pressed="false">Pulsar planets</button>
+          </section>
+          <section><h2>Stars</h2>
+            <button id="scene-sirius" type="button" aria-pressed="false">Sirius</button>
+            <button id="scene-triple-star" type="button" aria-pressed="false">Triple star</button>
+            <button id="scene-cygnus-x1" type="button" aria-pressed="false">Cygnus X-1</button>
+            <button id="scene-gaia-bh1" type="button" aria-pressed="false">Gaia BH1</button>
+            <button id="scene-hulse-taylor" type="button" aria-pressed="false">Two neutron stars</button>
+          </section>
+          <section><h2>Events</h2>
+            <button id="scene-supernova" type="button" aria-pressed="false">Supernova</button>
+            <button id="scene-feeding" type="button" aria-pressed="false">Torn apart</button>
+            <button id="scene-neutron-disc" type="button" aria-pressed="false">Neutron star disc</button>
+            <button id="scene-merger" type="button" aria-pressed="false">Black hole merger</button>
+            <button id="scene-neutron-merger" type="button" aria-pressed="false">Neutron star merger</button>
+            <button id="scene-hole-and-star" type="button" aria-pressed="false">Hole and neutron star</button>
+          </section>
+          <section><h2>Galaxy center</h2>
+            <button id="scene-galactic-center" type="button" aria-pressed="false">Center of the Galaxy</button>
+            <button id="scene-rosette" type="button" aria-pressed="false">Rosette</button>
+            <button id="scene-star-crowd" type="button" aria-pressed="false">Crowd of stars</button>
+          </section>
+          <section><h2>Bent light</h2>
+            <button id="scene-einstein-ring" type="button" aria-pressed="false">Einstein ring</button>
+            <button id="scene-lone-hole" type="button" aria-pressed="false">Lone black hole</button>
+            <button id="scene-two-lenses" type="button" aria-pressed="false">Two black holes</button>
+          </section>
+          <section><h2>Nebulae</h2>
+            <button id="scene-crab" type="button" aria-pressed="false">Crab Nebula</button>
+            <button id="scene-ring" type="button" aria-pressed="false">Ring Nebula</button>
+            <button id="scene-orion" type="button" aria-pressed="false">Orion Nebula</button>
+            <button id="scene-pillars" type="button" aria-pressed="false">Pillars of Creation</button>
+            <button id="scene-tarantula" type="button" aria-pressed="false">Tarantula</button>
+          </section>
+          <section><h2>Galaxies</h2>
+            <button id="scene-known-galaxies" type="button" aria-pressed="false">Known galaxies</button>
+            <button id="scene-andromeda-meets" type="button" aria-pressed="false">Andromeda and us</button>
+            <button id="scene-antennae" type="button" aria-pressed="false">Antennae</button>
+            <button id="scene-whirlpool-pass" type="button" aria-pressed="false">Whirlpool</button>
+            <button id="scene-two-turns" type="button" aria-pressed="false">Two turns</button>
+            <button id="scene-cartwheel" type="button" aria-pressed="false">Cartwheel</button>
+            <button id="scene-galaxy-lab" type="button" aria-pressed="false">Your own</button>
+          </section>
+          <section><h2>Clusters</h2>
+            <button id="scene-coma" type="button" aria-pressed="false">Coma cluster</button>
+            <button id="scene-coma-visible" type="button" aria-pressed="false">Without dark matter</button>
+            <button id="scene-bullet" type="button" aria-pressed="false">Bullet Cluster</button>
+            <button id="scene-cluster-lab" type="button" aria-pressed="false">Your own</button>
+          </section>
+        </div></nav>
+        <div id="tools-menu" class="top-menu tools-menu" popover aria-label="Tools">
+          <div class="control-group show-group">
+            <select id="moons-level" aria-label="Moons" title="Moons of the planets"><option value="off">No moons</option><option value="large" selected>Large moons</option><option value="all">All moons</option></select>
+            <select id="rocks-level" aria-label="Asteroids" title="Fewer asteroids make the page faster"><option value="0">No asteroids</option><option value="1" selected>Asteroids</option><option value="5">Many asteroids</option></select>
+            <select id="gravity-solver" aria-label="How gravity is computed" title="How gravity is computed"></select>
+            <button id="toggle-compare" type="button" aria-pressed="false" hidden title="Run the same start twice at once: by two laws of gravity, or by a simple and a precise way of computing">Compare</button>
+            <button id="toggle-sizes" type="button" aria-pressed="false" title="Draw bodies in proportion to each other">Sizes</button>
+            <button id="toggle-beauty" type="button" aria-pressed="true" title="Let the graphics card draw glowing stars, planets, comets, black holes and nebulae. Turn it off for science or a slow computer">Beauty</button>
+          </div>
+          <div class="control-group more-group">
+            <button id="toggle-twin" type="button" aria-pressed="false" title="Run the same start with one body moved by 0.001">Twin</button>
+            <button id="toggle-zone" type="button" aria-pressed="false" title="Show where water could be liquid">Habitable zone</button>
+            <button id="share-link" type="button" title="Copy a link to this start">Copy link</button>
+            <button id="save-picture" type="button" title="Save a tall picture for a phone story">Save picture</button>
+            <button id="toggle-speed-test" type="button" aria-pressed="false" title="Show frames per second and the number of bodies">Speed test</button>
+            <button id="speed-test-all" type="button" title="Run six speed tests in a row and show one table">Speed test, all</button>
           </div>
         </div>
       </div>
@@ -315,10 +326,11 @@
       <footer class="status-bar">
         <span class="status-mode"><span id="run-status-dot" class="status-dot paused"></span><span id="footer-mode">Paused</span></span>
         <span>Time <strong id="footer-time">0.000</strong></span>
-        <span>Steps <strong id="footer-steps">0</strong></span>
+        <span class="status-steps">Steps <strong id="footer-steps">0</strong></span>
         <span><strong id="footer-bodies">6</strong> bodies</span>
         <span class="status-selection">Selection <strong id="footer-selected">none</strong></span>
         <span id="footer-physics" class="status-engine">Newtonian &middot; Fixed step</span>
+        <a class="app-brand" href="./" aria-label="Space Model Lab home"><h1>Space Model Lab <span class="version">v3</span></h1></a>
       </footer>
     </div>
 

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-30 (D-v3-136)
+Revision: 2026-12-30 (D-v3-137)
 
 ---
 
@@ -283,7 +283,7 @@ Simulation
 * src/dev/measure-check.js - headless check of the panel against Kepler's law authorized by D-v3-067.
 * src/ui/body-menu.js - menu next to a body, with Duplicate and Delete, authorized by D-v3-097.
 * src/ui/how-to-play.js - short guide for visitors authorized by D-v3-103.
-* src/ui/more-menu.js - menu with the rarer buttons authorized by D-v3-067.
+* src/ui/menus.js - list of scenes and menu of tools above the map, authorized by D-v3-067 and D-v3-137.
 * src/ui/speed-panel.js - speed test on the map authorized by D-v3-068.
 * src/dev/speed-check.js - headless check of the speed test authorized by D-v3-068.
 * src/ui/speed-table.js - results of all speed tests authorized by D-v3-069.

@@ -42,8 +42,8 @@ const PLAYGROUND = [
   { id: "empty", adding: true, hint: "Tap to place a body, drag to throw it.", note: NOTE, bodies: [] }
 ].map((scene) => Object.freeze({ ...scene, group: "play" }));
 
-// One entry per tab, in tab order. Groups go from small to large, after the two places to try things out.
-// The two accepted presets of presets.js have no tab any more (D-v3-059); the headless checks still run them.
+// One entry per scene of the list, in its order. Groups go from small to large, after the two places to try things out.
+// The two accepted presets of presets.js are not in the list any more (D-v3-059); the headless checks still run them.
 export { RETIRED };
 export const GROUPS = Object.freeze(["play", "show", "planets", "stars", "events", "core", "light", "sky", "galaxies", "clusters"]);
 export const SCENES = Object.freeze([...PLAYGROUND, ...EXHIBITS, ...REAL_SYSTEMS, ...EVENTS, ...LENS_SCENES, ...NEBULA_SCENES, ...GALAXY_SCENES, ...CLUSTER_SCENES]
