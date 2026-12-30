@@ -4051,3 +4051,24 @@ Boundaries: another scene takes one press more than before. A browser without po
 Not changed: physics core, scenes, their order and their links. The kinds of scenes are headings now and no longer buttons.
 
 ---
+
+## D-v3-138: Ten famous black holes
+
+Status: accepted by the owner
+Date: 2026-12-30
+
+Context: The sandbox had black holes of any mass, but almost none with a name. The owner asked for the best known ones, with where they are, what is known about them and which class they belong to.
+
+Decision:
+* Ten holes can be added to any map outside the galaxies: Gaia BH1, Cygnus X-1, Gaia BH3, the candidate in Omega Centauri, Sagittarius A*, the hole of Andromeda, 3C 273, M87*, Holm 15A and TON 618. Each has its published mass, its place, how it was weighed, how sure that is, and links to the papers.
+* Where papers disagree, the card gives both numbers: Omega Centauri, Andromeda, M87* and TON 618. The hole in Omega Centauri is called a candidate.
+* Every black hole now tells its class by mass: stellar up to about 100 Suns, intermediate to 100,000, supermassive above, ultramassive over 10 billion. The borders are a convention, and the field guide says so.
+* The card of every known body now shows its sources, not only the field guide.
+* The guide no longer rests on Wikipedia for the heaviest hole, and says that the mass often given for Phoenix A was never measured.
+* The holes in the scenes of the Galaxy center, Cygnus X-1 and Gaia BH1 carry the same cards.
+
+Boundaries: the ages are invented and only set how bright the disc is drawn. Holes do not spin and are drawn much too large. A giant pulls everything on a small map to itself; the page says so when it is added. The jet of M87 is not drawn yet. No picture of a telescope is copied.
+
+Not changed: physics core, orbits, scenes and their links.
+
+---

@@ -153,7 +153,7 @@ export const S_STARS = Object.freeze([
 ]);
 export const sizeInAu = (arcseconds) => arcseconds * PARSECS;
 function crowdOfStars() {
-  const hole = body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 });
+  const hole = body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6, named: "sagittarius-a" });
   return inRestFrame([...hole, ...S_STARS.flatMap(([name, arcseconds, e, star], i) => {
     const size = sizeInAu(arcseconds) / CROWD_AU;
     const from = size * (1 - e * Math.cos(Math.PI * (0.25 + 0.7 * ((i * 0.618) % 1))));
@@ -335,14 +335,14 @@ export const REAL_SYSTEMS = [
     hint: "A blue supergiant feeding a black hole.",
     about: "This X-ray source was found in 1964 and became the first widely accepted black hole. Gas blown off the star falls in, heats up and shines in X-rays. The two are four times closer to each other than the Earth is to the Sun. The gas here is a drawing: masses do not change.",
     source: ["Miller-Jones et al. 2021", arxiv("2102.09091"), "Cygnus X-1, Wikipedia", "https://en.wikipedia.org/wiki/Cygnus_X-1"],
-    bodies: orbit(0.1, body("star", "Blue supergiant", "star", { mass: 40.6, life: 0.7 }), body("hole", "Cygnus X-1", "black-hole", { mass: 21.2 }), { days: 5.6, e: 0.0189 })
+    bodies: orbit(0.1, body("star", "Blue supergiant", "star", { mass: 40.6, life: 0.7 }), body("hole", "Cygnus X-1", "black-hole", { mass: 21.2, named: "cygnus-x1" }), { days: 5.6, e: 0.0189 })
   },
   {
     id: "gaia-bh1", au: 1,
     hint: "A Sun-like star circling something dark.",
     about: "Reported in 2022: the Gaia telescope saw a star wobble around nothing visible. The black hole swallows almost no gas: neither X-rays nor radio waves were found. Here its disc is drawn faintly, so that you can find it. It is about 1,600 light-years away.",
     source: ["Nagarajan et al. 2024", arxiv("2312.05313"), "El-Badry et al., 2022", "https://arxiv.org/abs/2209.06833"],
-    bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27, life: 0.94 }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
+    bodies: orbit(1, body("hole", "Gaia BH1", "black-hole", { mass: 9.27, life: 0.94, named: "gaia-bh1" }), body("star", "Star", "star", { mass: 0.93, life: 0.4 }), { days: 185.387, e: 0.4323 })
   },
   {
     id: "hulse-taylor", au: 0.01, watch: "companion",
@@ -363,7 +363,7 @@ export const REAL_SYSTEMS = [
     // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
     bodies: [["S2", YOUNG(14), 1034.2, 0.884, 0.5], ["S38", OLD, 1179.8, 0.818, 2.7], ["S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(
       (bodies, [name, star, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", star), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
-      body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }))
+      body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6, named: "sagittarius-a" }))
   },
   {
     id: "rosette", group: "core", au: 0.3, watch: "star", solver: "einstein", trail: 4000, calm: 1e6,
@@ -374,7 +374,7 @@ export const REAL_SYSTEMS = [
     about: "What Einstein does to an orbit, seen with the eye. An invented star circles the black hole of our Galaxy 70 times closer than S2, at up to 13% of the speed of light. Each time around, its orbit turns by about six degrees. The faint stars are strung along four more orbits, all pointing the same way at first. The closer to the hole, the faster an orbit turns, so the four fan out; by Newton they would point the same way for ever. The speed of light is the real one, nothing is exaggerated but the places of the stars. This close the first correction is itself off by a few percent. The hole is drawn much larger than it is. No star is known on such an orbit.",
     source: ["GRAVITY Collaboration 2020, the orbit of S2 turns", arxiv("2004.07187")],
     note: "The black hole has its published mass. The stars and their orbits are invented.",
-    bodies: orbit(0.3, body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6 }), body("star", "Invented star", "star", { mass: 1, life: 0.4 }), { days: periodDays(0.3, 15 / 0.3, 4.3e6), e: 0.7, angle: 0.5 })
+    bodies: orbit(0.3, body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6, named: "sagittarius-a" }), body("star", "Invented star", "star", { mass: 1, life: 0.4 }), { days: periodDays(0.3, 15 / 0.3, 4.3e6), e: 0.7, angle: 0.5 })
   },
   {
     id: "star-crowd", group: "core", au: CROWD_AU, view: { x: 480, y: 380 },
