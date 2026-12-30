@@ -4,6 +4,8 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
+448 entries with 327 different sources: 177 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 56 entries are our own choices.
+
 ## Solar System
 
 | Used for | Value or claim | Reference | How it was checked |
@@ -284,7 +286,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Kirkwood gaps | 3:1 at 2.502, 5:2 at 2.825, 7:3 at 2.958 AU; 2:1 ends the belt | [NASA JPL, Main belt distribution; sizes from a paper on resonances](https://ssd.jpl.nasa.gov/diagrams/mb_hist.html) | Search extract; the 2:1 value of 3.28 AU is computed from the period of Jupiter |
 | Hildas | Three turns to two of Jupiter | [A dynamical study of Hilda asteroids in the Circular and Elliptic RTBP](https://arxiv.org/abs/2412.07700), 2024 | Search extract or abstract |
 | Trojans | Almost 10,000 known near Jupiter, two near Earth | [ESA, Newly discovered asteroid just second of its kind](https://www.esa.int/Safety_Security/Planetary_Defence/Newly_discovered_asteroid_just_second_of_its_kind), 2022 | Text read on the live page |
-| All asteroids together | Lighter than the Moon | [NASA, Asteroids: Facts](https://science.nasa.gov/solar-system/asteroids/facts) | Search extract |
+| All asteroids together | Lighter than the Moon | [NASA, Asteroids: Facts](https://science.nasa.gov/solar-system/asteroids/facts/) | Search extract |
 | Vesta, mass and shape of orbit | 2.59076e20 kg, e = 0.0988 | [NASA Planetary Data System, 4 Vesta](https://arcnav.psi.edu/urn:nasa:pds:context:target:asteroid.4_vesta) | Search extract |
 | Vesta, radius and period | 262.7 km; 1,325 days | [Russell et al. 2012, quoted by later papers; Wikipedia for the period](https://en.wikipedia.org/wiki/4_Vesta) | Search extract |
 | Emptiness of the belt | Mostly empty space; encounters are rare | [NASA, Dawn, questions and answers](https://science.nasa.gov/mission/dawn/faq/) | Page read |

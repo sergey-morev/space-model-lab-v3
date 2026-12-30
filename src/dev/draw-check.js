@@ -1,14 +1,21 @@
 // Headless check of what the map draws around bodies that are torn apart, with a pen that only writes down what it is told.
 // Run: node src/dev/draw-check.js
-import { reachList } from "../render/bodies-glow.js";
+import { FAR, reachList } from "../render/bodies-glow.js";
 import { COMPACT, COMPACT_REACH } from "../render/compact-glow.js";
 import { createRenderer } from "../render/renderer.js";
 import { drawLabels } from "../render/labels.js";
+import { drawLineup } from "../render/lineup.js";
+import { NEPTUNE_MEAN, NEPTUNE_THREADS } from "../render/neptune-look.js";
+import { MEAN as SATURN_MEAN } from "../render/rings-look.js";
+import { MEAN as URANUS_MEAN, THREADS } from "../render/uranus-look.js";
 import { limitOf } from "../simulation/breakup.js";
 import { radiusOnMap } from "../simulation/contact.js";
+import { frameOf, rowOf } from "../simulation/lineup.js";
 import { prepare, rulesOf, tidesFor } from "../simulation/rules.js";
 import { getScene } from "../simulation/scenes.js";
+import { REACH_KM } from "../simulation/rings.js";
 import { createAppState } from "../state.js";
+import { drawPicture } from "../ui/picture.js";
 
 let failed = 0;
 const check = (name, passed, detail = "") => {
@@ -85,6 +92,56 @@ function open(id, zoom, change = (bodies) => bodies) {
 {
   const refused = (far) => { try { reachList({ a: 0, b: 1 }, far); return false; } catch { return true; } };
   check("every kind of body has a size for the graphics card, and one without is refused at once", reachList({ b: 1, a: 0 }, { a: 2, b: 3 }).join() === "2,3" && refused({ a: 1 }) && refused({ a: 1, b: 0 }) && Object.keys(COMPACT).length === COMPACT_REACH.length);
+}
+
+// A square that is too small cuts the outer rings off, one that is too large only costs time.
+{
+  const edge = (threads, mean) => Math.max(...threads.map(({ at, wide }) => at + wide / 2)) / mean;
+  const rings = { saturn: REACH_KM / SATURN_MEAN, uranus: edge(THREADS, URANUS_MEAN), neptune: edge(NEPTUNE_THREADS, NEPTUNE_MEAN) };
+  check("with Beauty the drawing of a planet reaches beyond its last ring", Object.entries(rings).every(([name, last]) => FAR[name] > last && FAR[name] < last + 0.5), Object.entries(rings).map(([name, last]) => `${name} ${last.toFixed(2)} of ${FAR[name].toFixed(2)}`).join(", "));
+}
+
+// The row of things in one scale: no line may make a hole wider than its horizon, and only a thing one can see has a name.
+{
+  const row = rowOf(getScene("hole-sizes"));
+  const at = row.findIndex(({ name }) => name === "Sagittarius A*");
+  const { canvas, pen, told } = paper();
+  // What the pen draws with is written down as well, because the width of the line belongs to the width of the hole.
+  const lines = [];
+  const noting = new Proxy(pen, { get: (all, key) => (key === "stroke" ? () => lines.push([told.findLast(([what]) => what === "arc"), pen.lineWidth]) : all[key]), set: (all, key, value) => { all[key] = value; return true; } });
+  const camera = frameOf(row, at, canvas);
+  drawLineup(noting, row, camera, { ratio: 1, at });
+  const horizon = row[at].radius * camera.zoom;
+  const rim = lines.map(([[, , , r], width]) => r + width / 2).filter((far) => Math.abs(far - horizon) < 5);
+  check("the rim of a hole does not make it wider than its horizon", rim.length === 1 && Math.abs(rim[0] - horizon) < 1e-9, `${rim.map((far) => far.toFixed(2)).join(", ")} of ${horizon.toFixed(2)} pixels`);
+  // From every place of the row: which things that are drawn have a name.
+  const bad = [];
+  let dots = 0;
+  row.forEach((middle, i) => {
+    const view = frameOf(row, i, canvas);
+    const own = paper();
+    drawLineup(own.pen, row, view, { ratio: 1, at: i });
+    const names = own.told.filter(([what]) => what === "fillText").map(([, text]) => text);
+    const small = row.filter(({ radius }) => radius * view.zoom < 4 && radius * view.zoom > 0.4);
+    dots += small.length;
+    if (!names.includes(middle.name)) bad.push(`${middle.name} has no name`);
+    bad.push(...small.filter(({ name }) => names.includes(name)).map(({ name }) => `${name} is a dot with a name`));
+  });
+  check("the one in the middle of the row has its name, a dot has none", !bad.length && dots > 0, bad.join(", ") || `${row.length} places, ${dots} dots`);
+}
+
+// The saved picture of the row shows what the map shows: the chosen one whole and in the middle.
+{
+  const state = createAppState();
+  const scene = getScene("hole-sizes");
+  Object.assign(state.simulation, rulesOf(scene), { bodies: scene.bodies, lineup: scene.lineup });
+  Object.assign(state.ui, { beauty: false, along: 6 });
+  Object.assign(state.camera, { center: { x: 0, y: 0 }, zoom: 1 });
+  const sheet = paper();
+  globalThis.document = { createElement: () => sheet.canvas };
+  drawPicture(state, { title: "Black holes by size", trails: new Map(), mapSize: { width: 1000, height: 600 }, glyphTime: () => 0 });
+  const wanted = 0.46 * 1080 / 2;
+  check("the saved picture shows the same one of the row, whole and in the middle", sheet.told.some(([what, x, , r]) => what === "arc" && Math.abs(x - 540) < 1e-3 && Math.abs(r - wanted) < 1e-3) && sheet.told.some(([what, text]) => what === "fillText" && text === "Sun"));
 }
 
 if (failed) process.exitCode = 1;

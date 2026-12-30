@@ -4093,3 +4093,25 @@ Boundaries: holes do not spin here and have no discs in this scene. The two orbi
 Not changed: physics core, orbits, all other scenes. Mercury, S2 and the other orbits the formula was told for keep their numbers.
 
 ---
+
+## D-v3-140: Repairs after the eleventh review of the code
+
+Status: accepted by the owner
+Date: 2026-12-30
+
+Context: The review of PR #97 to #103 found no serious error, but three small ones on the page, wrong labels in the list of sources, a check that had grown too long, and eight planted errors that no check noticed.
+
+Decision:
+* A start opened from a link runs again after Today, like a scene from the list. A pause the visitor made stays.
+* In Black holes by size the button goes on from the thing the panel tells about, also when the slider stands between two. A quick second press on the way to the last one arrives there. Restart ends a ride that has just begun.
+* In tools/sources.json pages of Wikipedia are called Encyclopedia and pages of OpenStax Textbook, no longer Official page. Two single labels are gone, and one page of NASA has one address instead of two.
+* docs/SOURCES.md says how many sources there are, counted from the list each time it is made.
+* release-check guards the labels, the addresses, and that docs/SOURCES.md was made from the list.
+* tools/check-page.js is divided: the browser and the controls have files of their own.
+* All eight planted errors are now noticed: the reach of the drawing of Uranus, the limit at which Compare tells no angle, a pause before Today, the rim of a hole, the names in the row, the saved picture of the row, the words where gravity is too strong for the formula of 1915, and the zoom value the row must not show.
+
+Boundaries: the labels say what kind of page a source is, not how good it is. The pages of Wikipedia and OpenStax are still in the list.
+
+Not changed: physics core, orbits, scenes, links and all drawings.
+
+---

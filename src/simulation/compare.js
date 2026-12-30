@@ -1,4 +1,4 @@
-// The same start by two laws of gravity at once. The bodies of the map follow the one chosen in the toolbar, a pale copy the other one.
+// The same start by two laws of gravity at once. The bodies of the map follow the one chosen under Tools, a pale copy the other one.
 // Both take the same steps on the same clock, so that all that differs comes from the law.
 import { SOLVERS, solverOf } from "../physics/solvers/index.js";
 import { createTurning, stepTurning } from "./turning.js";

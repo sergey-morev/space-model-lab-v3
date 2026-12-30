@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-30 (D-v3-139)
+Revision: 2026-12-30 (D-v3-140)
 
 ---
 
@@ -206,6 +206,8 @@ Local launch helpers
 
 * tools/serve-local.js - no-dependency Node built-in local HTTP server for canonical browser preview at http://127.0.0.1:4173/.
 * tools/check-page.js - opens the page in a real browser and uses every scene and every control, on a computer and on a phone screen, authorized by D-v3-076. Needs Chrome or Chromium; runs on GitHub.
+* tools/page-check/browser.js - starts the browser and speaks to it for tools/check-page.js, authorized by D-v3-140.
+* tools/page-check/controls.js - presses every control on one screen for tools/check-page.js, authorized by D-v3-140.
 * tools/build-sources.js - writes docs/SOURCES.md from tools/sources.json, authorized by D-v3-095. Run by hand after a change of the list.
 * tools/build-land.js - writes src/render/land.js from the coastlines of Natural Earth, authorized by D-v3-117. Run by hand.
 * tools/sources.json - the list of sources, one row in one line, authorized by D-v3-095.

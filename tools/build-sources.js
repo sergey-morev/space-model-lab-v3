@@ -28,7 +28,11 @@ export function sourcesText() {
     ...rows.filter(([name]) => name === topic).map(([, used, value, reference, year, link, , , how]) =>
       `| ${used} | ${value} | ${link ? `[${reference}](${link})` : reference}${year ? `, ${year}` : ""} | ${how} |`), ""
   ].join("\n"));
-  return [INTRO, ...topics, LICENSES].join("\n");
+  // Counted anew each time, so that a number told elsewhere can be compared with it.
+  const kinds = new Map(rows.filter((row) => row[5]).map(([, , , , , link, kind]) => [link, kind]));
+  const count = (kind) => [...kinds.values()].filter((item) => item === kind).length;
+  const counted = `${rows.length} entries with ${kinds.size} different sources: ${count("Paper")} papers, ${count("Official page")} official pages, ${count("Encyclopedia")} pages of Wikipedia, ${count("Textbook")} of an open textbook and ${count("Data, public domain")} of open data. ${rows.length - rows.filter((row) => row[5]).length} entries are our own choices.\n`;
+  return [INTRO, counted, ...topics, LICENSES].join("\n");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

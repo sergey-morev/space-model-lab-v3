@@ -9,6 +9,7 @@ import { createTurning, stepTurning } from "../simulation/turning.js";
 import { worldToScreen } from "../render/camera.js";
 import { lineupThingAt } from "../render/lineup.js";
 import { createLineupRide } from "../app/lineup-ride.js";
+import { initTurnPanel } from "../ui/turn-panel.js";
 
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: Boolean(pass), detail });
@@ -77,13 +78,30 @@ play(9000, 9400);
 byHand = true;
 play(9416, 12000);
 check("a hand on the map stops the ride", state.ui.along > 3 && state.ui.along < 4, state.ui.along.toFixed(2));
+// The panel tells about the nearest one, so the button has to go on from there.
+const goes = (along) => { ride.slide(along); const { end } = ride.look(); ride.next(); play(13000, 16000); return [end, state.ui.along]; };
+check("between two places the button does what it says", goes(3.6).join() === "false,5" && goes(3.4).join() === "false,4" && goes(row.length - 1.4).join() === "true,0", row.length);
+ride.slide(row.length - 2);
+ride.next();
+play(17000, 17200);
+const before = ride.look().end;
+ride.next();
+play(17216, 20000);
+check("a quick second press on the way to the last one still arrives there", !before && state.ui.along === row.length - 1, state.ui.along);
+ride.slide(0);
+ride.next();
+play(20016, 20200);
+const begun = state.ui.along;
+state.ui.along = 0; // what Restart does
+play(20216, 23000);
+check("Restart ends a ride that has just begun", begun > 0 && begun < 0.5 && state.ui.along === 0, `${begun.toFixed(2)}, then ${state.ui.along}`);
 ride.slide(row.length - 1);
 check("at the end the button starts again", ride.look().end && (ride.next(), state.ui.along === 0));
 ride.next();
-play(20000, 20300);
+play(24000, 24300);
 Object.assign(state, { simulation: { lineup: null }, ui: { along: 0 } });
-ride.play(20316);
-ride.play(20332);
+ride.play(24316);
+ride.play(24332);
 check("another map ends the ride", state.ui.along === 0 && ride.look() === null);
 
 // Einstein's formula of 1915 is a first approximation. The exact turn of a light body around a mass M, with x = G M / (c^2 p), is
@@ -102,6 +120,10 @@ function told(x, e, lightSpeed = 100) {
 }
 check("where the formula is told, it is right to 5%", [0.1, 0.5, 0.9].every((e) => [1e-8, 1e-4, 0.005, 0.0099].every((x) => near(told(x, e).expected, exact(x, e), 0.05))), (told(0.0099, 0.5).expected / exact(0.0099, 0.5)).toFixed(3));
 check("where gravity is stronger, no number is told", [0.0101, 0.1, 5, 1e6].every((x) => { const { expected, strong } = told(x, 0.5); return expected === null && strong; }));
+const paper = { "turn-panel": {}, "turn-readout": {} };
+const readTurn = initTurnPanel({ getElementById: (id) => paper[id] });
+const wordsAt = (x) => { readTurn({ solver: "einstein", watch: "star", daysPerUnit: 1, turning: told(x, 0.5), bodies: [{ id: "star", name: "S", mass: 0, position: { x: 1, y: 0 }, velocity: { x: 0, y: 1 } }] }, "einstein"); return paper["turn-readout"].textContent; };
+check("and the page says why", /too strong here for Einstein's formula of 1915$/.test(wordsAt(0.1)) && /Einstein's part should be/.test(wordsAt(0.005)) && !/too strong/.test(wordsAt(0.005)), wordsAt(0.1));
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name}${detail === "" ? "" : ` ${detail}`}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;

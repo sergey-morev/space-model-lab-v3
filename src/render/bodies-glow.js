@@ -18,7 +18,7 @@ import { lampsOf, tailOf } from "../simulation/starlight.js";
 const KINDS = { star: 0, giant: 1, rocky: 2, ice: 3, gas: 4, ringed: 5, comet: 6, asteroid: 7, brown: 8, jupiter: 9, earth: 10, saturn: 11, uranus: 12, neptune: 13 };
 const RARELY = new Set([KINDS.asteroid, KINDS.brown]); // drawn by a program of their own
 // How far each drawing reaches, in radii. By name, because the graphics card reads past the end of a list that is too short.
-const FAR = {
+export const FAR = {
   star: 4.2, giant: 3, rocky: 1.35, ice: 1.35, gas: 1.35, ringed: 2.5, comet: 1.3, asteroid: 1.35, brown: 2.2, jupiter: 1.35, earth: 1.35,
   saturn: RINGS_REACH + 0.1, uranus: REACH_ALL + 0.1, neptune: NEPTUNE_REACH_ALL + 0.1
 };
