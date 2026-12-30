@@ -79,6 +79,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
       if (location.hash) state.ui.hint = "This link cannot be opened. The map shows another start.";
       return false;
     }
+    runAgain();
     const { scene, bodies, twin, sizes, zone, old, clockBefore } = start;
     const rules = rulesOf(scene);
     const { solver = scene?.solver ?? state.ui.solver ?? rules.solver, many = state.simulation.many } = { ...start, ...kept };

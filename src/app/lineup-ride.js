@@ -4,7 +4,7 @@ import { lineupText, rowOf } from "../simulation/lineup.js";
 const RIDE_MS = 1600; // from one to the next
 
 export function createLineupRide(state, { view, select, reducedMotion }) {
-  let ride = null; // { from, to, startMs }
+  let ride = null; // { from, to, at, startMs }; at: where the ride left the view
 
   // The panel tells about the one the row stands at.
   function goTo(along) {
@@ -23,25 +23,26 @@ export function createLineupRide(state, { view, select, reducedMotion }) {
     // To the next larger one, and from the last one back to the start.
     next() {
       const last = state.simulation.lineup.length - 1;
-      const from = ride?.to ?? state.ui.along;
-      const to = from >= last ? 0 : Math.floor(from) + 1;
+      const at = Math.round(state.ui.along); // the one the panel tells about, so that the button does what it says
+      const to = at === last ? 0 : Math.min(last, (ride?.to ?? at) + 1);
       if (reducedMotion || to === 0) {
         ride = null;
         goTo(to);
       } else {
-        ride = { from: state.ui.along, to, startMs: null };
+        ride = { from: state.ui.along, to, at: state.ui.along, startMs: null };
       }
     },
     play(nowMs) {
       if (!ride) return;
       const taken = ride.startMs !== null && view.isAdjusted(); // a hand moved the map
-      if (!state.simulation.lineup || taken || (!state.ui.along && ride.from)) {
+      if (!state.simulation.lineup || taken || state.ui.along !== ride.at) {
         ride = null; // or the map was opened anew
         return;
       }
       ride.startMs ??= nowMs;
       const part = Math.min(1, (nowMs - ride.startMs) / RIDE_MS);
-      goTo(ride.from + (ride.to - ride.from) * part * part * (3 - 2 * part));
+      ride.at = ride.from + (ride.to - ride.from) * part * part * (3 - 2 * part);
+      goTo(ride.at);
       if (part === 1) ride = null;
     },
     // What the panel under the map shows; null on every other map.

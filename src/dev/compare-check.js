@@ -169,6 +169,15 @@ const led = (way) => {
   return map;
 };
 check("the angle counts on past a full turn, on both ways around, and the largest error of the energy is kept", [1, -1].flatMap((way) => { const map = led(way); const { angle } = farthestApart(map); return [Math.abs(angle + 10) > 1e-9 && `${way}: ${angle}`, map.apart.energy !== 1e-3 && `energy ${map.apart.energy}`]; }));
+// The energies of the two orbits differ by a share of the pull that is known here: 8% is only late, 12% is another way.
+const parting = (share) => {
+  const sun = { id: "sun", name: "Sun", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+  const [own, right] = [share, 0].map((more) => [sun, { id: "p", name: "P", mass: 0, position: { x: 1, y: 0 }, velocity: { x: 0, y: Math.sqrt(1 + 2 * more) } }]);
+  const map = { solver: "newton", twinLaw: "precise", apart: null, bodies: own, twin: right };
+  measureApart(map, 0);
+  return farthestApart(map).parted;
+};
+check("two orbits part when their energies differ by a tenth of the pull", [parting(0.08) && "8%", !parting(0.12) && "12%", parting(-0.08) && "-8%", !parting(-0.12) && "-12%"]);
 const long = led(1);
 Object.assign(paper["turn-readout"], { textContent: "" });
 readTurn(long, "newton", null);
