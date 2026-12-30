@@ -71,6 +71,7 @@ export function createAppState() {
     },
     ui: {
       paused: true,
+      held: false, // whether the button Today of a nebula stopped the clock, and not the visitor
       selectedBodyId: null,
       adding: false,
       following: false,

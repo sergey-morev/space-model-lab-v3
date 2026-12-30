@@ -187,13 +187,14 @@ async function checkScenes(browser, from, step) {
     const known = page.errors.length;
     const problems = [];
     try {
-      // Events open at speed 10, the others at 1. At 1 a nebula does not visibly grow within a second, so all are watched at 10.
+      // All are watched at 10, or little would happen within a second.
       const speeds = await page.run((key) => {
         document.getElementById(key).click();
-        // Events and the worlds of planets open faster.
+        // Events, the worlds of planets and nebulae open faster.
+        const cloud = /^scene-(crab|ring|orion|pillars|tarantula)$/.test(key);
         const event = document.getElementById("group-events").getAttribute("aria-pressed") === "true" || /(earth-moon|-moons)$/.test(key);
         const slider = document.getElementById("speed-control");
-        const opened = [document.getElementById("speed-value").textContent, event ? "10" : "1"];
+        const opened = [document.getElementById("speed-value").textContent, event ? "10" : cloud ? "8" : "1"];
         slider.value = 10;
         slider.dispatchEvent(new Event("input", { bubbles: true }));
         return opened;
@@ -604,6 +605,16 @@ async function checkControls(browser, screen, name, folder) {
 
     await open("crab");
     await set("nebula-years", 0.3, "picture");
+    await press("nebula-today", "picture");
+    const [held] = [await text("nebula-readout"), await page.pump(30)];
+    if (await text("footer-mode") !== "Paused" || await text("nebula-readout") !== held || !held.startsWith("Year 2026")) failed.push(`Today does not hold the nebula at today: ${held}`);
+    await open("orion");
+    if (await text("footer-mode") !== "Running") failed.push("after Today the next nebula stands still");
+    await open("crab");
+    await click("nebula-today");
+    await click("reset-sim");
+    await page.pump(5);
+    if (await text("footer-mode") !== "Running") failed.push("a new start after Today stands still");
     await press("nebula-today", "picture");
     await press("toggle-beauty", "picture");
     await press("toggle-beauty", "picture");

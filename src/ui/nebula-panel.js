@@ -1,17 +1,15 @@
 import { NEBULAE, speedKmS } from "../simulation/nebulae.js";
 
-// The timeline under a nebula: drag it to any year.
-export function initNebulaPanel(document, onYears) {
+// The timeline under a nebula: drag it to any year, or stop at today.
+export function initNebulaPanel(document, { onYears, onToday }) {
   const panel = document.getElementById("nebula-panel");
   const readout = document.getElementById("nebula-readout");
   const slider = document.getElementById("nebula-years");
-  let kind = null;
   slider.addEventListener("input", () => onYears(Number(slider.value)));
-  document.getElementById("nebula-today").addEventListener("click", () => onYears(NEBULAE[kind].today));
+  document.getElementById("nebula-today").addEventListener("click", onToday);
 
   return function update({ nebula, time }) {
     panel.hidden = !nebula;
-    kind = nebula;
     if (!nebula) return;
     const { end, radius, yearsPerUnit, dateText, detail } = NEBULAE[nebula];
     const years = time * yearsPerUnit;

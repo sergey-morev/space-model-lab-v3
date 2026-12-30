@@ -7,7 +7,8 @@ import { REACH_NAMES, GLYPHS } from "../render/glyphs.js";
 import { addBody, decodeBodies, dressAll, encodeBodies, setObject } from "../simulation/edit.js";
 import { shown } from "../simulation/ahead.js";
 import { recordTrails } from "../render/trails.js";
-import { SLOWEST, speedText, stepsPerTick } from "../simulation/clock.js";
+import { SLOWEST, speedText, stepsPerTick, timePerTick } from "../simulation/clock.js";
+import { NEBULAE } from "../simulation/nebulae.js";
 import { paceOf } from "../simulation/pace.js";
 import { EXCEPTIONS, discsFor, prepare, rulesOf, speedOf, tidesFor, wavesFor } from "../simulation/rules.js";
 import { PRESETS } from "../simulation/presets.js";
@@ -117,7 +118,12 @@ check("links keep separate sliders", moving.filter((scene) => scene.bodies.lengt
 }));
 check("speed 1 is 20 times slower than one step per tick, and 10 to 30 are as before", [Math.abs(stepsPerTick(1) - 0.05) > 1e-12 && "1", ...Array.from({ length: 29 }, (_, i) => !(stepsPerTick(i + 2) > stepsPerTick(i + 1)) && `${i + 2}`), ...[10, 17, 30].map((speed) => stepsPerTick(speed) !== speed && `${speed}`)]);
 check("below 1 each notch is twice as slow, down to 1/32", Array.from({ length: 1 - SLOWEST }, (_, i) => i).filter((i) => Math.abs(stepsPerTick(-i) * 2 / stepsPerTick(1 - i) - 1) > 1e-12 || speedText(-i) !== `1/${2 ** (i + 1)}`));
-check("events and the worlds of planets open at speed 10 and all other scenes at 1", SCENES.filter((scene) => speedOf(scene) !== (scene.group === "events" || scene.sunlit ? 10 : 1)).map(({ id }) => id));
+check("events and the worlds of planets open at speed 10, nebulae at 8 and all other scenes at 1", SCENES.filter((scene) => speedOf(scene) !== (scene.group === "events" || scene.sunlit ? 10 : scene.nebula ? 8 : 1)).map(({ id }) => id));
+check("a nebula tells its whole story in one and a half to two minutes", SCENES.filter(({ nebula }) => nebula).filter((scene) => {
+  const { end, yearsPerUnit } = NEBULAE[scene.nebula];
+  const seconds = end / yearsPerUnit / (timePerTick(speedOf(scene)) * APP_CONFIG.simulation.ticksPerSecond);
+  return !(seconds > 90 && seconds < 120);
+}).map(({ id }) => id));
 check("the page opens at speed 1", [createAppState().ui.speed !== 1 && createAppState().ui.speed]);
 
 // What was on the map stays there when a body is added, moved or deleted.

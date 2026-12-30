@@ -31,7 +31,20 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     state.ui.hint = storyAt(simulation.nebula, simulation.time * yearsPerUnit);
   }
 
+  // Shows a nebula as it is today and holds it there. The next map, or a new start, runs again.
+  function showToday() {
+    setNebulaYears(NEBULAE[state.simulation.nebula].today);
+    state.ui.held ||= !state.ui.paused;
+    state.ui.paused = true;
+  }
+
+  function runAgain() {
+    if (state.ui.held) state.ui.paused = false;
+    state.ui.held = false;
+  }
+
   function loadScene(id) {
+    runAgain();
     const scene = getScene(id);
     const rules = rulesOf(scene);
     const same = state.simulation.presetId === scene.id; // a new start of the same map keeps its true sizes
@@ -86,7 +99,7 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
   }
 
   return {
-    loadScene, playSceneLife, setNebulaYears,
+    loadScene, playSceneLife, setNebulaYears, showToday, runAgain,
 
     openScene(id) {
       // Drop a shared start from the address, so a reload does not bring it back.
