@@ -1,4 +1,5 @@
 import { AGING, QUIET, discFading, lifeAtTemperature, quasarLight, quasarOutput, settledLife, yearsAt } from "./aging.js";
+import { BLACK_HOLES } from "./black-holes.js";
 import { glowColor, stopColor } from "./color.js";
 import { FACTS } from "./facts.js";
 import { GALAXIES } from "./galaxies.js";
@@ -14,7 +15,7 @@ import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYe
 // life runs from 0 to 1: through the stages of a star, or over the age range of anything else that ages.
 // own: what the object looks like when its sliders are separate: mass, radius and temperature set by hand. They win over
 // anything physics would give, until the sliders are linked again.
-// named: who it is, for known bodies and galaxies (see known.js); most objects have none.
+// named: who it is, for known bodies, black holes and galaxies (see known.js); most objects have none.
 // For planets, temperature is what starlight alone would give; their own heat comes on top.
 // Masses and radii are in solar units; one mass unit of the simulation is one solar mass.
 
@@ -163,6 +164,7 @@ export const PALETTE = Object.freeze([
     named: id, mass: suns ?? (earths ? earths * EARTH_MASS : tonnes * TONNES), radius: km && km / SUN_KM, life,
     temperature: { comet: 200, asteroid: 170, rocky: 288, gas: 110, ice: 47 }[kind]
   }]),
+  ...Object.entries(BLACK_HOLES).map(([id, { name, kind, suns, years }]) => [id, name, kind, { named: id, mass: suns, life: settledLife(AGING[kind].years, years) }]),
   ...Object.entries(GALAXIES).map(([id, { name, suns, lightYears, years }]) => [id, name, "galaxy", {
     named: id, mass: suns, radius: lightYears * LIGHT_YEAR, life: settledLife(AGING.galaxy.years, years)
   }]),
@@ -286,6 +288,10 @@ const holeSize = (radius) => {
   return km < 1e6 ? `${short(km)} km horizon` : km < 1e8 ? `${short(km / 1e6)} million km horizon` : `horizon ${short(km / 1.496e8)} times the Earth-Sun distance`;
 };
 
+// Nature draws no lines between them. Papers do, and not all in the same place: docs/SOURCES.md.
+const HOLE_CLASSES = [[100, "stellar, up to about 100 Suns"], [1e5, "intermediate, 100 to 100,000 Suns"], [1e10, "supermassive, over 100,000 Suns"], [Infinity, "ultramassive, over 10 billion Suns"]];
+const classOf = (mass) => HOLE_CLASSES.find(([limit]) => mass < limit * (1 + 1e-9))[1];
+
 // Black holes and quasars: gas decides what is seen, and it runs out with age.
 function describeHole(object) {
   const spec = KINDS[object.kind];
@@ -297,11 +303,11 @@ function describeHole(object) {
   // A disc at its brightest is about 100,000 K at 100 million Suns, and cooler around heavier holes.
   const temperature = !shines ? null : object.own?.temperature ?? clamp(1e5 * (light * 1e8 / mass) ** 0.25, spec.temperature);
   return {
-    label: object.kind !== "quasar" ? spec.label : light === 1 ? "Quasar" : shines ? "Fading quasar" : "Giant black hole",
+    label: object.kind !== "quasar" ? spec.label : light > 0.999 ? "Quasar" : shines ? "Fading quasar" : "Giant black hole",
     about: object.kind === "quasar" && !shines ? "supermassive" : object.kind, glyph: shines ? "quasar" : "black-hole",
     progress: shines ? 1 - light : discFading(years), mass, radius, temperature,
     color: shines ? spec.colorOf(temperature) : "#ff9d4d", drawn: drawnHole(mass), sizeText: holeSize(radius), ageText: `${yearsText(years)} old`,
-    details: shines ? [["Brightness", `up to ${suns(quasarOutput(mass, years))}`]] : [["Would evaporate in", yearsText(2.1e67 * mass ** 3)]]
+    details: [["Class", classOf(mass)], shines ? ["Brightness", `up to ${suns(quasarOutput(mass, years))}`] : ["Would evaporate in", yearsText(2.1e67 * mass ** 3)]]
   };
 }
 
@@ -372,7 +378,8 @@ export function describe(object) {
   if (known?.glyph && (known.glyph !== "earth" || hasSea(view))) view.glyph = known.glyph;
   const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
   if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
-  view = Object.freeze({ ...view, name: known?.name ?? null, fact: known?.fact && (!spec.life || view.about === "main") ? known.fact : FACTS[view.about] });
+  const itself = known?.fact && (!spec.life || view.about === "main");
+  view = Object.freeze({ ...view, name: known?.name ?? null, fact: itself ? known.fact : FACTS[view.about], source: itself ? known.source ?? [] : [] });
   cache.set(object, view);
   return view;
 }

@@ -672,9 +672,9 @@ async function checkPlain(browser) {
 async function checkGuide(browser) {
   const page = await openPage(browser, COMPUTER);
   const [count, lost] = await page.run(async () => {
-    const [{ SCIENCE, SOURCES }, { SOLAR_SYSTEM }, { GALAXIES }] = await Promise.all(["science", "solar-system", "galaxies"].map((name) => import(`./src/objects/${name}.js`)));
+    const [{ SCIENCE, SOURCES }, { SOLAR_SYSTEM }, { GALAXIES }, { BLACK_HOLES }] = await Promise.all(["science", "solar-system", "galaxies", "black-holes"].map((name) => import(`./src/objects/${name}.js`)));
     const shown = new Set([...document.querySelectorAll("#field-guide .scene-source")].map((line) => [...line.querySelectorAll("a")].map((link) => link.getAttribute("href")).join(" ")));
-    const lists = [...Object.values(SOURCES), ...[...Object.values(SOLAR_SYSTEM), ...Object.values(GALAXIES)].map((item) => item.source), ...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2]))];
+    const lists = [...Object.values(SOURCES), ...[...Object.values(SOLAR_SYSTEM), ...Object.values(BLACK_HOLES), ...Object.values(GALAXIES)].map((item) => item.source), ...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2]))];
     const wanted = lists.map((list) => list.filter((_, at) => at % 2).join(" "));
     return [wanted.length, wanted.filter((links) => !shown.has(links))];
   });

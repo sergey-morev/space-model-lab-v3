@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { integrateStep } from "../physics/integrator.js";
 import { AGING } from "../objects/aging.js";
 import { FACTS } from "../objects/facts.js";
+import { BLACK_HOLES } from "../objects/black-holes.js";
+import { GALAXIES } from "../objects/galaxies.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
 import { LIFE, mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
@@ -189,6 +191,18 @@ check("a star and a heavier black hole circle each other", near(reach(hole), 1, 
 const all = PALETTE.map((item, i) => addBody([], item.object, { x: i, y: 1 }, { x: 0, y: 0 })[0]);
 const opened = all.map((body) => decodeBodies(encodeBodies([body]))?.[0]);
 check("known bodies keep their name, on the map and in links", Object.entries(SOLAR_SYSTEM).every(([id, { name }]) => opened[PALETTE.findIndex((item) => item.id === id)].name === name));
+// Published masses, written once more by hand: papers in docs/SOURCES.md. Horizon: 2 G M / c^2, 2.953 km for each Sun.
+const WEIGHED = { "gaia-bh1": [9.27, "stellar"], "cygnus-x1": [21.2, "stellar"], "gaia-bh3": [32.7, "stellar"], "omega-centauri": [8200, "intermediate"], "sagittarius-a": [4.3e6, "supermassive"],
+  "andromeda-hole": [1.4e8, "supermassive"], "3c-273": [2.6e8, "supermassive"], "m87-hole": [6.5e9, "supermassive"], "holm-15a": [4e10, "ultramassive"], "ton-618": [4.07e10, "ultramassive"] };
+const holes = Object.keys(BLACK_HOLES).map((id) => [id, PALETTE.findIndex((item) => item.id === id)]);
+const wrong = holes.filter(([id, i]) => {
+  const [view, body, [suns, kind]] = [describe(PALETTE[i].object), opened[i], WEIGHED[id] ?? [0, "none"]];
+  return !(near(view.mass, suns, 1e-6) && near(view.radius * 695700, 2.953 * suns, 0.002) && view.details[0][1].startsWith(kind) && body.name === BLACK_HOLES[id].name
+    && view.fact === BLACK_HOLES[id].fact && view.source === BLACK_HOLES[id].source && (BLACK_HOLES[id].kind !== "quasar" || view.label === "Quasar"));
+}).map(([id]) => id);
+check("ten famous black holes have their published mass, class, horizon, story and sources, and keep their name in links", holes.length === 10 && Object.keys(WEIGHED).length === 10 && wrong.length === 0, wrong.join(", ") || "10");
+const lists = [SOLAR_SYSTEM, BLACK_HOLES, GALAXIES].flatMap(Object.keys);
+check("no two known objects share an id", new Set(lists).size === lists.length, lists.length);
 check("a known body with another name or kind is refused", ["rocky,1e-6,,288,,constructor", "star,1,,,0.4,earth"].every((tail) => decodeBodies(`1,0,0,0,0,${tail}`) === null));
 check("links keep objects", opened.every((body) => body) && opened.every((body, i) => near(body.mass, all[i].mass, 1e-9) && body.name === all[i].name && body.color === all[i].color));
 for (const tail of ["constructor,1,,,", "star,x,,,", "star,,,,", "star,1,,", "star,1,,,1e999"]) {

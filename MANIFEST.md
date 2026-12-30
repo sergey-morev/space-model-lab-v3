@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-30 (D-v3-137)
+Revision: 2026-12-30 (D-v3-138)
 
 ---
 
@@ -393,6 +393,7 @@ Space objects, authorized by D-v3-038
 * src/objects/facts.js
 * src/objects/solar-system.js - bodies of the Solar System authorized by D-v3-051.
 * src/objects/galaxies.js - known galaxies authorized by D-v3-052.
+* src/objects/black-holes.js - famous black holes authorized by D-v3-138.
 * src/objects/known.js - look-up of known objects by name.
 * src/objects/science.js - field guide entries on waves and telescopes, with sources.
 

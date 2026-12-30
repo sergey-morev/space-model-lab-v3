@@ -1,4 +1,5 @@
 import { FACTS } from "../objects/facts.js";
+import { BLACK_HOLES } from "../objects/black-holes.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
 import { AGING } from "../objects/aging.js";
@@ -56,7 +57,7 @@ function noteFor(object, rows, light, waiting) {
   if (object.kind === "galaxy") return "Only the visible part: with dark matter it weighs several times more. A new mass or size sets its stars up again. Age is that of most of its stars: young ones are blue, old ones yellow. ly: light-years.";
   if (object.kind === "halo") return "Dark matter and hot gas together. Galaxies pull it back, but hardly move it. As far as we know, dark matter does not age.";
   if (object.kind === "comet") return "Temperature decides how much ice turns into gas, and so how long the tails are. Age only darkens the surface.";
-  if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. The hole itself does not age, but its disc fades when no new gas arrives. How fast depends on the surroundings; the pace here is made up.";
+  if (object.kind === "black-hole" || object.kind === "supermassive") return "Mass alone sets the size. The hole itself does not age, but its disc fades when no new gas arrives. How fast depends on the surroundings; the pace here is made up, and so is its age.";
   if (object.kind === "quasar") return "Mass sets the size and the temperature of the disc. With age it first grows, then runs out of gas and fades. Around giants the clock of the sandbox runs slower, or everything would move too fast to see.";
   if (AGING[object.kind]?.lit) return "Born hot, it cools with age until starlight sets the temperature. Its mass hardly changes.";
   if (AGING[object.kind]) return "It only cools, so age and temperature move together. Its mass stays the same.";
@@ -101,7 +102,7 @@ export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife 
 
   const objects = GUIDE.map(([heading, names]) => [heading, names.map((name) => [GUIDE_NAMES[name], FACTS[name], SOURCES[name]])]);
   const known = (heading, list) => [heading, Object.values(list).map(({ name, fact, source }) => [name, fact, source])];
-  for (const [heading, entries] of [known("Solar System", SOLAR_SYSTEM), ...objects, known("Kinds of galaxies and famous ones", GALAXIES), ...SCIENCE]) {
+  for (const [heading, entries] of [known("Solar System", SOLAR_SYSTEM), ...objects, known("Famous black holes", BLACK_HOLES), known("Kinds of galaxies and famous ones", GALAXIES), ...SCIENCE]) {
     const title = document.createElement("h3");
     title.textContent = heading;
     element("field-guide").append(title);
@@ -180,6 +181,8 @@ export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife 
     text("object-note", noteFor(object, rows, light, waiting));
     text("object-details", view.details.map(([name, value]) => `${name}: ${value}`).join(" · "));
     text("object-fact", view.fact);
+    element("object-source").hidden = !view.source.length;
+    showSources(element("object-source"), view.source);
   }
 
   return { offer, update };

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-30 what the code does now (D-v3-137)
+Revision: 2026-12-30 what the code does now (D-v3-138)
 
 ---
 
