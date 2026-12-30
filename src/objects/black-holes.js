@@ -34,7 +34,7 @@ export const BLACK_HOLES = Object.freeze({
   "m87-hole": {
     name: "M87*", kind: "supermassive", suns: 6.5e9, years: 1e9,
     source: [...paper("Event Horizon Telescope, 2019", "1906.11238"), ...paper("Its mass, Event Horizon Telescope, 2019", "1906.11243"), ...paper("From the motion of stars, Liepold et al., 2026", "2611.05486"), "Its jet, NASA", "https://science.nasa.gov/asset/hubble/galaxy-m87-jet-annotated/"],
-    fact: "The first black hole of which there is a picture, in the galaxy M87, about 55 million light-years away. The size of the bright ring gives 6.5 billion Suns, give or take 0.7. The motion of stars, measured again in 2026, gives 5.4 billion. A jet shoots out of its middle; it is not drawn here."
+    fact: "The first black hole of which there is a picture, in the galaxy M87, about 55 million light-years away. The size of the bright ring gives 6.5 billion Suns, give or take 0.7. The motion of stars, measured again in 2026, gives 5.4 billion. A jet shoots out of its middle, 5,000 light-years long in visible light. That is more than a million times the width of the hole, so beside the hole it is only a drawing, and it pushes nothing."
   },
   "holm-15a": {
     name: "Holm 15A", kind: "supermassive", suns: 4e10, years: 1e10, source: paper("Mehrgan et al., 2019", "1907.10608"),

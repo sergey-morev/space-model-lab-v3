@@ -4115,3 +4115,22 @@ Boundaries: the labels say what kind of page a source is, not how good it is. Th
 Not changed: physics core, orbits, scenes, links and all drawings.
 
 ---
+
+## D-v3-141: The jet of M87, drawn as a drawing
+
+Status: accepted by the owner
+Date: 2026-12-30
+
+Context: The card of M87* said that its jet is not drawn. The owner asked for it, as a drawing that says what it is.
+
+Decision:
+* On maps where galaxies move the jet of M87 is drawn as long as it is seen, 5,000 light-years, in the scale of the map. Zooming in shows it. Its direction on the sky, its width and the places of its bright knots are measured.
+* Beside the hole M87* it is a drawing: the real jet is more than a million times longer than the hole is wide. The name on the map says "not to scale".
+* One jet, not two: the other one is dark, because its light goes away from us.
+* The field guide tells how long it is in truth, why a knot seems faster than light, and that taking energy from a spinning hole is what models say, not a measurement.
+
+Boundaries: colors, brightness and the soft end are invented. The knots stand still. In Black holes by size and on maps of clusters there is no jet: every width is true in the one, and it would be far too small on the other.
+
+Not changed: physics core, orbits, scenes and links. The jet has no mass and pushes nothing.
+
+---
