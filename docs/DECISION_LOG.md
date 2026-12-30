@@ -4072,3 +4072,24 @@ Boundaries: the ages are invented and only set how bright the disc is drawn. Hol
 Not changed: physics core, orbits, scenes and their links.
 
 ---
+
+## D-v3-139: Black holes in one scale, and where Einstein's formula ends
+
+Status: accepted by the owner
+Date: 2026-12-30
+
+Context: On ordinary maps the famous holes look almost alike, although the widest is four billion times wider than the narrowest. The owner asked for a map that shows it, and for a repair of a line that told a turn of billions of degrees after a second giant was added in the center of the Galaxy.
+
+Decision:
+* A new scene in Objects, Black holes by size. The ten holes stand in one row and one scale, with the Moon, the Earth, the Sun and the orbits of the Earth and Neptune between them as a measure. Every width is true.
+* A button leads to the next larger one, a slider to any. A line tells how wide it is and how many times wider than its smaller neighbor. The panel shows its card with the sources.
+* A hole is drawn as wide as the horizon of one that does not spin. The text says that spinning ones are narrower, at most by half, and that the shadow a telescope sees is wider.
+* Widths of holes are told in two digits, because their masses are not known better.
+* The row is a part of its own and takes any list of objects with a known width. Known stars can use it later.
+* The formula of 1915 for the turn of an orbit is told only where it is right to 5%, below G M / (c2 p) = 0.01. Beyond, the line says that gravity is too strong for it.
+
+Boundaries: holes do not spin here and have no discs in this scene. The two orbits are drawn as circles. Nothing can be added, and the scene has no link of its own, like the other scenes in Objects.
+
+Not changed: physics core, orbits, all other scenes. Mercury, S2 and the other orbits the formula was told for keep their numbers.
+
+---

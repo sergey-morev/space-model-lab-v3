@@ -56,12 +56,14 @@ export function createOpening(state, { world, view, lives, reducedMotion }) {
     state.ui.adding = Boolean(scene.adding);
     state.ui.zone = Boolean(scene.zone);
     state.ui.rhythm = false;
+    state.ui.along = 0;
     state.ui.real = state.ui.real && same;
     state.ui.sizes = Boolean(scene.sizes);
     state.ui.hint = scene.hint;
     state.simulation.yardstick = yardstickOf(dressAll(scene.bodies));
     world.begin(scene.bodies, Boolean(scene.twin));
     playSceneLife(scene);
+    if (scene.lineup) world.select(scene.lineup[0]);
     if (scene.nebula) {
       world.select(scene.bodies[0].id);
       if (reducedMotion) setNebulaYears(NEBULAE[scene.nebula].today);

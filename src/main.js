@@ -21,6 +21,7 @@ import { initHowToPlay } from "./ui/how-to-play.js";
 import { initMenus } from "./ui/menus.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
+import { initLineupPanel } from "./ui/lineup-panel.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
 import { countText, initSpeedPanel } from "./ui/speed-panel.js";
@@ -31,6 +32,7 @@ import { initWavePanel } from "./ui/wave-panel.js";
 import { initWorldBar } from "./ui/world-bar.js";
 import { initBodyMenu } from "./ui/body-menu.js";
 import { initGestures } from "./app/gestures.js";
+import { createLineupRide } from "./app/lineup-ride.js";
 import { createLives } from "./app/lives.js";
 import { createMeasuring } from "./app/measuring.js";
 import { createNews } from "./app/news.js";
@@ -249,6 +251,8 @@ const updateTidePanel = initTidePanel(document);
 const updateWavePanel = initWavePanel(document, sound);
 const updateLensPanel = initLensPanel(document);
 
+const lineupRide = createLineupRide(state, { view, select, reducedMotion });
+const updateLineupPanel = initLineupPanel(document, { onSlide: lineupRide.slide, onNext: lineupRide.next });
 const updateNebulaPanel = initNebulaPanel(document, { onYears: setNebulaYears, onToday: showToday });
 
 const objectPanel = initObjectPanel({
@@ -301,6 +305,7 @@ function frame(nowMs) {
   let kept = null; // ticks carried out, for the speed test
   const begun = performance.now();
   lives.play(nowMs);
+  lineupRide.play(nowMs);
   measuring.follow();
   // Moving or adding a body holds the world still, moving the map does not. This works without touching
   // the toolbar, which could reflow under the finger.
@@ -320,6 +325,7 @@ function frame(nowMs) {
   const secondsPerUnit = state.simulation.daysPerUnit * 86400;
   updateWavePanel(state.simulation, secondsPerUnit);
   updateNebulaPanel(state.simulation);
+  updateLineupPanel(lineupRide.look());
   updateLensPanel(state.simulation);
   updateTurnPanel(state.simulation, state.ui.solver, state.ui.selectedBodyId);
   const { simulation: seen } = preview?.state ?? state;

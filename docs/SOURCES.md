@@ -46,6 +46,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Card: Dione | Ice around a dense core, probably rock | [NASA, Dione](https://science.nasa.gov/saturn/moons/dione/) | Text read on the live page, 27 December 2026 |
 | Card: Rhea | Three quarters ice, one quarter rock; less than a third the radius of Titan | [NASA, Rhea](https://science.nasa.gov/saturn/moons/rhea/) | Text read on the live page, 27 December 2026 |
 | Card: Titan | Larger than Mercury, thick air, rain and seas of methane and ethane | [NASA, Titan: Facts](https://science.nasa.gov/saturn/moons/titan/facts/) | Text read on the live page, 27 December 2026 |
+| Width of the orbit of Neptune | Semimajor axis 30.069 AU | [NASA NSSDCA, Neptune Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html) | Text read on the live page |
 
 ## Comets
 
@@ -160,6 +161,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Classes and their borders | Borders are approximate and always reassessed; supermassive from hundreds of thousands of Suns, or from tens of thousands | [NASA, Black hole types](https://science.nasa.gov/universe/black-holes/types/) | Text read on the live page |
 | Class: ultramassive | Between 10 and 40 billion Suns in this study | [NASA, Chandra press release, 18 December](https://chandra.si.edu/press/12_releases/press_121812.html), 2012 | Text read on the live page |
 | Andromeda, distance on the card | 2.5 million light-years | [NASA, Hubble Messier catalog, Messier 31](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/) | Text read on the live page |
+| Width of the horizon in the row of holes | 2 gravitational radii, 2 G M / c2, from the middle for a hole that does not spin: 5.9 km across for each Sun of mass | [Event Horizon Telescope Collaboration, First M87 Event Horizon Telescope Results. I](https://arxiv.org/abs/1906.11238), 2019 | Passage read in the paper; widths recomputed in lineup-check |
+| Horizon of a hole that spins as fast as it can | r = G M / c2, half of that of a hole that does not spin | [Hod, Lower bound on the radii of circular orbits in the extremal Kerr black-hole spacetime](https://arxiv.org/abs/2502.12244), 2025 | Passage read in the paper, equation 3 |
 
 ## Life of stars
 
@@ -364,6 +367,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | The same equations written with accelerations | The form with 7/2 times the acceleration of the other body | [Wikipedia, Einstein-Infeld-Hoffmann equations](https://en.wikipedia.org/wiki/Einstein%E2%80%93Infeld%E2%80%93Hoffmann_equations) | Read and compared term by term in einstein-check |
 | The same equations in a paper that cites Will together with the erratum | Acceleration of the first correction for many bodies, ten coefficients | [Huang, Yang, Ni, The 2PN Point-Mass N-Body Equations of Motion in Harmonic Gauge: A Computable Formulation](https://arxiv.org/abs/2608.20193), 2026 | Equation read in the arXiv source; agrees with the solver to 2e-15 for 60 random groups of 2 to 5 bodies, compared once by hand, not in the automatic checks |
 | Who wrote the first correction | Published by Einstein, Infeld and Hoffmann in 1938, derived by Lorentz and Droste in 1917 | [Will, On incorporating post-Newtonian effects in N-body dynamics, Phys. Rev. D 89, 044043](https://arxiv.org/abs/1312.1289), 2014 | Passage read in the paper |
+| Exact turn of the orbit of a light body | The angle from one closest point to the next, as an integral over the orbit; compared with it the formula of 1915 is 5% too small at G M / (c2 p) = 0.01 | [Barack and Sago, Gravitational self-force on a particle in eccentric orbit around a Schwarzschild black hole](https://arxiv.org/abs/1002.2386), 2010 | Equation 2.7 read in the paper; the share is our calculation, repeated in lineup-check |
 
 ## Bent light
 
@@ -448,6 +452,8 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Opening speed and smallest offered orbit in the worlds of planets | Speed 10; an orbit at least 1.05 times farther than the place where the two would touch or the lighter one be torn apart | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Weighing by one orbit | A gap of more than 1% needs a reason; what circles is counted from a thousandth of the mass of the center on; Kepler's law is called broken from GM / (a c2) = 0.002 on | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Famous black holes | Sagittarius A*, M87 and the others keep the first mass of their card; the candidate in Omega Centauri gets the lowest mass that its paper allows. Their ages are not measured: quiet ones are given 10 billion years, the two quasars the end of their bright time, M87 1 billion, Cygnus X-1 1 million. The age only sets how bright the disc is drawn | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Row of black holes in one scale | Which bodies and orbits stand between the holes, gaps of 0.12 of both radii, the one in the middle 0.46 of the shorter side of the map, 1.6 seconds from one to the next; widths of holes told in two digits; holes drawn as black discs with a thin orange rim, stars as plain discs | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Where Einstein's formula of 1915 is no longer told | From G M / (c2 p) = 0.01 on, where it is off by 5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 

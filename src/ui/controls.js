@@ -183,7 +183,7 @@ export function initControls(options) {
     text("speed-value", speedText(state.ui.speed));
     speedControl.setAttribute("aria-valuetext", speedText(state.ui.speed));
     for (const [id, value] of [["speed-control", state.ui.speed], ["rocks-level", simulation.many]]) if (element(id).value !== String(value)) element(id).value = String(value);
-    text("zoom-value", zoom);
+    text("zoom-value", simulation.lineup ? "" : zoom);
 
     text("metric-energy", formatScientific(diagnostics.current?.totalEnergy, 10));
     text("metric-energy-drift", formatScientific(diagnostics.comparison?.relativeEnergyDrift));

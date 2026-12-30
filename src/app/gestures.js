@@ -78,10 +78,9 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
   const pointer = initPointer(canvas, {
     onStart(point) {
       const body = bodyUnder(point);
-      gesture = { kind: body ? "move" : state.ui.adding ? "add" : "pan", from: point, to: point, dragged: false };
-      if (body) {
+      gesture = { kind: body && !state.simulation.lineup ? "move" : state.ui.adding ? "add" : "pan", from: point, to: point, dragged: false, bodyId: body?.id };
+      if (body && !state.simulation.lineup) {
         const at = view.worldAt(point);
-        gesture.bodyId = body.id;
         gesture.grab = { x: body.position.x - at.x, y: body.position.y - at.y };
       }
     },

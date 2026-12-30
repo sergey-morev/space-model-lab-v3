@@ -60,6 +60,7 @@ function turnText({ turning, bodies, daysPerUnit }) {
   const rate = rateFor(Math.max(Math.abs(perTurn ?? 0), turning.expected ?? 0), daysOf(turning, daysPerUnit));
   const parts = [perTurn === null ? `${name}: two close passes are needed to see its orbit turn` : `${name}: orbit turns by ${rate(perTurn)}, seen over ${turning.passes} ${turning.passes === 1 ? "turn" : "turns"}`];
   if (turning.expected) parts.push(`Einstein's part should be ${rate(turning.expected)}`);
+  else if (turning.strong) parts.push("gravity is too strong here for Einstein's formula of 1915");
   return parts.join(" · ");
 }
 

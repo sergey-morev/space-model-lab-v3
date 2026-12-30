@@ -121,6 +121,9 @@ jobs:
       - name: What the map draws around torn bodies
         if: ${{ !cancelled() }}
         run: node src/dev/draw-check.js
+      - name: Things in one scale, and where Einstein's formula ends
+        if: ${{ !cancelled() }}
+        run: node src/dev/lineup-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

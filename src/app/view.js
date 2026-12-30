@@ -3,6 +3,7 @@
 import { screenToWorld } from "../render/camera.js";
 import { radiusOf } from "../simulation/discs.js";
 import { getScene } from "../simulation/scenes.js";
+import { frameOf, rowOf, zoomLimits } from "../simulation/lineup.js";
 import { arrange } from "../simulation/still.js";
 
 const MIN_CAMERA_ZOOM = 0.2;
@@ -12,13 +13,20 @@ const CAMERA_FIT_MARGIN = 0.42;
 export function createView(canvas, state) {
   let adjusted = false; // whether a hand has changed the view
   let pixelRatio = 1;
-  const clampZoom = (zoom) => Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, zoom));
   const size = () => ({ width: canvas.width, height: canvas.height });
+  function clampZoom(zoom) {
+    const [least, most] = state.simulation.lineup ? zoomLimits(rowOf(state.simulation), size()) : [MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM];
+    return Math.max(least, Math.min(most, zoom));
+  }
 
   function fit(view) {
-    const { bodies, still, lens, nebula, through } = state.simulation;
+    const { bodies, still, lineup, lens, nebula, through } = state.simulation;
     adjusted = false;
     state.ui.following = false;
+    if (lineup) {
+      Object.assign(state.camera, frameOf(rowOf(state.simulation), state.ui.along ?? 0, size()));
+      return;
+    }
     if (still) {
       // Exhibits fill the map in whatever shape it has.
       const margin = 44 * (window.devicePixelRatio || 1);
