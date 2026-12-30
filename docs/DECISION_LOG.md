@@ -4014,3 +4014,20 @@ Boundaries: with any other object chosen, a tap on a body still chooses that bod
 Not changed: physics core, forces and motion in clusters, all other maps.
 
 ---
+
+## D-v3-136: Nebulae that visibly change
+
+Status: accepted by the owner
+Date: 2026-12-30
+
+Context: All five nebulae change with the years: four grow, the Pillars shrink. But they opened at speed 1, where a whole story takes about two hours, and each map opened at 1 again. To a visitor the clouds stood still unless the timeline was moved by hand.
+
+Decision:
+* Nebulae open at speed 8. A whole story then takes one and a half to two minutes and stops at its end. At 9 it would take about a minute, but the lines of the story near today would pass in a second or two.
+* The button Today shows the cloud as it is today and pauses. The next map, or a new start, runs again. A pause made by the visitor stays, as before.
+
+Boundaries: sizes, ages and speeds of the gas follow the same published values; only the clock of the page runs faster. The slider of the speed works in both directions as before. On a very slow device the story takes longer.
+
+Not changed: physics core, drawing, all other maps. This replaces the boundary in D-v3-079 that nebulae open at 1.
+
+---

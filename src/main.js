@@ -72,7 +72,7 @@ const world = createWorld(state, {
 const { begin, bodyById, changeObject, edit, objectOf, restartDrift, select } = world;
 const lives = createLives({ state, bodyById, objectOf, changeObject });
 const opening = createOpening(state, { world, view, lives, reducedMotion });
-const { loadLink, loadScene, openFirst, openScene, playSceneLife, setNebulaYears, share } = opening;
+const { loadLink, loadScene, openFirst, openScene, playSceneLife, runAgain, setNebulaYears, share, showToday } = opening;
 const passing = createPassing(state, { world, view, news, setNebulaYears });
 
 const planetWorlds = createPlanetWorlds(state, { world, view, opening, lives, passing, news, renderer });
@@ -108,8 +108,10 @@ const controls = initControls({
   sceneGroups: groups,
   onTogglePaused() {
     state.ui.paused = !state.ui.paused;
+    state.ui.held = false;
   },
   onReset() {
+    runAgain();
     if (state.simulation.rules && !state.ui.adding) state.ui.hint = getScene(state.simulation.rules).hint;
     const start = world.start();
     begin(start.bodies, start.twin, start);
@@ -254,7 +256,7 @@ const updateTidePanel = initTidePanel(document);
 const updateWavePanel = initWavePanel(document, sound);
 const updateLensPanel = initLensPanel(document);
 
-const updateNebulaPanel = initNebulaPanel(document, setNebulaYears);
+const updateNebulaPanel = initNebulaPanel(document, { onYears: setNebulaYears, onToday: showToday });
 
 const objectPanel = initObjectPanel({
   document,

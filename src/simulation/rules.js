@@ -93,8 +93,9 @@ export const twinFits = ({ still, nebula, waves, galaxies, nearTides }) => !(sti
 
 // The speed a scene opens at. Events open faster, or the wait would be too long: at speed 1 two black holes need two hours to merge.
 // The moons of a planet open faster too: at 10 Io goes around in about ten seconds and our Moon in about 25; at 1 they would seem to stand still.
-const [EVENT_SPEED, MOONS_SPEED] = [10, 10];
-export const speedOf = (scene) => (scene?.group === "events" ? EVENT_SPEED : scene?.sunlit ? MOONS_SPEED : APP_CONFIG.simulation.defaultSpeed);
+// The whole story of a nebula takes a bit less than two minutes at 8; at 1 it would take two hours, and the cloud would seem to stand still.
+const [EVENT_SPEED, MOONS_SPEED, NEBULA_SPEED] = [10, 10, 8];
+export const speedOf = (scene) => (scene?.group === "events" ? EVENT_SPEED : scene?.sunlit ? MOONS_SPEED : scene?.nebula ? NEBULA_SPEED : APP_CONFIG.simulation.defaultSpeed);
 
 // Any list of bodies as it enters the simulation: known objects, warmed by their stars.
 export const prepare = (bodies, { lightAu }) => warmPlanets(dressAll(bodies), lightAu);
