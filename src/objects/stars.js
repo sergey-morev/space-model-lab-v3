@@ -1,6 +1,7 @@
 // Famous stars, from small to large, as papers describe them today: mass, size and surface temperature, in Suns and kelvin.
 // How sure each value is, its story says. life is our choice: where on the age slider our own model comes near this star.
 // born: mass at birth, where no mass of today is published. turn: hours for one turn, where published.
+// rough: its size is uncertain by more than a twentieth, so its width is told in two digits. unsure: what this width hangs on.
 const paper = (title, id) => [title, `https://arxiv.org/abs/${id}`];
 const benchmark = paper("Its temperature, Heiter et al., 2015", "1506.06095");
 
@@ -40,28 +41,28 @@ export const STARS = Object.freeze({
     fact: "The North Star, about 450 light-years away. It is a Cepheid: it swells and shrinks again every four days. A small star circles it, and that gives its mass, 5.1 Suns. The average size is used here."
   },
   rigel: {
-    name: "Rigel", kind: "star", label: "Blue supergiant", suns: 23, radius: 78.9, kelvin: 12100, life: 0.72, source: [...paper("Moravveji et al., 2012", "1201.0843"), ...paper("Another study, Baines et al., 2017", "1712.08109")],
+    name: "Rigel", kind: "star", label: "Blue supergiant", suns: 23, radius: 78.9, rough: true, kelvin: 12100, life: 0.72, source: [...paper("Moravveji et al., 2012", "1201.0843"), ...paper("Another study, Baines et al., 2017", "1712.08109")],
     fact: "The blue foot of Orion, about 860 light-years away, give or take 80. Its mass comes from models of stars, not from an orbit. Another study finds it a little smaller, 74 times the size of the Sun instead of 79, and cooler, 10,600 K."
   },
   deneb: {
-    name: "Deneb", kind: "star", label: "White supergiant", suns: 19, radius: 203, kelvin: 8525, life: 0.763, source: paper("Schiller and Przybilla, 2007", "0712.0040"),
+    name: "Deneb", kind: "star", label: "White supergiant", suns: 19, radius: 203, rough: true, kelvin: 8525, life: 0.763, source: paper("Schiller and Przybilla, 2007", "0712.0040"),
     fact: "One of the farthest stars that look bright to the naked eye, about 2,600 light-years away. In the Sun's place it would almost reach the orbit of the Earth. The size hangs on that distance, which is uncertain, and the mass may be off by a fifth."
   },
   antares: {
-    name: "Antares", kind: "star", label: "Red supergiant", suns: 12.7, radius: 680, kelvin: 3660, life: 0.841, source: paper("Ohnaka et al., 2013", "1304.4800"),
+    name: "Antares", kind: "star", label: "Red supergiant", suns: 12.7, radius: 680, rough: true, kelvin: 3660, life: 0.841, source: paper("Ohnaka et al., 2013", "1304.4800"),
     fact: "The red heart of the Scorpion, about 550 light-years away. In the Sun's place it would swallow Mars. Its distance is uncertain by a sixth, and so is its size. The mass comes from models: born with about 15 Suns, 11 to 14.3 are left. The middle is used here."
   },
   betelgeuse: {
-    name: "Betelgeuse", kind: "star", label: "Red supergiant", suns: 17.75, radius: 764, kelvin: 3600, life: 0.846, turn: 36 * 8766,
+    name: "Betelgeuse", kind: "star", label: "Red supergiant", suns: 17.75, radius: 764, rough: true, kelvin: 3600, life: 0.846, turn: 36 * 8766,
     source: [...paper("Joyce et al., 2020", "2006.09837"), ...paper("Its turn, Kervella et al., 2018", "1711.07983")],
     fact: "The red shoulder of Orion, about 550 light-years away. It swells and shrinks, and a model of this breathing gives its size, 702 to 880 times that of the Sun, and its mass, 16.5 to 19 Suns. The middle of the mass is used here. One day it will explode, but nobody knows when."
   },
   "vy-canis-majoris": {
-    name: "VY Canis Majoris", kind: "star", label: "Red supergiant", suns: 17, radius: 1420, kelvin: 3490, life: 0.849, source: paper("Wittkowski et al., 2012", "1203.5194"),
+    name: "VY Canis Majoris", kind: "star", label: "Red supergiant", suns: 17, radius: 1420, rough: true, kelvin: 3490, life: 0.849, source: paper("Wittkowski et al., 2012", "1203.5194"),
     fact: "One of the largest stars we know, about 3,800 light-years away. In the Sun's place it would reach beyond the orbit of Jupiter. Its distance was measured directly, so the size is trusted to about 8 percent. The mass comes from models and is very uncertain: 17 Suns, give or take 8."
   },
   "uy-scuti": {
-    name: "UY Scuti", kind: "star", label: "Red supergiant", born: 25, radius: 1708, kelvin: 3365, life: 0.849, source: paper("Arroyo-Torres et al., 2013", "1305.6179"),
+    name: "UY Scuti", kind: "star", label: "Red supergiant", born: 25, radius: 1708, rough: true, unsure: "if its distance is right", kelvin: 3365, life: 0.849, source: paper("Arroyo-Torres et al., 2013", "1305.6179"),
     fact: "Often called the largest star, but nobody can be sure. Telescopes measure how wide it looks. How wide it is depends on its distance, and that is poorly known. At 9,500 light-years, as the paper takes it, it is 1,708 times as wide as the Sun; at two thirds of that distance it would be only two thirds as wide. Nobody has weighed it. The paper compares it with models of stars born with 25 Suns or more, and the mass here is our estimate from that."
   }
 });

@@ -1,6 +1,7 @@
-// Headless check of the row of black holes in one scale, and of the limit of Einstein's formula of 1915. Run: node src/dev/lineup-check.js
+// Headless check of the rows of black holes and of stars in one scale, and of the limit of Einstein's formula of 1915. Run: node src/dev/lineup-check.js
 import { BLACK_HOLES } from "../objects/black-holes.js";
-import { createObject, setSlider } from "../objects/catalog.js";
+import { STARS } from "../objects/stars.js";
+import { asPublished, createObject, setSlider } from "../objects/catalog.js";
 import { setObject } from "../simulation/edit.js";
 import { ORBITS, frameOf, lineupText, rowOf, zoomLimits } from "../simulation/lineup.js";
 import { rulesOf } from "../simulation/rules.js";
@@ -19,26 +20,30 @@ const kmOf = (name) => row.find((item) => item.name === name).km;
 const near = (value, wanted, share) => Math.abs(value / wanted - 1) < share;
 
 check("every famous hole stands in the row, and every place is a body or an orbit", Object.values(BLACK_HOLES).every(({ name }) => row.some((item) => item.name === name)) && row.length === scene.lineup.length && row.every(({ body, id }) => body || id in ORBITS), row.length);
-check("no other scene is a row", SCENES.filter((item) => rulesOf(item).lineup).map(({ id }) => id).join() === "hole-sizes");
-check("from the smallest to the largest", row.every((item, i) => !i || item.km > row[i - 1].km));
+const starScene = getScene("star-sizes");
+const stars = rowOf(starScene);
+const rows = [row, stars];
+check("every famous star stands in the other row", Object.values(STARS).every(({ name }) => stars.some((item) => item.name === name)) && stars.length === starScene.lineup.length && stars.every(({ body, id }) => body || id in ORBITS), stars.length);
+check("no other scene is a row", SCENES.filter((item) => rulesOf(item).lineup).map(({ id }) => id).sort().join() === "hole-sizes,star-sizes");
+check("from the smallest to the largest", rows.every((list) => list.every((item, i) => !i || item.km > list[i - 1].km)));
 // The horizon of a hole that does not spin: 4 G M / c^2 across, from constants written here and not taken from the sandbox.
 const PER_SUN = 4 * 1.32712440018e11 / 299792.458 ** 2;
 check("a hole is as wide as 4 G M / c^2", Object.values(BLACK_HOLES).every(({ name, suns }) => near(kmOf(name), suns * PER_SUN, 1e-3)), PER_SUN.toFixed(4));
 check("the measures beside them are right", near(kmOf("Moon"), 3474.8, 1e-3) && near(kmOf("Earth"), 12742, 1e-3) && near(kmOf("Sun"), 1391400, 1e-3) && near(kmOf("Earth's orbit"), 2.992e8, 1e-3) && near(kmOf("Neptune's orbit"), 9.0e9, 5e-3));
-check("neighbors never touch, and all stand on one floor", row.every((item, i) => !i || item.x - item.radius > row[i - 1].x + row[i - 1].radius));
+check("neighbors never touch, and all stand on one floor", rows.every((list) => list.every((item, i) => !i || item.x - item.radius > list[i - 1].x + list[i - 1].radius)));
 
 const sizes = [{ width: 1100, height: 600 }, { width: 390, height: 520 }, { width: 510, height: 340 }, { width: 1080, height: 1920 }];
-check("the one the row stands at is whole on every map, and just as large as any other", sizes.every((size) => row.every((item, i) => {
-  const camera = frameOf(row, i, size);
+check("the one the row stands at is whole on every map, and just as large as any other", sizes.every((size) => rows.every((list) => list.every((item, i) => {
+  const camera = frameOf(list, i, size);
   const at = worldToScreen({ x: item.x, y: item.radius }, camera, size);
   const r = item.radius * camera.zoom;
   return Math.abs(at.x - size.width / 2) < 1e-3 && Math.abs(2 * r - 0.46 * Math.min(size.width, size.height)) < 1e-3 && at.y - r > 40 && at.y + r < size.height - 60;
-})));
+}))));
 let jump = 0;
-for (let along = 0.01; along <= row.length - 1; along += 0.01) {
-  const [a, b] = [frameOf(row, along - 0.01, sizes[0]), frameOf(row, along, sizes[0])];
+for (const list of rows) for (let along = 0.01; along <= list.length - 1; along += 0.01) {
+  const [a, b] = [frameOf(list, along - 0.01, sizes[0]), frameOf(list, along, sizes[0])];
   // A point of the row beside the middle must not leap across the screen.
-  const point = row[Math.floor(along)];
+  const point = list[Math.floor(along)];
   const at = [a, b].map((camera) => worldToScreen({ x: point.x, y: 0 }, camera, sizes[0]).x);
   jump = Math.max(jump, Math.abs(at[1] - at[0]));
 }
@@ -58,6 +63,21 @@ const heavy = changed(hole.id, setSlider(hole.body.object, "mass", 1));
 check("a heavier hole gets wider at once, and the row makes room", heavy[0].km > 1.5 * hole.km && heavy[1].x - heavy[1].radius > heavy[0].x + heavy[0].radius && /narrower than/.test(lineupText(heavy, 1)), lineupText(heavy, 1));
 const cloud = changed(sun.id, createObject("star", { ...sun.body.object, life: 0 }));
 check("a cloud has no edge, and the page says so", /without an edge/.test(lineupText(cloud, 6)) && cloud.every(({ x, radius }) => x >= 0 && radius > 0) && !/NaN|times/.test(lineupText(cloud, 7)), lineupText(cloud, 6));
+
+// The row of stars. Widths by hand: published size times 1,391,400 km.
+{
+  const wide = { "Proxima Centauri": 225407, Vega: 3.79296e6, Aldebaran: 6.14999e7, Deneb: 2.82454e8, Antares: 9.46152e8, "VY Canis Majoris": 1.97579e9, "UY Scuti": 2.37651e9, Jupiter: 139822, "Jupiter's orbit": 1.55672e9 };
+  const place = (name) => stars.findIndex((item) => item.name === name);
+  check("stars are as wide as published, and Jupiter as measured", Object.entries(wide).every(([name, km]) => near(stars[place(name)].km, km, 1e-3)));
+  const told = (name, list = stars) => lineupText(list, place(name));
+  check("a well-known width is told in three digits, an uncertain one in two and with about", /^Vega: 3.79 million km wide, 1.6 times/.test(told("Vega")) && /^Deneb: about 280 million km wide/.test(told("Deneb")) && ["Rigel", "Antares", "Betelgeuse", "VY Canis Majoris"].every((name) => told(name).startsWith(`${name}: about `)) && ["Sun", "Polaris", "Arcturus", "Jupiter's orbit"].every((name) => !told(name).includes(": about ")), told("Deneb"));
+  check("the last one is never told without its doubt", told("UY Scuti").startsWith("UY Scuti: about 2.4 billion km wide if its distance is right, ") && !/UY Scuti[^.]*largest|largest known/i.test(`${starScene.about} ${starScene.hint}`), told("UY Scuti"));
+  const old = stars[place("Betelgeuse")];
+  const put = (object) => rowOf({ ...starScene, bodies: setObject(starScene.bodies, old.id, object) });
+  const young = setSlider(old.body.object, "life", 0.3);
+  check("a star with another age is told as one of our model, and the row closes up", /^Betelgeuse, our model: [\d.]+ million km wide/.test(told("Betelgeuse", put(young))) && put(young).at(-1).x < stars.at(-1).x, told("Betelgeuse", put(young)));
+  check("As published brings its width and its words back", told("Betelgeuse", put(asPublished(young))) === told("Betelgeuse") && put(asPublished(young)).at(-1).x === stars.at(-1).x);
+}
 
 // The ride from one to the next, as the page plays it.
 const state = { simulation: { ...scene }, ui: { along: 0, selectedBodyId: null } };

@@ -1,9 +1,10 @@
-// Draws a row of things in one scale (D-v3-139): every width is true, so holes and stars are plain discs without a glow that would make them wider.
+// Draws a row of things in one scale (D-v3-139): every width is true, so nothing glows beyond its edge, which would make it wider.
 import { worldToScreen } from "./camera.js";
 import { drawBodies } from "./bodies-glow.js";
 
 const SEEN = 0.4; // pixels: a smaller radius is left out
 const NAMED = 4; // pixels: a narrower one gets no name
+const SURFACES = new Set(["star", "giant"]); // stars with a surface to paint; young ones and remnants stay plain
 const HOLES = new Set(["black-hole", "quasar"]);
 
 function drawHole(context, x, y, r, ratio) {
@@ -43,7 +44,7 @@ export function drawLineup(context, row, camera, { ratio, at, selectedId = null,
   const things = row.map((item, i) => {
     const { x, y } = worldToScreen({ x: item.x, y: item.radius }, camera, { width, height });
     return { ...item, i, r: item.radius * camera.zoom, sx: x, sy: y };
-  }).filter(({ sx, sy, r }) => r > SEEN && sx + r > 0 && sx - r < width && sy + r > 0 && sy - r < height);
+  }).filter(({ sx, sy, r }) => r > SEEN && Math.hypot(sx - Math.max(0, Math.min(width, sx)), sy - Math.max(0, Math.min(height, sy))) < r); // some part of it is on the map
 
   context.save();
   const floor = worldToScreen({ x: 0, y: 0 }, camera, { width, height }).y;
@@ -53,12 +54,12 @@ export function drawLineup(context, row, camera, { ratio, at, selectedId = null,
   for (const { body, sx, sy, r } of things) {
     if (!body) drawOrbit(context, sx, sy, r, ratio);
     else if (HOLES.has(body.glyph)) drawHole(context, sx, sy, r, ratio);
-    else if (painted && body.object.kind !== "star" && r > 3 * ratio && r < 2 * Math.max(width, height)) worlds.push({ ...body, position: { x: sx, y: -sy }, r });
+    else if (painted && (body.object.kind !== "star" || SURFACES.has(body.glyph)) && r > 3 * ratio && r < 2 * Math.max(width, height)) worlds.push({ ...body, position: { x: sx, y: -sy }, r });
     else drawDisc(context, sx, sy, r, body.color);
   }
   if (worlds.length) {
     const flat = { zoom: 1, center: { x: width / 2, y: -height / 2 } }; // places are pixels already
-    drawBodies(context, worlds, flat, { ratio, time, simple, lit: false, radiusOf: (body) => body.r });
+    drawBodies(context, worlds, flat, { ratio, time, simple, lit: false, bare: true, radiusOf: (body) => body.r });
   }
 
   context.textAlign = "center";

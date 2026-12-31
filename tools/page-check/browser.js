@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const ADDRESS = "http://127.0.0.1:4173/";
 export const PATIENCE = 60000; // ms for one answer of the browser: without a graphics card two frames took 10 s, and GitHub is up to three times slower
-const PORTION = 20; // frames in one request
+const PORTION = 10; // frames in one request
 
 // Runs in the page before anything else: time moves only when told to, and chance repeats.
 const boot = () => {

@@ -423,6 +423,25 @@ export async function checkControls(browser, screen, name, folder, check) {
       if (await stands() !== smallest) failed.push(`Restart ${frames} frames after Next larger does not stay at the start: ${await stands()}`);
     }
 
+    // The row of stars: true widths also with Beauty on, a moved star is told as ours, and the real button brings it back.
+    await open("star-sizes");
+    await set("lineup-along", 14 / 18); // Antares
+    await page.pump(5);
+    const shine = await page.run(() => { // brightness just inside and just outside the edge of the one in the middle, to the upper left, where no name stands
+      const canvas = document.getElementById("space-canvas");
+      const r = 0.23 * Math.min(canvas.width, canvas.height);
+      const [x, y] = [canvas.width / 2, 0.72 * canvas.height - r];
+      return [0.9, 1.04, 1.15].map((far) => far * r * Math.SQRT1_2).map((side) => canvas.getContext("2d").getImageData(x - side, y - side, 1, 1).data.slice(0, 3).reduce((sum, part) => sum + part, 0));
+    });
+    if (!/^Antares: about 950 million km/.test(await stands()) || shine[0] < 200 || shine[1] > 60 || shine[2] > 60) failed.push(`Antares is not drawn as wide as it is: ${await stands()}, ${shine.join(", ")}`);
+    const published = await stands();
+    await set("object-life", 0.3);
+    if (!/^Antares, our model: /.test(await stands())) failed.push(`a star with another age is not told as ours: ${await stands()}`);
+    await press("as-published");
+    if (await stands() !== published) failed.push(`As published does not bring the row back: ${await stands()}`);
+    await set("lineup-along", 1);
+    if (!/^UY Scuti: about 2.4 billion km wide if its distance is right/.test(await stands())) failed.push(`the last star is told without its doubt: ${await stands()}`);
+
     await open("crab");
     await set("nebula-years", 0.3, "picture");
     await press("nebula-today", "picture");
