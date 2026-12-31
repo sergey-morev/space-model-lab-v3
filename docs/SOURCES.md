@@ -4,7 +4,7 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
-456 entries with 332 different sources: 182 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 57 entries are our own choices.
+475 entries with 348 different sources: 198 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 58 entries are our own choices.
 
 ## Solar System
 
@@ -464,6 +464,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Row of black holes in one scale | Which bodies and orbits stand between the holes, gaps of 0.12 of both radii, the one in the middle 0.46 of the shorter side of the map, 1.6 seconds from one to the next; widths of holes told in two digits; holes drawn as black discs with a thin orange rim, stars as plain discs | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Where Einstein's formula of 1915 is no longer told | From G M / (c2 p) = 0.01 on, where it is off by 5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Drawing of the jet of M87 | Color, brightness of the knots, how softly it fades to the sides around its measured width, straight edges and a fading end; beside the hole 8 radii of its dark middle long, like the jets of a quasar, and dimmer when the disc of the hole has faded; the name appears from 60 pixels on | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Famous stars | Where on the age slider each one starts; the mass of UY Scuti today, about 16 Suns, which our model leaves of 25; values count as published while mass and age differ by less than a step of the sliders | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -606,6 +607,29 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Near rhythms of the small moons | Close to 3, 4, 5 and 6 turns of Charon for one of theirs; orbits nearly round and flat | [Giuppone et al., Past and present dynamics of the circumbinary moons in the Pluto-Charon system](https://arxiv.org/abs/2112.11972), 2021 | Abstract read, 27 December 2026 |
 | Origin of Charon: a collision | A giant collision is believed to be the origin; tides then drove both apart | [Correia, Tidal evolution of the Pluto-Charon binary](https://arxiv.org/abs/2012.02576), 2020 | Abstract read, 27 December 2026 |
 | Origin of Charon: caught | Capture appears more likely from what is known of the ground; tides then brought both closer | [Efroimsky et al., Synchronisation of a tidal binary by inward orbital migration. The case of Pluto and Charon](https://arxiv.org/abs/2511.17832), 2025 | Abstract read, 27 December 2026 |
+
+## Famous stars
+
+| Used for | Value or claim | Reference | How it was checked |
+| --- | --- | --- | --- |
+| Proxima Centauri | 0.162 +/- 0.004 Suns wide, 2,833 +/- 49 K, 1.302 parsecs away; mass 0.1221 +/- 0.0022 Suns, taken there from Kervella et al. 2017 | [Anugu et al., Proxima Centauri's Angular Diameter Revisited](https://arxiv.org/abs/2610.33373), 2026 | Passage read in the paper |
+| Proxima Centauri, an older size | 0.141 +/- 0.007 Suns | [Demory et al., Mass-radius relation of low and very low-mass stars revisited with the VLTI](https://arxiv.org/abs/0906.0602), 2009 | Passage read in the paper |
+| Alpha Centauri A and B | 1.0788 and 0.9092 Suns of mass, 1.2175 and 0.8591 of size, parallax 750.81 +/- 0.38 mas | [Akeson et al., Precision Millimeter Astrometry of the alpha Centauri AB System](https://arxiv.org/abs/2104.10086), 2021 | Passage read in the paper |
+| Temperatures of Alpha Centauri A and B and Aldebaran | 5,792 +/- 16, 5,231 +/- 20 and 3,927 +/- 40 K | [Heiter et al., Gaia FGK Benchmark Stars: Effective temperatures and surface gravities](https://arxiv.org/abs/1506.06095), 2015 | Passage read in the paper |
+| Sirius A | 2.063 +/- 0.023 Suns, 1.7144 +/- 0.0090 of size, 9,845 +/- 64 K, parallax 0.3789 arcseconds | [Bond et al., The Sirius System and its Astrophysical Puzzles](https://arxiv.org/abs/1703.10625), 2017 | Passage read in the paper |
+| Vega | 2.726 Suns wide at the equator, 2.418 at the poles, 9,660 +/- 90 K as seen from here, 2.15 Suns of mass, one turn in 0.71 days, 7.68 parsecs away | [Monnier et al., Resolving Vega and the inclination controversy with CHARA/MIRC](https://arxiv.org/abs/1211.6055), 2012 | Passage read in the paper |
+| Arcturus | 25.4 +/- 0.2 Suns wide, 1.08 +/- 0.06 of mass from models, 4,286 +/- 30 K, parallax 88.65 mas | [Ramirez and Allende Prieto, Fundamental Parameters and Chemical Composition of Arcturus](https://arxiv.org/abs/1109.4425), 2011 | Passage read in the paper |
+| Aldebaran, size and distance | 44.2 +/- 0.9 Suns wide, 19.96 parsecs away | [Richichi and Roccatagliata, Aldebaran's angular diameter: how well do we know it?](https://arxiv.org/abs/astro-ph/0502181), 2005 | Passage read in the paper |
+| Aldebaran, mass | 1.16 +/- 0.07 Suns, from its oscillations | [Farr et al., Aldebaran b's temperate past uncovered in planet search data](https://arxiv.org/abs/1802.09812), 2018 | Passage read in the paper |
+| Polaris | 5.13 +/- 0.28 Suns, 46.27 +/- 0.42 of size on average, 136.9 parsecs away | [Evans et al., The Orbit and Dynamical Mass of Polaris: Observations with the CHARA Array](https://arxiv.org/abs/2407.09641), 2024 | Passage read in the paper |
+| Polaris, temperature and pulse | 6,017 K on average, one pulse in 3.97 days | [Usenko et al., Effective temperature and radial velocity of the small-amplitude Cepheid Polaris (alpha UMi) in 2015](https://arxiv.org/abs/1610.03813), 2016 | Passage read in the paper |
+| Rigel | 78.9 +/- 7.4 Suns wide, 12,100 +/- 150 K, 23 Suns from models, 264 +/- 24 parsecs away | [Moravveji et al., Asteroseismology of the Nearby SN-II Progenitor: Rigel Part I. The MOST High Precision Photometry and Radial Velocity Monitoring](https://arxiv.org/abs/1201.0843), 2012 | Passage read in the paper |
+| Rigel, another study | 74.1 Suns wide, 10,556 K | [Baines et al., Fundamental Parameters of 87 Stars from the Navy Precision Optical Interferometer](https://arxiv.org/abs/1712.08109), 2017 | Passage read in the paper |
+| Deneb | 203 +/- 17 Suns wide, 8,525 +/- 75 K, 19 +/- 4 of mass, 802 +/- 66 parsecs away | [Schiller and Przybilla, Quantitative spectroscopy of Deneb](https://arxiv.org/abs/0712.0040), 2007 | Passage read in the paper |
+| Antares | 680 Suns wide, 3,660 +/- 120 K, parallax 5.89 +/- 1.00 mas; born with 15 +/- 5 Suns, 11 to 14.3 left in models; the middle, 12.7, is ours | [Ohnaka et al., High spectral resolution imaging of the dynamical atmosphere of the red supergiant Antares in the CO first overtone lines with VLTI/AMBER](https://arxiv.org/abs/1304.4800), 2013 | Passage read in the paper |
+| Betelgeuse | 764 (+116, -62) Suns wide, 3,600 K, 16.5 to 19 Suns, 168 parsecs away, from models of its pulsation; the middle of the mass, 17.75, is ours | [Joyce et al., Standing on the shoulders of giants](https://arxiv.org/abs/2006.09837), 2020 | Passage read in the paper |
+| VY Canis Majoris | 1,420 +/- 120 Suns wide, 3,490 +/- 90 K, 17 +/- 8 of mass from models, 1.17 kiloparsecs away | [Wittkowski et al., Fundamental properties and atmospheric structure of the red supergiant VY CMa based on VLTI/AMBER spectro-interferometry](https://arxiv.org/abs/1203.5194), 2012 | Passage read in the paper |
+| UY Scuti | 1,708 +/- 192 Suns wide if 2,900 parsecs away, 3,365 +/- 134 K; compared with models of stars born with 25 Suns, or 30 to 40 without rotation | [Arroyo-Torres et al., The atmospheric structure and fundamental parameters of the red supergiants AH Sco, UY Sct and KW Sgr](https://arxiv.org/abs/1305.6179), 2013 | Passage read in the paper |
 
 ## Licenses
 

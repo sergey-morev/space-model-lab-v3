@@ -4154,3 +4154,25 @@ Boundaries: how softly the jet fades to its sides is invented. The bright knots 
 Not changed: physics core, orbits, scenes and links.
 
 ---
+
+## D-v3-143: Fourteen famous stars
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: The sandbox could make a star of any mass and age, but none with a name except the Sun. The owner asked for the well-known ones, with their true size and color. Our model of a star comes near measured stars, but does not meet them: it made Sirius A 2.14 times as wide as the Sun, and 1.71 is measured.
+
+Decision:
+* Fourteen stars can be added to any map outside the galaxies: Proxima Centauri, Alpha Centauri B and A, Sirius A, Vega, Arcturus, Aldebaran, Polaris, Rigel, Deneb, Antares, Betelgeuse, VY Canis Majoris and UY Scuti. Each has its published mass, size and temperature, its distance, how sure all that is, and links to the papers.
+* The card tells three things apart: what is published, the brightness that we calculate from it, and what comes from our model.
+* The published values hold for the star of today. When its age or mass is moved, or it swallows something that counts, it becomes a star of our model, and the card says so and shows no papers. The button As published brings all of it back.
+* UY Scuti is not called the largest star. Its size hangs on a distance that is poorly known, and its mass was never measured: here it is what our model leaves of a star born with 25 Suns, and the card calls it our estimate.
+* Where papers give a range, the middle is used and the card says so: the masses of Antares and Betelgeuse.
+* Sirius A in its own scene is the published star. Its mass and the orbit are as before.
+* The size slider of stars now ends at 2,000 Suns instead of 1,500, or UY Scuti would not fit. Small numbers on the card keep three digits: 0.00152 Suns, not 0.002.
+
+Boundaries: many published values are themselves results of models; the stories say which. Stars are drawn as balls, though Vega is flattened. Colors follow temperature, so red giants look orange. The place on the age slider is chosen, not measured. When a slider is moved, the size can jump from the published value to that of the model.
+
+Not changed: physics core, orbits and links.
+
+---

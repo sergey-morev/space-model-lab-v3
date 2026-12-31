@@ -284,6 +284,22 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (await count() !== galaxies) failed.push("Delete does not take the invisible mass away");
     if (!await page.run(() => document.getElementById("scene-hint").textContent.includes("pulls nothing now"))) failed.push("the page does not say that the pink gas pulls nothing now");
 
+    // A famous star keeps its published values until its age or mass is moved. The real button brings all of them back.
+    const card = () => page.run(() => ["title", "label", "life-value", "mass-value", "size-value", "temperature-value", "note", "details", "fact", "source"].map((part) => document.getElementById(`object-${part}`).textContent).join(" | "));
+    const canReturn = () => page.run(() => !document.getElementById("as-published").hidden);
+    for (const [slider, value] of [["object-life", 0.2], ["object-mass", 0.9]]) {
+      await open("empty");
+      await click("toggle-adding");
+      await set("object-kind", "betelgeuse");
+      const today = await card();
+      if (!/764 Sun radii/.test(today) || !/3,600 K/.test(today) || !/Joyce/.test(today) || await canReturn()) failed.push(`Betelgeuse is not shown as published: ${today}`);
+      await set(slider, value);
+      const moved = await card();
+      if (!/our model/.test(moved) || /Joyce|764 Sun radii/.test(moved) || !await canReturn()) failed.push(`with another ${slider} Betelgeuse still looks published: ${moved}`);
+      await press("as-published");
+      if (await card() !== today || await canReturn()) failed.push(`As published does not bring everything back after ${slider}: ${await card()}`);
+    }
+
     await open("figure-eight");
     const bodies = await count();
     await press("toggle-adding");
