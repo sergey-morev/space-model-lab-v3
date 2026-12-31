@@ -3,6 +3,7 @@
 import { screenToWorld } from "../render/camera.js";
 import { radiusOf } from "../simulation/discs.js";
 import { getScene } from "../simulation/scenes.js";
+import { rayFrame } from "../simulation/light-path.js";
 import { frameOf, rowOf, zoomLimits } from "../simulation/lineup.js";
 import { arrange } from "../simulation/still.js";
 
@@ -20,11 +21,15 @@ export function createView(canvas, state) {
   }
 
   function fit(view) {
-    const { bodies, still, lineup, lens, nebula, through } = state.simulation;
+    const { bodies, still, lineup, rays, lens, nebula, through } = state.simulation;
     adjusted = false;
     state.ui.following = false;
     if (lineup) {
       Object.assign(state.camera, frameOf(rowOf(state.simulation), state.ui.along ?? 0, size()));
+      return;
+    }
+    if (rays) {
+      Object.assign(state.camera, rayFrame(size()));
       return;
     }
     if (still) {

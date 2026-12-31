@@ -6,6 +6,7 @@ import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, drawShells, glows } from "./bodies-glow.js";
 import { drawShowcase } from "./showcase.js";
 import { drawLineup, lineupThingAt } from "./lineup.js";
+import { drawRays } from "./rays.js";
 import { drawMoons } from "./moons-view.js";
 import { drawSea } from "./sea.js";
 import { growth, relativeRadius } from "./proportions.js";
@@ -226,7 +227,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     for (const body of state.simulation.bodies) {
       const screen = projectBody(body, camera);
-      const hitRadius = state.simulation.still ? 0.5 * camera.zoom : Math.max(bodyScreenRadius(body) * reachOf(body.glyph) + 8 * pixelRatio(), 12 * pixelRatio());
+      const hitRadius = state.simulation.still ? (state.simulation.rays ? 1 : 0.5) * camera.zoom : Math.max(bodyScreenRadius(body) * reachOf(body.glyph) + 8 * pixelRatio(), 12 * pixelRatio());
       const distance = Math.hypot(point.x - screen.x, point.y - screen.y);
 
       if (distance <= hitRadius && distance < nearestDistance) {
@@ -278,6 +279,10 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     behind = painted && Boolean(state.simulation.nebula);
     if (state.simulation.lineup) {
       drawLineup(context, rowOf(state.simulation), camera, { ratio, at: Math.round(state.ui.along ?? 0), selectedId: picture ? null : state.ui.selectedBodyId, painted, time: glyphTime(), simple: state.ui.simple });
+      return;
+    }
+    if (state.simulation.rays) {
+      drawRays(context, camera, { aim: state.ui.aim, many: state.ui.manyRays, ratio });
       return;
     }
     if (state.simulation.still) {
