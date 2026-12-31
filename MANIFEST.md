@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-31 (D-v3-144)
+Revision: 2026-12-31 (D-v3-145)
 
 ---
 
@@ -290,7 +290,7 @@ Simulation
 * src/dev/speed-check.js - headless check of the speed test authorized by D-v3-068.
 * src/ui/speed-table.js - results of all speed tests authorized by D-v3-069.
 * src/ui/solver-guide.js - explanation of the ways on the page authorized by D-v3-062.
-* src/dev/layers-check.js - headless check of the boundaries between layers authorized by D-v3-064.
+* src/dev/layers-check.js - headless check of the boundaries between layers authorized by D-v3-064; no logic by displayed names, D-v3-145.
 * src/dev/solvers-check.js - headless check of the ways to compute gravity authorized by D-v3-062.
 * src/simulation/moons.js - drawn moons of the planets authorized by D-v3-061.
 * src/render/moons-view.js - where moons are drawn authorized by D-v3-061.

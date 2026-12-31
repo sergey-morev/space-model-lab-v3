@@ -1,7 +1,7 @@
 // Things of very different size in one row and one scale, from the smallest to the largest.
 // The row is the same for any list of objects with a known width. Only the camera moves; nothing pulls here.
 import { AU_KM } from "../config.js";
-import { describe } from "../objects/catalog.js";
+import { describe, isResized } from "../objects/catalog.js";
 import { STARS } from "../objects/stars.js";
 import { radiusOnMap } from "./contact.js";
 
@@ -17,7 +17,7 @@ const SHARE = 0.46; // of the shorter side of the map, for the one the row stand
 const FLOOR = 0.22; // of the height of the map, below its middle
 
 // digits: widths of holes and of some stars are known far less precisely than those of planets, so they are told in two digits.
-export function widthText(km, digits = 3) {
+function widthText(km, digits = 3) {
   const trim = (value) => Number(value.toPrecision(digits)).toLocaleString("en-US");
   return km < 1e6 ? `${trim(km)} km` : km < 1e9 ? `${trim(km / 1e6)} million km` : `${trim(km / 1e9)} billion km`;
 }
@@ -36,27 +36,31 @@ export function rowOf({ bodies, lineup }) {
 }
 
 const isHole = (body) => ["black-hole", "quasar"].includes(body?.glyph);
-const called = (name) => (/^(Sun|Moon|Omega Cen)/.test(name) ? `the ${name}` : name.startsWith("Black hole") ? `the b${name.slice(1)}` : name);
+// Names that need an article inside a sentence.
+const INSIDE = { "the-sun": "the Sun", moon: "the Moon", "omega-centauri": "the Omega Centauri candidate", "andromeda-hole": "the black hole of Andromeda" };
 
 // How well a width is known: that of a hole follows from its mass, that of a famous star stands in stars.js.
+// One with another size than the real one is told as ours, at the start of the sentence (title) and inside it (called).
 function knownOf({ body, name }) {
-  if (isHole(body)) return { rough: true, name };
-  const { published, strayed } = body ? describe(body.object) : {};
+  if (!body) return { rough: false, unsure: "", title: name, called: name };
+  const { published, dead } = describe(body.object);
   const { rough = false, unsure = "" } = published ? STARS[body.object.named] : {};
-  return { rough, unsure, name: strayed ? `${name}, our model` : name };
+  const [ours, late, inside] = [isResized(body.object), dead ? " after its death" : "", INSIDE[body.object.named] ?? name];
+  return { rough: rough || isHole(body), unsure, title: ours ? `${name}${late}, our model` : name, called: ours ? `our model of ${inside}${late}` : inside };
 }
 
 // What the page says about the one the row stands at: how wide it is, and how that compares with its smaller neighbor.
 export function lineupText(row, at) {
   const [own, small] = [row[at], row[at - 1]];
-  if (!own.km) return `${own.name}: a cloud without an edge, so it has no width to compare`;
-  const { rough, unsure, name } = knownOf(own);
-  const said = `${name}: ${rough ? "about " : ""}${widthText(own.km, rough ? 2 : 3)} wide${unsure ? ` ${unsure}` : ""}`;
+  const { rough, unsure, title } = knownOf(own);
+  if (!own.km) return `${title}: a cloud without an edge, so it has no width to compare`;
+  const said = `${title}: ${rough ? "about " : ""}${widthText(own.km, rough ? 2 : 3)} wide${unsure ? ` ${unsure}` : ""}`;
   if (!small?.km) return said;
   const ratio = own.km / small.km;
-  if (Math.abs(ratio - 1) < 0.05) return `${said}, about as wide as ${called(small.name)}`;
+  const { called } = knownOf(small);
+  if (Math.abs(ratio - 1) < 0.05) return `${said}, about as wide as ${called}`;
   const [times, word] = ratio > 1 ? [ratio, "wider"] : [1 / ratio, "narrower"];
-  return `${said}, ${Number(times.toPrecision(2)).toLocaleString("en-US")} times ${word} than ${called(small.name)}`;
+  return `${said}, ${Number(times.toPrecision(2)).toLocaleString("en-US")} times ${word} than ${called}`;
 }
 
 // The view that shows place number "along" of the row, or something between two places: zoom and center.

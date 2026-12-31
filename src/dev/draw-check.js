@@ -135,6 +135,29 @@ function open(id, zoom, change = (bodies) => bodies) {
   check("the one in the middle of the row has its name, a dot has none", !bad.length && dots > 0, bad.join(", ") || `${row.length} places, ${dots} dots`);
 }
 
+// Whatever has a part on the map is drawn, also when only a corner of the map cuts its edge, and nothing else is.
+{
+  const wrong = [];
+  let edges = 0;
+  for (const row of [rowOf(getScene("hole-sizes")), rowOf(getScene("star-sizes"))]) for (let along = 0; along <= row.length - 1; along += 0.1) {
+    const { canvas, pen, told } = paper();
+    const view = frameOf(row, along, canvas);
+    drawLineup(pen, row, view, { ratio: 1, at: Math.round(along) });
+    const arcs = told.filter(([what]) => what === "arc");
+    for (const { name, x, radius } of row) {
+      const [r, sx, sy] = [radius * view.zoom, 500 + (x - view.center.x) * view.zoom, 300 - (radius - view.center.y) * view.zoom];
+      const inside = (px, py) => Math.hypot(px - sx, py - sy) < r;
+      // Its middle is on the map, or some point of the border of the map lies inside it.
+      const middle = sx > 0 && sx < 1000 && sy > 0 && sy < 600;
+      const seen = middle || Array.from({ length: 1001 }, (_, i) => i).some((i) => inside(i, 0) || inside(i, 600) || inside(0, 0.6 * i) || inside(1000, 0.6 * i));
+      if (r < 0.41) continue; // too small to be drawn
+      if (seen && !middle) edges += 1;
+      if (arcs.some(([, ax, ay, ar]) => Math.abs(ax - sx) < 1e-3 && Math.abs(ay - sy) < 1e-3 && ar <= r + 1e-3 && ar > 0.7 * r) !== seen) wrong.push(`${name} at ${along.toFixed(1)}`);
+    }
+  }
+  check("in the row everything with a part on the map is drawn, and nothing else", !wrong.length && edges > 50, wrong.slice(0, 5).join(", ") || `${edges} times cut by an edge of the map`);
+}
+
 // The saved picture of the row shows what the map shows: the chosen one whole and in the middle.
 {
   const state = createAppState();
@@ -191,6 +214,25 @@ function open(id, zoom, change = (bodies) => bodies) {
   const [left, corner, entering, whole] = [[-500, 300, 400], [100, 164, 400], [-300, 400, 700], [300, 300, 300]].map((place) => nameOf(...place));
   check("a jet that has left the map has no name there", [left, nameOf(1300, 300, 500), nameOf(500, -50, 400), nameOf(100, 1200, 1000), nameOf(-500, 500, 400)].every((names) => !names.length), left.join());
   check("one that is partly or wholly on the map has one, not cut off", [corner, entering, whole].every((names) => names.length === 1 && names[0][0] >= 4 && names[0][0] < 996 && names[0][1] >= 4 && names[0][1] < 586), [corner, entering, whole].join(" and "));
+  // The name of a body beside the jet makes room for the name of the jet.
+  {
+    const at = { x: 0, y: 0 };
+    const crowd = (place) => {
+      const bodies = [["x", "m87-hole", at], ...(place ? [["y", "black-hole", place]] : [])].map(([id, kind, position]) => setObject([{ id, name: id === "x" ? "M87*" : "Neighbor", mass: 1, position, velocity: at }], id, known(kind).object)[0]);
+      return open("empty", 100, () => bodies).draw().filter(([what]) => what === "fillText");
+    };
+    const [, , left, top] = crowd().find(([, text]) => /^jet/.test(text));
+    const width = 7 * "jet, not to scale".length;
+    const clash = [];
+    let moved = 0;
+    for (const dx of [-60, -40, -20]) for (const dy of [0, 6, 12]) {
+      const texts = crowd({ x: (left + dx - 500) / 100, y: (300 - top - dy) / 100 });
+      const [, , x, y] = texts.find(([, text]) => text === "Neighbor");
+      if (x < left + dx) moved += 1; // usually a name stands on the right
+      if (x < left + width && x + 56 > left && y < top + 12 && y + 12 > top) clash.push(`${dx}, ${dy}`);
+    }
+    check("the name of a body beside the jet does not cover the name of the jet", !clash.length && moved > 0, clash.join(" and ") || `${moved} of 9 moved away`);
+  }
   const others = ["sagittarius-a", "andromeda-hole", "holm-15a", "black-hole"].map((id) => jet("empty", id, 100));
   check("no other body has it, nor M87 where galaxies are small, nor a body that only bears its name", [...others, jet("galaxy-lab", "elliptical", 2000), jet("cluster-lab", "m87", 2000), jet("empty", "m87-hole", 100, { ...known("black-hole").object, named: "m87-hole" })].every((found) => found === null));
 }

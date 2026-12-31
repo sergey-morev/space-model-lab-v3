@@ -1,6 +1,7 @@
 // Famous stars, from small to large, as papers describe them today: mass, size and surface temperature, in Suns and kelvin.
 // How sure each value is, its story says. life is our choice: where on the age slider our own model comes near this star.
 // born: mass at birth, where no mass of today is published. turn: hours for one turn, where published.
+// between: the published range of its mass, of which we use the middle.
 // rough: its size is uncertain by more than a twentieth, so its width is told in two digits. unsure: what this width hangs on.
 const paper = (title, id) => [title, `https://arxiv.org/abs/${id}`];
 const benchmark = paper("Its temperature, Heiter et al., 2015", "1506.06095");
@@ -49,11 +50,11 @@ export const STARS = Object.freeze({
     fact: "One of the farthest stars that look bright to the naked eye, about 2,600 light-years away. In the Sun's place it would almost reach the orbit of the Earth. The size hangs on that distance, which is uncertain, and the mass may be off by a fifth."
   },
   antares: {
-    name: "Antares", kind: "star", label: "Red supergiant", suns: 12.7, radius: 680, rough: true, kelvin: 3660, life: 0.841, source: paper("Ohnaka et al., 2013", "1304.4800"),
+    name: "Antares", kind: "star", label: "Red supergiant", suns: 12.7, between: "11 to 14.3", radius: 680, rough: true, kelvin: 3660, life: 0.841, source: paper("Ohnaka et al., 2013", "1304.4800"),
     fact: "The red heart of the Scorpion, about 550 light-years away. In the Sun's place it would swallow Mars. Its distance is uncertain by a sixth, and so is its size. The mass comes from models: born with about 15 Suns, 11 to 14.3 are left. The middle is used here."
   },
   betelgeuse: {
-    name: "Betelgeuse", kind: "star", label: "Red supergiant", suns: 17.75, radius: 764, rough: true, kelvin: 3600, life: 0.846, turn: 36 * 8766,
+    name: "Betelgeuse", kind: "star", label: "Red supergiant", suns: 17.75, between: "16.5 to 19", radius: 764, rough: true, kelvin: 3600, life: 0.846, turn: 36 * 8766,
     source: [...paper("Joyce et al., 2020", "2006.09837"), ...paper("Its turn, Kervella et al., 2018", "1711.07983")],
     fact: "The red shoulder of Orion, about 550 light-years away. It swells and shrinks, and a model of this breathing gives its size, 702 to 880 times that of the Sun, and its mass, 16.5 to 19 Suns. The middle of the mass is used here. One day it will explode, but nobody knows when."
   },

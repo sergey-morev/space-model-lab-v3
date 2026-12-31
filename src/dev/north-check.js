@@ -70,7 +70,7 @@ check("planets and moons circle counterclockwise", orbits.length > 30 && !wrong.
 // Uranus is tipped by 97.8 degrees: from the north side of the Solar System it and its large moons really go the other way.
 {
   const back = orbitsOn(["uranus-moons"]);
-  const drawn = MOONS.uranus.large.map(([name, days]) => [name, days]);
+  const drawn = MOONS.uranus.large.map(([, name, days]) => [name, days]);
   check("the moons of Uranus go clockwise, on their own map and as small signs on the large one", back.length === 5 && back.every(([, turn]) => turn > 0) && drawn.length === 5 && drawn.every(([, days]) => days < 0), back.length);
   const pair = orbitsOn(["neptune-moons"]);
   check("at Neptune only Triton goes clockwise", pair.map(([name, turn]) => `${name} ${Math.sign(turn)}`).join() === "neptune-moons: Proteus -1,neptune-moons: Triton 1", pair.map(([name, turn]) => `${name} ${Math.sign(turn)}`).join());

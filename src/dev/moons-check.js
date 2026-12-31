@@ -19,7 +19,7 @@ const planets = Object.keys(MOONS);
 
 // Distances are not typed in: they follow from the periods and the masses of the planets. Published ones, in km.
 const PUBLISHED = [["earth", "Moon", 384400], ["mars", "Phobos", 9378], ["mars", "Deimos", 23459], ["uranus", "Miranda", 129390], ["uranus", "Ariel", 191020], ["uranus", "Umbriel", 266000], ["uranus", "Titania", 436300], ["uranus", "Oberon", 583500]];
-const off = PUBLISHED.map(([planet, name, km]) => Math.abs(distanceKm(planet, MOONS[planet].large.find(([moon]) => moon === name)[1]) / km - 1));
+const off = PUBLISHED.map(([planet, name, km]) => Math.abs(distanceKm(planet, MOONS[planet].large.find(([id]) => id === name.toLowerCase())[2]) / km - 1));
 check("distances from the periods match eight published ones", Math.max(...off) < 0.01, `worst ${(100 * Math.max(...off)).toFixed(2)}%`);
 
 check("all levels have the right number of moons", planets.every((planet) => moonsOf(body(planet), bodies, "all").length === MOONS[planet].known && moonsOf(body(planet), bodies, "large").length === MOONS[planet].large.length && !moonsOf(body(planet), bodies, "off").length),
@@ -33,6 +33,14 @@ const line = (clock) => angleOf(io, clock) - 3 * angleOf(europa, clock) + 2 * an
 check("Io, Europa and Ganymede keep their rhythm", [0, 5, 10].every((clock) => Math.cos(line(clock)) < -0.95));
 check("Triton moves against the planets", moonsOf(body("neptune"), bodies, "large")[0].days < 0);
 
+// A moon that is there as a real body is found by its id. Its name is only shown, and may be written in another language.
+const ids = planets.flatMap((planet) => moonsOf(body(planet), bodies, "large").map(({ id }) => id));
+const twice = planets.flatMap((planet) => moonsOf(body(planet), bodies, "large").filter(({ id }) => {
+  const host = body(planet);
+  const real = { id: "x", name: "a name nobody knows", object: { named: id }, position: { ...host.position }, mass: 1e-12 };
+  return moonsOf(host, [...bodies, real], "large").some((moon) => moon.id === id);
+}).map(({ id }) => id));
+check("every named moon has an id of its own, and is not drawn twice when it is there as a real body", new Set(ids).size === ids.length && ids.every(Boolean) && !twice.length, twice.join(", ") || `${ids.length} moons`);
 const moonsWith = (place) => {
   const all = addBody(bodies, object("moon"), place);
   return moonsOf(all.find((item) => item.object.named === "earth"), all, "large").length;
@@ -41,7 +49,7 @@ const { x: earthX, y: earthY } = body("earth").position;
 check("a moon that circles its planet as a real body is not drawn twice", moonsWith({ x: earthX + 0.0005, y: earthY }) === 0);
 check("the Moon put somewhere else on the map does not take away the Moon of the Earth", moonsWith({ x: 3, y: 3 }) === 1 && moonsWith({ x: earthX + 0.05, y: earthY }) === 1);
 check("moons keep the clock of the map when it is slow, and their own when it is fast", planets.every((planet) => moonDays(planet, 3, 1e-3) === 3e-3 && moonDays(planet, 3, 400) < 1200));
-const turn = (planet, speed) => Math.min(...MOONS[planet].large.map(([, days]) => Math.abs(days))) / moonDays(planet, 1, 400, stepsPerTick(speed)); // seconds
+const turn = (planet, speed) => Math.min(...MOONS[planet].large.map(([, , days]) => Math.abs(days))) / moonDays(planet, 1, 400, stepsPerTick(speed)); // seconds
 check("moons can be seen to move at every planet: the fastest needs 3.5 seconds at 10, 50 at 1, and longer below", planets.every((planet) => Math.abs(turn(planet, 10) - FASTEST_TURN) < 1e-9 && Math.abs(turn(planet, 1) - 49.5) < 1 && turn(planet, SLOWEST) > 4 * turn(planet, 1)),
   `${[10, 1, SLOWEST].map((speed) => turn("earth", speed).toFixed(1)).join(", ")} s for the Moon`);
 const later = laterMoons(laterMoons(null, 2, 400), 1, 400);

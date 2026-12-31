@@ -144,22 +144,22 @@ const YOUNG = (mass) => ({ mass, life: 0.3 });
 const OLD = { mass: 1.5, life: 0.82 };
 const CROWD_AU = 16;
 const PARSECS = 8277; // to the center of the Galaxy; an arcsecond there is as many AU
-// Name, size of the orbit in arcseconds, its shape, and the star: Gillessen et al. 2017.
+// Name, size of the orbit in arcseconds, its shape, the star, and its id: Gillessen et al. 2017.
 export const S_STARS = Object.freeze([
-  ["S1", 0.595, 0.556, YOUNG(12)], ["S2", 0.1255, 0.8839, YOUNG(14)], ["S4", 0.357, 0.3905, YOUNG(12)], ["S6", 0.6574, 0.84, YOUNG(9)],
-  ["S8", 0.4047, 0.8031, YOUNG(13)], ["S9", 0.2724, 0.644, YOUNG(8)], ["S12", 0.2987, 0.8883, YOUNG(8)], ["S14", 0.2863, 0.9761, YOUNG(9)],
-  ["S21", 0.219, 0.764, OLD], ["S24", 0.944, 0.897, OLD], ["S29", 0.428, 0.728, YOUNG(10)], ["S31", 0.449, 0.5497, YOUNG(11)],
-  ["S38", 0.1416, 0.8201, OLD], ["S39", 0.37, 0.9236, YOUNG(9)], ["S55", 0.1078, 0.7209, YOUNG(10)], ["S60", 0.3877, 0.7179, YOUNG(10)]
+  ["S1", 0.595, 0.556, YOUNG(12), "s1"], ["S2", 0.1255, 0.8839, YOUNG(14), "s2"], ["S4", 0.357, 0.3905, YOUNG(12), "s4"], ["S6", 0.6574, 0.84, YOUNG(9), "s6"],
+  ["S8", 0.4047, 0.8031, YOUNG(13), "s8"], ["S9", 0.2724, 0.644, YOUNG(8), "s9"], ["S12", 0.2987, 0.8883, YOUNG(8), "s12"], ["S14", 0.2863, 0.9761, YOUNG(9), "s14"],
+  ["S21", 0.219, 0.764, OLD, "s21"], ["S24", 0.944, 0.897, OLD, "s24"], ["S29", 0.428, 0.728, YOUNG(10), "s29"], ["S31", 0.449, 0.5497, YOUNG(11), "s31"],
+  ["S38", 0.1416, 0.8201, OLD, "s38"], ["S39", 0.37, 0.9236, YOUNG(9), "s39"], ["S55", 0.1078, 0.7209, YOUNG(10), "s55"], ["S60", 0.3877, 0.7179, YOUNG(10), "s60"]
 ]);
 export const sizeInAu = (arcseconds) => arcseconds * PARSECS;
 function crowdOfStars() {
   const hole = body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6, named: "sagittarius-a" });
-  return inRestFrame([...hole, ...S_STARS.flatMap(([name, arcseconds, e, star], i) => {
+  return inRestFrame([...hole, ...S_STARS.flatMap(([name, arcseconds, e, star, id], i) => {
     const size = sizeInAu(arcseconds) / CROWD_AU;
     const from = size * (1 - e * Math.cos(Math.PI * (0.25 + 0.7 * ((i * 0.618) % 1))));
     const { x, y, vx, vy } = pathAt(hole[0].mass, { q: size * (1 - e), e, from, angle: 1.9 * i, turn: i % 3 ? 1 : -1 });
     const way = i % 2 ? 1 : -1; // half of them are on their way in, half on their way out
-    return shift(body(name.toLowerCase(), name, "star", star), 1, { x, y, vx: way * vx, vy: way * vy });
+    return shift(body(id, name, "star", star), 1, { x, y, vx: way * vx, vy: way * vy });
   })]);
 }
 
@@ -361,8 +361,8 @@ export const REAL_SYSTEMS = [
     about: "The black hole Sagittarius A* weighs 4.3 million Suns. The star S2 goes around it in 16 years. In May 2018 it passed only 120 times farther than the Earth is from the Sun, at almost 3% of the speed of light. Following such stars for decades earned a share of the 2020 Nobel Prize. The masses of the stars are rough. Choose Einstein's correction under Tools, and the orbit of S2 turns by 12 arcminutes each time, as the GRAVITY telescope measured in 2020.",
     source: ["GRAVITY Collaboration 2022", arxiv("2112.07478"), "The turn of 2020", arxiv("2004.07187"), "Nobel laureates in physics, Wikipedia", "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"],
     // Published sizes in AU at 8,277 parsecs, and shapes; the periods follow from the mass of the hole.
-    bodies: [["S2", YOUNG(14), 1034.2, 0.884, 0.5], ["S38", OLD, 1179.8, 0.818, 2.7], ["S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(
-      (bodies, [name, star, size, e, angle]) => orbit(5, bodies, body(name.toLowerCase(), name, "star", star), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
+    bodies: [["s2", "S2", YOUNG(14), 1034.2, 0.884, 0.5], ["s38", "S38", OLD, 1179.8, 0.818, 2.7], ["s55", "S55", YOUNG(10), 864.1, 0.722, 4.6]].reduce(
+      (bodies, [id, name, star, size, e, angle]) => orbit(5, bodies, body(id, name, "star", star), { days: periodDays(5, size / 5, 4.3e6), e, angle }),
       body("hole", "Sagittarius A*", "supermassive", { mass: 4.3e6, named: "sagittarius-a" }))
   },
   {
