@@ -124,6 +124,9 @@ jobs:
       - name: Things in one scale, and where Einstein's formula ends
         if: ${{ !cancelled() }}
         run: node src/dev/lineup-check.js
+      - name: Light past a black hole
+        if: ${{ !cancelled() }}
+        run: node src/dev/rays-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

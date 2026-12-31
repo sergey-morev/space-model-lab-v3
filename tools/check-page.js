@@ -19,7 +19,7 @@ const check = (name, passed, note = "") => {
 };
 
 // Scenes where nothing moves by itself: exhibits in rows, and maps that wait for the first body.
-const STILL = ["empty", "hole-sizes", "star-sizes", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
+const STILL = ["empty", "hole-sizes", "star-sizes", "light-ray", "known-galaxies", "galaxy-lab", "cluster-lab"].map((id) => `scene-${id}`);
 // Words that show up when a number is missing or broken.
 const BROKEN = /\b(NaN|undefined|Infinity|null)\b|\[object/;
 

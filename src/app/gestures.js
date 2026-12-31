@@ -17,6 +17,9 @@ const MAX_FORECAST_MS = 6;
 export function initGestures({ canvas, state, view, findBody, edit, select, openMenu }) {
   let gesture = null;
 
+  // On maps with a scale of their own a finger on a body moves the map.
+  const pinned = () => Boolean(state.simulation.lineup || state.simulation.rays);
+
   // The body under the finger. Invisible mass is a cloud: while one is being added, galaxies do not stand in its way.
   function bodyUnder(point) {
     const body = findBody(point);
@@ -78,8 +81,8 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
   const pointer = initPointer(canvas, {
     onStart(point) {
       const body = bodyUnder(point);
-      gesture = { kind: body && !state.simulation.lineup ? "move" : state.ui.adding ? "add" : "pan", from: point, to: point, dragged: false, bodyId: body?.id };
-      if (body && !state.simulation.lineup) {
+      gesture = { kind: body && !pinned() ? "move" : state.ui.adding ? "add" : "pan", from: point, to: point, dragged: false, bodyId: body?.id };
+      if (body && !pinned()) {
         const at = view.worldAt(point);
         gesture.grab = { x: body.position.x - at.x, y: body.position.y - at.y };
       }

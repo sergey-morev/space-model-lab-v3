@@ -1,5 +1,6 @@
 import { createRenderer } from "../render/renderer.js";
 import { frameOf, rowOf } from "../simulation/lineup.js";
+import { rayFrame } from "../simulation/light-path.js";
 import { arrange } from "../simulation/still.js";
 
 // A tall picture in the size of a phone story. Top and bottom stay free of objects, because apps cover them.
@@ -12,6 +13,8 @@ export function drawPicture(state, { title, trails, mapSize, glyphTime }) {
   const renderer = createRenderer(canvas, { glyphTime, ratio: RATIO, trails, picture: true });
   if (state.simulation.lineup) {
     renderer.draw(state, frameOf(rowOf(state.simulation), state.ui.along ?? 0, { width: WIDTH, height: HEIGHT }));
+  } else if (state.simulation.rays) {
+    renderer.draw(state, rayFrame({ width: WIDTH, height: HEIGHT }));
   } else if (state.simulation.still) {
     const { bodies, zoom } = arrange(state.simulation.bodies, { width: WIDTH - 60, height: 1360 });
     renderer.draw({ ...state, simulation: { ...state.simulation, bodies } }, { center: { x: 0, y: 40 / zoom }, zoom });

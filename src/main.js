@@ -22,6 +22,8 @@ import { initMenus } from "./ui/menus.js";
 import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLigoPanel } from "./ui/ligo-panel.js";
+import { initRayPanel } from "./ui/ray-panel.js";
+import { rayText } from "./simulation/light-path.js";
 import { initLineupPanel } from "./ui/lineup-panel.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
@@ -119,6 +121,7 @@ const controls = initControls({
     if (state.simulation.twinLaw) state.ui.hint = compareHint(state.simulation);
     if (!view.isAdjusted() || state.simulation.still) view.fitScene();
     lineupRide.restart();
+    Object.assign(state.ui, { aim: 5, manyRays: false });
   },
   onSceneChange: openScene,
   onSpeedChange(speed) {
@@ -258,6 +261,14 @@ const updateLensPanel = initLensPanel(document);
 
 const lineupRide = createLineupRide(state, { view, select, reducedMotion });
 const updateLineupPanel = initLineupPanel(document, { onSlide: lineupRide.slide, onNext: lineupRide.next });
+const updateRayPanel = initRayPanel(document, {
+  onAim(aim) {
+    state.ui.aim = aim;
+  },
+  onMany() {
+    state.ui.manyRays = !state.ui.manyRays;
+  }
+});
 const updateNebulaPanel = initNebulaPanel(document, { onYears: setNebulaYears, onToday: showToday });
 
 const objectPanel = initObjectPanel({
@@ -337,6 +348,7 @@ function frame(nowMs) {
   updateLigoPanel(ligo.look());
   updateNebulaPanel(state.simulation);
   updateLineupPanel(lineupRide.look());
+  updateRayPanel(state.simulation.rays ? { aim: state.ui.aim, many: state.ui.manyRays, text: rayText(state.ui.aim) } : null);
   updateLensPanel(state.simulation);
   updateTurnPanel(state.simulation, state.ui.solver, state.ui.selectedBodyId);
   const { simulation: seen } = preview?.state ?? state;

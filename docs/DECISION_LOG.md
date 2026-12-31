@@ -4286,3 +4286,24 @@ Boundaries: the parallax of a boiling giant is less sure than its error says. A 
 Not changed: physics core, other stars, scenes and links.
 
 ---
+
+## D-v3-149: One ray of light, by the exact law
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: First step toward an exact picture of a black hole. Until now light on this page was bent by the simple formula for light that passes far away, and the drawing of a disc uses an approximation.
+
+Decision:
+* New scene One ray of light in Objects. A hole from the side, light from the left. A slider sets the aim, from 0 to 10 radii of the horizon.
+* The path follows Einstein's exact law for a hole that does not spin, computed in light-path.js. Beside the turn stands what the simple formula says.
+* The task is to find the edge of the dark spot by hand: 2.598 radii of the horizon, where light is just caught.
+* The button Many rays shows which rays end in the hole and which pass.
+
+Checked: the turn agrees with the exact integral to a millionth down to a closest point of 1.51; the edge is right to six digits; at the edge of the Sun light turns by 1.75 arcseconds.
+
+Boundaries: no spin, no gas, no change of color by gravity. Distances are drawn in the usual coordinates, in which the horizon is a circle of radius 1. The mass of the hole changes nothing in the picture, because all lengths are counted in its horizon.
+
+Not changed: physics core, lens scenes, discs, other scenes and links.
+
+---

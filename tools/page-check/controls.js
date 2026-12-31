@@ -536,6 +536,20 @@ export async function checkControls(browser, screen, name, folder, check) {
     await set("lineup-along", 1);
     if (!/^VY Canis Majoris: about 2 billion km wide/.test(await stands())) failed.push(`the row does not end with VY Canis Majoris: ${await stands()}`);
 
+    // One ray of light: the slider, the edge found by hand, many rays, and Restart.
+    await open("light-ray");
+    const ray = () => text("ray-readout");
+    const opened = await ray();
+    await set("ray-aim", 0.259);
+    if (!/^Aim 2\.59: caught/.test(await ray())) failed.push(`light aimed at 2.59 is not caught: ${await ray()}`);
+    await set("ray-aim", 0.26);
+    if (!/^Aim 2\.60: turned by 390/.test(await ray())) failed.push(`light aimed at 2.60 does not go around: ${await ray()}`);
+    await press("ray-many", "picture");
+    if (await page.run(() => document.getElementById("ray-many").getAttribute("aria-pressed")) !== "true") failed.push("Many rays does not stay pressed");
+    await click("reset-sim");
+    await page.pump(2);
+    if (await ray() !== opened || await page.run(() => document.getElementById("ray-many").getAttribute("aria-pressed")) !== "false") failed.push(`Restart does not bring the first ray back: ${await ray()}`);
+
     await open("crab");
     await set("nebula-years", 0.3, "picture");
     await press("nebula-today", "picture");

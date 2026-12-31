@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-31 (D-v3-148)
+Revision: 2026-12-31 (D-v3-149)
 
 ---
 
@@ -407,6 +407,10 @@ Space objects, authorized by D-v3-038
 * src/app/lineup-ride.js - moves the view along it, authorized by D-v3-139.
 * src/ui/lineup-panel.js - its slider and words, authorized by D-v3-139.
 * src/dev/lineup-check.js - checks the row and where Einstein's formula of 1915 ends, authorized by D-v3-139.
+* src/simulation/light-path.js - the exact path of light past a hole that does not spin, authorized by D-v3-149.
+* src/render/rays.js - draws it, authorized by D-v3-149.
+* src/ui/ray-panel.js - its slider, words and button, authorized by D-v3-149.
+* src/dev/rays-check.js - checks it against the exact integral, authorized by D-v3-149.
 * src/objects/known.js - look-up of known objects by name.
 * src/objects/science.js - field guide entries on waves and telescopes, with sources.
 
