@@ -44,7 +44,7 @@ export function drawLineup(context, row, camera, { ratio, at, selectedId = null,
   const things = row.map((item, i) => {
     const { x, y } = worldToScreen({ x: item.x, y: item.radius }, camera, { width, height });
     return { ...item, i, r: item.radius * camera.zoom, sx: x, sy: y };
-  }).filter(({ sx, sy, r }) => r > SEEN && sx + r > 0 && sx - r < width && sy + r > 0 && sy - r < height);
+  }).filter(({ sx, sy, r }) => r > SEEN && Math.hypot(sx - Math.max(0, Math.min(width, sx)), sy - Math.max(0, Math.min(height, sy))) < r); // some part of it is on the map
 
   context.save();
   const floor = worldToScreen({ x: 0, y: 0 }, camera, { width, height }).y;

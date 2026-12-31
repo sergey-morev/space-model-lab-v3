@@ -122,6 +122,7 @@ vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   vec3 disc = mix(dark, deep, smoothstep(0.0, 0.55, warmth));
   disc = mix(disc, mix(own.rgb, vec3(1.0), 0.5), smoothstep(0.42, 1.0, warmth));
   disc += deep * 0.5 * pow(1.0 - z, 3.0); // the lower air shines at the edge
+  if (bare > 0.5) return vec4(min(disc, 1.0), 1.0) * inside;
   // Around it: a glow with slow rays and small flames at the edge.
   float out_ = max(0.0, d - 1.0);
   vec2 way = p / max(d, 1e-3);
@@ -134,7 +135,7 @@ vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   float fade = 1.0 - smoothstep(0.45, 1.0, out_ / (giant ? 1.9 : 3.1));
   vec3 halo = deep * (0.95 * exp(-(giant ? 3.2 : 3.0) * out_) + 0.42 * exp(-1.0 * out_) * smoothstep(0.25, 0.75, rays)) * fade;
   halo += mix(deep, own.rgb, 0.5) * 1.3 * exp(-(26.0 - 20.0 * smoothstep(0.42, 0.72, flames)) * out_);
-  halo = (1.0 - bare) * (1.0 - exp(-1.25 * halo));
+  halo = 1.0 - exp(-1.25 * halo);
   float alpha = max(halo.r, max(halo.g, halo.b));
   return mix(vec4(halo, alpha), vec4(min(disc, 1.0), 1.0), inside);
 }
