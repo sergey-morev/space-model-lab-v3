@@ -1,21 +1,11 @@
 // Tells in the hint line what has just happened on the map.
 import { AU_KM } from "../config.js";
 import { ergOf, shiningSuns, yearsToMerge } from "../simulation/wave-energy.js";
+import { large, power } from "../ui/numbers.js";
 
 const suns = (mass, digits) => Number(mass.toPrecision(digits));
 
 const thing = (label) => `${/^[AEIOU]/.test(label) ? "an" : "a"} ${label.toLowerCase()}`;
-
-// Large numbers in words: 1,400, then 570 million, 1.3 trillion.
-function large(value) {
-  const [size, word] = [[1e12, " trillion"], [1e9, " billion"], [1e6, " million"], [1, ""]].find(([limit]) => value >= 0.9995 * limit) ?? [1, ""];
-  return `${suns(value / size, 2).toLocaleString("en-US")}${word}`;
-}
-
-function power(value) {
-  const [digits, ten] = value.toExponential(1).split("e+");
-  return `${digits} × 10${ten.replace(/./g, (digit) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[digit])}`;
-}
 
 // What left as gravitational waves, as energy: E = m c^2.
 const energy = (lost, thrown) => `${large(lost)} Suns of mass left as gravitational waves (${power(ergOf(lost))} erg, the light of ${large(shiningSuns(lost))} Suns over 10 billion years)${thrown ? `, ${thrown} as glowing gas` : ""}.`;

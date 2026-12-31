@@ -95,6 +95,7 @@ Rendering reads the state and never changes it. The drawn size of a body has no 
 * src/app/view.js: size of the canvas, zoom, center, following.
 * src/app/gestures.js: moving, adding and throwing bodies, with a forecast by the chosen solver. The simulation waits while a body is held.
 * src/app/lives.js: playing the life of an object.
+* src/app/ligo.js: distance and task of What LIGO reads.
 * src/app/news.js: the line that says what has just happened.
 * src/app/switches.js: switches of the toolbar for zone, sizes, moons, asteroids and gravity.
 * src/app/smoothness.js: watches the frames while Beauty is on. On a slow device it asks for less detail first, and turns Beauty off if that is not enough.

@@ -11,12 +11,14 @@ const THROWN_OUT = 0.04; // Suns of glowing debris from two neutron stars; 0.03 
 const COMPACT = new Set(["black-hole", "neutron", "pulsar", "magnetar"]);
 const SAMPLE_STEPS = 4;
 const HISTORY = 2400;
+const FALLS = 0.97; // on round orbits the pitch does not fall
 
 // G M / c^2 of one Sun in scene units; also 1 / c^2 when G = 1.
 const gravityRadius = ({ km }) => HALF_HORIZON_KM / km;
 
+// heard: what a detector has recorded so far, see wave-reading.js.
 // config: km in one scene unit, ripple speed for the drawing, pitch for the sound.
-export const createWaves = (config) => ({ config, radiated: 0, merged: null, history: [], frequency: 0, strength: 0, separation: null });
+export const createWaves = (config) => ({ config, radiated: 0, merged: null, history: [], frequency: 0, strength: 0, separation: null, heard: null });
 
 const isHole = (body) => body.object?.kind === "black-hole";
 const isCompact = (body) => COMPACT.has(body.object?.kind);
@@ -94,9 +96,38 @@ export function mergeTouching(bodies, config, resize) {
   return null;
 }
 
+// How strong the waves are by themselves, in km. Divided by how far away we are, it is the share by which lengths change there.
+// From the mass that moves, seen from straight above; on a round orbit 4 (G m1 / c^2) (G m2 / c^2) / distance.
+function sizeOf(a, b, config) {
+  const { x, y, vx, vy, distance } = relative(a, b);
+  const [across, along] = [(x * vy - y * vx) / distance, (x * vx + y * vy) / distance];
+  const total = a.mass + b.mass;
+  return 2 * HALF_HORIZON_KM * a.mass * b.mass / total * gravityRadius(config) * (across ** 2 - along ** 2 + total / distance);
+}
+
+// While a round orbit shrinks, pitch^(-8/3) falls evenly with time. Its slope is kept as running means, over every step.
+function listen(waves, time, size, pair) {
+  const { frequency } = waves;
+  const tone = frequency ** (-8 / 3);
+  const heard = waves.heard ??= { begun: time, count: 0, lowest: frequency, highest: frequency, time: 0, tone: 0, times: 0, tones: 0, both: 0, loud: 0, uneven: false };
+  if (frequency < FALLS * heard.highest) heard.uneven = true;
+  heard.lowest = Math.min(heard.lowest, frequency);
+  heard.highest = Math.max(heard.highest, frequency);
+  heard.count += 1;
+  const [late, off] = [time - heard.time, tone - heard.tone];
+  heard.time += late / heard.count;
+  heard.tone += off / heard.count;
+  heard.loud += (size / frequency ** (2 / 3) - heard.loud) / heard.count; // on a round orbit always the same
+  heard.times += late * (time - heard.time);
+  heard.tones += off * (tone - heard.tone);
+  heard.both += late * (tone - heard.tone);
+  Object.assign(heard, { last: time, frequency, size, pair });
+}
+
 // Remembers what the waves looked like: direction of the pair and strength from 0 to 1.
 export function recordWaves(waves, bodies, { time, stepCount }) {
   let [angle, strength] = [0, 0];
+  let [size, pair] = [0, null];
   waves.separation = null;
   waves.frequency = 0;
   for (const [i, j] of compactPairs(bodies)) {
@@ -105,8 +136,11 @@ export function recordWaves(waves, bodies, { time, stepCount }) {
     if (now <= strength) continue;
     [angle, strength] = [Math.atan2(y, x), now];
     waves.separation = distance;
+    size = sizeOf(bodies[i], bodies[j], waves.config);
+    pair = [bodies[i].mass, bodies[j].mass];
     waves.frequency = Math.abs(x * vy - y * vx) / distance ** 2 / Math.PI; // twice the orbital one
   }
+  if (size && waves.frequency) listen(waves, time, size, pair);
   if (strength === 0 && waves.merged) {
     // The new hole rings like a bell: tone and damping of a hole spinning at about 0.7 of the limit.
     const unit = waves.merged.mass * gravityRadius(waves.config) ** 1.5;
