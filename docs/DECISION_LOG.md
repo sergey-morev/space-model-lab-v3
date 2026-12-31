@@ -4218,3 +4218,25 @@ Boundaries: outside the rows a planet or the Sun with changed sliders still keep
 Not changed: physics core, orbits, scenes and links.
 
 ---
+
+---
+
+## D-v3-146: A merger tells its energy
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: On 32 maps black holes and neutron stars can become one. The missing mass was right, and the page said that it left as gravitational waves, but nothing was seen and no energy was told. A trial showed a second gap: the map of the Solar System joins two holes of 10 Suns when they are 0.3 AU apart, where waves alone would need more than a trillion years. A ripple without a word about that would teach something false.
+
+Decision:
+* After every merger of compact bodies the page tells the mass that left as waves, its energy by E = mc², and how many Suns would give as much light in 10 billion years, each as bright as the Sun today. Gas thrown out is told apart. This holds for a small body swallowed whole by a giant and for the three merger scenes too.
+* Three rings run over the map from the place where the bodies met. They are a drawing with a clock of its own, about four seconds long, as large on every map and at every speed. They move nothing. For visitors who asked their device for less motion there are no rings, only the words.
+* If waves alone would have needed 100 years or more from the distance at which the map joins the two, the page says so with the number, by the formula of Peters for a round orbit. In the Playground one unit counts as 1 AU, as it already does for starlight.
+* The field guide gains three entries: the energy, mergers on ordinary maps, and collapsing stars, from which no waves have been found in the searches published so far.
+* The formulas are in src/simulation/wave-energy.js: numbers in, numbers out.
+
+Boundaries: orbits on ordinary maps still do not shrink by waves; that would be far too slow to see. The time left holds for a round orbit; bodies thrown at each other can meet sooner in nature. Mass and distance read from a signal are the next step.
+
+Not changed: physics core, orbits, when bodies join, masses after mergers, links.
+
+---

@@ -4,7 +4,7 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
-483 entries with 351 different sources: 201 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 59 entries are our own choices.
+490 entries with 354 different sources: 204 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 60 entries are our own choices.
 
 ## Solar System
 
@@ -125,6 +125,12 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | What waves are | Introduction for readers | [When spacetime vibrates: An introduction to gravitational waves](https://arxiv.org/abs/2512.22679), 2025 | Passage read in the paper |
 | Clearest signal, GW250114 | Signal to noise of 80, against 42 for the best before; test of the area theorem | [LIGO, Virgo and KAGRA, Black Hole Spectroscopy and Tests of General Relativity with GW250114](https://arxiv.org/abs/2509.08054), 2025 | Passage read in the paper |
 | Light after GW170817 | Gamma rays 1.74 +- 0.05 seconds later | [LIGO, Virgo, Fermi and INTEGRAL, Gravitational waves and gamma rays from a binary neutron star merger](https://arxiv.org/abs/1710.05834), 2017 | Abstract read |
+| Energy of the first event | 3.0 +- 0.5 Suns of mass left as waves; 5.4 x 10^54 erg by E = mc2 is our calculation | [LIGO and Virgo, observation of GW150914](https://arxiv.org/abs/1602.03837), 2016 | Abstract read |
+| Brightness of the Sun | Nominal value 3.828 x 10^26 W; the light of 10 billion years is our calculation, with the Sun as bright as today | [Prsa et al., IAU 2015 Resolution B3 on Recommended Nominal Conversion Constants for Selected Solar and Planetary Properties](https://arxiv.org/abs/1510.07674), 2015 | Passage read in the paper |
+| Time left before a merger | From da/dt of a circular orbit: 5 c5 a4 / (256 G3 m1 m2 (m1 + m2)); more than a trillion years for two holes of 10 Suns 0.3 AU apart is our calculation | [Peters, Gravitational Radiation and the Motion of Two Point Masses, Phys. Rev. 136, B1224](https://doi.org/10.1103/PhysRev.136.B1224), 1964 | Search extract, and recomputed in waves-check |
+| Speed of the waves | The same as light, to about one part in 10^15 | [LIGO, Virgo, Fermi and INTEGRAL, Gravitational waves and gamma rays from a binary neutron star merger](https://arxiv.org/abs/1710.05834), 2017 | Abstract read |
+| Collapsing star, SN 2023ixf | No waves found; 6.7 megaparsecs away; at least two detectors at work for about 14% of the five days in question | [LIGO, Virgo and KAGRA, Search for gravitational waves emitted from SN 2023ixf](https://arxiv.org/abs/2410.16565), 2024 | Abstract read |
+| Short bursts of waves from the whole sky | May 2023 to January 2024: nothing besides known mergers; some collapses in the Milky Way could have been heard | [LIGO, Virgo and KAGRA, All-sky search for short gravitational-wave bursts in the first part of the fourth LIGO-Virgo-KAGRA observing run](https://arxiv.org/abs/2507.12374), 2025 | Abstract read |
 
 ## Black holes
 
@@ -467,6 +473,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Drawing of the jet of M87 | Color, brightness of the knots, how softly it fades to the sides around its measured width, straight edges and a fading end; beside the hole 8 radii of its dark middle long, like the jets of a quasar, and dimmer when the disc of the hole has faded; the name appears from 60 pixels on | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Famous stars | Where on the age slider each one starts; the mass of UY Scuti today, about 16 Suns, which our model leaves of 25; values count as published while mass and age differ by less than a step of the sliders, those of a black hole while its mass differs by less than half a percent | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Stars in one scale | Which stars stand in the row; orbits as circles; widths of stars uncertain by more than a twentieth in two digits; with Beauty on the pattern on their surface, but no glow | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Rings after a merger | Three rings, their pace of about three seconds, size and color, the same on every map; the distance at which a map joins two compact bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 

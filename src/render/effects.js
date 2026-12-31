@@ -22,6 +22,31 @@ export function drawLine(context, points, color, width) {
   context.restore();
 }
 
+// On ordinary maps compact bodies become one in a moment. Then three rings run over the map: a drawing, as large on every map and at
+// every speed. Real waves cross a map at the speed of light, and nobody would see them.
+const RINGS_OF_WAVES = 3;
+const [RING_LASTS, RING_APART] = [3, 0.45]; // seconds
+const firstDrawn = new WeakMap(); // when each one was first seen
+export function drawJoined(context, ripples, camera, ratio, time) {
+  const { width, height } = context.canvas;
+  context.save();
+  context.strokeStyle = "#8edbc8";
+  for (const place of ripples) {
+    if (!firstDrawn.has(place)) firstDrawn.set(place, time);
+    const { x, y } = worldToScreen(place, camera, { width, height });
+    for (let i = 0; i < RINGS_OF_WAVES; i += 1) {
+      const part = (time - firstDrawn.get(place) - i * RING_APART) / RING_LASTS;
+      if (part <= 0 || part >= 1) continue;
+      context.globalAlpha = 0.75 * (1 - part);
+      context.lineWidth = (2.5 - 1.5 * part) * ratio;
+      context.beginPath();
+      context.arc(x, y, 0.75 * part * Math.max(width, height), 0, 2 * Math.PI);
+      context.stroke();
+    }
+  }
+  context.restore();
+}
+
 // Gravitational waves leave a pair as a two-armed spiral. Older waves are farther out and fainter.
 export function drawRipples(context, { waves, time }, camera, ratio) {
   const { history, merged, config } = waves;

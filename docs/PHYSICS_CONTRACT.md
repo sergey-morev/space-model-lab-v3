@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-30 what the code does now (D-v3-139)
+Revision: 2026-12-31 what the code does now (D-v3-146)
 
 ---
 
@@ -22,6 +22,7 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Moons and planets torn apart near planets and ordinary stars, their pieces as weightless points | D-v3-111 | src/simulation/breakup.js |
 | Height of the tide on a calm Earth covered by water; it acts back on nothing | D-v3-115 | src/simulation/ocean-tides.js |
 | Orbits of black holes and neutron stars that shrink by gravitational waves, and mergers | D-v3-043, D-v3-045, D-v3-049 | src/simulation/waves.js, src/simulation/rules.js |
+| Energy of the waves by E = mc², and the time nature would need before a merger, in words only | D-v3-146 | src/simulation/wave-energy.js |
 | Bodies torn apart near compact bodies, streams and discs of gas | D-v3-045, D-v3-049 | src/simulation/tides.js, src/simulation/discs.js |
 | Ordinary bodies that touch become one, with all mass and momentum | D-v3-097 | src/simulation/contact.js |
 | Slower playback around giants; this is not the slowing of clocks in relativity | D-v3-046 | src/simulation/pace.js |

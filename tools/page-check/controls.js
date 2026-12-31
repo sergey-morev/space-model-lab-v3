@@ -87,6 +87,32 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (await page.run(() => document.getElementById("toggle-run").getAttribute("aria-pressed")) !== "true") await click("toggle-run");
   }
 
+  // Two neutron stars put side by side merge: the page tells the energy, and rings run over the map.
+  async function tryMerger() {
+    await open("empty");
+    if (await page.run(() => document.getElementById("toggle-run").getAttribute("aria-pressed")) !== "true") await click("toggle-run");
+    await set("object-kind", "neutron");
+    const teal = () => page.run(() => {
+      const canvas = document.getElementById("space-canvas");
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      let found = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 1] > data[i] + 25 && data[i + 1] > 60 && data[i + 1] > data[i + 2]) found += 1;
+      return found;
+    });
+    for (const away of [0, 14]) {
+      if (await page.run(() => document.getElementById("toggle-adding").getAttribute("aria-pressed")) !== "true") await click("toggle-adding");
+      const [x, y] = await page.at(0.5, 0.6);
+      await page.click([x + away, y]);
+      await page.pump(2);
+    }
+    const before = await teal();
+    await page.pump(60);
+    const [hint, rings] = [await text("scene-hint"), await teal()];
+    if (!/left as gravitational waves \(.+ erg, the light of .+\), 0\.04 as glowing gas.+In nature waves alone would need/.test(hint)) failed.push(`a merger does not tell its energy: ${hint}`);
+    await page.pump(300);
+    if (rings < before + 200 || await teal() > rings / 4) failed.push(`no rings run over the map after a merger, or they stay: ${before}, ${rings}, ${await teal()}`);
+  }
+
   try {
     const still = [await page.look(), await page.look()];
     if (still[0].picture !== still[1].picture || still[0].text !== still[1].text) failed.push("the page changes by itself, so presses cannot be judged");
@@ -272,6 +298,7 @@ export async function checkControls(browser, screen, name, folder, check) {
     await press("how-button");
     await press("how-close");
     await tryTwoStars();
+    await tryMerger();
 
     // Taps in the middle, where a galaxy lies.
     await open("coma-visible");

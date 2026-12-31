@@ -10,7 +10,7 @@ import { drawMoons } from "./moons-view.js";
 import { drawSea } from "./sea.js";
 import { growth, relativeRadius } from "./proportions.js";
 import { createBackdrop } from "./backdrop.js";
-import { drawCluster, drawDanger, drawFlare, drawGas, drawHexagonName, drawLine, drawRhythm, drawRingNames, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
+import { drawCluster, drawDanger, drawFlare, drawGas, drawHexagonName, drawJoined, drawLine, drawRhythm, drawRingNames, drawRipples, drawRocks, drawStars, drawStones } from "./effects.js";
 import { drawBirthplace } from "./gas.js";
 import { drawBarycenterMarker, drawFarSun, drawLabels, drawOffscreenMarkers, withHeight } from "./labels.js";
 import { drawNebula } from "./nebula.js";
@@ -300,6 +300,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
       const { barycenter } = state.diagnostics.current;
       drawRipples(context, state.simulation, { ...renderCamera, waveCenter: barycenter }, ratio);
     }
+    if (tides) drawJoined(context, tides.ripples, renderCamera, ratio, glyphTime());
     const isLarge = (body) => Boolean(relative) && relativeRadius(body, relative.yardstick, relative.zoom) > (body.visualRadius ?? 4);
     const holes = !painted ? [] : state.simulation.bodies.filter(isHole).map((body) => {
       const large = isLarge(body);

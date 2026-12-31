@@ -30,7 +30,8 @@ export const NEAR_TIDES = Object.freeze({ radius: 0.3, inner: 0.11, sink: 0.012 
 // debris, heat, count of pieces so far: what was on the map before an edit goes on glowing.
 // stones: what is left of moons and planets torn apart by a planet or a star, see breakup.js.
 // shed: how many pieces a body on its way in has lost so far, by its id.
-export const createTides = (config, { debris = [], heat = [], count = 0, shed = [], stones = [] } = {}) => ({ config, debris, stones, count, heat: new Map(heat), shed: new Map(shed), events: 0, last: null });
+// ripples: where compact bodies became one a short time ago. The picture lets waves run from there.
+export const createTides = (config, { debris = [], heat = [], count = 0, shed = [], stones = [], ripples = [] } = {}) => ({ config, debris, stones, ripples, count, heat: new Map(heat), shed: new Map(shed), events: 0, last: null });
 
 // How much of a body has not flowed away yet, 1 to 0. Only the picture uses it: the masses change when the body is torn apart.
 export const leftOf = (tides, id) => 1 - (tides?.shed.get(id) ?? 0) / PIECES;
@@ -49,7 +50,12 @@ function join(a, b) {
   const [next] = setObject([base], base.id, object);
   const mean = (key, axis) => (a.mass * a[key][axis] + b.mass * b[key][axis]) / (a.mass + b.mass);
   const at = (key) => ({ x: mean(key, "x"), y: mean(key, "y") });
-  return { base, other: base === a ? b : a, collapses, thrown, next: { ...next, position: at("position"), velocity: at("velocity") } };
+  return { base, other: base === a ? b : a, collapses, thrown, lost: a.mass + b.mass - mass - thrown, next: { ...next, position: at("position"), velocity: at("velocity") } };
+}
+
+// Only the last few are kept: older ones have left the map.
+function ripple(tides, { position }) {
+  tides.ripples = [...tides.ripples.slice(-3), { ...position }];
 }
 
 function mergeCompact(simulation, dt) {
@@ -58,11 +64,12 @@ function mergeCompact(simulation, dt) {
     for (let j = i + 1; j < bodies.length; j += 1) {
       const [a, b] = [bodies[i], bodies[j]];
       if (!isEater(a) || !isEater(b) || nearest(a, b, dt) >= tides.config.inner) continue;
-      const { base, other, collapses, thrown, next } = join(a, b);
+      const { base, other, collapses, thrown, lost, next } = join(a, b);
       simulation.bodies = bodies.filter((item) => item !== other).map((item) => (item === base ? next : item));
       tides.heat.set(next.id, 1);
       tides.events += 1;
-      tides.last = { name: other.name, eater: base.name, collapsed: collapses, merged: next.mass, thrown };
+      tides.last = { name: other.name, eater: base.name, collapsed: collapses, merged: next.mass, thrown, waves: { lost, pair: [a.mass, b.mass], apart: tides.config.inner } };
+      ripple(tides, next);
       return;
     }
   }
@@ -235,6 +242,10 @@ export function stepTides(simulation, dt) {
     simulation.bodies = simulation.bodies.filter((item) => item !== body).map((item) => (item === eater ? next : item));
     tides.events += 1;
     tides.last = { name: body.name, eater: next.name, collapsed: next.object.kind !== eater.object.kind, whole: isEater(body) };
+    if (isEater(body)) {
+      tides.last.waves = { lost: eater.mass + body.mass - mergedMass(eater.mass, body.mass), pair: [eater.mass, body.mass], apart: tides.config.radius };
+      ripple(tides, next);
+    }
     break;
   }
   mergeCompact(simulation, dt);

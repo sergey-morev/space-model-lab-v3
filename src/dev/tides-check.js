@@ -103,20 +103,28 @@ for (let i = 0; i < 3000 && !heavy.simulation.tides.events; i += 1) stepSimulati
 check("a neutron star that eats too much becomes a black hole", heavy.simulation.tides.last?.collapsed && heavy.simulation.bodies[0].object.kind === "black-hole", heavy.simulation.bodies[0].mass.toFixed(2));
 
 // Compact bodies that meet, on an ordinary map: what the new body weighs, and what the page says about the rest.
-const meet = (one, other) => {
-  const state = start("feeding", [one, other].map((object, i) => ({ ...first[0], id: `b${i}`, name: i ? "Small" : "Large", mass: object.mass, object, position: { x: 0.05 * i, y: 0 }, velocity: { x: 0, y: 0 } })));
+const meet = (one, other, scene = "feeding") => {
+  const state = start(scene, [one, other].map((object, i) => ({ ...first[0], id: `b${i}`, name: i ? "Small" : "Large", mass: object.mass, object, position: { x: 0.05 * i, y: 0 }, velocity: { x: 0, y: 0 } })));
+  state.simulation.au = getScene(scene).au ?? null;
   const news = createNews(state);
   const marks = news.marks();
   stepTides(state.simulation, 1e-6); // the rule alone, before gravity throws anything around
   news.tell(marks);
-  return { gain: state.simulation.bodies[0].mass - one.mass, left: state.simulation.bodies.length, hint: state.ui.hint };
+  return { waves: state.simulation.tides.last.waves, ripples: state.simulation.tides.ripples, place: state.simulation.bodies[0].position, gain: state.simulation.bodies[0].mass - one.mass, left: state.simulation.bodies.length, hint: state.ui.hint };
 };
 const [giant, pulsar, hole] = [createObject("supermassive", { mass: 4e6 }), createObject("pulsar", { mass: 1.4 }), createObject("black-hole", { mass: 10 })];
 const whole = [pulsar, hole].map((object) => meet(giant, object));
 check("a giant hole gains all of a compact body except the waves", whole.every(({ gain, left }, i) => left === 1 && Math.abs(gain / [1.4, 10][i] - Math.sqrt(8 / 9)) < 1e-4), whole.map(({ gain }) => gain.toFixed(3)).join(" and "));
 const stars = meet(pulsar, createObject("neutron", { mass: 1.3 }));
-check("after two neutron stars merge the page names the gas and the waves", /About 0\.04 Suns were thrown out as glowing gas, the rest left as gravitational waves/.test(stars.hint) && /^Small and Large merged/.test(stars.hint) && /became a black hole/.test(stars.hint) && stars.gain < 1.26 && stars.gain > 1, stars.hint);
+check("after two neutron stars merge the page names the gas and the waves", /0\.056 Suns of mass left as gravitational waves \(1\.0 × 10⁵³ erg, .+\), 0\.04 as glowing gas\./.test(stars.hint) && /^Small and Large merged/.test(stars.hint) && /became a black hole/.test(stars.hint) && stars.gain < 1.26 && stars.gain > 1, stars.hint);
 const holes = meet(hole, createObject("black-hole", { mass: 8 }));
+const [solar, giants, bare] = [meet(hole, hole, "solar-system"), meet(giant, giant, "solar-system"), meet(hole, createObject("star", { mass: 1 }))];
+const missing = (state, one, other, thrown = 0) => Math.abs(one.mass + other.mass - (one.mass + state.gain) - state.waves.lost - thrown) < 1e-6 * (one.mass + other.mass);
+check("what is told as waves is exactly the mass that is missing", missing(solar, hole, hole) && missing(giants, giant, giant) && missing(stars, pulsar, { mass: 1.3 }, 0.04) && whole.every((item, i) => missing(item, giant, [pulsar, hole][i])));
+check("on the map of the Solar System the page says that they join much too early", /0\.3 AU apart\. In nature waves alone would need about 1\.3 trillion years/.test(solar.hint) && /1\.7 × 10⁵⁴ erg, the light of 1,400 Suns over 10 billion years/.test(solar.hint), solar.hint);
+check("two giants need no such excuse", /390,000 Suns of mass left/.test(giants.hint) && !/In nature/.test(giants.hint), giants.hint);
+check("a hole swallowed whole tells its waves too", whole.every(({ hint }) => /swallowed whole\. 0\.\d+ Suns of mass left as gravitational waves/.test(hint)), whole[0].hint);
+check("one ripple starts where they met, and none where a star is torn apart", [solar, giants, stars, ...whole].every(({ ripples, place }) => ripples.length === 1 && Math.hypot(ripples[0].x - place.x, ripples[0].y - place.y) < 1e-9) && !bare.ripples.length && !bare.waves && !/waves|erg/.test(bare.hint), bare.hint);
 check("two holes throw out nothing", !/gas/.test(holes.hint) && /gravitational waves/.test(holes.hint), holes.hint);
 
 // Gas is spread out in the picture only near a hole that is drawn too wide.
