@@ -202,13 +202,14 @@ const wrong = holes.filter(([id, i]) => {
     && view.fact === BLACK_HOLES[id].fact && view.source === BLACK_HOLES[id].source && (BLACK_HOLES[id].kind !== "quasar" || view.label === "Quasar"));
 }).map(([id]) => id);
 check("ten famous black holes have their published mass, class, horizon, story and sources, and keep their name in links", holes.length === 10 && Object.keys(WEIGHED).length === 10 && wrong.length === 0, wrong.join(", ") || "10");
+// UY Scuti: its angle and temperature are published, its size is 1,708 Suns times 5,500 by 9,500 light-years.
 // Famous stars. Published values, written once more by hand: mass and size in Suns, temperature in K. Papers in docs/SOURCES.md. UY Scuti was never weighed.
 const PUBLISHED = { "proxima-centauri": [0.1221, 0.162, 2833], "alpha-centauri-b": [0.9092, 0.8591, 5231], "alpha-centauri-a": [1.0788, 1.2175, 5792], "sirius-a": [2.063, 1.7144, 9845], vega: [2.15, 2.726, 9660],
   arcturus: [1.08, 25.4, 4286], aldebaran: [1.16, 44.2, 3927], polaris: [5.13, 46.27, 6017], rigel: [23, 78.9, 12100], deneb: [19, 203, 8525], antares: [12.7, 680, 3660], betelgeuse: [17.75, 764, 3600],
-  "vy-canis-majoris": [17, 1420, 3490], "uy-scuti": [null, 1708, 3365] };
+  "uy-scuti": [null, 990, 3365], "vy-canis-majoris": [17, 1420, 3490] };
 // Which papers a card names, written once more by hand from the reviewed list in tools/sources.json, because a card with a wrong link still agrees with itself.
 const PAPERS = { "proxima-centauri": "2610.33373 0906.0602", "alpha-centauri-b": "2104.10086 1506.06095", "alpha-centauri-a": "2104.10086 1506.06095", "sirius-a": "1703.10625", vega: "1211.6055", arcturus: "1109.4425",
-  aldebaran: "astro-ph/0502181 1506.06095 1802.09812", polaris: "2407.09641 1610.03813", rigel: "1201.0843 1712.08109", deneb: "0712.0040", antares: "1304.4800", betelgeuse: "2006.09837 1711.07983", "vy-canis-majoris": "1203.5194", "uy-scuti": "1305.6179",
+  aldebaran: "astro-ph/0502181 1506.06095 1802.09812", polaris: "2407.09641 1610.03813", rigel: "1201.0843 1712.08109", deneb: "0712.0040", antares: "1304.4800", betelgeuse: "2006.09837 1711.07983", "vy-canis-majoris": "1203.5194", "uy-scuti": "1305.6179 2612.06191",
   "gaia-bh1": "2209.06833 2312.05313", "cygnus-x1": "2102.09091", "gaia-bh3": "2404.10486", "omega-centauri": "2405.06015 2408.00939", "sagittarius-a": "2112.07478", "andromeda-hole": "astro-ph/0509839 1212.5640", "3c-273": "1811.11195",
   "m87-hole": "1906.11238 1906.11243 2611.05486", "holm-15a": "1907.10608", "ton-618": "1903.08830 astro-ph/0406559" };
 const ready = (id) => PALETTE.find((item) => item.id === id).object;

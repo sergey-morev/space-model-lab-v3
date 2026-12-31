@@ -3,6 +3,7 @@
 // born: mass at birth, where no mass of today is published. turn: hours for one turn, where published.
 // between: the published range of its mass, of which we use the middle.
 // rough: its size is uncertain by more than a twentieth, so its width is told in two digits. unsure: what this width hangs on.
+// UY Scuti: 1,708 Suns at 2,900 parsecs (2013) become 950 to 1,030 at the 1,620 to 1,749 parsecs of Gaia DR4; 990 is the middle (D-v3-148).
 const paper = (title, id) => [title, `https://arxiv.org/abs/${id}`];
 const benchmark = paper("Its temperature, Heiter et al., 2015", "1506.06095");
 
@@ -58,12 +59,13 @@ export const STARS = Object.freeze({
     source: [...paper("Joyce et al., 2020", "2006.09837"), ...paper("Its turn, Kervella et al., 2018", "1711.07983")],
     fact: "The red shoulder of Orion, about 550 light-years away. It swells and shrinks, and a model of this breathing gives its size, 702 to 880 times that of the Sun, and its mass, 16.5 to 19 Suns. The middle of the mass is used here. One day it will explode, but nobody knows when."
   },
+  "uy-scuti": {
+    name: "UY Scuti", kind: "star", label: "Red supergiant", born: 20, radius: 990, rough: true, unsure: "by our calculation from its newest distance", kelvin: 3365, life: 0.849,
+    source: [...paper("Its angle and temperature, Arroyo-Torres et al., 2013", "1305.6179"), ...paper("The distances of Gaia, December 2026", "2612.06191")],
+    fact: "Many lists still call it the largest star, with 1,708 Suns. That was its size in 2013, for a distance of 9,500 light-years. In December 2026 the space telescope Gaia found it much nearer, at about 5,300 to 5,700 light-years. The same angle on the sky then makes about 1,000 Suns. This is our calculation from two measurements, and nobody can be sure yet: giants boil, and that makes their distances hard to measure. Nobody has weighed it. The mass is our estimate from its brightness."
+  },
   "vy-canis-majoris": {
     name: "VY Canis Majoris", kind: "star", label: "Red supergiant", suns: 17, radius: 1420, rough: true, kelvin: 3490, life: 0.849, source: paper("Wittkowski et al., 2012", "1203.5194"),
     fact: "One of the largest stars we know, about 3,800 light-years away. In the Sun's place it would reach beyond the orbit of Jupiter. Its distance was measured directly, so the size is trusted to about 8 percent. The mass comes from models and is very uncertain: 17 Suns, give or take 8."
-  },
-  "uy-scuti": {
-    name: "UY Scuti", kind: "star", label: "Red supergiant", born: 25, radius: 1708, rough: true, unsure: "if its distance is right", kelvin: 3365, life: 0.849, source: paper("Arroyo-Torres et al., 2013", "1305.6179"),
-    fact: "Often called the largest star, but nobody can be sure. Telescopes measure how wide it looks. How wide it is depends on its distance, and that is poorly known. At 9,500 light-years, as the paper takes it, it is 1,708 times as wide as the Sun; at two thirds of that distance it would be only two thirds as wide. Nobody has weighed it. The paper compares it with models of stars born with 25 Suns or more, and the mass here is our estimate from that."
   }
 });

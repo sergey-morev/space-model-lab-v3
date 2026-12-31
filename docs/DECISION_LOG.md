@@ -4266,3 +4266,24 @@ Boundaries: seen from straight above only; no spin, no noise, no tilt slider. Th
 Not changed: physics core, orbits, mergers, sound, drawing of the waves, links.
 
 ---
+
+---
+
+## D-v3-148: UY Scuti is nearer and smaller
+
+Status: accepted by the owner with the merge of this change
+Date: 2026-12-31
+
+Context: The row of stars ended with UY Scuti and its size of 2013, 1,708 Suns. That size hangs on a distance of 2,900 parsecs. The fourth catalog of Gaia, 3 December 2026, gives a parallax of 0.572 +/- 0.023, which is 1,749 parsecs, or 1,620 with the tentative correction listed for this star. The angle of 2013 then makes 1,030 or 950 Suns.
+
+Decision:
+* UY Scuti has 990 Suns, from its angle and 5,500 light-years. It stands between Betelgeuse and the orbit of Jupiter, and the row ends with VY Canis Majoris.
+* Wherever its width is told, the page says "by our calculation from its newest distance". The card tells the size of 2013, the new distance and what is still unsure.
+* Its mass was estimated from stars born with 25 Suns, which fitted the brightness of the old distance. Nearer, it shines about a third as bright, close to Betelgeuse. The estimate is now 20 Suns at birth, 14 today.
+* The exercise in the field guide uses the real new distance.
+
+Boundaries: no paper found multiplies this angle by this distance. Giants boil and their center of light wobbles, so the distance may still move. A link copied earlier with UY Scuti opens it as a star of our model; As published brings the new values.
+
+Not changed: physics core, orbits, the other stars, all other scenes.
+
+---

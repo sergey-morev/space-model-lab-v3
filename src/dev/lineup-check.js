@@ -67,12 +67,13 @@ check("a cloud has no edge, and the page says so", /without an edge/.test(lineup
 
 // The row of stars. Widths by hand: published size times 1,391,400 km.
 {
-  const wide = { "Proxima Centauri": 225407, Vega: 3.79296e6, Aldebaran: 6.14999e7, Deneb: 2.82454e8, Antares: 9.46152e8, "VY Canis Majoris": 1.97579e9, "UY Scuti": 2.37651e9, Jupiter: 139822, "Jupiter's orbit": 1.55672e9 };
+  const wide = { "Proxima Centauri": 225407, Vega: 3.79296e6, Aldebaran: 6.14999e7, Deneb: 2.82454e8, Antares: 9.46152e8, "VY Canis Majoris": 1.97579e9, "UY Scuti": 1.37749e9, Jupiter: 139822, "Jupiter's orbit": 1.55672e9 };
   const place = (name) => stars.findIndex((item) => item.name === name);
-  check("stars are as wide as published, and Jupiter as measured", Object.entries(wide).every(([name, km]) => near(stars[place(name)].km, km, 1e-3)));
+  check("stars are as wide as published, UY Scuti as calculated, and Jupiter as measured", Object.entries(wide).every(([name, km]) => near(stars[place(name)].km, km, 1e-3)));
   const told = (name, list = stars) => lineupText(list, place(name));
   check("a well-known width is told in three digits, an uncertain one in two and with about", /^Vega: 3.79 million km wide, 1.6 times/.test(told("Vega")) && /^Deneb: about 280 million km wide/.test(told("Deneb")) && ["Rigel", "Antares", "Betelgeuse", "VY Canis Majoris"].every((name) => told(name).startsWith(`${name}: about `)) && ["Sun", "Polaris", "Arcturus", "Jupiter's orbit"].every((name) => !told(name).includes(": about ")), told("Deneb"));
-  check("the last one is never told without its doubt", told("UY Scuti").startsWith("UY Scuti: about 2.4 billion km wide if its distance is right, ") && !/UY Scuti[^.]*largest|largest known/i.test(`${starScene.about} ${starScene.hint}`), told("UY Scuti"));
+  check("UY Scuti stands before the orbit of Jupiter, and VY Canis Majoris is the last", place("UY Scuti") + 1 === place("Jupiter's orbit") && place("VY Canis Majoris") === stars.length - 1);
+  check("UY Scuti is never told without its doubt", told("UY Scuti").startsWith("UY Scuti: about 1.4 billion km wide by our calculation from its newest distance, ") && !/UY Scuti[^.]*largest|largest known/i.test(`${starScene.about} ${starScene.hint}`), told("UY Scuti"));
   const old = stars[place("Betelgeuse")];
   const put = (object) => rowOf({ ...starScene, bodies: setObject(starScene.bodies, old.id, object) });
   const young = setSlider(old.body.object, "life", 0.3);
@@ -80,7 +81,7 @@ check("a cloud has no edge, and the page says so", /without an edge/.test(lineup
   // Its whole life: before its birth, young, and what is left. The next in the row never compares itself with the real star then.
   const lives = [[0, /^Betelgeuse, our model: a cloud/, null], [0.3, /^Betelgeuse, our model: /, "our model of Betelgeuse"], [1, /^Betelgeuse after its death, our model: about 52 km/, "our model of Betelgeuse after its death"]].map(([life, own, called]) => {
     const list = put(setSlider(old.body.object, "life", life));
-    const next = told("Jupiter's orbit", list);
+    const next = told("UY Scuti", list);
     return own.test(told("Betelgeuse", list)) && (called ? next.endsWith(` than ${called}`) : !next.includes("Betelgeuse"));
   });
   check("at every age but its own the star and its neighbor say whose width it is", lives.every(Boolean), lives.join(", "));
