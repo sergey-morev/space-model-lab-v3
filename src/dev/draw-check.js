@@ -2,6 +2,7 @@
 // Run: node src/dev/draw-check.js
 import { FAR, reachList } from "../render/bodies-glow.js";
 import { COMPACT, COMPACT_REACH } from "../render/compact-glow.js";
+import { drawJoined } from "../render/effects.js";
 import { createRenderer } from "../render/renderer.js";
 import { drawLabels } from "../render/labels.js";
 import { PALETTE } from "../objects/catalog.js";
@@ -235,6 +236,19 @@ function open(id, zoom, change = (bodies) => bodies) {
   }
   const others = ["sagittarius-a", "andromeda-hole", "holm-15a", "black-hole"].map((id) => jet("empty", id, 100));
   check("no other body has it, nor M87 where galaxies are small, nor a body that only bears its name", [...others, jet("galaxy-lab", "elliptical", 2000), jet("cluster-lab", "m87", 2000), jet("empty", "m87-hole", 100, { ...known("black-hole").object, named: "m87-hole" })].every((found) => found === null));
+}
+
+// Rings from the place where two compact bodies became one: a drawing with a clock of its own, gone after four seconds.
+{
+  const { pen, told } = paper();
+  const place = { x: 1, y: 1 };
+  const rings = (time, zoom = 100) => {
+    told.length = 0;
+    drawJoined(pen, [place], { center: { x: 0, y: 0 }, zoom }, 1, time);
+    return told.filter(([what]) => what === "arc").map(([, x, y, r]) => [x, y, r].map(Math.round).join());
+  };
+  const seen = [50, 50.4, 51.5, 53.2, 54].map((time) => rings(time));
+  check("rings run out from where compact bodies met, and end", seen.map((list) => list.length).join() === "0,1,3,2,0" && seen.flat().every((ring) => ring.startsWith("600,200,")) && seen[2][0] === "600,200,375", seen.join(" | "));
 }
 
 if (failed) process.exitCode = 1;

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-31 (D-v3-145)
+Revision: 2026-12-31 (D-v3-146)
 
 ---
 
@@ -246,6 +246,7 @@ Simulation
 * src/simulation/scenes.js - scene tabs authorized by D-v3-037.
 * src/simulation/real-systems.js - published systems authorized by D-v3-041.
 * src/simulation/waves.js - gravitational waves and mergers of black holes and neutron stars authorized by D-v3-043 and D-v3-045.
+* src/simulation/wave-energy.js - energy of the waves and time left before a merger, authorized by D-v3-146.
 * src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
 * src/simulation/events.js - scenes where something ends authorized by D-v3-045.

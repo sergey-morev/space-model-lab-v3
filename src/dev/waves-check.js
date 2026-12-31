@@ -2,11 +2,13 @@
 import { APP_CONFIG } from "../config.js";
 import { daysPerUnit } from "../simulation/real-systems.js";
 import { computeTotalEnergy, computeTotalMomentum } from "../simulation/diagnostics.js";
+import { createNews } from "../app/news.js";
 import { createObject } from "../objects/catalog.js";
 import { setObject } from "../simulation/edit.js";
 import { getScene } from "../simulation/scenes.js";
 import { stepSimulation } from "../simulation/step.js";
 import { createWaves, mergedMass } from "../simulation/waves.js";
+import { ergOf, shiningSuns, yearsToMerge } from "../simulation/wave-energy.js";
 import { createAppState } from "../state.js";
 
 const results = [];
@@ -52,6 +54,12 @@ check("a light partner keeps almost all its mass, equal holes lose about 5%", me
 for (let i = 0; i < 2000; i += 1) stepSimulation(state);
 check("the ringing dies out", simulation.waves.history.at(-1).strength < 1e-6 && simulation.waves.history.every((item) => Number.isFinite(item.angle) && item.strength <= 1.001));
 
+// By hand: 3 Suns are 5.4e54 erg (Abbott et al. 2016 give the mass); the Sun gives 1.208e51 erg in 10 billion years; the Hulse-Taylor
+// pair, if its orbit were round, would need 1.6 billion years or so; ten times wider means ten thousand times longer.
+check("three Suns of mass are 5.4e54 erg, the light of 4,400 Suns", near(ergOf(3), 5.36e54, 0.002) && near(shiningSuns(3), 5.36e54 / 1.208e51, 0.002), `${ergOf(3).toExponential(3)}, ${shiningSuns(3).toFixed(0)}`);
+check("the time that is left follows Peters", near(yearsToMerge(36, 29, first * 700) * 3.15576e7, expected * seconds, 0.01) && near(yearsToMerge(1.44, 1.39, 1.95e6), 1.6e9, 0.05)
+  && near(yearsToMerge(10, 10, 3e7) / yearsToMerge(10, 10, 3e6), 1e4, 1e-9), `${yearsToMerge(1.44, 1.39, 1.95e6).toExponential(2)} years`);
+
 const heavy = createAppState();
 heavy.simulation.waves = createWaves(scene.waves);
 heavy.simulation.bodies = scene.bodies.map((item) => setObject([item], item.id, createObject("black-hole", { mass: 250 }))[0]);
@@ -65,10 +73,14 @@ for (const [id, kind, thrown] of [["neutron-merger", "black-hole", 0.04], ["hole
   Object.assign(app.simulation, { bodies, waves: createWaves(waves) });
   const total = bodies[0].mass + bodies[1].mass;
   let before = gap(bodies);
+  const news = createNews(app);
+  const marks = news.marks();
   while (!app.simulation.waves.merged && app.simulation.stepCount < 60000) {
     before = gap(app.simulation.bodies);
     stepSimulation(app);
   }
+  news.tell(marks);
+  check(`${id}: the page tells the energy`, (thrown ? /0\.057 Suns of mass left as gravitational waves \(1\.0 × 10⁵³ erg, .+\), 0\.04 as glowing gas\. Press/ : /0\.22 Suns of mass left as gravitational waves \(3\.9 × 10⁵³ erg, .+\)\. Press/).test(app.ui.hint), app.ui.hint);
   const { merged } = app.simulation.waves;
   const time = 5 / 256 * (gap(bodies) ** 4 - before ** 4) / ((1.47663 / waves.km) ** 2.5 * bodies[0].mass * bodies[1].mass * total);
   const ms = daysPerUnit(au) * 86400 * 1000;

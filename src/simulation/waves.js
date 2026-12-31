@@ -5,7 +5,7 @@
 
 import { HEAVIEST_NEUTRON_STAR } from "../objects/stellar.js";
 
-const HALF_HORIZON_KM = 1.47663; // G M / c^2 for one Sun; the horizon is twice as large
+export const HALF_HORIZON_KM = 1.47663; // G M / c^2 for one Sun; the horizon is twice as large
 const NEUTRON_STAR_KM = 12;
 const THROWN_OUT = 0.04; // Suns of glowing debris from two neutron stars; 0.03 to 0.05 were measured in 2017
 const COMPACT = new Set(["black-hole", "neutron", "pulsar", "magnetar"]);

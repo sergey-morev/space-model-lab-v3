@@ -138,4 +138,4 @@ const manyOf = (rocky, many) => ({ ...rocky, ...(rocky.belt && { belt: many * ro
 
 // The twin compares two runs body by body, so nothing may disappear from it.
 export const tidesFor = ({ nearTides, bodies }, twin, before = null) => (nearTides && !twin
-  ? createTides(nearTides, before?.tides ? { debris: carried(before.tides.debris, before, bodies), stones: carried(before.tides.stones, before, bodies), heat: before.tides.heat, count: before.tides.count, shed: before.tides.shed } : {}) : null);
+  ? createTides(nearTides, before?.tides ? { debris: carried(before.tides.debris, before, bodies), stones: carried(before.tides.stones, before, bodies), heat: before.tides.heat, count: before.tides.count, shed: before.tides.shed, ripples: before.tides.ripples } : {}) : null);
