@@ -534,7 +534,7 @@ export async function checkControls(browser, screen, name, folder, check) {
       if (compared.some((lights) => lights.some((light) => light > 3))) failed.push(`${["a star", "a giant"][i]} is wider than it is where widths are compared: ${compared.join(" / ")}`);
     }
     await set("lineup-along", 1);
-    if (!/^UY Scuti: about 2.4 billion km wide if its distance is right/.test(await stands())) failed.push(`the last star is told without its doubt: ${await stands()}`);
+    if (!/^VY Canis Majoris: about 2 billion km wide/.test(await stands())) failed.push(`the row does not end with VY Canis Majoris: ${await stands()}`);
 
     await open("crab");
     await set("nebula-years", 0.3, "picture");

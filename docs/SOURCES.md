@@ -4,7 +4,7 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
-496 entries with 357 different sources: 207 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 61 entries are our own choices.
+500 entries with 360 different sources: 209 papers, 120 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 61 entries are our own choices.
 
 ## Solar System
 
@@ -476,7 +476,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Row of black holes in one scale | Which bodies and orbits stand between the holes, gaps of 0.12 of both radii, the one in the middle 0.46 of the shorter side of the map, 1.6 seconds from one to the next; widths of holes told in two digits; holes drawn as black discs with a thin orange rim, stars as plain discs | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Where Einstein's formula of 1915 is no longer told | From G M / (c2 p) = 0.01 on, where it is off by 5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Drawing of the jet of M87 | Color, brightness of the knots, how softly it fades to the sides around its measured width, straight edges and a fading end; beside the hole 8 radii of its dark middle long, like the jets of a quasar, and dimmer when the disc of the hole has faded; the name appears from 60 pixels on | None: chosen for the sandbox | Stated in the sandbox or its documents |
-| Famous stars | Where on the age slider each one starts; the mass of UY Scuti today, about 16 Suns, which our model leaves of 25; values count as published while mass and age differ by less than a step of the sliders, those of a black hole while its mass differs by less than half a percent | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Famous stars | Where on the age slider each one starts; the mass of UY Scuti today, about 14 Suns, which our model leaves of 20; values count as published while mass and age differ by less than a step of the sliders, those of a black hole while its mass differs by less than half a percent | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Stars in one scale | Which stars stand in the row; orbits as circles; widths of stars uncertain by more than a twentieth in two digits; with Beauty on the pattern on their surface, but no glow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Rings after a merger | Three rings, their pace of about three seconds, size and color, the same on every map; the distance at which a map joins two compact bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | What LIGO reads | Seen from straight above, without the stretching by expanding space; slider from 10 to 1,000 megaparsecs; the tone is read after two waves; 3% counts as the same | None: chosen for the sandbox | Stated in the sandbox or its documents |
@@ -651,6 +651,10 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Stephenson 2-18, brightness and temperature | 3,200 K and 10^5.64 Suns, if it is at the distance of its cluster; 2,150 Suns of size are our calculation from these | [Fok et al., Maser Observations of Westerlund 1 and Comprehensive Considerations on Maser Properties of Red Supergiants Associated with Massive Clusters](https://arxiv.org/abs/1209.6427), 2012 | Passage read in the paper |
 | Stephenson 2-18 and its cluster | Star 1: moves about 20 km/s differently from the cluster and may be a part of it | [Davies et al., A massive cluster of Red Supergiants at the base of the Scutum-Crux arm](https://arxiv.org/abs/0708.0821), 2007 | Passage read in the paper |
 | Colors of cool stars | Red dwarfs look orange to the eye, the coolest too | [Harre and Heller, Digital color codes of stars](https://arxiv.org/abs/2101.06254), 2021 | Passage read in the paper |
+| UY Scuti, its newest distance | Parallax 0.572 +/- 0.023 thousandths of an arcsecond, tentative bias -0.045: about 1,620 to 1,750 parsecs, 5,300 to 5,700 light-years. With the angle of 2013 this makes 950 to 1,030 Suns, our calculation, shown as 1,000 | [ESA, Gaia Archive, Data Release 4, source 4152993273702130432](https://gea.esac.esa.int/archive/), 2026 | Entry read in the archive |
+| How to use the bias of a parallax | The listed bias is subtracted from the parallax | [Gaia Collaboration, Gaia Data Release 4: Content and Properties](https://arxiv.org/abs/2612.06191), 2026 | Passage read in the paper |
+| How sure the distance of a giant is | The center of light of a boiling giant wobbles, which makes up much of the error of its parallax | [Chiavassa et al., Probing red supergiant dynamics through photo-center displacements measured by Gaia](https://arxiv.org/abs/2205.05156), 2022 | Abstract and passages read |
+| Mass of UY Scuti at birth | KW Sagittarii, 1,009 Suns wide, agrees with models of stars born with 20 Suns; taken for UY Scuti, which now has the same width | [Arroyo-Torres et al., The atmospheric structure and fundamental parameters of the red supergiants AH Sco, UY Sct and KW Sgr](https://arxiv.org/abs/1305.6179), 2013 | Passage read in the paper |
 
 ## Licenses
 
