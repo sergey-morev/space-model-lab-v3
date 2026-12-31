@@ -12,7 +12,7 @@ import { createCamera } from "./render/camera.js";
 import { createRenderer } from "./render/renderer.js";
 import { zoneSeen } from "./render/zone.js";
 import { yearsOf } from "./simulation/nebulae.js";
-import { PALETTE, link, separate, setSlider } from "./objects/catalog.js";
+import { PALETTE, asPublished, link, separate, setSlider } from "./objects/catalog.js";
 import { initControls } from "./ui/controls.js";
 import { initObjectPanel } from "./ui/object-panel.js";
 import { drawPicture, savePicture } from "./ui/picture.js";
@@ -280,6 +280,11 @@ const objectPanel = initObjectPanel({
     const id = state.ui.selectedBodyId;
     const object = objectOf(id);
     changeObject(id, object.own ? link(object) : separate(object));
+  },
+  onPublished() {
+    const id = state.ui.selectedBodyId;
+    lives.stop();
+    changeObject(id, asPublished(objectOf(id)) ?? objectOf(id));
   },
   onPlayLife() {
     const id = state.ui.selectedBodyId;

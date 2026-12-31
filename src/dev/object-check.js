@@ -6,7 +6,8 @@ import { FACTS } from "../objects/facts.js";
 import { BLACK_HOLES } from "../objects/black-holes.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
-import { KINDS, PALETTE, createObject, describe, inferObject, setSlider, sliders } from "../objects/catalog.js";
+import { STARS } from "../objects/stars.js";
+import { KINDS, PALETTE, asPublished, createObject, describe, inferObject, link, separate, setSlider, sliders, withMass } from "../objects/catalog.js";
 import { LIFE, mainSequenceYears, starAt, whiteDwarfRadius } from "../objects/stellar.js";
 import { glowColor } from "../objects/color.js";
 import { isHole } from "../render/beauty.js";
@@ -201,7 +202,50 @@ const wrong = holes.filter(([id, i]) => {
     && view.fact === BLACK_HOLES[id].fact && view.source === BLACK_HOLES[id].source && (BLACK_HOLES[id].kind !== "quasar" || view.label === "Quasar"));
 }).map(([id]) => id);
 check("ten famous black holes have their published mass, class, horizon, story and sources, and keep their name in links", holes.length === 10 && Object.keys(WEIGHED).length === 10 && wrong.length === 0, wrong.join(", ") || "10");
-const lists = [SOLAR_SYSTEM, BLACK_HOLES, GALAXIES].flatMap(Object.keys);
+// Famous stars. Published values, written once more by hand: mass and size in Suns, temperature in K. Papers in docs/SOURCES.md. UY Scuti was never weighed.
+const PUBLISHED = { "proxima-centauri": [0.1221, 0.162, 2833], "alpha-centauri-b": [0.9092, 0.8591, 5231], "alpha-centauri-a": [1.0788, 1.2175, 5792], "sirius-a": [2.063, 1.7144, 9845], vega: [2.15, 2.726, 9660],
+  arcturus: [1.08, 25.4, 4286], aldebaran: [1.16, 44.2, 3927], polaris: [5.13, 46.27, 6017], rigel: [23, 78.9, 12100], deneb: [19, 203, 8525], antares: [12.7, 680, 3660], betelgeuse: [17.75, 764, 3600],
+  "vy-canis-majoris": [17, 1420, 3490], "uy-scuti": [null, 1708, 3365] };
+const ready = (id) => PALETTE.find((item) => item.id === id).object;
+const famous = Object.keys(STARS);
+const isToday = (id, object) => {
+  const [view, [suns, radius, kelvin]] = [describe(object), PUBLISHED[id] ?? [0, 0, 0]];
+  return view.published && !view.strayed && (suns === null || near(view.mass, suns, 1e-3)) && near(view.radius, radius, 1e-9) && near(view.temperature, kelvin, 1e-9)
+    && view.name === STARS[id].name && view.label === STARS[id].label && view.fact === STARS[id].fact && view.source === STARS[id].source;
+};
+const misses = (test) => famous.filter((id) => !test(id)).join(", ");
+const everyStar = (name, test) => check(name, famous.length === 14 && Object.keys(PUBLISHED).length === 14 && !misses(test), misses(test) || "14");
+everyStar("fourteen famous stars have their published mass, size, temperature, story and sources", (id) => isToday(id, ready(id)));
+everyStar("their brightness is told as calculated, and what comes from our model says so", (id) => {
+  const [view, [, radius, kelvin]] = [describe(ready(id)), PUBLISHED[id]];
+  const [light] = view.details;
+  const said = Number(light[1].replace(/[^0-9.]/g, "")) * (light[1].includes("million") ? 1e6 : 1);
+  return light[0] === "Brightness, calculated" && near(said, radius ** 2 * (kelvin / 5772) ** 4, 0.06) && view.details.filter(([title]) => title.startsWith("In our model")).length === 2 && view.ageText === "today";
+});
+check("only UY Scuti has a mass that is our estimate, and nobody is called the largest star without doubt", famous.filter((id) => sliders(ready(id)).mass.text.includes("our estimate")).join() === "uy-scuti"
+  && STARS["uy-scuti"].fact.includes("nobody can be sure") && !famous.some((id) => /\bis the largest\b/i.test(STARS[id].fact)));
+everyStar("a link keeps them as they are", (id) => {
+  const [body] = decodeBodies(encodeBodies([{ ...addBody([], ready(id), { x: 0, y: 0 }, { x: 0, y: 0 })[0] }]));
+  return isToday(id, body.object) && body.name === STARS[id].name;
+});
+// One step of the age slider, one of the mass slider, and an age far away: from then on it is a star of our model, and says so.
+const moves = (object) => [setSlider(object, "life", object.life + 0.001), setSlider(object, "life", 0.4), setSlider(object, "life", 0.97), setSlider(object, "mass", sliders(object).mass.fraction - 0.001)];
+everyStar("with another age or mass they are stars of our model and say so, without the papers", (id) => moves(ready(id)).every((object) => {
+  const [view, model] = [describe(object), describe(createObject("star", { mass: object.mass, life: object.life }))];
+  return view.strayed && !view.published && view.label === `${model.label}, our model` && view.radius === model.radius && view.temperature === model.temperature && view.mass === model.mass && view.fact === model.fact && !view.source.length && view.ageText === model.ageText;
+}));
+everyStar("As published brings all of it back, from our model and from separate sliders", (id) => asPublished(ready(id)) === null && [...moves(ready(id)).slice(0, 3), setSlider(separate(ready(id)), "temperature", 0.9)].every((object) => isToday(id, asPublished(object))));
+everyStar("a value set by hand ends the published star, whichever it is", (id) => ["mass", "size", "temperature"].every((name) => {
+  const view = describe(setSlider(separate(ready(id)), name, 0.5));
+  return view.strayed && !view.published && !view.source.length;
+}));
+everyStar("separating the sliders alone changes nothing", (id) => isToday(id, separate(ready(id))) && isToday(id, link(separate(ready(id)))));
+check("other objects have nothing to bring back", ["sun", "the-sun", "earth", "ton-618"].every((id) => asPublished(ready(id)) === null) && asPublished(star(17, 0.846)) === null);
+const [meal] = setObject([{ id: "a", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }], "a", withMass(ready("vega"), ready("vega").mass * (1 + 1e-6)));
+check("a swallowed comet leaves a star as published, and its mass is counted", describe(meal.object).published && near(meal.mass, 2.15 * (1 + 1e-6), 1e-9));
+check("Sirius A in its own scene is as published", isToday("sirius-a", getScene("sirius").bodies[0].object));
+check("Vega and Betelgeuse turn in their published time", describe(ready("vega")).details.some(([title, value]) => title === "One turn" && value === "17 hours") && describe(ready("betelgeuse")).details.some(([title, value]) => title === "One turn" && value === "36 years"));
+const lists = [SOLAR_SYSTEM, STARS, BLACK_HOLES, GALAXIES].flatMap(Object.keys);
 check("no two known objects share an id", new Set(lists).size === lists.length, lists.length);
 check("a known body with another name or kind is refused", ["rocky,1e-6,,288,,constructor", "star,1,,,0.4,earth"].every((tail) => decodeBodies(`1,0,0,0,0,${tail}`) === null));
 check("links keep objects", opened.every((body) => body) && opened.every((body, i) => near(body.mass, all[i].mass, 1e-9) && body.name === all[i].name && body.color === all[i].color));

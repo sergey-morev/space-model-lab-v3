@@ -287,7 +287,7 @@ export const REAL_SYSTEMS = [
     hint: "The brightest star in the night sky is two stars.",
     about: "Sirius B was predicted in 1844 from the wobble of Sirius A and seen in 1862. It is a white dwarf: about one Sun of mass in a ball the size of Earth. One orbit takes 50 years.",
     source: ["Bond et al. 2017, Hubble", arxiv("1703.10625")],
-    bodies: orbit(15, body("sirius-a", "Sirius A", "star", { mass: 2.063, life: 0.35 }), body("sirius-b", "Sirius B", "white-dwarf", { mass: 1.018, temperature: 25000 }), { days: 50.1284 * 365.25, e: 0.59142 })
+    bodies: orbit(15, body("sirius-a", "Sirius A", "star", { mass: 2.063, life: 0.3, named: "sirius-a" }), body("sirius-b", "Sirius B", "white-dwarf", { mass: 1.018, temperature: 25000 }), { days: 50.1284 * 365.25, e: 0.59142 })
   },
   {
     id: "kepler-16", group: "planets", au: 1, zone: true,

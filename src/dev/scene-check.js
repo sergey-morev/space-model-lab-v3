@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { APP_CONFIG } from "../config.js";
 import { createObject, describe } from "../objects/catalog.js";
 import { BLACK_HOLES } from "../objects/black-holes.js";
+import { STARS } from "../objects/stars.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { SCIENCE, SOURCES } from "../objects/science.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
@@ -139,14 +140,14 @@ const bare = SCENES.filter((item) => !NOT_TOLD.includes(item.id) && !(item.about
 check("every scene that tells something names a source", bare.length === 0, bare.join(", ") || `${SCENES.length - NOT_TOLD.length} scenes`);
 {
   // Every list of sources: a name, an address, a name, an address. Guide entries keep theirs in third place.
-  const lists = [...Object.values(SOURCES), ...SCENES.map((item) => item.source), ...[...Object.values(SOLAR_SYSTEM), ...Object.values(BLACK_HOLES), ...Object.values(GALAXIES)].map((item) => item.source),
+  const lists = [...Object.values(SOURCES), ...SCENES.map((item) => item.source), ...[...Object.values(SOLAR_SYSTEM), ...Object.values(STARS), ...Object.values(BLACK_HOLES), ...Object.values(GALAXIES)].map((item) => item.source),
     ...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2]))].filter(Boolean);
   const links = lists.flatMap((list) => list.filter((_, i) => i % 2));
   const printed = readFileSync(new URL("../../docs/SOURCES.md", import.meta.url), "utf8");
   check("docs/SOURCES.md is what tools/build-sources.js writes", printed.replaceAll("\r\n", "\n") === sourcesText());
   const missing = links.filter((link) => !link.startsWith("https://") || !printed.includes(`(${link})`));
-  check("every entry of the field guide, body, black hole and galaxy names a source", [...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2])),
-    ...[...Object.values(SOLAR_SYSTEM), ...Object.values(BLACK_HOLES), ...Object.values(GALAXIES)].map((item) => item.source)].every((list) => list?.length >= 2));
+  check("every entry of the field guide, body, star, black hole and galaxy names a source", [...SCIENCE.flatMap(([, entries]) => entries.map((entry) => entry[2])),
+    ...[...Object.values(SOLAR_SYSTEM), ...Object.values(STARS), ...Object.values(BLACK_HOLES), ...Object.values(GALAXIES)].map((item) => item.source)].every((list) => list?.length >= 2));
   // This compares addresses only. Whether a source supports the sentence above it has to be read by a person.
   check("every link on the page is an address from docs/SOURCES.md", links.length > 150 && lists.every((list) => list.length % 2 === 0) && missing.length === 0, missing[0] ?? `${links.length} links`);
   const page = readFileSync(new URL("../../index.html", import.meta.url), "utf8");

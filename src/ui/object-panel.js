@@ -2,9 +2,10 @@ import { FACTS } from "../objects/facts.js";
 import { BLACK_HOLES } from "../objects/black-holes.js";
 import { GALAXIES } from "../objects/galaxies.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
+import { STARS } from "../objects/stars.js";
 import { AGING } from "../objects/aging.js";
 import { SCIENCE, SOURCES } from "../objects/science.js";
-import { PALETTE, describe, sliders } from "../objects/catalog.js";
+import { PALETTE, asPublished, describe, sliders } from "../objects/catalog.js";
 import { isLit, placeOf } from "../simulation/starlight.js";
 import { drawGlyph } from "../render/glyphs.js";
 import { showSources } from "./source-links.js";
@@ -52,6 +53,9 @@ function lightNote(object, light) {
 
 function noteFor(object, rows, light, waiting) {
   if (object.own) return "Each slider moves on its own, so this object may not exist in nature. Press Linked to tie them together again: mass and age stay, and physics sets the rest.";
+  const { published, strayed, name } = describe(object);
+  if (published) return `Published: ${STARS[object.named].born ? "size and temperature. The mass is our estimate" : "mass, size and temperature"}, see the papers below. We calculated the brightness from them. Where it says our model, this page computed it. Move age or mass, and the whole star becomes one of our model.`;
+  if (strayed) return `Not ${name} as published any more: size, temperature and brightness now come from our model, for this mass and age. Press As published to bring back the star of today.`;
   if (isLit(object) && waiting) return "Once placed, it takes the temperature that the stars around it give.";
   if (isLit(object) && light) return lightNote(object, light);
   if (object.kind === "galaxy") return "Only the visible part: with dark matter it weighs several times more. A new mass or size sets its stars up again. Age is that of most of its stars: young ones are blue, old ones yellow. ly: light-years.";
@@ -68,7 +72,7 @@ function noteFor(object, rows, light, waiting) {
 }
 
 // Shows the selected body, or the object about to be added, and its sliders and facts.
-export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife }) {
+export function initObjectPanel({ document, onPick, onSlide, onLink, onPublished, onPlayLife }) {
   const element = (id) => document.getElementById(id);
   const text = (id, value) => {
     if (element(id).textContent !== value) element(id).textContent = value;
@@ -99,10 +103,11 @@ export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife 
   }
   element("play-life").addEventListener("click", onPlayLife);
   element("link-sliders").addEventListener("click", onLink);
+  element("as-published").addEventListener("click", onPublished);
 
   const objects = GUIDE.map(([heading, names]) => [heading, names.map((name) => [GUIDE_NAMES[name], FACTS[name], SOURCES[name]])]);
   const known = (heading, list) => [heading, Object.values(list).map(({ name, fact, source }) => [name, fact, source])];
-  for (const [heading, entries] of [known("Solar System", SOLAR_SYSTEM), ...objects, known("Famous black holes", BLACK_HOLES), known("Kinds of galaxies and famous ones", GALAXIES), ...SCIENCE]) {
+  for (const [heading, entries] of [known("Solar System", SOLAR_SYSTEM), ...objects, known("Famous stars", STARS), known("Famous black holes", BLACK_HOLES), known("Kinds of galaxies and famous ones", GALAXIES), ...SCIENCE]) {
     const title = document.createElement("h3");
     title.textContent = heading;
     element("field-guide").append(title);
@@ -177,6 +182,7 @@ export function initObjectPanel({ document, onPick, onSlide, onLink, onPlayLife 
     }
     element("object-life-row").hidden = element("play-life").hidden = !rows.life.enabled;
     element("object-temperature-row").hidden = rows.temperature.text === "n/a" && !rows.temperature.ends.length;
+    element("as-published").hidden = !asPublished(object);
     text("object-label", view.label);
     text("object-note", noteFor(object, rows, light, waiting));
     text("object-details", view.details.map(([name, value]) => `${name}: ${value}`).join(" · "));

@@ -5,6 +5,7 @@ import { FACTS } from "./facts.js";
 import { GALAXIES } from "./galaxies.js";
 import { knownAs } from "./known.js";
 import { SOLAR_SYSTEM } from "./solar-system.js";
+import { STARS } from "./stars.js";
 import { turnOf, turnRow } from "./turning.js";
 import { HEAVIEST_NEUTRON_STAR, LIFE, birthMassFor, luminosityOf, mainSequenceYears, massForMainSequence, remnantOf, starAt, UNSURE_MASS, whiteDwarfRadius } from "./stellar.js";
 
@@ -76,7 +77,7 @@ export const KINDS = Object.freeze({
     sizeOf: () => 0.95 * JUPITER_RADIUS,
     colorOf: (t) => stopColor([[300, "#5a2f52"], [1200, "#93403a"], [2800, "#df6b3c"]], t)
   },
-  star: { label: "Star", mass: [80 * JUPITER_MASS, 60], radius: [0.05, 1500], temperature: [2000, 120000], life: true },
+  star: { label: "Star", mass: [80 * JUPITER_MASS, 60], radius: [0.05, 2000], temperature: [2000, 120000], life: true },
   "white-dwarf": { label: "White dwarf", mass: [0.17, 1.38], temperature: [3000, 150000], sizeOf: whiteDwarfRadius, colorOf: glowColor },
   neutron: compact("Neutron star"),
   pulsar: compact("Pulsar"),
@@ -139,6 +140,17 @@ function createLinked(kind, { mass, radius, temperature, life, named }) {
   return Object.freeze(object);
 }
 
+// Famous stars, see stars.js. Their published values hold for the star of today: while its age and mass at birth are those given here,
+// and nothing set by hand differs. A moved slider or a swallowed neighbor makes it a star of our model.
+const BORN = Object.fromEntries(Object.entries(STARS).map(([id, { suns, born, life }]) => [id, born ?? birthMassFor(suns, life, KINDS.star.mass)]));
+const SAME = 0.003; // less than one step of a slider; a swallowed comet or planet does not count
+const alike = (a, b) => Math.abs(a / b - 1) < SAME;
+function publishedStar({ named, mass, life, own }) {
+  const star = Object.hasOwn(STARS, named ?? "") ? STARS[named] : null;
+  if (!star || !alike(mass, BORN[named]) || Math.abs(life - star.life) > 4e-4) return null;
+  return !own || (alike(own.mass, starAt(mass, life).mass) && alike(own.radius, star.radius) && alike(own.temperature, star.kelvin)) ? star : null;
+}
+
 // The palette: ready-made starting points, all adjustable afterwards.
 export const PALETTE = Object.freeze([
   ["comet", "Comet", "comet", { mass: 10 * TONNES, temperature: 270 }],
@@ -164,6 +176,7 @@ export const PALETTE = Object.freeze([
     named: id, mass: suns ?? (earths ? earths * EARTH_MASS : tonnes * TONNES), radius: km && km / SUN_KM, life,
     temperature: { comet: 200, asteroid: 170, rocky: 288, gas: 110, ice: 47 }[kind]
   }]),
+  ...Object.entries(STARS).map(([id, { name, life }]) => [id, name, "star", { named: id, mass: BORN[id], life }]),
   ...Object.entries(BLACK_HOLES).map(([id, { name, kind, suns, years }]) => [id, name, kind, { named: id, mass: suns, life: settledLife(AGING[kind].years, years) }]),
   ...Object.entries(GALAXIES).map(([id, { name, suns, lightYears, years }]) => [id, name, "galaxy", {
     named: id, mass: suns, radius: lightYears * LIGHT_YEAR, life: settledLife(AGING.galaxy.years, years)
@@ -190,7 +203,7 @@ function short(value) {
     const [digits, power] = value.toExponential(1).split("e");
     return `${Number(digits)}×10${String(Number(power)).replace(/./g, (sign) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[sign] ?? "⁻")}`;
   }
-  return Number(value.toPrecision(3)).toLocaleString("en-US");
+  return Number(value.toPrecision(3)).toLocaleString("en-US", { maximumFractionDigits: 5 });
 }
 
 const amount = (value, one, many) => `${short(value)} ${short(value) === "1" ? one : many}`;
@@ -249,25 +262,28 @@ function describeStar(object) {
     return { ...remnant, shell: shellOf(star), label: `${remnant.label} (remnant)`, mass: object.own?.mass ?? star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
   }
   const { stage, progress } = star;
+  const published = publishedStar(object);
   const mass = object.own?.mass ?? star.mass;
-  const radius = star.radius && (object.own?.radius ?? star.radius);
-  const temperature = object.own?.temperature ?? star.temperature;
+  const radius = star.radius && (object.own?.radius ?? published?.radius ?? star.radius);
+  const temperature = object.own?.temperature ?? published?.kelvin ?? star.temperature;
   const cloudy = stage === "cloud";
   const shining = !cloudy && stage !== "supernova";
   const kelvinClass = shining ? spectralClass(temperature) : null;
   const luminosity = shining ? luminosityOf(radius, temperature) : null;
+  const ours = published ? "In our model it " : "";
   return {
-    label: (stage.startsWith("red") && temperature > 5000 ? "Swelling star" : STAGE_LABELS[stage]) ?? (temperature < 3700 ? "Red dwarf" : kelvinClass === "G" ? "Sun-like star" : `${kelvinClass}-type star`),
+    published: Boolean(published), ...(published?.turn && { turn: published.turn }),
+    label: published?.label ?? (stage.startsWith("red") && temperature > 5000 ? "Swelling star" : STAGE_LABELS[stage]) ?? (temperature < 3700 ? "Red dwarf" : kelvinClass === "G" ? "Sun-like star" : `${kelvinClass}-type star`),
     about: stage, glyph: stage === "main" || stage === "fading" || stage === "blue-dwarf" ? "star" : stage.endsWith("giant") ? "giant" : stage,
     progress, mass, radius, temperature,
     color: cloudy ? stopColor([[10, "#6d6fb3"], [300, "#a4689a"], [2000, "#e08a62"]], temperature) : glowColor(temperature),
     drawn: cloudy ? (34 - 16 * progress) * (0.7 + 0.3 * toFraction(object.mass, KINDS.star.mass)) : stage === "supernova" ? 16 : stage === "nebula" ? Math.max(6, drawnRadius(radius)) : drawnRadius(radius),
     sizeText: cloudy ? "thousands of AU, shrinking" : stage === "supernova" ? "expanding shell" : sizeText(radius),
-    ageText: cloudy ? "before birth" : `${yearsText(star.years)} old`,
+    ageText: published ? "today" : cloudy ? "before birth" : `${yearsText(star.years)} old`,
     details: [
-      ["Brightness", luminosity === null ? stage === "supernova" ? "rivals a galaxy" : "dark" : suns(luminosity)],
-      ["Hydrogen lasts", yearsText(mainSequenceYears(object.mass))],
-      ["Will leave", `${object.mass >= UNSURE_MASS ? "probably " : ""}${{ "white-dwarf": "a white dwarf", pulsar: "a neutron star", "black-hole": "a black hole" }[remnantOf(object.mass).kind]}`]
+      [published ? "Brightness, calculated" : "Brightness", luminosity === null ? stage === "supernova" ? "rivals a galaxy" : "dark" : suns(luminosity)],
+      [ours ? `${ours}burns hydrogen for` : "Hydrogen lasts", yearsText(mainSequenceYears(object.mass))],
+      [ours ? `${ours}will leave` : "Will leave", `${object.mass >= UNSURE_MASS ? "probably " : ""}${{ "white-dwarf": "a white dwarf", pulsar: "a neutron star", "black-hole": "a black hole" }[remnantOf(object.mass).kind]}`]
     ]
   };
 }
@@ -378,8 +394,10 @@ export function describe(object) {
   if (known?.glyph && (known.glyph !== "earth" || hasSea(view))) view.glyph = known.glyph;
   const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
   if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
-  const itself = known?.fact && (!spec.life || view.about === "main");
-  view = Object.freeze({ ...view, name: known?.name ?? null, fact: itself ? known.fact : FACTS[view.about], source: itself ? known.source ?? [] : [] });
+  if (view.published && !turn) view.details = [...view.details, turnRow({ hours: view.turn, known: true })];
+  const itself = known?.fact && (Object.hasOwn(STARS, object.named) ? view.published : !spec.life || view.about === "main");
+  const strayed = Object.hasOwn(STARS, object.named ?? "") && !view.published;
+  view = Object.freeze({ ...view, ...(strayed && { label: `${view.label}, our model`, strayed }), name: known?.name ?? null, fact: itself ? known.fact : FACTS[view.about], source: itself ? known.source ?? [] : [] });
   cache.set(object, view);
   return view;
 }
@@ -408,13 +426,14 @@ export function sliders(object) {
   const view = describe(object);
   const linked = Boolean(spec.life) && onMainSequence(object);
   const own = Boolean(object.own);
-  const changed = !own && (spec.life || spec.hole) && Math.abs(view.mass / object.mass - 1) > 0.005;
+  const guessed = view.published && Boolean(STARS[object.named].born);
+  const changed = !own && !view.published && (spec.life || spec.hole) && Math.abs(view.mass / object.mass - 1) > 0.005;
   const scale = endsOf[object.kind];
   return {
     // A star that has exploded or shed its layers no longer tells its birth mass, so the slider rests.
     mass: {
       fraction: toFraction(view.mass, spec.mass), enabled: own || !spec.life || object.life < LIFE.giant, ends: scale.mass,
-      text: changed ? `${massText(spec, view.mass)}, ${spec.hole ? `grows to ${massText(spec, object.mass)}` : `${short(object.mass)} at birth`}` : massText(spec, view.mass)
+      text: changed ? `${massText(spec, view.mass)}, ${spec.hole ? `grows to ${massText(spec, object.mass)}` : `${short(object.mass)} at birth`}` : `${massText(spec, view.mass)}${guessed ? ", our estimate" : ""}`
     },
     size: { fraction: spec.radius && view.radius ? toFraction(view.radius, spec.radius) : 0, enabled: own ? Boolean(spec.radius && view.radius) : linked || object.radius !== null, text: view.sizeText, ends: scale.size },
     temperature: {
@@ -425,6 +444,9 @@ export function sliders(object) {
     life: { fraction: object.life ?? 0, enabled: object.life !== null, text: view.ageText || "n/a", ends: scale.life }
   };
 }
+
+// Today's star again, with its published values, after its age, mass or anything else was changed. Null for all others.
+export const asPublished = (object) => (describe(object).strayed || (object.own && describe(object).published) ? PALETTE.find(({ id }) => id === object.named).object : null);
 
 const present = (object) => {
   const { mass, radius, temperature } = describe(object);
