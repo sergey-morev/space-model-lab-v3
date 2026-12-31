@@ -90,6 +90,7 @@ export function createWorld(state, { onBegin }) {
     const before = bodyById(id);
     simulation.bodies = setObject(simulation.bodies, id, object);
     refreshDiscs(simulation.discs, before, bodyById(id));
+    if (simulation.waves) simulation.waves.heard = null; // another pair: the detector listens anew
     if (simulation.twin) simulation.twin = setObject(simulation.twin, id, object);
     // A played life is not an edit: Restart brings the star back as it was.
     if (!played) {

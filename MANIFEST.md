@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-31 (D-v3-146)
+Revision: 2026-12-31 (D-v3-147)
 
 ---
 
@@ -246,6 +246,7 @@ Simulation
 * src/simulation/scenes.js - scene tabs authorized by D-v3-037.
 * src/simulation/real-systems.js - published systems authorized by D-v3-041.
 * src/simulation/waves.js - gravitational waves and mergers of black holes and neutron stars authorized by D-v3-043 and D-v3-045.
+* src/simulation/wave-reading.js - mass and distance from the waves of a pair, authorized by D-v3-147.
 * src/simulation/wave-energy.js - energy of the waves and time left before a merger, authorized by D-v3-146.
 * src/simulation/pace.js - slower clock around giants authorized by D-v3-046.
 * src/simulation/tides.js - bodies torn apart and drawn gas discs authorized by D-v3-045.
@@ -375,6 +376,7 @@ Application, taken out of main.js by D-v3-063
 * src/app/view.js
 * src/app/gestures.js
 * src/app/lives.js
+* src/app/ligo.js - distance and task of What LIGO reads.
 * src/app/news.js
 * src/app/switches.js
 * src/app/page-version.js - date of the running copy of the page, authorized by D-v3-071.
@@ -412,6 +414,8 @@ UI
 
 * src/ui/controls.js
 * src/ui/pointer.js - canvas gestures authorized by D-v3-037.
+* src/ui/ligo-panel.js - words of What LIGO reads.
+* src/ui/numbers.js - very large and very small numbers.
 * src/ui/wave-panel.js - wave record at the bottom of the map.
 * src/ui/world-bar.js - buttons and days of a visit to a planet, authorized by D-v3-109.
 * src/ui/tide-panel.js - the tide in meters on the map and in the Inspector, authorized by D-v3-115.

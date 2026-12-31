@@ -238,6 +238,7 @@ export function initControls(options) {
     text("footer-time", (simulation.daysPerUnit ? formatRealTime(simulation.bodies.length ? simulation.time * simulation.daysPerUnit : 0, Boolean(simulation.waves)) : time) + slowed);
     text("footer-steps", simulation.stepCount);
     text("footer-bodies", simulation.bodies.length);
+    text("footer-bodies-word", simulation.bodies.length === 1 ? "body" : "bodies");
     text("footer-selected", selectedLabel);
   }
 

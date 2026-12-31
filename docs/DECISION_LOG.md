@@ -4240,3 +4240,29 @@ Boundaries: orbits on ordinary maps still do not shrink by waves; that would be 
 Not changed: physics core, orbits, when bodies join, masses after mergers, links.
 
 ---
+
+---
+
+## D-v3-147: What LIGO reads
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: The three merger scenes already lose energy by the formula of Peters and show the tone in hertz. Nobody could see what a detector learns from that: the mass from the tone, and then the distance from the strength.
+
+Decision:
+* A button What LIGO reads in the strip of the merger scenes opens a section in the panel beside the map, on a phone right under it. A first version lay over the map and covered the bodies.
+* Mass: only the recorded tone is used. While a round orbit shrinks, pitch^(-8/3) falls along a straight line, and its slope gives the chirp mass. The page shows the value put in beside it.
+* No mass is told before two waves have passed, nor when the tone falls in between or the line is not straight: such orbits are not round, and the simple formula would give a wrong number. The page says why.
+* Distance: a slider from 10 to 1,000 megaparsecs sets how far we are. The page tells the strength on arrival, what it does to the arms of LIGO, and the distance that follows from mass and strength.
+* Task: the page hides a distance. The visitor moves the slider until both strengths are the same, and presses Show.
+* The values measured for the real event stand below, and why ours is too strong at the end: we look from straight above and use the simple formula up to the last orbit. The number is not adjusted.
+* The field guide gains two entries, the stretching of waves by expanding space among them. The page leaves that out and says so.
+* The formulas are in src/simulation/wave-reading.js: numbers in, numbers out. Very large and very small numbers are written in src/ui/numbers.js.
+* At the bottom of the page one body is now called a body.
+
+Boundaries: seen from straight above only; no spin, no noise, no tilt slider. The chosen distance is not part of a copied link.
+
+Not changed: physics core, orbits, mergers, sound, drawing of the waves, links.
+
+---

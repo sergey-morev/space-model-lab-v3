@@ -110,7 +110,39 @@ export async function checkControls(browser, screen, name, folder, check) {
     const [hint, rings] = [await text("scene-hint"), await teal()];
     if (!/left as gravitational waves \(.+ erg, the light of .+\), 0\.04 as glowing gas.+In nature waves alone would need/.test(hint)) failed.push(`a merger does not tell its energy: ${hint}`);
     await page.pump(300);
+    if (!/ 1 body /.test(` ${(await page.run(() => document.getElementById("footer-bodies").parentElement.textContent)).trim()} `)) failed.push("one body is not called a body at the bottom of the page");
     if (rings < before + 200 || await teal() > rings / 4) failed.push(`no rings run over the map after a merger, or they stay: ${before}, ${rings}, ${await teal()}`);
+  }
+
+  // What LIGO reads: the mass from the tone, and a hidden distance found with the slider by its words alone.
+  async function tryLigo() {
+    if (await page.run(() => document.getElementById("toggle-run").getAttribute("aria-pressed")) !== "true") await click("toggle-run");
+    await press("ligo-open");
+    await page.pump(900);
+    if (!/alone: 2[89]\.?\d* Suns.+On the map: 28\.1\./.test(await text("ligo-mass"))) failed.push(`no mass from the tone: ${await text("ligo-mass")}`);
+    const tone = () => text("ligo-mass");
+    const heard = await tone();
+    await set("ligo-far", 0.5);
+    if (!/^100 Mpc, 330 million light-years$/.test(await text("ligo-far-value")) || !/strength: (9[5-9]|10[0-5])(\.\d)? Mpc/.test(await text("ligo-distance"))) failed.push(`the slider does not move the pair: ${await text("ligo-far-value")} ${await text("ligo-distance")}`);
+    if (Math.abs(parseFloat(heard.split(": ")[1]) / parseFloat((await tone()).split(": ")[1]) - 1) > 0.02) failed.push("the distance changes the mass from the tone");
+    await press("ligo-hide");
+    let [near, far] = [0, 1]; // the slider between them
+    for (let i = 0; i < 12 && !/: the same\.$/.test(await text("ligo-strength")); i += 1) {
+      await choose("ligo-far", (near + far) / 2);
+      await page.pump(2);
+      if (/stronger\.$/.test(await text("ligo-strength"))) near = (near + far) / 2;
+      else far = (near + far) / 2;
+    }
+    if (/hidden distance was/.test(await text("ligo-distance"))) failed.push("the hidden distance is told too early");
+    await press("ligo-hide");
+    if (!/hidden distance was .+: found\. Twice as far is half as strong/.test(await text("ligo-distance"))) failed.push(`the hidden distance is not found: ${await text("ligo-strength")} ${await text("ligo-distance")}`);
+    // What was heard stays to be read after the merger.
+    await set("speed-control", 1);
+    for (let i = 0; i < 12 && !/^Merged/.test(await text("wave-readout")); i += 1) await page.pump(100);
+    if (!/^Merged/.test(await text("wave-readout")) || !/alone: 28\.1 Suns/.test(await text("ligo-mass")) || !/, at the end: /.test(await text("ligo-strength"))) failed.push(`after the merger the reading is gone: ${await text("wave-readout")} ${await text("ligo-mass")}`);
+    await open("empty");
+    if (await page.run(() => !document.getElementById("ligo-panel").hidden)) failed.push("What LIGO reads stays open on a map without waves");
+    await open("merger");
   }
 
   try {
@@ -541,6 +573,7 @@ export async function checkControls(browser, screen, name, folder, check) {
     await press("toggle-beauty", "picture");
     await open("merger");
     await press("wave-sound");
+    await tryLigo();
 
     // The whole series is 30 seconds of the page. What glows was looked at above; here only the table counts,
     // and without a graphics card a glowing series would take minutes.

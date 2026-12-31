@@ -4,7 +4,7 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
-490 entries with 354 different sources: 204 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 60 entries are our own choices.
+496 entries with 357 different sources: 207 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 61 entries are our own choices.
 
 ## Solar System
 
@@ -131,6 +131,11 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Speed of the waves | The same as light, to about one part in 10^15 | [LIGO, Virgo, Fermi and INTEGRAL, Gravitational waves and gamma rays from a binary neutron star merger](https://arxiv.org/abs/1710.05834), 2017 | Abstract read |
 | Collapsing star, SN 2023ixf | No waves found; 6.7 megaparsecs away; at least two detectors at work for about 14% of the five days in question | [LIGO, Virgo and KAGRA, Search for gravitational waves emitted from SN 2023ixf](https://arxiv.org/abs/2410.16565), 2024 | Abstract read |
 | Short bursts of waves from the whole sky | May 2023 to January 2024: nothing besides known mergers; some collapses in the Milky Way could have been heard | [LIGO, Virgo and KAGRA, All-sky search for short gravitational-wave bursts in the first part of the fourth LIGO-Virgo-KAGRA observing run](https://arxiv.org/abs/2507.12374), 2025 | Abstract read |
+| Mass from the tone, distance from the strength | Chirp mass from the straight fall of pitch^(-8/3) with time; strength falls as 1 / distance; masses seem larger by 1 + z | [LIGO and Virgo, The basic physics of the binary black hole merger GW150914](https://arxiv.org/abs/1608.01940), 2016 | Sections on mass, distance and redshift read |
+| Measured values of GW150914 | Strongest wave 1.0 x 10^-21, distance 410 (+160, -180) megaparsecs, redshift 0.09 | [LIGO and Virgo, observation of GW150914](https://arxiv.org/abs/1602.03837), 2016 | Abstract read |
+| Measured values of GW170817 | Chirp mass 1.188 (+0.004, -0.002) Suns, distance 40 (+8, -14) megaparsecs | [LIGO and Virgo, GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral](https://arxiv.org/abs/1710.05832), 2017 | Abstract and passage read in the paper |
+| Measured values of GW200115 | Chirp mass 2.42 (+0.05, -0.07) Suns, distance 300 (+150, -100) megaparsecs | [LIGO, Virgo and KAGRA, Observation of gravitational waves from two neutron star-black hole coalescences](https://arxiv.org/abs/2106.15163), 2021 | Abstract and table read in the paper |
+| Distance and tilt | A pair seen from above far away looks like a tilted one nearby; this limits how well the distance is known | [LIGO, Virgo and others, A gravitational-wave standard siren measurement of the Hubble constant](https://arxiv.org/abs/1710.05835), 2017 | Abstract and passages read |
 
 ## Black holes
 
@@ -474,6 +479,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Famous stars | Where on the age slider each one starts; the mass of UY Scuti today, about 16 Suns, which our model leaves of 25; values count as published while mass and age differ by less than a step of the sliders, those of a black hole while its mass differs by less than half a percent | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Stars in one scale | Which stars stand in the row; orbits as circles; widths of stars uncertain by more than a twentieth in two digits; with Beauty on the pattern on their surface, but no glow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Rings after a merger | Three rings, their pace of about three seconds, size and color, the same on every map; the distance at which a map joins two compact bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| What LIGO reads | Seen from straight above, without the stretching by expanding space; slider from 10 to 1,000 megaparsecs; the tone is read after two waves; 3% counts as the same | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
