@@ -92,16 +92,26 @@ ride.slide(0);
 ride.next();
 play(20016, 20200);
 const begun = state.ui.along;
-state.ui.along = 0; // what Restart does
+ride.restart(); // that the button Restart calls it, the page check tells
 play(20216, 23000);
-check("Restart ends a ride that has just begun", begun > 0 && begun < 0.5 && state.ui.along === 0, `${begun.toFixed(2)}, then ${state.ui.along}`);
+check("Restart ends a ride that has just begun", begun > 0 && begun < 0.5 && state.ui.along === 0 && state.ui.selectedBodyId === row[0].id, `${begun.toFixed(2)}, then ${state.ui.along}`);
+ride.next();
+ride.restart();
+play(23016, 25000);
+const still = state.ui.along;
+ride.slide(5);
+ride.restart();
+check("Restart also ends one that has not moved yet, and goes back from any place", still === 0 && state.ui.along === 0 && state.ui.selectedBodyId === row[0].id);
+state.ui.selectedBodyId = row[2].id; // tapped while the row stands at its first place
+ride.restart();
+check("after Restart the panel tells about the first one again", state.ui.selectedBodyId === row[0].id);
 ride.slide(row.length - 1);
 check("at the end the button starts again", ride.look().end && (ride.next(), state.ui.along === 0));
 ride.next();
-play(24000, 24300);
+play(26000, 26300);
 Object.assign(state, { simulation: { lineup: null }, ui: { along: 0 } });
-ride.play(24316);
-ride.play(24332);
+ride.play(26316);
+ride.play(26332);
 check("another map ends the ride", state.ui.along === 0 && ride.look() === null);
 
 // Einstein's formula of 1915 is a first approximation. The exact turn of a light body around a mass M, with x = G M / (c^2 p), is

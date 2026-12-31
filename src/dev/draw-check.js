@@ -5,7 +5,8 @@ import { COMPACT, COMPACT_REACH } from "../render/compact-glow.js";
 import { createRenderer } from "../render/renderer.js";
 import { drawLabels } from "../render/labels.js";
 import { PALETTE } from "../objects/catalog.js";
-import { jetOn } from "../render/jet.js";
+import { M87_JET } from "../objects/jets.js";
+import { drawJetName, jetOn } from "../render/jet.js";
 import { drawLineup } from "../render/lineup.js";
 import { NEPTUNE_MEAN, NEPTUNE_THREADS } from "../render/neptune-look.js";
 import { MEAN as SATURN_MEAN } from "../render/rings-look.js";
@@ -30,7 +31,7 @@ const check = (name, passed, detail = "") => {
 function paper() {
   const told = [];
   const canvas = { width: 1000, height: 600, clientWidth: 1000 };
-  const others = { canvas, measureText: (text) => ({ width: 7 * text.length }), createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }) };
+  const others = { canvas, measureText: (text) => ({ width: 7 * text.length }), createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop: (...values) => { told.push(["addColorStop", ...values]); } }) };
   const pen = new Proxy(others, { get: (all, key) => (key in all ? all[key] : (...values) => { told.push([key, ...values]); }), set: (all, key, value) => { all[key] = value; return true; } });
   canvas.getContext = () => pen;
   globalThis.document = { createElement: () => paper().canvas };
@@ -158,14 +159,19 @@ function open(id, zoom, change = (bodies) => bodies) {
     const told = map.draw();
     const at = told.findIndex(([what]) => what === "rotate");
     const names = told.filter(([what, text]) => what === "fillText" && /^jet/.test(text));
-    const end = told.slice(at).filter(([what]) => what === "lineTo").slice(0, 2);
+    const lines = told.slice(at).filter(([what]) => what === "lineTo").slice(0, 22);
+    const alphas = told.filter(([what]) => what === "addColorStop").slice(0, 3).map(([, , shade]) => Number(shade.match(/([\d.]+)\)$/)[1]));
     const spots = told.slice(at).filter(([what]) => what === "fillRect").slice(0, 9).map(([, x, , width]) => x + width / 2);
-    return names.length ? { count: names.length, name: names[0][1], nameAt: names[0].slice(2), turn: told[at][1], length: end[0][1], wide: end[1][2] - end[0][2], spots } : null;
+    return names.length ? { count: names.length, name: names[0][1], nameAt: names[0].slice(2), turn: told[at][1], length: lines[0][1], edges: lines.filter((_, i) => i % 2).map(([, , edge]) => edge), alphas, spots } : null;
   };
   const [galaxy, hole] = [jet("galaxy-lab", "m87", 2000), jet("empty", "m87-hole", 100)];
   check("on a map of galaxies the jet of M87 is as long as it is seen, and says so", galaxy?.count === 1 && galaxy.name === "jet, 5,000 light-years" && Math.abs(galaxy.length / 2000 * UNIT_LIGHT_YEARS - 5000) < 1e-6, `${galaxy?.length} pixels`);
   // Position angle 288 degrees from north through east, with east on the left: 72 degrees from the top to the right.
-  check("it points where it does on the sky, with its measured width", Math.abs(Math.sin(galaxy.turn) + Math.cos(72 * Math.PI / 180)) < 1e-9 && Math.cos(galaxy.turn) > 0 && Math.abs(2 * Math.atan(galaxy.wide / 2 / galaxy.length) * 180 / Math.PI - 6.5) < 1e-6);
+  check("it points where it does on the sky", Math.abs(Math.sin(galaxy.turn) + Math.cos(72 * Math.PI / 180)) < 1e-9 && Math.cos(galaxy.turn) > 0);
+  // Walker et al.: 6.5 degrees between the places where it is half as bright as in the middle. The layers are equally bright and add up.
+  const brightness = (degrees) => galaxy.edges.filter((edge) => edge > galaxy.length * Math.tan(degrees * Math.PI / 360)).length / galaxy.edges.length;
+  check("where it is half as bright as in the middle, it has its measured width", galaxy.edges.length === 11 && brightness(0) === 1 && brightness(6.45) > 0.5 && brightness(6.55) < 0.5, [0, 3, 6.45, 6.55, 9, 12].map((degrees) => brightness(degrees).toFixed(2)).join(", "));
+  check("its middle is never brighter than the layers can show", galaxy.alphas.length === 3 && Math.max(...galaxy.alphas) * galaxy.edges.length <= 1, galaxy.alphas.join(", "));
   // Kiloparsecs as seen, from Walker et al. (first) and table 1 of Meyer et al.: D, E, F, I, A, B, C.
   const measured = [[0.07, 0.07], [0.224, 0.321], [0.473, 0.502], [0.666, 0.702], [0.89, 0.89], [0.993, 1.019], [1.041, 1.227], [1.041, 1.227], [1.413, 1.447]];
   const kiloparsecs = galaxy.spots.map((at) => at / galaxy.length * 5000 / 3261.56);
@@ -175,6 +181,16 @@ function open(id, zoom, change = (bodies) => bodies) {
   check("it goes out with the disc of the hole", light.join() === "1,0.5,", light.join(", "));
   const near = jet("galaxy-lab", "m87", 9000);
   check("its name stays on the map when its end does not", near.length > 600 && near.nameAt[0] > 0 && near.nameAt[0] < 1000 && near.nameAt[1] > 0 && near.nameAt[1] < 600, near.nameAt.join(", "));
+  // The name belongs to a part one can see: none beside, above or below the map, and never cut by its edge.
+  const nameOf = (x, y, length) => {
+    const { pen, told } = paper();
+    const turn = -M87_JET.up * Math.PI / 180;
+    drawJetName(pen, { ...M87_JET, x, y, length, tip: { x: x + length * Math.cos(turn), y: y + length * Math.sin(turn) }, name: "jet" }, 1);
+    return told.filter(([what]) => what === "fillText").map(([, , left, top]) => [left, top]);
+  };
+  const [left, corner, entering, whole] = [[-500, 300, 400], [100, 164, 400], [-300, 400, 700], [300, 300, 300]].map((place) => nameOf(...place));
+  check("a jet that has left the map has no name there", [left, nameOf(1300, 300, 500), nameOf(500, -50, 400), nameOf(100, 1200, 1000), nameOf(-500, 500, 400)].every((names) => !names.length), left.join());
+  check("one that is partly or wholly on the map has one, not cut off", [corner, entering, whole].every((names) => names.length === 1 && names[0][0] >= 4 && names[0][0] < 996 && names[0][1] >= 4 && names[0][1] < 586), [corner, entering, whole].join(" and "));
   const others = ["sagittarius-a", "andromeda-hole", "holm-15a", "black-hole"].map((id) => jet("empty", id, 100));
   check("no other body has it, nor M87 where galaxies are small, nor a body that only bears its name", [...others, jet("galaxy-lab", "elliptical", 2000), jet("cluster-lab", "m87", 2000), jet("empty", "m87-hole", 100, { ...known("black-hole").object, named: "m87-hole" })].every((found) => found === null));
 }

@@ -4134,3 +4134,23 @@ Boundaries: colors, brightness and the soft end are invented. The knots stand st
 Not changed: physics core, orbits, scenes and links. The jet has no mass and pushes nothing.
 
 ---
+
+## D-v3-142: Restart, the width of the jet and its name, repaired after an outside review
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: An independent review of the changes from PR #100 to #105 found three faults, and a second look the words about holes that spin. All were repeated or calculated here before the repair.
+
+Decision:
+* In Black holes by size, Restart ends the ride to the next one and goes back to the first place, at once, on the way or after it. Before, the slider went on. D-v3-140 called this repaired, and it was not: the check had set the slider to zero by itself, which the page never did. Now the page check presses the real buttons.
+* The jet of M87 is 6.5 degrees wide where it is half as bright as in its middle. That is what the paper measured, in radio waves. Before, its outer edge was that wide and the half brightness only about 3.7 degrees. This changes the drawing of D-v3-141.
+* The name of the jet stands only beside a part that is on the map, and the edge of the map does not cut it.
+* At the end of the row the hint of the button says that it goes back to the smallest one.
+* The text of Black holes by size no longer says that a spinning hole is at most half as wide. That holds for a coordinate only. The area of its horizon is at most halved, and it is not a sphere, so one width cannot describe it. This corrects D-v3-139.
+
+Boundaries: how softly the jet fades to its sides is invented. The bright knots are drawn over it and make the middle brighter where they are.
+
+Not changed: physics core, orbits, scenes and links.
+
+---

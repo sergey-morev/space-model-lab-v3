@@ -16,6 +16,13 @@ export function createLineupRide(state, { view, select, reducedMotion }) {
   }
 
   return {
+    // A new start of the map: the ride ends, and the row stands at its first place again.
+    restart() {
+      ride = null;
+      if (!state.simulation.lineup) return;
+      goTo(0);
+      select(state.simulation.lineup[0]);
+    },
     slide(along) {
       ride = null;
       goTo(along);

@@ -15,6 +15,6 @@ export function initLineupPanel(document, { onSlide, onNext }) {
       slider.setAttribute("aria-valuetext", text);
     }
     const word = end ? "Start again" : "Next larger";
-    if (next.textContent !== word) next.textContent = word;
+    if (next.textContent !== word) Object.assign(next, { textContent: word, title: end ? "Move the view back to the smallest one" : "Move the view to the next larger one" });
   };
 }
