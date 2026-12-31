@@ -287,18 +287,36 @@ export async function checkControls(browser, screen, name, folder, check) {
     // A famous star keeps its published values until its age or mass is moved. The real button brings all of them back.
     const card = () => page.run(() => ["title", "label", "life-value", "mass-value", "size-value", "temperature-value", "note", "details", "fact", "source"].map((part) => document.getElementById(`object-${part}`).textContent).join(" | "));
     const canReturn = () => page.run(() => !document.getElementById("as-published").hidden);
-    for (const [slider, value] of [["object-life", 0.2], ["object-mass", 0.9]]) {
+    for (const [slider, value] of [["object-life", 0.2], ["object-mass", 0.9], ["link-sliders"]]) {
       await open("empty");
       await click("toggle-adding");
       await set("object-kind", "betelgeuse");
       const today = await card();
-      if (!/764 Sun radii/.test(today) || !/3,600 K/.test(today) || !/Joyce/.test(today) || await canReturn()) failed.push(`Betelgeuse is not shown as published: ${today}`);
+      if (!/764 Sun radii/.test(today) || !/mass of 16.5 to 19 Suns/.test(today) || !/3,600 K/.test(today) || !/Joyce/.test(today) || await canReturn()) failed.push(`Betelgeuse is not shown as published: ${today}`);
+      if (slider === "link-sliders") {
+        await press(slider);
+        if (!await canReturn()) failed.push("with separate sliders nothing brings Betelgeuse back at once");
+        await press("as-published");
+        if (await card() !== today || await canReturn()) failed.push(`As published does not tie the sliders together again: ${await card()}`);
+        continue;
+      }
       await set(slider, value);
       const moved = await card();
-      if (!/our model/.test(moved) || /Joyce|764 Sun radii/.test(moved) || !await canReturn()) failed.push(`with another ${slider} Betelgeuse still looks published: ${moved}`);
+      if (!/, our model/.test(moved) || /Joyce|764 Sun radii/.test(moved) || !await canReturn()) failed.push(`with another ${slider} Betelgeuse still looks published: ${moved}`);
       await press("as-published");
       if (await card() !== today || await canReturn()) failed.push(`As published does not bring everything back after ${slider}: ${await card()}`);
     }
+
+    // The same for a black hole: with another mass it is no longer the one that was measured.
+    await open("empty");
+    await click("toggle-adding");
+    await set("object-kind", "gaia-bh1");
+    const weighed = await card();
+    if (!/El-Badry/.test(weighed) || await canReturn()) failed.push(`Gaia BH1 is not shown as published: ${weighed}`);
+    await set("object-mass", 0.5);
+    if (!/, our model/.test(await card()) || /El-Badry|9\.3 Suns/.test(await card()) || !await canReturn()) failed.push(`with another mass Gaia BH1 still looks published: ${await card()}`);
+    await press("as-published");
+    if (await card() !== weighed || await canReturn()) failed.push(`As published does not bring Gaia BH1 back: ${await card()}`);
 
     await open("figure-eight");
     const bodies = await count();
@@ -409,10 +427,12 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (await text("zoom-value")) failed.push(`the row in one scale shows a zoom that means nothing: ${await text("zoom-value")}`);
     const stands = () => text("lineup-readout");
     const smallest = await stands();
+    const promise = () => page.run(() => document.getElementById("lineup-next").title);
+    if (!/next larger/.test(await promise())) failed.push(`the tooltip of Next larger is wrong: ${await promise()}`);
     await expect("the ride to the next one", "picture", async () => await click("lineup-next") && (await page.pump(120), true));
     if (await stands() === smallest) failed.push(`the ride does not reach the next one: ${smallest}`);
     await set("lineup-along", 1); // all the way
-    if (!/^TON 618/.test(await stands()) || await text("lineup-next") !== "Start again") failed.push(`the slider does not reach TON 618: ${await stands()}`);
+    if (!/^TON 618/.test(await stands()) || await text("lineup-next") !== "Start again" || !/back to the smallest/.test(await promise())) failed.push(`the slider does not reach TON 618: ${await stands()}`);
     await press("lineup-next", "picture");
     if (await stands() !== smallest) failed.push(`Start again does not go back: ${await stands()}`);
     for (const frames of [0, 25, 120]) { // Restart at once, on the way, and after the ride
@@ -439,6 +459,21 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (!/^Antares, our model: /.test(await stands())) failed.push(`a star with another age is not told as ours: ${await stands()}`);
     await press("as-published");
     if (await stands() !== published) failed.push(`As published does not bring the row back: ${await stands()}`);
+    // On ordinary maps a star has a glow and a giant swells; where widths are compared, neither. Brightness beside a disc of 200 pixels, at several moments.
+    const beside = await page.run(async () => {
+      const [{ drawBodies }, { PALETTE }, { addBody }] = await Promise.all(["render/bodies-glow", "objects/catalog", "simulation/edit"].map((name) => import(`./src/${name}.js`)));
+      const canvas = Object.assign(document.createElement("canvas"), { width: 600, height: 600 });
+      const context = canvas.getContext("2d");
+      return ["vega", "betelgeuse"].map((id) => addBody([], PALETTE.find((item) => item.id === id).object, { x: 0, y: 0 }, { x: 0, y: 0 })).map((bodies) => [false, true].map((bare) => [0, 2, 4, 6, 8].map((time) => {
+        context.clearRect(0, 0, 600, 600);
+        drawBodies(context, bodies, { zoom: 1, center: { x: 0, y: 0 } }, { ratio: 1, time, radiusOf: () => 200, lit: false, ...(bare && { bare }) });
+        return [203, 260].map((far) => context.getImageData(300 + far, 300, 1, 1).data.slice(0, 3).reduce((sum, part) => sum + part, 0));
+      })));
+    });
+    for (const [i, [usual, compared]] of beside.entries()) {
+      if (usual.some(([, far]) => far < 15)) failed.push(`${["a star", "a giant"][i]} has no glow on an ordinary map: ${usual.join(" / ")}`);
+      if (compared.some((lights) => lights.some((light) => light > 3))) failed.push(`${["a star", "a giant"][i]} is wider than it is where widths are compared: ${compared.join(" / ")}`);
+    }
     await set("lineup-along", 1);
     if (!/^UY Scuti: about 2.4 billion km wide if its distance is right/.test(await stands())) failed.push(`the last star is told without its doubt: ${await stands()}`);
 

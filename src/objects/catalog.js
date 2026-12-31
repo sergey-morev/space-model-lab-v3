@@ -196,6 +196,8 @@ export function inferObject(mass) {
   return createObject("rocky", { mass, temperature: 288 });
 }
 
+const inDigits = new Intl.NumberFormat("en-US", { maximumFractionDigits: 5 }).format; // made once: making it is slow
+
 function short(value) {
   if (value === 0) return "0";
   const size = Math.abs(value);
@@ -203,10 +205,13 @@ function short(value) {
     const [digits, power] = value.toExponential(1).split("e");
     return `${Number(digits)}×10${String(Number(power)).replace(/./g, (sign) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[sign] ?? "⁻")}`;
   }
-  return Number(value.toPrecision(3)).toLocaleString("en-US", { maximumFractionDigits: 5 });
+  return inDigits(Number(value.toPrecision(3)));
 }
 
-const amount = (value, one, many) => `${short(value)} ${short(value) === "1" ? one : many}`;
+const amount = (value, one, many) => {
+  const text = short(value);
+  return `${text} ${text === "1" ? one : many}`;
+};
 const kelvinText = (value) => (value >= 1e6 ? `${short(value / 1e6)} million K` : `${Number(value.toPrecision(3)).toLocaleString("en-US")} K`);
 const suns = (value) => (value >= 1e12 ? `${short(value / 1e12)} trillion Suns` : value >= 1e9 ? `${short(value / 1e9)} billion Suns` : value >= 1e6 ? `${short(value / 1e6)} million Suns` : amount(value, "Sun", "Suns"));
 
@@ -259,7 +264,7 @@ function describeStar(object) {
   const star = starAt(object.mass, object.life);
   if (star.stage === "remnant") {
     const remnant = describe(createObject(star.remnant.kind, { mass: star.remnant.mass, life: star.progress, own: object.own }));
-    return { ...remnant, shell: shellOf(star), label: `${remnant.label} (remnant)`, mass: object.own?.mass ?? star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
+    return { ...remnant, dead: true, shell: shellOf(star), label: `${remnant.label} (remnant)`, mass: object.own?.mass ?? star.mass, ageText: remnant.ageText ? `${remnant.ageText.replace(/ old$/, "")} after its death` : `after ${yearsText(star.years)}` };
   }
   const { stage, progress } = star;
   const published = publishedStar(object);
@@ -395,8 +400,10 @@ export function describe(object) {
   const turn = view.turn ? null : turnOf(object, view); // what a star left behind has it already
   if (turn) view = { ...view, turn: turn.hours, details: [...view.details, turnRow(turn)] };
   if (view.published && !turn) view.details = [...view.details, turnRow({ hours: view.turn, known: true })];
-  const itself = known?.fact && (Object.hasOwn(STARS, object.named) ? view.published : !spec.life || view.about === "main");
-  const strayed = Object.hasOwn(STARS, object.named ?? "") && !view.published;
+  // What was published about a star or a black hole holds as long as it is what was measured. A hole has only its mass, to half a percent; a quasar shines too.
+  const hole = known && Object.hasOwn(BLACK_HOLES, object.named) ? known : null;
+  const strayed = hole ? Math.abs(view.mass / hole.suns - 1) > 0.005 || view.about !== hole.kind : Object.hasOwn(STARS, object.named ?? "") && !view.published;
+  const itself = known?.fact && !strayed && (view.published || !spec.life || view.about === "main");
   view = Object.freeze({ ...view, ...(strayed && { label: `${view.label}, our model`, strayed }), name: known?.name ?? null, fact: itself ? known.fact : FACTS[view.about], source: itself ? known.source ?? [] : [] });
   cache.set(object, view);
   return view;
@@ -445,7 +452,13 @@ export function sliders(object) {
   };
 }
 
-// Today's star again, with its published values, after its age, mass or anything else was changed. Null for all others.
+// Whether a known body has another size than the real one, whoever changed it: then its width is not that of the real one.
+export function isResized(object) {
+  const real = PALETTE.find(({ id }) => id === object.named)?.object;
+  return Boolean(real) && (describe(object).strayed || !(Math.abs(describe(object).radius / describe(real).radius - 1) < 0.005));
+}
+
+// Today's star or hole again, with its published values, after its age, mass or anything else was changed. Null for all others.
 export const asPublished = (object) => (describe(object).strayed || (object.own && describe(object).published) ? PALETTE.find(({ id }) => id === object.named).object : null);
 
 const present = (object) => {

@@ -39,5 +39,9 @@ const BROWSER = /\b(document|window|navigator|localStorage|performance|requestAn
 const code = (path) => read(path).replace(/\/\*[^]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
 check("physics, objects and simulation know nothing of a browser or a clock", files.filter((path) => /^src\/(physics|objects|simulation)\//.test(path) && BROWSER.test(code(path))));
 
+// What is written on the page may change, for example into another language. The model finds things by id, never by such a word.
+const WORD = /\b(?:name|label)\)?\.(?:toLowerCase|toUpperCase|startsWith|endsWith|includes|match|search)\(|\.(?:name|label)\s*[!=]==|[!=]==\s*\w+(?:\.\w+)*\.(?:name|label)\b|\.test\((?:\w+\.)*(?:name|label)\)/;
+check("physics, objects and simulation decide nothing by a name that is shown", files.filter((path) => /^src\/(physics|objects|simulation)\//.test(path) && WORD.test(code(path))));
+
 for (const { name, bad, detail } of results) console.log(`${bad.length ? "FAIL" : "PASS"}: ${name} ${[detail, ...bad].filter(Boolean).join("; ")}`);
 if (results.some(({ bad }) => bad.length)) process.exitCode = 1;

@@ -4196,3 +4196,25 @@ Boundaries: stars are balls with a sharp edge here; real giants have soft ones, 
 Not changed: physics core, orbits, links, and all other scenes.
 
 ---
+
+## D-v3-145: Whose size it is
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: Two reviews of the last five changes found the same kind of fault in several places: something is no longer the measured thing, but the page still speaks as if it were. Betelgeuse at the end of its life was told as "about 52 km wide" without a word about our model, its neighbor was compared with "Betelgeuse", and Gaia BH1 with 548 Suns kept the story that its mass is well known, 9.3 Suns, and the papers. The reviews also found six places where a fault would have passed all checks.
+
+Decision:
+* A famous black hole is as published while its mass is, to half a percent; a quasar must still shine too. After that the card says our model, shows no story and no papers of the real one, and As published brings it back. Until now this rule held for stars only.
+* In a row of one scale everything with another size than the real one is told as our model: a star at another age, as a cloud and after its death, a hole, a planet, the Sun. Its neighbor is then compared with "our model of" it.
+* The short note on the cards of Antares and Betelgeuse gives the published range of their mass and says that we use the middle.
+* Moons that are on the map as real bodies are found by an id, not by their English name. Physics, objects and simulation decide nothing by a name or label that is shown; layers-check.js looks for it.
+* The papers on the cards of all famous stars and black holes are compared with a list written by hand. Before, a wrong paper agreed with itself.
+* New checks: the glow of stars on ordinary maps, no glow and no swelling where widths are compared, everything drawn that is partly on the map, names clear of the jet, As published right after the sliders were separated, the tooltips of Next larger and Start again.
+* Numbers on the cards are written with one shared formatter, which is faster. The words are the same.
+
+Boundaries: outside the rows a planet or the Sun with changed sliders still keeps its story, as before. A hole that swallows enough also counts as changed. The check for names looks for the usual ways to compare words, not for every possible one.
+
+Not changed: physics core, orbits, scenes and links.
+
+---

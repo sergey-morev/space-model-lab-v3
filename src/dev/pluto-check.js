@@ -54,7 +54,7 @@ for (const { id, name } of SOLVERS) {
 {
   // Directions, on the map of its own and after the visitor has changed something.
   const later = moveBodies(start, usual, map);
-  check("everything goes clockwise, on this map and as a small sign on the large one", NAMES.every((name) => seen(start, name).sense === -1 && turn(seen(later, name).angle - seen(start, name).angle) < 0) && describe(named(start, "pluto").object).turn < 0 && MOONS.pluto.large.every(([, period]) => period < 0));
+  check("everything goes clockwise, on this map and as a small sign on the large one", NAMES.every((name) => seen(start, name).sense === -1 && turn(seen(later, name).angle - seen(start, name).angle) < 0) && describe(named(start, "pluto").object).turn < 0 && MOONS.pluto.large.every(([, , period]) => period < 0));
   const [center, nix] = [pairOf(start), named(start, "nix")];
   const places = [[3.2, 1], [-2, 2.6], [1.2, -3.8]].map(([x, y]) => ({ x: center.position.x + x, y: center.position.y + y }));
   const kept = places.map((place) => {

@@ -61,6 +61,7 @@ const sun = row.find(({ name }) => name === "Sun");
 const hole = row[0];
 const heavy = changed(hole.id, setSlider(hole.body.object, "mass", 1));
 check("a heavier hole gets wider at once, and the row makes room", heavy[0].km > 1.5 * hole.km && heavy[1].x - heavy[1].radius > heavy[0].x + heavy[0].radius && /narrower than/.test(lineupText(heavy, 1)), lineupText(heavy, 1));
+check("a famous hole with another mass is told as ours, also by its neighbor", lineupText(heavy, 0).startsWith("Gaia BH1, our model: about ") && lineupText(heavy, 1).endsWith("than our model of Gaia BH1"), lineupText(heavy, 1));
 const cloud = changed(sun.id, createObject("star", { ...sun.body.object, life: 0 }));
 check("a cloud has no edge, and the page says so", /without an edge/.test(lineupText(cloud, 6)) && cloud.every(({ x, radius }) => x >= 0 && radius > 0) && !/NaN|times/.test(lineupText(cloud, 7)), lineupText(cloud, 6));
 
@@ -76,6 +77,16 @@ check("a cloud has no edge, and the page says so", /without an edge/.test(lineup
   const put = (object) => rowOf({ ...starScene, bodies: setObject(starScene.bodies, old.id, object) });
   const young = setSlider(old.body.object, "life", 0.3);
   check("a star with another age is told as one of our model, and the row closes up", /^Betelgeuse, our model: [\d.]+ million km wide/.test(told("Betelgeuse", put(young))) && put(young).at(-1).x < stars.at(-1).x, told("Betelgeuse", put(young)));
+  // Its whole life: before its birth, young, and what is left. The next in the row never compares itself with the real star then.
+  const lives = [[0, /^Betelgeuse, our model: a cloud/, null], [0.3, /^Betelgeuse, our model: /, "our model of Betelgeuse"], [1, /^Betelgeuse after its death, our model: about 52 km/, "our model of Betelgeuse after its death"]].map(([life, own, called]) => {
+    const list = put(setSlider(old.body.object, "life", life));
+    const next = told("Jupiter's orbit", list);
+    return own.test(told("Betelgeuse", list)) && (called ? next.endsWith(` than ${called}`) : !next.includes("Betelgeuse"));
+  });
+  check("at every age but its own the star and its neighbor say whose width it is", lives.every(Boolean), lives.join(", "));
+  const [jupiter, home] = ["Jupiter", "Sun"].map((name) => stars[place(name)]);
+  const resized = [[jupiter, setSlider(jupiter.body.object, "size", 0.9)], [home, setSlider(home.body.object, "life", 0.97)]].map(([item, object]) => told(item.name, rowOf({ ...starScene, bodies: setObject(starScene.bodies, item.id, object) })));
+  check("a planet or the Sun with another size is told as ours too, and nobody is at the start", resized.every((text) => /, our model: /.test(text)) && [...row, ...stars].every((item, i, all) => !/our model/.test(lineupText(i < row.length ? row : stars, i < row.length ? i : i - row.length))), resized.join(" | "));
   check("As published brings its width and its words back", told("Betelgeuse", put(asPublished(young))) === told("Betelgeuse") && put(asPublished(young)).at(-1).x === stars.at(-1).x);
 }
 
