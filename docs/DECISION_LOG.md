@@ -4280,6 +4280,7 @@ Decision:
 * The line in the row says "by its newest distance" in place of "if its distance is right".
 * Its mass was never measured. Our estimate starts from 20 Suns at birth in place of 25, as for KW Sagittarii in the same paper, which has the same width.
 * The task in the field guide now uses the measured distance.
+* The line about published values in its card says that the size is our calculation and the mass our estimate. This was missed at first and came with D-v3-149.
 
 Boundaries: the parallax of a boiling giant is less sure than its error says. A link copied earlier shows the star with the new values.
 

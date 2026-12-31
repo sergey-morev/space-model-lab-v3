@@ -533,6 +533,10 @@ export async function checkControls(browser, screen, name, folder, check) {
       if (usual.some(([, far]) => far < 15)) failed.push(`${["a star", "a giant"][i]} has no glow on an ordinary map: ${usual.join(" / ")}`);
       if (compared.some((lights) => lights.some((light) => light > 3))) failed.push(`${["a star", "a giant"][i]} is wider than it is where widths are compared: ${compared.join(" / ")}`);
     }
+    await set("lineup-along", 16 / 18);
+    await page.pump(2);
+    const origin = await page.run(() => document.getElementById("inspector").textContent);
+    if (!/^UY Scuti: about 1.4 billion km wide by its newest distance/.test(await stands()) || !/The size is our calculation/.test(origin)) failed.push(`UY Scuti is not told as our calculation: ${await stands()}`);
     await set("lineup-along", 1);
     if (!/^VY Canis Majoris: about 2 billion km wide/.test(await stands())) failed.push(`the row does not end with VY Canis Majoris: ${await stands()}`);
 
