@@ -399,6 +399,13 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (!/^TON 618/.test(await stands()) || await text("lineup-next") !== "Start again") failed.push(`the slider does not reach TON 618: ${await stands()}`);
     await press("lineup-next", "picture");
     if (await stands() !== smallest) failed.push(`Start again does not go back: ${await stands()}`);
+    for (const frames of [0, 25, 120]) { // Restart at once, on the way, and after the ride
+      await click("lineup-next");
+      await page.pump(frames);
+      await click("reset-sim");
+      await page.pump(120);
+      if (await stands() !== smallest) failed.push(`Restart ${frames} frames after Next larger does not stay at the start: ${await stands()}`);
+    }
 
     await open("crab");
     await set("nebula-years", 0.3, "picture");

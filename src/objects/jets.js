@@ -4,7 +4,7 @@ const LIGHT_YEARS_PER_KILOPARSEC = 3261.56;
 export const M87_JET = Object.freeze({
   lightYears: 5000, // the part seen in visible light
   up: 18, // degrees above the right side of the map, with north at the top: position angle 288 degrees
-  width: 6.5, // degrees, where it is half as bright as in the middle; measured up to the brightest knot
+  width: 6.5, // degrees, between the places where it is half as bright as in the middle; measured up to the brightest knot
   // Bright knots: measured distance from the middle in light-years, and how bright each is drawn, which is our choice.
   knots: Object.freeze([[0.07, 0.8], [0.29, 0.6], [0.5, 0.45], [0.7, 0.5], [0.89, 0.45], [0.99, 1], [1.1, 0.8], [1.23, 0.55], [1.44, 0.6]].map(([kiloparsecs, light]) => Object.freeze([kiloparsecs * LIGHT_YEARS_PER_KILOPARSEC, light])))
 });

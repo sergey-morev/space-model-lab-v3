@@ -116,6 +116,7 @@ const controls = initControls({
     playSceneLife(state.simulation.edited ? {} : getScene(state.simulation.presetId));
     if (state.simulation.twinLaw) state.ui.hint = compareHint(state.simulation);
     if (!view.isAdjusted() || state.simulation.still) view.fitScene();
+    lineupRide.restart();
   },
   onSceneChange: openScene,
   onSpeedChange(speed) {
