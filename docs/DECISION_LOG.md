@@ -4176,3 +4176,23 @@ Boundaries: many published values are themselves results of models; the stories 
 Not changed: physics core, orbits and links.
 
 ---
+
+## D-v3-144: How big are stars
+
+Status: accepted by the owner
+Date: 2026-12-31
+
+Context: The famous stars can be added to any map, but there they stand among orbits and their sizes are compressed. The owner asked for the well-known comparison in which the Sun is huge beside planets and tiny beside giants, with true size and color.
+
+Decision:
+* A new scene in Objects, How big are stars? The fourteen famous stars and the Sun stand in one row and one scale, from the Earth and Jupiter to UY Scuti, with the orbits of the Earth and Jupiter as a measure. It uses the row of D-v3-139.
+* Sizes known only to a twentieth or worse are told in two digits and with "about": Rigel, Deneb, Antares, Betelgeuse, VY Canis Majoris, UY Scuti. UY Scuti is always told with "if its distance is right" and never called the largest star.
+* When the age or mass of a star is moved, the line calls it our model, and the row makes room. As published brings it back.
+* With Beauty on, stars in a row have their painted surface, but no glow and no swelling, because both would change the width. This holds for the Sun in the row of black holes too.
+* The field guide has a new part, How big stars are: from an angle to a size, with a small task; why records keep falling; why Stephenson 2-18 is not in the row; why red giants look orange.
+
+Boundaries: stars are balls with a sharp edge here; real giants have soft ones, and Vega is flattened. Neighbors among the largest may really stand in another order. The patterns on the surfaces are invented, and with Beauty on the colors are deeper than real ones. The orbits are drawn as circles.
+
+Not changed: physics core, orbits, links, and all other scenes.
+
+---

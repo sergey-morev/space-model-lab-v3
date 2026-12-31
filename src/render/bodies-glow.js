@@ -83,6 +83,7 @@ flat in vec2 spin; // how far the body has turned
 uniform float time;
 uniform float ratio;
 uniform float detail; // 0 for the simple drawing
+uniform float bare;   // 1 for stars without a glow around them
 out vec4 color;
 ${PATTERNS}
 vec2 spun(vec2 p) { return mat2(spin.x, spin.y, -spin.y, spin.x) * p; }`;
@@ -133,7 +134,7 @@ vec4 star(vec2 p, float d, float edge, float fine, bool giant) {
   float fade = 1.0 - smoothstep(0.45, 1.0, out_ / (giant ? 1.9 : 3.1));
   vec3 halo = deep * (0.95 * exp(-(giant ? 3.2 : 3.0) * out_) + 0.42 * exp(-1.0 * out_) * smoothstep(0.25, 0.75, rays)) * fade;
   halo += mix(deep, own.rgb, 0.5) * 1.3 * exp(-(26.0 - 20.0 * smoothstep(0.42, 0.72, flames)) * out_);
-  halo = 1.0 - exp(-1.25 * halo);
+  halo = (1.0 - bare) * (1.0 - exp(-1.25 * halo));
   float alpha = max(halo.r, max(halo.g, halo.b));
   return mix(vec4(halo, alpha), vec4(min(disc, 1.0), 1.0), inside);
 }
@@ -436,7 +437,8 @@ export function drawShells(context, bodies, camera, { ratio, time, scaleOf = () 
 // sun: the place of a Sun far outside the map, which then lights exactly the half of a body that faces it.
 // scaleOf: pixels for one of the drawing where it is not as large as its body, for tails and thrown-off gas (second argument true).
 // days: the clock of the map, where bodies turn by it. lit: whether stars light the other bodies. simple: for a slow device, with fewer pixels, fewer grains and without patterns.
-export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, days = null, sun = null, simple = false }) {
+// bare: every star exactly as wide as asked for, without a glow and without swelling, where widths are compared.
+export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, scaleOf = () => ratio, lit = true, days = null, sun = null, simple = false, bare = false }) {
   const clouds = bodies.filter(isCloud);
   const compact = bodies.filter(isCompact);
   const mine = bodies.filter((body) => glyphOf(body) in KINDS);
@@ -456,7 +458,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     const others = shines ? [] : lamps.filter(({ id }) => id !== body.id);
     const blown = others.length ? tailOf(others, body) : null;
     const found = blown && { away: onScreen(blown.away), lean: -blown.lean };
-    const radius = radiusOf(body) * swell(body, time);
+    const radius = radiusOf(body) * (bare ? 1 : swell(body, time));
     // Without a star on the map the light comes from the upper left, as in the plain drawing.
     const light = found ? [-found.away.x, -found.away.y, HEIGHT] : [-0.6, -0.6, 0.7];
     const facing = sun && !shines && !found ? [sun.x - body.position.x, body.position.y - sun.y, 0] : light;
@@ -475,7 +477,7 @@ export function drawBodies(context, bodies, camera, { ratio, time, radiusOf, sca
     }
     return row;
   });
-  const values = { size: area, time, ratio, detail: simple ? 0 : 1 };
+  const values = { size: area, time, ratio, detail: simple ? 0 : 1, bare: bare ? 1 : 0 };
   const at = (body) => worldToScreen(body.position, camera, size);
   drawRows(gl, gas, list, [
     ...shells.map((body) => shellRow(body, at(body), scaleOf(body, true), numberOf(body.id) / 10)),

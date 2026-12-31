@@ -1,6 +1,7 @@
 import { PALETTE, createObject } from "../objects/catalog.js";
 import { BLACK_HOLES } from "../objects/black-holes.js";
 import { SOLAR_SYSTEM } from "../objects/solar-system.js";
+import { STARS } from "../objects/stars.js";
 import { setObject } from "./edit.js";
 import { ORBITS } from "./lineup.js";
 import { arrange } from "./still.js";
@@ -53,5 +54,12 @@ export const EXHIBITS = [
     about: "Every width here is true, from a hole that would fit between two cities to one far wider than the orbit of Neptune. The Moon, the Earth, the Sun and two orbits stand between them as a measure. What you see of a hole is its horizon, the border from which nothing returns, for a hole that does not spin: 5.9 km for each Sun of mass. The card gives half of the width, from the middle to the horizon. A spinning hole has a horizon of smaller area, at most by half, and it is no longer round like a ball, so one width cannot describe it. Real holes should spin, but these are drawn as if they did not. The shadow a telescope sees is about 2.6 times wider than this. The masses, and so the widths, are known to a few percent for some and only roughly for others: tap a hole to read how it was weighed.",
     source: ["The shadow and the horizon, Event Horizon Telescope, 2019", "https://arxiv.org/abs/1906.11238", "Holes that spin, Visser, 2007", "https://arxiv.org/abs/0706.0622", "Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
     ...row([...Object.keys(BLACK_HOLES).slice(0, 3), "moon", "earth", "omega-centauri", "the-sun", "sagittarius-a", "earth-orbit", "andromeda-hole", "3c-273", "neptune-orbit", "m87-hole", "holm-15a", "ton-618"])
+  },
+  {
+    id: "star-sizes", still: true, note: "Objects in one row and one scale. Nothing pulls here.",
+    hint: "One scale for all. Press Next larger, or move the slider.",
+    about: "Every width here is true to its source, from the Earth to stars that would reach beyond the orbit of Jupiter if they stood in the place of the Sun. The two orbits stand between them as a measure. The sizes of the stars are published, but not all are equally sure: those up to Polaris are known to a few percent, except Proxima Centauri, where two measurements disagree, and those of the giants after it to about a tenth or worse, because their distances are uncertain and their edges are soft. So neighbors among the largest may really stand in another order. UY Scuti stands last with its published size, and that is the least sure of all. Nobody knows which star is the largest. Move the mass or the age of a star, and it becomes one of our model, and the row makes room. Tap a star to read about it, and see How big stars are in the field guide.",
+    source: ["Sizes and temperatures of red supergiants, Levesque et al., 2005", "https://arxiv.org/abs/astro-ph/0504337", "UY Scuti, Arroyo-Torres et al., 2013", "https://arxiv.org/abs/1305.6179", "Planetary fact sheet, NASA", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"],
+    ...row(["earth", "jupiter", "proxima-centauri", "alpha-centauri-b", "the-sun", ...Object.keys(STARS).slice(2, 10), "earth-orbit", "antares", "betelgeuse", "jupiter-orbit", "vy-canis-majoris", "uy-scuti"])
   }
 ].map((scene) => Object.freeze({ ...scene, group: "show" }));

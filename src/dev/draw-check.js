@@ -119,10 +119,10 @@ function open(id, zoom, change = (bodies) => bodies) {
   const horizon = row[at].radius * camera.zoom;
   const rim = lines.map(([[, , , r], width]) => r + width / 2).filter((far) => Math.abs(far - horizon) < 5);
   check("the rim of a hole does not make it wider than its horizon", rim.length === 1 && Math.abs(rim[0] - horizon) < 1e-9, `${rim.map((far) => far.toFixed(2)).join(", ")} of ${horizon.toFixed(2)} pixels`);
-  // From every place of the row: which things that are drawn have a name.
+  // From every place of both rows: which things that are drawn have a name.
   const bad = [];
   let dots = 0;
-  row.forEach((middle, i) => {
+  for (const row of [rowOf(getScene("hole-sizes")), rowOf(getScene("star-sizes"))]) row.forEach((middle, i) => {
     const view = frameOf(row, i, canvas);
     const own = paper();
     drawLineup(own.pen, row, view, { ratio: 1, at: i });

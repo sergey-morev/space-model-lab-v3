@@ -1,11 +1,14 @@
 // Things of very different size in one row and one scale, from the smallest to the largest.
 // The row is the same for any list of objects with a known width. Only the camera moves; nothing pulls here.
 import { AU_KM } from "../config.js";
+import { describe } from "../objects/catalog.js";
+import { STARS } from "../objects/stars.js";
 import { radiusOnMap } from "./contact.js";
 
 // Orbits everybody can picture, as a measure. They are rings, not bodies. au: their radius.
 export const ORBITS = Object.freeze({
   "earth-orbit": { name: "Earth's orbit", au: 1 },
+  "jupiter-orbit": { name: "Jupiter's orbit", au: 5.203 },
   "neptune-orbit": { name: "Neptune's orbit", au: 30.069 }
 });
 
@@ -13,7 +16,7 @@ const GAP = 0.12; // between neighbors, as a share of both radii
 const SHARE = 0.46; // of the shorter side of the map, for the one the row stands at
 const FLOOR = 0.22; // of the height of the map, below its middle
 
-// digits: masses of holes are measured far less precisely than planets, so their widths are told in two digits.
+// digits: widths of holes and of some stars are known far less precisely than those of planets, so they are told in two digits.
 export function widthText(km, digits = 3) {
   const trim = (value) => Number(value.toPrecision(digits)).toLocaleString("en-US");
   return km < 1e6 ? `${trim(km)} km` : km < 1e9 ? `${trim(km / 1e6)} million km` : `${trim(km / 1e9)} billion km`;
@@ -35,11 +38,20 @@ export function rowOf({ bodies, lineup }) {
 const isHole = (body) => ["black-hole", "quasar"].includes(body?.glyph);
 const called = (name) => (/^(Sun|Moon|Omega Cen)/.test(name) ? `the ${name}` : name.startsWith("Black hole") ? `the b${name.slice(1)}` : name);
 
+// How well a width is known: that of a hole follows from its mass, that of a famous star stands in stars.js.
+function knownOf({ body, name }) {
+  if (isHole(body)) return { rough: true, name };
+  const { published, strayed } = body ? describe(body.object) : {};
+  const { rough = false, unsure = "" } = published ? STARS[body.object.named] : {};
+  return { rough, unsure, name: strayed ? `${name}, our model` : name };
+}
+
 // What the page says about the one the row stands at: how wide it is, and how that compares with its smaller neighbor.
 export function lineupText(row, at) {
   const [own, small] = [row[at], row[at - 1]];
   if (!own.km) return `${own.name}: a cloud without an edge, so it has no width to compare`;
-  const said = `${own.name}: ${isHole(own.body) ? "about " : ""}${widthText(own.km, isHole(own.body) ? 2 : 3)} wide`;
+  const { rough, unsure, name } = knownOf(own);
+  const said = `${name}: ${rough ? "about " : ""}${widthText(own.km, rough ? 2 : 3)} wide${unsure ? ` ${unsure}` : ""}`;
   if (!small?.km) return said;
   const ratio = own.km / small.km;
   if (Math.abs(ratio - 1) < 0.05) return `${said}, about as wide as ${called(small.name)}`;

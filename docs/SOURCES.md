@@ -4,7 +4,7 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
-475 entries with 348 different sources: 198 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 58 entries are our own choices.
+483 entries with 351 different sources: 201 papers, 119 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 59 entries are our own choices.
 
 ## Solar System
 
@@ -49,6 +49,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Card: Rhea | Three quarters ice, one quarter rock; less than a third the radius of Titan | [NASA, Rhea](https://science.nasa.gov/saturn/moons/rhea/) | Text read on the live page, 27 December 2026 |
 | Card: Titan | Larger than Mercury, thick air, rain and seas of methane and ethane | [NASA, Titan: Facts](https://science.nasa.gov/saturn/moons/titan/facts/) | Text read on the live page, 27 December 2026 |
 | Width of the orbit of Neptune | Semimajor axis 30.069 AU | [NASA NSSDCA, Neptune Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html) | Text read on the live page |
+| Width of the orbit of Jupiter | Semimajor axis 5.203 AU | [NASA NSSDCA, Jupiter Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | Text read on the live page |
 
 ## Comets
 
@@ -465,6 +466,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Where Einstein's formula of 1915 is no longer told | From G M / (c2 p) = 0.01 on, where it is off by 5% | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Drawing of the jet of M87 | Color, brightness of the knots, how softly it fades to the sides around its measured width, straight edges and a fading end; beside the hole 8 radii of its dark middle long, like the jets of a quasar, and dimmer when the disc of the hole has faded; the name appears from 60 pixels on | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | Famous stars | Where on the age slider each one starts; the mass of UY Scuti today, about 16 Suns, which our model leaves of 25; values count as published while mass and age differ by less than a step of the sliders | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| Stars in one scale | Which stars stand in the row; orbits as circles; widths of stars uncertain by more than a twentieth in two digits; with Beauty on the pattern on their surface, but no glow | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 
@@ -630,6 +632,12 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Betelgeuse | 764 (+116, -62) Suns wide, 3,600 K, 16.5 to 19 Suns, 168 parsecs away, from models of its pulsation; the middle of the mass, 17.75, is ours | [Joyce et al., Standing on the shoulders of giants](https://arxiv.org/abs/2006.09837), 2020 | Passage read in the paper |
 | VY Canis Majoris | 1,420 +/- 120 Suns wide, 3,490 +/- 90 K, 17 +/- 8 of mass from models, 1.17 kiloparsecs away | [Wittkowski et al., Fundamental properties and atmospheric structure of the red supergiant VY CMa based on VLTI/AMBER spectro-interferometry](https://arxiv.org/abs/1203.5194), 2012 | Passage read in the paper |
 | UY Scuti | 1,708 +/- 192 Suns wide if 2,900 parsecs away, 3,365 +/- 134 K; compared with models of stars born with 25 Suns, or 30 to 40 without rotation | [Arroyo-Torres et al., The atmospheric structure and fundamental parameters of the red supergiants AH Sco, UY Sct and KW Sgr](https://arxiv.org/abs/1305.6179), 2013 | Passage read in the paper |
+| UY Scuti, its angle | 5.48 +/- 0.10 thousandths of an arcsecond, 2,900 parsecs taken; the size at another distance is our calculation | [Arroyo-Torres et al., The atmospheric structure and fundamental parameters of the red supergiants AH Sco, UY Sct and KW Sgr](https://arxiv.org/abs/1305.6179), 2013 | Passage read in the paper |
+| Largest sizes, and VY Canis Majoris in 2004 | Models end at about 1,500 Suns; 3,020 Suns for VY Canis Majoris, taken there from Monnier et al. 2004 | [Levesque et al., The Effective Temperature Scale of Galactic Red Supergiants](https://arxiv.org/abs/astro-ph/0504337), 2005 | Passage read in the paper |
+| Why VY Canis Majoris shrank | Earlier width contaminated by layers of water, carbon monoxide and dust; 1.17 kiloparsecs instead of 1.5 | [Wittkowski et al., Fundamental properties and atmospheric structure of the red supergiant VY CMa based on VLTI/AMBER spectro-interferometry](https://arxiv.org/abs/1203.5194), 2012 | Passage read in the paper |
+| Stephenson 2-18, brightness and temperature | 3,200 K and 10^5.64 Suns, if it is at the distance of its cluster; 2,150 Suns of size are our calculation from these | [Fok et al., Maser Observations of Westerlund 1 and Comprehensive Considerations on Maser Properties of Red Supergiants Associated with Massive Clusters](https://arxiv.org/abs/1209.6427), 2012 | Passage read in the paper |
+| Stephenson 2-18 and its cluster | Star 1: moves about 20 km/s differently from the cluster and may be a part of it | [Davies et al., A massive cluster of Red Supergiants at the base of the Scutum-Crux arm](https://arxiv.org/abs/0708.0821), 2007 | Passage read in the paper |
+| Colors of cool stars | Red dwarfs look orange to the eye, the coolest too | [Harre and Heller, Digital color codes of stars](https://arxiv.org/abs/2101.06254), 2021 | Passage read in the paper |
 
 ## Licenses
 
