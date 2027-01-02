@@ -127,6 +127,9 @@ jobs:
       - name: Light past a black hole
         if: ${{ !cancelled() }}
         run: node src/dev/rays-check.js
+      - name: How a black hole looks
+        if: ${{ !cancelled() }}
+        run: node src/dev/hole-look-check.js
       - name: Files of a release agree
         if: ${{ !cancelled() }}
         run: node src/dev/release-check.js

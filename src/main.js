@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "./config.js";
 import { SOLVERS } from "./physics/solvers/index.js";
+import { FIRST_LOOK } from "./state.js";
 import { resetSimulation } from "./simulation/reset.js";
 import { isHalo } from "./simulation/clusters.js";
 import { MAX_BODIES, copyBody, removeBody } from "./simulation/edit.js";
@@ -23,6 +24,8 @@ import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLigoPanel } from "./ui/ligo-panel.js";
 import { initRayPanel } from "./ui/ray-panel.js";
+import { initHolePanel } from "./ui/hole-panel.js";
+import { NAMES, STRAIGHT, tiltText } from "./simulation/hole-look.js";
 import { MANY_RAYS, rayText } from "./simulation/light-path.js";
 import { initLineupPanel } from "./ui/lineup-panel.js";
 import { initLensPanel } from "./ui/lens-panel.js";
@@ -121,7 +124,7 @@ const controls = initControls({
     if (state.simulation.twinLaw) state.ui.hint = compareHint(state.simulation);
     if (!view.isAdjusted() || state.simulation.still) view.fitScene();
     lineupRide.restart();
-    Object.assign(state.ui, { aim: 5, manyRays: false });
+    Object.assign(state.ui, FIRST_LOOK);
   },
   onSceneChange(id) {
     openScene(id);
@@ -273,6 +276,20 @@ const updateRayPanel = initRayPanel(document, {
     state.ui.hint = state.ui.manyRays ? MANY_RAYS : getScene("light-ray").hint;
   }
 });
+const sayLook = (text) => { state.ui.hint = text ?? getScene("hole-look").hint; };
+const updateHolePanel = initHolePanel(document, {
+  onTilt(tilt) {
+    state.ui.tilt = tilt;
+  },
+  onNames() {
+    state.ui.holeNames = !state.ui.holeNames;
+    sayLook(state.ui.holeNames ? NAMES : null);
+  },
+  onStraight() {
+    state.ui.straight = !state.ui.straight;
+    sayLook(state.ui.straight ? STRAIGHT : null);
+  }
+});
 const updateNebulaPanel = initNebulaPanel(document, { onYears: setNebulaYears, onToday: showToday });
 
 const objectPanel = initObjectPanel({
@@ -353,6 +370,8 @@ function frame(nowMs) {
   updateNebulaPanel(state.simulation);
   updateLineupPanel(lineupRide.look());
   updateRayPanel(state.simulation.rays ? { aim: state.ui.aim, many: state.ui.manyRays, text: rayText(state.ui.aim) } : null);
+  const { tilt, straight, holeNames } = state.ui;
+  updateHolePanel(state.simulation.look ? { tilt, straight, names: holeNames, text: tiltText(tilt, straight) } : null);
   updateLensPanel(state.simulation);
   updateTurnPanel(state.simulation, state.ui.solver, state.ui.selectedBodyId);
   const { simulation: seen } = preview?.state ?? state;

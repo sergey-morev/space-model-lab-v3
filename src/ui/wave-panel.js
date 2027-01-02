@@ -19,9 +19,9 @@ export function initWavePanel(document, sound) {
   const canvas = document.getElementById("wave-trace");
 
   return function update(simulation, secondsPerUnit) {
-    const { waves, time, rays } = simulation;
+    const { waves, time, rays, look } = simulation;
     panel.hidden = !waves;
-    const label = waves ? "Newtonian + gravitational waves" : rays ? "Path of light by Einstein's exact law" : solverOf(simulation).id === "newton" ? newtonian : solverOf(simulation).name;
+    const label = waves ? "Newtonian + gravitational waves" : rays || look ? "Path of light by Einstein's exact law" : solverOf(simulation).id === "newton" ? newtonian : solverOf(simulation).name;
     if (physics.textContent !== label) physics.textContent = label;
     if (!waves) return;
     const parts = [];

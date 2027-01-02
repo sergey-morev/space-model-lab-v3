@@ -55,7 +55,7 @@ export const EXCEPTIONS = Object.freeze({
   // The stars of the backdrop bend around black holes.
   bending: (scene) => (scene?.lens ? "it has a sky of its own, bent by the formula in lens.js" : scene?.still ? "objects side by side, each in a frame" : scene?.nebula ? "no black holes, and the cloud fills the map" : scene?.galaxies || scene?.clusters ? "no black holes on this map" : null),
   // Stars, planets, all other bodies and torn-off gas drawn by the graphics card, with light from the stars of the map.
-  beauty: (scene) => (scene?.lens ? "the glow of a star would cover the bent picture behind it" : scene?.galaxies || scene?.clusters ? "no single stars or planets on this map" : scene?.waves ? "a map of a few hundred kilometers, far too small for a star or a planet, and glowing discs would cover the waves" : scene?.rays ? "only lines and a black disc, with nothing that glows" : null),
+  beauty: (scene) => (scene?.lens ? "the glow of a star would cover the bent picture behind it" : scene?.galaxies || scene?.clusters ? "no single stars or planets on this map" : scene?.waves ? "a map of a few hundred kilometers, far too small for a star or a planet, and glowing discs would cover the waves" : scene?.rays ? "only lines and a black disc, with nothing that glows" : scene?.look ? "the picture is computed point by point, with and without a graphics card" : null),
   // What is already on the map stays there after an edit and goes out by itself: gas, stars, waves, trails.
   // The light curve of a lens and the stopwatch start anew everywhere: they are measurements of one experiment.
   staying: (scene) => (scene?.still ? "nothing moves, so nothing is left behind" : scene?.nebula ? "the cloud follows from its age alone, and no bodies are added" : null),
@@ -77,7 +77,7 @@ export function rulesOf(scene) {
     galaxies: !EXCEPTIONS.galaxies(scene),
     clusters: !EXCEPTIONS.clusters(scene), merging: !EXCEPTIONS.merging(scene), through: !EXCEPTIONS.through(scene),
     heavy: scene?.clusters ? 1.4e15 : scene?.heavy ?? 0, // so a map runs at one speed, with its heavy center and without
-    calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still), lineup: scene?.lineup ?? null, rays: Boolean(scene?.rays),
+    calm: scene?.galaxies || scene?.clusters ? 1 : scene?.calm ?? calmMassOf(scene?.bodies), still: Boolean(scene?.still), lineup: scene?.lineup ?? null, rays: Boolean(scene?.rays), look: Boolean(scene?.look),
     bending: !EXCEPTIONS.bending(scene), lens: EXCEPTIONS.lens(scene) ? null : createLens(scene.lens, scene.au),
     crowded: EXCEPTIONS.crowd(scene) ? null : scene.crowd, rocky: EXCEPTIONS.rocks(scene) ? null : { ...scene.rocks, au: scene.au }, quick: scene?.quick ?? 1, moony: !EXCEPTIONS.moons(scene), sizable: !EXCEPTIONS.sizes(scene), beautiful: !EXCEPTIONS.beauty(scene), solvable: !EXCEPTIONS.solvers(scene), solver: lawOf(scene), lightSpeed: EXCEPTIONS.einstein(scene) ? null : lightSpeed(scene?.au ?? 1),
     measurable: !EXCEPTIONS.measuring(scene), compared: EXCEPTIONS.comparing(scene) ? null : scene.compare, au: scene?.au ?? null,

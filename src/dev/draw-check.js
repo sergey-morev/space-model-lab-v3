@@ -184,6 +184,25 @@ function open(id, zoom, change = (bodies) => bodies) {
   check("the saved picture shows the ray of light as the map does", discs.join() === "540:1.000,540:1.000,540:1.500" && sheet.told.some(([what, text]) => what === "fillText" && text === "light can circle here"), discs.join());
 }
 
+// The saved picture of a black hole with its disc: fine at once, in the middle of the sheet, with its names.
+{
+  const { state } = open("hole-look", 40);
+  Object.assign(state.ui, { tilt: 60, holeNames: true });
+  const sheet = paper();
+  const sizes = [];
+  const pen = { createImageData: (width, height) => ({ data: new Uint8ClampedArray(4 * width * height), width }), putImageData: (image) => sizes.push(image.width) };
+  let first = true;
+  globalThis.document = { createElement: () => {
+    if (!first) return { width: 0, height: 0, getContext: () => pen };
+    first = false;
+    return sheet.canvas;
+  } };
+  drawPicture(state, { title: "How a black hole looks", trails: new Map(), mapSize: { width: 1000, height: 600 }, glyphTime: () => 0 });
+  const rings = sheet.told.filter(([what, , , r]) => what === "arc" && r > 10).map(([, x, , r]) => [x, r]);
+  const words = sheet.told.filter(([what]) => what === "fillText").map(([, text]) => text);
+  check("the saved picture shows the black hole with its disc, fine and with its names", sizes.length === 1 && sizes[0] > 1000 && rings.length === 2 && rings.every(([x]) => x === 540) && Math.abs(rings[0][1] - 1080 / 23) < 1e-6 && Math.abs(rings[1][1] / rings[0][1] - 2.598) < 1e-3 && ["near side", "edge of the shadow"].every((word) => words.includes(word)), `${sizes.join()} points wide`);
+}
+
 // The jet of M87: as long as it is seen on a map of galaxies, a drawing that says so beside the hole, and nowhere else.
 {
   const known = (id) => PALETTE.find((item) => item.id === id);

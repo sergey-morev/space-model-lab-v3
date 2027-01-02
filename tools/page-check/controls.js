@@ -571,7 +571,28 @@ export async function checkControls(browser, screen, name, folder, check) {
     await page.pump(2);
     if (await ray() !== opened || await page.run(() => document.getElementById("ray-many").getAttribute("aria-pressed")) !== "false") failed.push(`Restart does not bring the first ray back: ${await ray()}`);
 
+    // How a black hole looks: the tilt, both buttons, Restart, and nothing of it in the next scene.
+    await open("hole-look");
+    await page.pump(5);
+    const seen = () => text("hole-readout");
+    const pressed = () => page.run(() => ["hole-names", "hole-straight"].map((id) => document.getElementById(id).getAttribute("aria-pressed")).join());
+    if (!/^You look from 10° above the disc\. Left is 19 times brighter/.test(await seen())) failed.push(`the black hole is not seen from 10 degrees: ${await seen()}`);
+    if (!/Path of light by Einstein's exact law/.test(await text("footer-physics"))) failed.push(`under the black hole stands another law: ${await text("footer-physics")}`);
+    await set("hole-tilt", 0, "picture");
+    if (!/straight from above/.test(await seen())) failed.push(`the tilt does not reach the view from above: ${await seen()}`);
+    await press("hole-names", "picture");
+    if (!/^White dashes: the horizon/.test(await text("scene-hint"))) failed.push(`the dashes are not explained: ${await text("scene-hint")}`);
+    await press("hole-straight", "picture");
+    if (!/^Now light goes straight/.test(await text("scene-hint")) || await pressed() !== "true,true") failed.push(`straight light is not told: ${await text("scene-hint")}`);
+    await page.click(await page.at(0.9, 0.2));
+    await page.pump(2);
+    if (await text("object-title") === "New body") failed.push("a tap beside the black hole offers a new body");
+    await click("reset-sim");
+    await page.pump(2);
+    if (!/from 10° above/.test(await seen()) || await pressed() !== "false,false") failed.push(`Restart does not bring the first look back: ${await seen()}, ${await pressed()}`);
+
     await open("crab");
+    if (await page.run(() => !document.getElementById("hole-panel").hidden)) failed.push("the tilt of a black hole stays in another scene");
     await set("nebula-years", 0.3, "picture");
     await press("nebula-today", "picture");
     const [held] = [await text("nebula-readout"), await page.pump(30)];

@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2027-01-02 (D-v3-150)
+Revision: 2027-01-02 (D-v3-151)
 
 ---
 
@@ -411,6 +411,10 @@ Space objects, authorized by D-v3-038
 * src/render/rays.js - draws it, authorized by D-v3-149.
 * src/ui/ray-panel.js - its slider, words and button, authorized by D-v3-149.
 * src/dev/rays-check.js - checks it against the exact integral, authorized by D-v3-149.
+* src/simulation/hole-look.js - what a hole that does not spin looks like with a thin disc, authorized by D-v3-151.
+* src/render/hole-view.js - draws it, authorized by D-v3-151.
+* src/ui/hole-panel.js - its slider, words and buttons, authorized by D-v3-151.
+* src/dev/hole-look-check.js - checks it against integrals of its own and published curves, authorized by D-v3-151.
 * src/objects/known.js - look-up of known objects by name.
 * src/objects/science.js - field guide entries on waves and telescopes, with sources.
 
@@ -457,7 +461,7 @@ Development verification
 The following files or modules must not be created unless a future accepted decision explicitly authorizes them.
 
 * src/physics/collisions.js
-* black-hole physics modules beyond the mergers and torn bodies of D-v3-043, D-v3-045 and D-v3-049 and the path of light of D-v3-149
+* black-hole physics modules beyond the mergers and torn bodies of D-v3-043, D-v3-045 and D-v3-049 and the path of light and the picture of a disc of D-v3-149 and D-v3-151
 * event-horizon modules beyond that path, which ends at the horizon
 * wormhole modules
 * real-ephemeris modules

@@ -4,7 +4,7 @@ Where the numbers, relations and claims in the sandbox come from. The field guid
 
 Most papers were read as abstracts and search extracts, not in full; where a table or text was read, the row says so. "Recomputed in scene-check" means that an automatic test compares the result with the published number. Rows without a link are our own choices.
 
-503 entries with 362 different sources: 211 papers, 120 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 62 entries are our own choices.
+507 entries with 365 different sources: 214 papers, 120 official pages, 21 pages of Wikipedia, 9 of an open textbook and 1 of open data. 63 entries are our own choices.
 
 ## Solar System
 
@@ -186,6 +186,9 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | What feeds the jet of M87 | In the models that make a jet strong enough, it takes its energy from the spin of the hole | [Event Horizon Telescope Collaboration, First M87 Event Horizon Telescope Results. V. Physical Origin of the Asymmetric Ring](https://arxiv.org/abs/1906.11242), 2019 | Abstract read |
 | Path of light past a hole that does not spin | The exact turn as an integral over the path, and its growth near the edge: -ln(aim / edge - 1) + ln(216 (7 - 4 root 3)) - pi | [Iyer and Petters, Light's bending angle due to black holes: from the photon sphere to infinity](https://arxiv.org/abs/gr-qc/0611086), 2007 | Sections on the exact and the strong bending read |
 | Edge of the shadow, and where light can circle | Caught if aimed closer than 3 root 3 G M / c2, 2.598 radii of the horizon; circles at 3 G M / c2, 1.5 radii | [Perlick and Tsupko, Calculating black hole shadows: Review of analytical studies](https://arxiv.org/abs/2105.07101), 2022 | Passages read in the paper |
+| Brightness of a thin disc at each distance | From equation 12; for a hole that does not spin the brightest place at 9.55 M, which is 4.78 radii of the horizon, and no light inside 6 M. The integral is computed in hole-look-check | [Page and Thorne, Disk-Accretion onto a Black Hole. Time-Averaged Structure of Accretion Disk](https://articles.adsabs.harvard.edu/pdf/1974ApJ...191..499P), 1974 | Equations 10 to 14 and 27 to 34 read in the paper |
+| Early computed picture of a black hole with a disc | Change of brightness by motion and gravity, equations 16 to 19; curves of figures 9 and 10 compared with ours. In equation 15 one third of the root of 3 should read one half: only that gives the values of the paper itself | [Luminet, Image of a Spherical Black Hole with Thin Accretion Disk](https://articles.adsabs.harvard.edu/pdf/1979A%26A....75..228L), 1979 | Pages 232 to 235 read in the paper |
+| Shadow, rings and dark spot | The size of the dark area depends on where the gas shines; the thin ring gives very little of the light | [Gralla, Holz and Wald, Black Hole Shadows, Photon Rings, and Lensing Rings](https://arxiv.org/abs/1906.00873), 2019 | Introduction and passages read in the paper |
 
 ## Life of stars
 
@@ -483,6 +486,7 @@ Most papers were read as abstracts and search extracts, not in full; where a tab
 | Rings after a merger | Three rings, their pace of about three seconds, size and color, the same on every map; the distance at which a map joins two compact bodies | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | What LIGO reads | Seen from straight above, without the stretching by expanding space; slider from 10 to 1,000 megaparsecs; the tone is read after two waves; 3% counts as the same | None: chosen for the sandbox | Stated in the sandbox or its documents |
 | One ray of light | Aim from 0 to 10 radii of the horizon in steps of 0.01; 41 rays half a radius apart; step of 0.02 radians; colors | None: chosen for the sandbox | Stated in the sandbox or its documents |
+| How a black hole looks | The disc ends at 10 radii of the horizon and fades from 8 on; brightest gas at 4,500 K; three pictures of the disc; no stars behind it; tilt up to 85 degrees | None: chosen for the sandbox | Stated in the sandbox or its documents |
 
 ## Turning
 

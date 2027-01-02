@@ -4332,3 +4332,26 @@ Checked: the thirteen faults that no check had caught in the revision were put i
 Not changed: physics core, how anything moves, scenes and links.
 
 ---
+
+## D-v3-151: How a black hole looks, computed
+
+Status: accepted by the owner
+Date: 2027-01-02
+
+Context: Second step toward an exact picture of a black hole. The discs on other maps are a drawing with an approximation. Here is one scene in which every point is computed.
+
+Decision:
+* New scene How a black hole looks in Objects. A hole that does not spin, with a thin flat disc of gas, seen from far away. A slider tilts the view, from straight above to 5 degrees above the disc.
+* The paths of light follow the exact law of D-v3-149. The gas is seen directly, once more around the hole, and a third time as a thin ring. Further rings are too thin to see and are left out.
+* How bright the gas is at each distance follows Page and Thorne, 1974. Motion and gravity change it as in Luminet, 1979.
+* Straight light shows the same disc without bending. Names says what is what and marks the horizon and the edge of the shadow with dashes.
+* The picture is computed by the processor, not by the graphics card, so it is the same on every device, and there is no second drawing to keep alike. It is computed when something changes, and then only shown. While the slider moves, a coarse picture is shown, with fewer points on a slow device.
+* The printed closed formula of Luminet has one third where one half belongs. The formula used here was derived from the integral of Page and Thorne. Only that agrees with the numbers and figures of the same paper.
+
+Checked: 280 places of the disc agree with an integral of the path to 0.01 percent; the brightest gas is at 9.55 M; curves of equal light cross where two figures of 1979 have them, within the accuracy of reading them by eye.
+
+Boundaries: chosen for the eye are the outer end of the disc, the colors and the temperature of 4,500 K. No spin, no stars behind, no thickness, no light that shines through the disc. The gas is equally bright all around, so nothing moves.
+
+Not changed: physics core, discs and lenses on other maps, other scenes and links.
+
+---

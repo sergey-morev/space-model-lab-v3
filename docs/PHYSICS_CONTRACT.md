@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2027-01-02 what the code does now (D-v3-150)
+Revision: 2027-01-02 what the code does now (D-v3-151)
 
 ---
 
@@ -33,6 +33,7 @@ Sections 1 to 26 describe the accepted core: softened Newtonian gravity between 
 | Clusters of galaxies held by invisible mass | D-v3-053 | src/simulation/clusters.js |
 | Light bent by a mass, by the simple formula for light that passes far away | D-v3-055 | src/simulation/lens.js |
 | The exact path of single rays past a hole that does not spin, for the eye only: no body on any map moves by it | D-v3-149 | src/simulation/light-path.js |
+| What a hole that does not spin looks like with a thin disc around it: paths of light, brightness of the gas, its change by motion and gravity. For the eye only, and only in its own scene | D-v3-151 | src/simulation/hole-look.js |
 | Other ways to compute gravity: precise Newton and Einstein's first correction | D-v3-062, D-v3-065 | src/physics/solvers |
 
 Still outside: event horizons and singularities as physics, fragments of colliding bodies and grazing collisions, positions for a date the visitor chooses, predictions of eclipses or missions.
@@ -660,4 +661,4 @@ The contract above describes the accepted core, which is unchanged and stays the
 * precise.js: the same law of Newton without softening, integrated to eighth order. Maps with real distances open with it since D-v3-131, unless they name Einstein's correction.
 * einstein.js: the same, with the first correction of general relativity between all bodies (Einstein, Infeld and Hoffmann 1938). It needs the scale of the map, from which the speed of light follows. Where gravity or speed is too strong for a first correction it steps back to precise.js and the page says so.
 
-Not covered: the motion of bodies in the strong field near a horizon (only the path of light there is computed, D-v3-149), loss of energy to gravitational waves outside the merger scenes, the slowing of clocks, the effect of rotating bodies on space around them, positions for a chosen date.
+Not covered: the motion of bodies in the strong field near a horizon (only the path of light and the look of a disc there are computed, D-v3-149 and D-v3-151), loss of energy to gravitational waves outside the merger scenes, the slowing of clocks, the effect of rotating bodies on space around them, positions for a chosen date.
