@@ -41,6 +41,9 @@ function relative(a, b) {
   return { x, y, vx, vy, distance: Math.hypot(x, y) };
 }
 
+// How far apart the closest pair is right now, or null without a pair.
+export const pairGap = (bodies) => [...compactPairs(bodies)].reduce((least, [i, j]) => Math.min(least ?? Infinity, relative(bodies[i], bodies[j]).distance), null);
+
 // Slows each pair just enough to shrink a circular orbit at the rate above. Momentum stays the same.
 export function radiate(bodies, dt, config) {
   let radiated = 0;

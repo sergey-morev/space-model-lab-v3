@@ -173,6 +173,17 @@ function open(id, zoom, change = (bodies) => bodies) {
   check("the saved picture shows the same one of the row, whole and in the middle", sheet.told.some(([what, x, , r]) => what === "arc" && Math.abs(x - 540) < 1e-3 && Math.abs(r - wanted) < 1e-3) && sheet.told.some(([what, text]) => what === "fillText" && text === "Sun"));
 }
 
+// The saved picture of one ray of light: the hole in the middle of the sheet, at the size that shows every aim.
+{
+  const { state } = open("light-ray", 40);
+  const sheet = paper();
+  globalThis.document = { createElement: () => sheet.canvas };
+  drawPicture(state, { title: "One ray of light", trails: new Map(), mapSize: { width: 1000, height: 600 }, glyphTime: () => 0 });
+  const zoom = 1080 / 16; // 8 radii of the horizon to each side
+  const discs = sheet.told.filter(([what, , , r]) => what === "arc" && r > 10).map(([, x, , r]) => `${x}:${(r / zoom).toFixed(3)}`);
+  check("the saved picture shows the ray of light as the map does", discs.join() === "540:1.000,540:1.000,540:1.500" && sheet.told.some(([what, text]) => what === "fillText" && text === "light can circle here"), discs.join());
+}
+
 // The jet of M87: as long as it is seen on a map of galaxies, a drawing that says so beside the hole, and nowhere else.
 {
   const known = (id) => PALETTE.find((item) => item.id === id);

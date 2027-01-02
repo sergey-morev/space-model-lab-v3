@@ -4308,3 +4308,27 @@ Boundaries: no spin, no gas, no change of color by gravity. Distances are drawn 
 Not changed: physics core, lens scenes, discs, other scenes and links.
 
 ---
+
+## D-v3-150: Repairs after the thirteenth revision
+
+Status: accepted by the owner
+Date: 2027-01-02
+
+Context: Five changes, from gravitational waves to the ray of light, were read again by four reviewers. Every finding was repeated before this repair.
+
+Decision:
+* A merger on an ordinary map names the distance within which the map joins two bodies, and says that the time in nature is for a round orbit that wide. Before, it read as if the two had been exactly that far apart.
+* The measured chirp masses say whether they hold for the tone on Earth or at the pair itself. The scene of 2017 now links the paper that has its number.
+* A scene that is chosen again starts What LIGO reads from the beginning, as How to play promises. Restart still keeps the slider.
+* A pair that waits after Restart is told by its distance, not as missing.
+* One ray of light: no Beauty button, the right name of the law at the bottom of the page, the colors of the many rays in words, and the hole stays chosen after a tap beside it.
+* Speed cannot be moved where nothing moves, as Run already could not.
+* UY Scuti: the card names its number in the Gaia Archive, and the field guide gives the span with the errors of distance and angle, about 920 to 1,080 Suns. The row of stars says that this size is our calculation.
+* The physics contract and the manifest name the exact path of light and its limits.
+* New checks look at how the rays are drawn, at the saved picture, at the finger on the hole, at the words of the LIGO panel and at the measured values.
+
+Checked: the thirteen faults that no check had caught in the revision were put into copies again, and each is caught now.
+
+Not changed: physics core, how anything moves, scenes and links.
+
+---

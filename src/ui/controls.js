@@ -156,7 +156,7 @@ export function initControls(options) {
     element("toggle-twin").disabled = !twinFits(simulation);
     // Exhibits stay in place: they can be studied and changed, but not moved or removed.
     for (const id of ["toggle-adding", "object-kind", "share-link"]) element(id).disabled = fixed;
-    element("toggle-run").disabled = Boolean(simulation.still);
+    for (const id of ["toggle-run", "speed-control"]) element(id).disabled = Boolean(simulation.still);
     for (const id of ["delete-body", "duplicate-body"]) element(id).disabled = !selectedBody || fixed;
     element("round-orbits").disabled = fixed || !canRound(simulation.bodies);
     element("toggle-follow").disabled = !selectedBody || fixed;

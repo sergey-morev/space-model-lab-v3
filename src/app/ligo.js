@@ -2,7 +2,7 @@
 import { farOf, readWaves, shareOf } from "../simulation/wave-reading.js";
 
 export function createLigo(state) {
-  let scene = null; // what the scene says about its waves; another scene starts from its own distance
+  let scene = null; // what the scene says about its waves; a scene that is chosen, again or for the first time, starts from its own distance
   let open = false;
   let far, hidden, found;
 
@@ -13,6 +13,7 @@ export function createLigo(state) {
   };
 
   return {
+    startAnew() { scene = null; },
     onOpen() { open = !open; },
     onFar(share) {
       far = farOf(share);

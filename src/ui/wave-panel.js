@@ -1,4 +1,5 @@
 import { solverOf } from "../physics/solvers/index.js";
+import { pairGap } from "../simulation/waves.js";
 import { drawChart } from "./chart.js";
 
 const WINDOW = 8; // time units shown
@@ -18,14 +19,15 @@ export function initWavePanel(document, sound) {
   const canvas = document.getElementById("wave-trace");
 
   return function update(simulation, secondsPerUnit) {
-    const { waves, time } = simulation;
+    const { waves, time, rays } = simulation;
     panel.hidden = !waves;
-    const label = waves ? "Newtonian + gravitational waves" : solverOf(simulation).id === "newton" ? newtonian : solverOf(simulation).name;
+    const label = waves ? "Newtonian + gravitational waves" : rays ? "Path of light by Einstein's exact law" : solverOf(simulation).id === "newton" ? newtonian : solverOf(simulation).name;
     if (physics.textContent !== label) physics.textContent = label;
     if (!waves) return;
     const parts = [];
     if (waves.frequency > 0) parts.push(`Waves: ${Math.round(waves.frequency / secondsPerUnit)} Hz`);
-    if (waves.separation !== null) parts.push(`${Math.round(waves.separation * waves.config.km).toLocaleString("en-US")} km apart`);
+    const apart = waves.separation ?? pairGap(simulation.bodies); // before the first step nothing is recorded yet
+    if (apart !== null) parts.push(`${Math.round(apart * waves.config.km).toLocaleString("en-US")} km apart`);
     else if (waves.merged) parts.push(`Merged. ${Number(waves.merged.lost.toPrecision(2))} Suns of mass left as waves${waves.merged.thrown ? `, ${waves.merged.thrown} as glowing gas` : ""}`);
     const text = parts.join(" · ") || "No pair of black holes or neutron stars";
     if (readout.textContent !== text) readout.textContent = text;
