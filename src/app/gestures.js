@@ -18,7 +18,8 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
   let gesture = null;
 
   // On maps with a scale of their own a finger on a body moves the map.
-  const pinned = () => Boolean(state.simulation.lineup || state.simulation.rays);
+  const alone = () => Boolean(state.simulation.rays || state.simulation.look); // one hole that is studied
+  const pinned = () => Boolean(state.simulation.lineup) || alone();
 
   // The body under the finger. Invisible mass is a cloud: while one is being added, galaxies do not stand in its way.
   function bodyUnder(point) {
@@ -114,7 +115,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
         }
       } else if (kind === "add") {
         state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
-      } else if (!dragged && (bodyId || !state.simulation.rays)) { // the one hole stays chosen, nothing can be added beside it
+      } else if (!dragged && (bodyId || !alone())) { // the one hole stays chosen, nothing can be added beside it
         select(bodyId ?? null);
       }
     },

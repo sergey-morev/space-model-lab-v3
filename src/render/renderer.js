@@ -6,6 +6,8 @@ import { DISC_REACH, SHADOW, drawBeauty, isHole, unitOf } from "./beauty.js";
 import { drawBodies, drawShells, glows } from "./bodies-glow.js";
 import { drawShowcase } from "./showcase.js";
 import { drawLineup, lineupThingAt } from "./lineup.js";
+import { EDGE } from "../simulation/light-path.js";
+import { createHoleView } from "./hole-view.js";
 import { drawRays } from "./rays.js";
 import { drawMoons } from "./moons-view.js";
 import { drawSea } from "./sea.js";
@@ -49,6 +51,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
   const drawSky = createSky();
   const clear = createBackdrop();
   const record = recordTrails(trails);
+  const holeView = createHoleView({ whole: picture });
   const spin = createSpin(); // for the plain drawing
   let [sunPlace, turnedBy] = [null, null]; // of the frame being drawn: a Sun far outside the map, and how far bodies have turned under it
   function pixelRatio() {
@@ -227,7 +230,7 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
 
     for (const body of state.simulation.bodies) {
       const screen = projectBody(body, camera);
-      const hitRadius = state.simulation.still ? (state.simulation.rays ? 1 : 0.5) * camera.zoom : Math.max(bodyScreenRadius(body) * reachOf(body.glyph) + 8 * pixelRatio(), 12 * pixelRatio());
+      const hitRadius = state.simulation.still ? (state.simulation.rays ? 1 : state.simulation.look ? EDGE : 0.5) * camera.zoom : Math.max(bodyScreenRadius(body) * reachOf(body.glyph) + 8 * pixelRatio(), 12 * pixelRatio());
       const distance = Math.hypot(point.x - screen.x, point.y - screen.y);
 
       if (distance <= hitRadius && distance < nearestDistance) {
@@ -283,6 +286,11 @@ export function createRenderer(canvas, { glyphTime = () => 0, ratio: fixedRatio 
     }
     if (state.simulation.rays) {
       drawRays(context, camera, { aim: state.ui.aim, many: state.ui.manyRays, ratio });
+      return;
+    }
+    if (state.simulation.look) {
+      const { tilt, straight, holeNames } = state.ui;
+      holeView.draw(context, camera, { tilt, straight, names: holeNames, ratio });
       return;
     }
     if (state.simulation.still) {

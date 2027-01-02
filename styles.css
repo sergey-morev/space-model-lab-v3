@@ -116,7 +116,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
 .world-bar[hidden] { display: none; }
 .world-bar button { pointer-events: auto; background: #1a1a1ae6; border-color: var(--accent); font-size: 12px; }
 .accuracy-warning:not([hidden]) ~ .world-bar { bottom: 54px; }
-#nebula-panel input, #lineup-panel input, #ray-panel input { display: block; margin-top: 8px; pointer-events: auto; width: 100%; max-width: none; }
+#nebula-panel input, #lineup-panel input, #ray-panel input, #hole-panel input { display: block; margin-top: 8px; pointer-events: auto; width: 100%; max-width: none; }
 .wave-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 #wave-readout { flex: 1; }
 .wave-head button { flex: none; white-space: nowrap; }
@@ -129,7 +129,8 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bo
 .ligo-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .ligo-panel input[type="range"] { display: block; width: 100%; max-width: none; margin-top: 8px; }
 .wave-head button { pointer-events: auto; background: #1a1a1acc; border-color: #414141; font-size: 12px; }
-#ray-readout { text-shadow: 0 0 2px #000, 0 0 4px #000; }
+#ray-readout, #hole-readout { text-shadow: 0 0 2px #000, 0 0 4px #000; }
+#hole-readout { flex: 1; }
 .lineup-panel .wave-head button { flex: none; white-space: nowrap; }
 .start-problem { position: fixed; inset: auto 16px 16px; margin: 0; padding: 14px; background: #3a1f1a; color: #ffd9cc; border-radius: 6px; z-index: 10; }
 .start-problem[hidden] { display: none; }

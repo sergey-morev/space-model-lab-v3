@@ -100,10 +100,10 @@ check("of many rays the orange ones end on the hole and the blue ones fly away",
 }), fan.length);
 check("many rays come from above and below alike", fan.every(({ path }) => fan.some((other) => one(other.path[0].y, -path[0].y) && one(other.path.at(-1).y, -path.at(-1).y) && one(other.path.at(-1).x, path.at(-1).x))) && new Set(fan.map(({ path }) => path[0].y)).size === 41);
 
-// A finger on the hole moves the map, and a tap beside it leaves it chosen.
-{
+// A finger on the hole moves the map, and a tap beside it leaves it chosen, here and where the hole is shown with its disc.
+for (const id of ["light-ray", "hole-look"]) {
   const state = createAppState();
-  Object.assign(state.simulation, rulesOf(getScene("light-ray")), { bodies: getScene("light-ray").bodies });
+  Object.assign(state.simulation, rulesOf(getScene(id)), { bodies: getScene(id).bodies });
   const canvas = { on: {}, style: {}, width: 1000, height: 800, clientWidth: 1000, addEventListener(name, call) { (this.on[name] ??= []).push(call); }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 800 }) };
   const view = createView(canvas, state);
   const chosen = [];
@@ -115,7 +115,7 @@ check("many rays come from above and below alike", fan.every(({ path }) => fan.s
   const moved = Math.hypot(state.camera.center.x - before.x, state.camera.center.y - before.y) * state.camera.zoom;
   under = null;
   send("pointerdown", 100, 100); send("pointerup", 100, 100);
-  check("a finger on the hole moves the map, and a tap beside it leaves it chosen", near(moved, Math.hypot(60, 100), 1e-6) && !chosen.length, moved.toFixed(1));
+  check(`${id}: a finger on the hole moves the map, and a tap beside it leaves it chosen`, near(moved, Math.hypot(60, 100), 1e-6) && !chosen.length, moved.toFixed(1));
 }
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name}${detail ? ` ${detail}` : ""}`);

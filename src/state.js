@@ -1,5 +1,14 @@
 import { APP_CONFIG } from "./config.js";
 
+// How the scenes with one black hole start, and start again.
+export const FIRST_LOOK = Object.freeze({
+  aim: 5, // of the ray of light, in radii of the horizon
+  manyRays: false, // whether many rays are drawn beside it
+  tilt: 80, // of the disc, in degrees; 0 is seen straight from above
+  holeNames: false,
+  straight: false // whether light is drawn as if the hole did not bend it
+});
+
 export function createAppState() {
   return {
     simulation: {
@@ -75,8 +84,7 @@ export function createAppState() {
       paused: true,
       held: false, // whether the button Today of a nebula stopped the clock, and not the visitor
       along: 0, // the place in a row of things in one scale
-      aim: 5, // of the ray of light, in radii of the horizon
-      manyRays: false, // whether many rays are drawn beside it
+      ...FIRST_LOOK,
       selectedBodyId: null,
       adding: false,
       following: false,
