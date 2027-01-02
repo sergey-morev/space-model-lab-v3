@@ -114,7 +114,7 @@ export function initGestures({ canvas, state, view, findBody, edit, select, open
         }
       } else if (kind === "add") {
         state.ui.hint = `The limit is ${MAX_BODIES} bodies. Delete one first.`;
-      } else if (!dragged) {
+      } else if (!dragged && (bodyId || !state.simulation.rays)) { // the one hole stays chosen, nothing can be added beside it
         select(bodyId ?? null);
       }
     },

@@ -12,8 +12,10 @@ import { stepSimulation } from "../simulation/step.js";
 import { createWaves, mergedMass } from "../simulation/waves.js";
 import { chirpMass, distanceFrom, farOf, readWaves, shareOf, strengthAt } from "../simulation/wave-reading.js";
 import { createLigo } from "../app/ligo.js";
+import { initLigoPanel } from "../ui/ligo-panel.js";
 import { roundOrbits } from "../simulation/round.js";
 import { ergOf, shiningSuns, yearsToMerge } from "../simulation/wave-energy.js";
+import { SCIENCE } from "../objects/science.js";
 import { createAppState } from "../state.js";
 
 const results = [];
@@ -127,6 +129,19 @@ const early = listenTo("merger", {}, 40).last;
 check("the strength on arrival is that of the formula, and twice as far is half as strong", near(strengthAt(early.size, 410), 5.14e-22, 0.01) && near(strengthAt(early.size, 820) / strengthAt(early.size, 410), 0.5, 1e-12), strengthAt(early.size, 410).toExponential(3));
 check("the slider runs from 10 to 1,000 Mpc and back", farOf(0) === 10 && farOf(1) === 1000 && farOf(0.5) === 100 && [0.1, 0.37, 0.8].every((share) => Math.abs(shareOf(farOf(share)) - share) < 0.002));
 
+// The words of the panel. By hand: 5.14e-22 of 4 km is 2.06e-18 m.
+{
+  const parts = {};
+  const part = (id) => (parts[id] ??= { textContent: "", addEventListener() {}, setAttribute() {} });
+  const show = initLigoPanel({ getElementById: part }, {});
+  const look = { open: true, far: 410, share: shareOf(410), hidden: null, found: null, measured: "", merged: false, pair: [36, 29] };
+  show({ ...look, reading: { ...early, uneven: false } });
+  const arms = parts["ligo-strength"].textContent;
+  show({ ...look, reading: uneven[0].last });
+  const why = parts["ligo-mass"].textContent;
+  check("the panel tells by how much the arms differ, and why an uneven orbit gives no mass", /: 5\.[12]\d? × 10⁻²²\..+differ by 2\.[01]\d? × 10⁻¹⁸ m/.test(arms) && /not round\. Press Round orbits/.test(why), `${arms} ${why}`);
+}
+
 // The task: a distance is hidden, well away from the slider, and told only by Show.
 {
   const { app } = listenTo("merger", {}, 12000);
@@ -144,8 +159,23 @@ check("the slider runs from 10 to 1,000 Mpc and back", farOf(0) === 10 && farOf(
   app.simulation.waves = createWaves(getScene("merger").waves);
   const again = ligo.look();
   app.simulation.waves = createWaves(getScene("neutron-merger").waves);
-  check("Restart keeps the slider, another scene brings its own distance", again.far === 100 && again.reading === null && ligo.look().far === 40);
+  const other = ligo.look().far;
+  check("Restart keeps the slider, another scene brings its own distance", again.far === 100 && again.reading === null && other === 40);
+  ligo.onFar(0.9); ligo.onHide(); ligo.onHide();
+  const late = ligo.look();
+  ligo.onHide();
+  ligo.startAnew();
+  const fresh = ligo.look();
+  check("the same scene chosen again forgets the slider, the task and its answer", late.found !== null && late.far !== 40 && fresh.far === 40 && fresh.hidden === null && fresh.found === null);
 }
+
+// What the page says was measured, typed here once more from the papers: 1602.03837, 1710.05832 and 2106.15163.
+for (const [id, day, chirp, far, [least, most]] of [["merger", "14 September 2015", "about 30 Suns by the tone heard on Earth", 410, [230, 570]], ["neutron-merger", "17 August 2017", "1.188 Suns at the pair itself", 40, [26, 48]], ["hole-and-star", "15 January 2020", "2.42 Suns at the pair itself", 300, [200, 450]]]) {
+  const { far: opens, measured } = getScene(id).waves;
+  check(`${id}: the measured values are those of the paper, and say whether they hold on Earth or at the pair`, opens === far && measured.startsWith(`Measured on ${day}: chirp mass ${chirp},`) && measured.endsWith(`distance ${far} Mpc (${least} to ${most}).`), measured);
+}
+const told = SCIENCE.flat(3).join(" ").match(/5\.4 × 10⁵⁴ erg.+?for (\d+) trillion years/);
+check("the field guide tells how long the Sun would have to shine for three Suns of mass", told && near(Number(told[1]) * 1e12, 3 * 1.98841e33 * 2.99792458e10 ** 2 / 3.828e33 / 3.15576e7, 0.02), told?.[1]);
 
 // A slider moved in the middle makes another pair: the detector starts to listen anew, and its old record gives no mass.
 {

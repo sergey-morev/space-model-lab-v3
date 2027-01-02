@@ -48,6 +48,9 @@ export const weakTurn = (aim) => 2 / aim;
 
 const degrees = (angle) => (angle * 180 / Math.PI).toLocaleString("en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
+// What the page says when many rays are drawn.
+export const MANY_RAYS = "Orange rays fall into the hole, blue ones get past it. The white one is yours.";
+
 // What the page says about one ray.
 export function rayText(aim) {
   const { caught, turn } = lightPath(aim);

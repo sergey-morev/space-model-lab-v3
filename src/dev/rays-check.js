@@ -1,5 +1,9 @@
 // Headless check of the path of light past a black hole against the exact integral and published values. Run: node src/dev/rays-check.js
-import { CIRCLE, EDGE, lightPath, rayFrame, rayText, weakTurn } from "../simulation/light-path.js";
+import { createAppState } from "../state.js";
+import { initGestures } from "../app/gestures.js";
+import { createView } from "../app/view.js";
+import { drawRays } from "../render/rays.js";
+import { CIRCLE, EDGE, MANY_RAYS, lightPath, rayFrame, rayText, weakTurn } from "../simulation/light-path.js";
 import { rulesOf } from "../simulation/rules.js";
 import { SCENES, getScene } from "../simulation/scenes.js";
 
@@ -65,6 +69,54 @@ check("on any map the hole and the highest aim are in view, clear of the words",
 }));
 check("only this scene follows single rays, and it holds one hole in the middle", SCENES.filter((scene) => rulesOf(scene).rays).map(({ id }) => id).join() === "light-ray"
   && getScene("light-ray").bodies.length === 1 && getScene("light-ray").bodies.every(({ glyph, position }) => glyph === "black-hole" && position.x === 0 && position.y === 0));
+
+// What is drawn: a pen that writes down every line and circle with its color, read back in radii of the horizon.
+function penned(aim, many) {
+  const marks = [];
+  let path = [];
+  const camera = { zoom: 50, center: { x: 0, y: 2 } };
+  const end = (how, pen) => marks.push({ how, path, color: how === "stroke" ? pen.strokeStyle : pen.fillStyle, width: pen.lineWidth });
+  const own = {
+    canvas: { width: 1000, height: 800 }, beginPath() { path = []; },
+    moveTo(x, y) { path.push({ x: (x - 500) / 50, y: 2 - (y - 400) / 50 }); }, lineTo(x, y) { own.moveTo(x, y); },
+    arc(x, y, r) { path.push({ x: (x - 500) / 50, y: 2 - (y - 400) / 50, r: r / 50 }); },
+    stroke() { end("stroke", own); }, fill() { end("fill", own); }, save() {}, restore() {}, setLineDash() {}, fillText() {}
+  };
+  drawRays(own, camera, { aim, many, ratio: 1 });
+  return marks;
+}
+const one = (value, wanted) => Math.abs(value - wanted) < 1e-6;
+const single = [1, 2.59, 2.6, 5].map((aim) => ({ aim, marks: penned(aim, false), points: lightPath(aim).points }));
+check("the chosen ray is drawn where it was computed, the right way up", single.every(({ marks, points }) => marks.filter(({ how, color, path }) => how === "stroke" && color === "#ffffff" && path.length === points.length
+  && path.every(({ x, y }, i) => Math.abs(x - points[i].x) < 1e-6 && Math.abs(y - points[i].y) < 1e-6)).length === 1));
+const circles = single[0].marks.filter(({ path }) => path[0].r);
+check("the black disc has the size of the horizon, and the dashed circle stands at 1.5", circles.length === 3 && circles.every(({ path: [{ x, y }] }) => one(x, 0) && one(y, 0))
+  && circles[0].how === "fill" && circles[0].color === "#000" && one(circles[0].path[0].r, 1) && one(circles[1].path[0].r, 1) && one(circles[2].path[0].r, 1.5), circles.map(({ path }) => path[0].r).join(", "));
+const fan = penned(5, true).filter(({ how, width, path, color }) => how === "stroke" && width === 1 && !path[0].r && color !== "#ffffff40");
+const [caughtColor, passedColor] = [/^#ff9/, /^#8fb/]; // orange and blue, as the words say
+check("of many rays the orange ones end on the hole and the blue ones fly away", fan.length === 41 && /Orange rays fall.+blue ones get past/.test(MANY_RAYS) && fan.every(({ path, color }) => {
+  const { x, y } = path.at(-1);
+  return one(Math.hypot(x, y), 1) ? caughtColor.test(color) && Math.abs(path[0].y) < EDGE : Math.hypot(x, y) > 900 && passedColor.test(color) && Math.abs(path[0].y) > EDGE;
+}), fan.length);
+check("many rays come from above and below alike", fan.every(({ path }) => fan.some((other) => one(other.path[0].y, -path[0].y) && one(other.path.at(-1).y, -path.at(-1).y) && one(other.path.at(-1).x, path.at(-1).x))) && new Set(fan.map(({ path }) => path[0].y)).size === 41);
+
+// A finger on the hole moves the map, and a tap beside it leaves it chosen.
+{
+  const state = createAppState();
+  Object.assign(state.simulation, rulesOf(getScene("light-ray")), { bodies: getScene("light-ray").bodies });
+  const canvas = { on: {}, style: {}, width: 1000, height: 800, clientWidth: 1000, addEventListener(name, call) { (this.on[name] ??= []).push(call); }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 800 }) };
+  const view = createView(canvas, state);
+  const chosen = [];
+  let under = state.simulation.bodies[0];
+  initGestures({ canvas, state, view, findBody: () => under, edit() {}, select: (id) => chosen.push(id), openMenu() {} });
+  const send = (name, x, y) => canvas.on[name].forEach((call) => call({ pointerId: 1, button: 0, pointerType: "mouse", clientX: x, clientY: y }));
+  const before = { ...state.camera.center };
+  send("pointerdown", 500, 400); send("pointermove", 560, 300); send("pointerup", 560, 300);
+  const moved = Math.hypot(state.camera.center.x - before.x, state.camera.center.y - before.y) * state.camera.zoom;
+  under = null;
+  send("pointerdown", 100, 100); send("pointerup", 100, 100);
+  check("a finger on the hole moves the map, and a tap beside it leaves it chosen", near(moved, Math.hypot(60, 100), 1e-6) && !chosen.length, moved.toFixed(1));
+}
 
 for (const { name, pass, detail } of results) console.log(`${pass ? "PASS" : "FAIL"}: ${name}${detail ? ` ${detail}` : ""}`);
 if (results.some(({ pass }) => !pass)) process.exitCode = 1;

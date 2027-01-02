@@ -5,7 +5,7 @@ Project line: Space Model Lab v3
 Mode: clean-room rebuild with visual inheritance
 Source marker: SML-V3-CANONICAL
 Date: 2026-06-23
-Revision: 2026-12-31 (D-v3-149)
+Revision: 2027-01-02 (D-v3-150)
 
 ---
 
@@ -457,8 +457,8 @@ Development verification
 The following files or modules must not be created unless a future accepted decision explicitly authorizes them.
 
 * src/physics/collisions.js
-* black-hole physics modules beyond the mergers and torn bodies of D-v3-043, D-v3-045 and D-v3-049
-* event-horizon modules
+* black-hole physics modules beyond the mergers and torn bodies of D-v3-043, D-v3-045 and D-v3-049 and the path of light of D-v3-149
+* event-horizon modules beyond that path, which ends at the horizon
 * wormhole modules
 * real-ephemeris modules
 * eclipse-prediction modules

@@ -23,7 +23,7 @@ import { initNebulaPanel } from "./ui/nebula-panel.js";
 import { createSound } from "./ui/sound.js";
 import { initLigoPanel } from "./ui/ligo-panel.js";
 import { initRayPanel } from "./ui/ray-panel.js";
-import { rayText } from "./simulation/light-path.js";
+import { MANY_RAYS, rayText } from "./simulation/light-path.js";
 import { initLineupPanel } from "./ui/lineup-panel.js";
 import { initLensPanel } from "./ui/lens-panel.js";
 import { initSolverGuide } from "./ui/solver-guide.js";
@@ -123,7 +123,10 @@ const controls = initControls({
     lineupRide.restart();
     Object.assign(state.ui, { aim: 5, manyRays: false });
   },
-  onSceneChange: openScene,
+  onSceneChange(id) {
+    openScene(id);
+    ligo.startAnew();
+  },
   onSpeedChange(speed) {
     state.ui.speed = clampSpeed(speed);
   },
@@ -267,6 +270,7 @@ const updateRayPanel = initRayPanel(document, {
   },
   onMany() {
     state.ui.manyRays = !state.ui.manyRays;
+    state.ui.hint = state.ui.manyRays ? MANY_RAYS : getScene("light-ray").hint;
   }
 });
 const updateNebulaPanel = initNebulaPanel(document, { onYears: setNebulaYears, onToday: showToday });

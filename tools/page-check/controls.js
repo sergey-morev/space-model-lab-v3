@@ -136,6 +136,16 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (/hidden distance was/.test(await text("ligo-distance"))) failed.push("the hidden distance is told too early");
     await press("ligo-hide");
     if (!/hidden distance was .+: found\. Twice as far is half as strong/.test(await text("ligo-distance"))) failed.push(`the hidden distance is not found: ${await text("ligo-strength")} ${await text("ligo-distance")}`);
+    // The same scene chosen again starts from the beginning. Before the clock runs the pair is there, only silent.
+    await open("merger");
+    await page.pump(2);
+    if (!/^410 Mpc/.test(await text("ligo-far-value")) || /hidden distance was/.test(await text("ligo-distance"))) failed.push(`the scene chosen again keeps the old distance: ${await text("ligo-far-value")} ${await text("ligo-distance")}`);
+    await click("toggle-run");
+    await click("reset-sim");
+    await page.pump(2);
+    if (!/^1,\d{3} km apart$/.test(await text("wave-readout"))) failed.push(`a pair that waits is not seen: ${await text("wave-readout")}`);
+    await click("toggle-run");
+    await page.pump(900);
     // What was heard stays to be read after the merger.
     await set("speed-control", 1);
     for (let i = 0; i < 12 && !/^Merged/.test(await text("wave-readout")); i += 1) await page.pump(100);
@@ -373,7 +383,7 @@ export async function checkControls(browser, screen, name, folder, check) {
     const weighed = await card();
     if (!/El-Badry/.test(weighed) || await canReturn()) failed.push(`Gaia BH1 is not shown as published: ${weighed}`);
     await set("object-mass", 0.5);
-    if (!/, our model/.test(await card()) || /El-Badry|9\.3 Suns/.test(await card()) || !await canReturn()) failed.push(`with another mass Gaia BH1 still looks published: ${await card()}`);
+    if (!/, our model/.test(await card()) || /El-Badry|9\.3 Suns/.test(await card()) || !/Not Gaia BH1 as published any more: its mass .+ its size follows from its mass/.test(await card()) || !await canReturn()) failed.push(`with another mass Gaia BH1 still looks published: ${await card()}`);
     await press("as-published");
     if (await card() !== weighed || await canReturn()) failed.push(`As published does not bring Gaia BH1 back: ${await card()}`);
 
@@ -548,7 +558,14 @@ export async function checkControls(browser, screen, name, folder, check) {
     if (!/^Aim 2\.59: caught/.test(await ray())) failed.push(`light aimed at 2.59 is not caught: ${await ray()}`);
     await set("ray-aim", 0.26);
     if (!/^Aim 2\.60: turned by 390/.test(await ray())) failed.push(`light aimed at 2.60 does not go around: ${await ray()}`);
+    if (!/Path of light by Einstein's exact law/.test(await text("footer-physics"))) failed.push(`under the exact ray stands another law: ${await text("footer-physics")}`);
+    if (!/hole/i.test(await text("object-label")) || await text("object-title") === "New body") failed.push(`the hole is not chosen: ${await text("object-title")}, ${await text("object-label")}`);
+    await page.click(await page.at(0.9, 0.2));
+    await page.pump(2);
+    if (await text("object-title") === "New body") failed.push("a tap beside the hole offers a new body");
+    if (await page.run(() => !document.getElementById("toggle-beauty").hidden)) failed.push("Beauty is offered where nothing glows");
     await press("ray-many", "picture");
+    if (!/^Orange rays fall/.test(await text("scene-hint"))) failed.push(`the colors of the rays are not explained: ${await text("scene-hint")}`);
     if (await page.run(() => document.getElementById("ray-many").getAttribute("aria-pressed")) !== "true") failed.push("Many rays does not stay pressed");
     await click("reset-sim");
     await page.pump(2);

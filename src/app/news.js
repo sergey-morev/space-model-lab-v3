@@ -15,7 +15,7 @@ function early({ pair, apart }, au) {
   const years = au ? yearsToMerge(...pair, apart * au * AU_KM) : 0;
   if (years < 100) return "";
   const width = apart * au >= 0.01 ? `${suns(apart * au, 2)} AU` : `${large(apart * au * AU_KM)} km`;
-  return ` This map joins them ${width} apart. In nature waves alone would need about ${large(years)} years from there.`;
+  return ` This map joins them once they are within ${width}. In nature waves alone would need about ${large(years)} years from a round orbit that wide.`;
 }
 
 function torn({ name, eater, merged, thrown, whole, waves, collapsed, touched, alike, became, ring, km }, au) {

@@ -81,20 +81,20 @@ export const EVENTS = [
     hint: "The last second of two black holes. Watch the waves speed up.",
     about: "The pair LIGO heard on 14 September 2015: 36 and 29 Suns become one hole of 62, and three Suns of mass leave as gravitational waves. Slowed about 30 times. The ripples are drawn: real ones are invisible and spread at the speed of light, so here they would not fit on the map. Try other masses, then press Restart. Slower waves, from pairs long before their end, are what LISA is built for: three spacecraft planned for launch in 2035.",
     source: ["LIGO and Virgo 2016", arxiv("1602.03837"), "LISA, ESA", "https://www.esa.int/Science_Exploration/Space_Science/LISA_factsheet"],
-    ...merger({ km: 700, apart: 2, ripple: 3, pitch: 4, far: 410, measured: "Measured on 14 September 2015: chirp mass about 30 Suns, strongest wave 1.0 × 10⁻²¹, distance 410 Mpc (230 to 570)." }, ["black-hole", 36, "Hole A"], ["black-hole", 29, "Hole B"])
+    ...merger({ km: 700, apart: 2, ripple: 3, pitch: 4, far: 410, measured: "Measured on 14 September 2015: chirp mass about 30 Suns by the tone heard on Earth, a little less at the pair itself because space expands, strongest wave 1.0 × 10⁻²¹, distance 410 Mpc (230 to 570)." }, ["black-hole", 36, "Hole A"], ["black-hole", 29, "Hole B"])
   },
   {
     id: "neutron-merger",
     hint: "Two neutron stars, 60 km apart, a twentieth of a second before the end.",
     about: "On 17 August 2017 waves from such a pair, 2.73 Suns together, reached Earth. About 1.7 seconds later came a flash of gamma rays, and then telescopes saw a glowing cloud. In it gold and other heavy elements were made. What was left probably became a black hole. How the 2.73 Suns were shared is not known exactly; 1.46 and 1.27 fit. Slowed about 700 times.",
-    source: ["LIGO and Virgo 2019", arxiv("1805.11579"), "The gamma rays, 2017", "https://arxiv.org/abs/1710.05834", "Metzger, 2017, on gold", "https://arxiv.org/abs/1710.05931"],
-    ...merger({ km: 86, apart: 0.694, ripple: 1, pitch: 1, far: 40, measured: "Measured on 17 August 2017: chirp mass 1.188 Suns, distance 40 Mpc (26 to 48)." }, ["neutron", 1.46, "Star A"], ["neutron", 1.27, "Star B"])
+    source: ["The discovery, LIGO and Virgo 2017", arxiv("1710.05832"), "How heavy each was, LIGO and Virgo 2019", arxiv("1805.11579"), "The gamma rays, 2017", "https://arxiv.org/abs/1710.05834", "Metzger, 2017, on gold", "https://arxiv.org/abs/1710.05931"],
+    ...merger({ km: 86, apart: 0.694, ripple: 1, pitch: 1, far: 40, measured: "Measured on 17 August 2017: chirp mass 1.188 Suns at the pair itself, distance 40 Mpc (26 to 48)." }, ["neutron", 1.46, "Star A"], ["neutron", 1.27, "Star B"])
   },
   {
     id: "hole-and-star",
     hint: "A black hole swallows a neutron star.",
     about: "On 15 January 2020 detectors heard a hole of about 5.7 Suns swallow a neutron star of 1.5. No light was seen: the star was probably swallowed whole. It was one of the first two such pairs ever found.",
     source: ["LIGO, Virgo and KAGRA, 2021", "https://arxiv.org/abs/2106.15163"],
-    ...merger({ km: 143, apart: 0.959, ripple: 1.4, pitch: 1, far: 300, measured: "Measured on 15 January 2020: chirp mass 2.42 Suns, distance 300 Mpc (200 to 450)." }, ["black-hole", 5.7, "Black hole"], ["neutron", 1.5, "Neutron star"])
+    ...merger({ km: 143, apart: 0.959, ripple: 1.4, pitch: 1, far: 300, measured: "Measured on 15 January 2020: chirp mass 2.42 Suns at the pair itself, distance 300 Mpc (200 to 450)." }, ["black-hole", 5.7, "Black hole"], ["neutron", 1.5, "Neutron star"])
   }
 ].map((scene) => Object.freeze({ ...scene, group: "events" }));
